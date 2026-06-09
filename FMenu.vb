@@ -17300,16 +17300,35 @@ Salta2:     Dim DSerial As String = Serial_Decrypt(Opciones_Version_Serial) : If
 
     Private Sub UDP_Thread()
         Dim UDPInfo As UDPST
-        Do : Try : Dim bytRecieved As Byte() = UDPCliente.Receive(UDPRemoteEndPoint) : UDPComando = System.Text.Encoding.ASCII.GetString(bytRecieved).Replace(vbCrLf, "")
+        Do
+            Try
+                ' Receive blocks here until a packet arrives
+                Dim bytRecieved As Byte() = UDPCliente.Receive(UDPRemoteEndPoint)
+                UDPComando = System.Text.Encoding.ASCII.GetString(bytRecieved).Replace(vbCrLf, "")
+
                 If UDPRemoteEndPoint IsNot Nothing AndAlso UDPComando <> "" Then
                     If Opciones_UDP = True Or (Opciones_UDP = False AndAlso UDPRemoteEndPoint.Address.ToString = "127.0.0.1") Then
+                        ' Capture values before the new thread reads them
                         UDPInfo.Comando = UDPComando
                         UDPInfo.RemoteEndPoint = UDPRemoteEndPoint
-                        UDP_EjecutarComando(UDPInfo) : UDPComando = ""
+                        UDPComando = ""
+
+                        ' Dispatch command to its own thread so the socket keeps listening
+                        Dim InfoCopy As UDPST = UDPInfo
+                        Dim t As New Threading.Thread(Sub() UDP_EjecutarComando(InfoCopy))
+                        t.IsBackground = True
+                        t.Start()
                     End If
                 End If
-            Catch : Exit Do : End Try
-        Loop : UDPClose() : Application.DoEvents() : UDPEscuchar()
+            Catch
+                ' Socket closed or error - exit loop cleanly
+                Exit Do
+            End Try
+        Loop
+
+        ' Restart listener without touching UI from this thread
+        UDPClose()
+        Me.BeginInvoke(Sub() UDPEscuchar())
     End Sub
 
 #End Region
