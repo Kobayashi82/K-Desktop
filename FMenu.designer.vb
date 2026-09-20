@@ -946,6 +946,8 @@ Partial Class FMenu
         Me.QuickMenu_MenuNuevo_Texto = New System.Windows.Forms.ToolStripMenuItem()
         Me.QuickMenu_MenuNuevo_Separador5 = New System.Windows.Forms.ToolStripSeparator()
         Me.QuickMenu_MenuNuevo_Pegar = New System.Windows.Forms.ToolStripMenuItem()
+        Me.LRemote = New KDesktop.NSLabel()
+        Me.CRemote = New KDesktop.NSOnOffBox()
         Me.FTheme.SuspendLayout
         Me.PanelComandos.SuspendLayout
         Me.GAplicaciones.SuspendLayout
@@ -1121,6 +1123,8 @@ Partial Class FMenu
         'PanelComandos
         '
         Me.PanelComandos.BackColor = System.Drawing.Color.FromArgb(CType(CType(50, Byte), Integer), CType(CType(50, Byte), Integer), CType(CType(50, Byte), Integer))
+        Me.PanelComandos.Controls.Add(Me.LRemote)
+        Me.PanelComandos.Controls.Add(Me.CRemote)
         Me.PanelComandos.Controls.Add(Me.GAplicaciones)
         Me.PanelComandos.Controls.Add(Me.GEjecutarBAT)
         Me.PanelComandos.Controls.Add(Me.GEjecutarAplicacion)
@@ -3019,7 +3023,7 @@ Partial Class FMenu
         Me.GApagarEquipo_BOSD.CTRL = False
         Me.GApagarEquipo_BOSD.DoubleText = True
         Me.GApagarEquipo_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GApagarEquipo_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GApagarEquipo_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GApagarEquipo_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GApagarEquipo_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GApagarEquipo_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -3395,7 +3399,7 @@ Partial Class FMenu
         Me.GEsperar_BOSD.CTRL = False
         Me.GEsperar_BOSD.DoubleText = True
         Me.GEsperar_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GEsperar_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GEsperar_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GEsperar_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GEsperar_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GEsperar_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -3704,7 +3708,7 @@ Partial Class FMenu
         Me.GMostrarMensaje_BOSD.CTRL = False
         Me.GMostrarMensaje_BOSD.DoubleText = True
         Me.GMostrarMensaje_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GMostrarMensaje_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GMostrarMensaje_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GMostrarMensaje_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GMostrarMensaje_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GMostrarMensaje_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -5782,7 +5786,7 @@ Partial Class FMenu
         Me.GKBoard_BOSD.CTRL = False
         Me.GKBoard_BOSD.DoubleText = True
         Me.GKBoard_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GKBoard_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GKBoard_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GKBoard_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GKBoard_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GKBoard_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -6714,7 +6718,7 @@ Partial Class FMenu
         Me.GGrabacionPantalla_BOSD.CTRL = False
         Me.GGrabacionPantalla_BOSD.DoubleText = True
         Me.GGrabacionPantalla_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GGrabacionPantalla_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GGrabacionPantalla_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GGrabacionPantalla_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GGrabacionPantalla_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GGrabacionPantalla_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -7079,7 +7083,7 @@ Partial Class FMenu
         Me.GGrabacionAudio_BOSD.CTRL = False
         Me.GGrabacionAudio_BOSD.DoubleText = True
         Me.GGrabacionAudio_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GGrabacionAudio_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GGrabacionAudio_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GGrabacionAudio_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GGrabacionAudio_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GGrabacionAudio_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -7444,7 +7448,7 @@ Partial Class FMenu
         Me.GCapturaPantalla_BOSD.CTRL = False
         Me.GCapturaPantalla_BOSD.DoubleText = True
         Me.GCapturaPantalla_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GCapturaPantalla_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GCapturaPantalla_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GCapturaPantalla_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GCapturaPantalla_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GCapturaPantalla_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -8254,7 +8258,7 @@ Partial Class FMenu
         Me.GRedAdHoc_BOSD.CTRL = False
         Me.GRedAdHoc_BOSD.DoubleText = True
         Me.GRedAdHoc_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GRedAdHoc_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GRedAdHoc_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GRedAdHoc_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GRedAdHoc_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GRedAdHoc_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -8726,7 +8730,7 @@ Partial Class FMenu
         Me.GSalidaAudio_BOSD.CTRL = False
         Me.GSalidaAudio_BOSD.DoubleText = True
         Me.GSalidaAudio_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GSalidaAudio_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GSalidaAudio_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GSalidaAudio_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GSalidaAudio_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GSalidaAudio_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -9619,7 +9623,7 @@ Partial Class FMenu
         Me.GTopMost_BOSD.CTRL = False
         Me.GTopMost_BOSD.DoubleText = True
         Me.GTopMost_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GTopMost_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GTopMost_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GTopMost_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GTopMost_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GTopMost_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -9900,7 +9904,7 @@ Partial Class FMenu
         Me.GArchivosOcultos_BOSD.CTRL = False
         Me.GArchivosOcultos_BOSD.DoubleText = True
         Me.GArchivosOcultos_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GArchivosOcultos_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GArchivosOcultos_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GArchivosOcultos_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GArchivosOcultos_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GArchivosOcultos_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -10181,7 +10185,7 @@ Partial Class FMenu
         Me.GDesactivarEn_BOSD.CTRL = False
         Me.GDesactivarEn_BOSD.DoubleText = True
         Me.GDesactivarEn_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.GDesactivarEn_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.GDesactivarEn_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.GDesactivarEn_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.GDesactivarEn_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.GDesactivarEn_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -10800,7 +10804,7 @@ Partial Class FMenu
         'Comandos_EjecutarSiempre_CEjecutarSiempre
         '
         Me.Comandos_EjecutarSiempre_CEjecutarSiempre.Checked = False
-        Me.Comandos_EjecutarSiempre_CEjecutarSiempre.Location = New System.Drawing.Point(285, 276)
+        Me.Comandos_EjecutarSiempre_CEjecutarSiempre.Location = New System.Drawing.Point(284, 264)
         Me.Comandos_EjecutarSiempre_CEjecutarSiempre.MaximumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_EjecutarSiempre_CEjecutarSiempre.MinimumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_EjecutarSiempre_CEjecutarSiempre.Name = "Comandos_EjecutarSiempre_CEjecutarSiempre"
@@ -10812,7 +10816,7 @@ Partial Class FMenu
         '
         Me.Comandos_EjecutarSiempre_LEjecutarSiempre.Font = New System.Drawing.Font("Verdana", 8.25!)
         Me.Comandos_EjecutarSiempre_LEjecutarSiempre.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
-        Me.Comandos_EjecutarSiempre_LEjecutarSiempre.Location = New System.Drawing.Point(347, 279)
+        Me.Comandos_EjecutarSiempre_LEjecutarSiempre.Location = New System.Drawing.Point(346, 267)
         Me.Comandos_EjecutarSiempre_LEjecutarSiempre.Name = "Comandos_EjecutarSiempre_LEjecutarSiempre"
         Me.Comandos_EjecutarSiempre_LEjecutarSiempre.Size = New System.Drawing.Size(113, 19)
         Me.Comandos_EjecutarSiempre_LEjecutarSiempre.TabIndex = 103
@@ -10824,7 +10828,7 @@ Partial Class FMenu
         'Comandos_Deshabilitar_CDeshabilitar
         '
         Me.Comandos_Deshabilitar_CDeshabilitar.Checked = False
-        Me.Comandos_Deshabilitar_CDeshabilitar.Location = New System.Drawing.Point(284, 246)
+        Me.Comandos_Deshabilitar_CDeshabilitar.Location = New System.Drawing.Point(284, 239)
         Me.Comandos_Deshabilitar_CDeshabilitar.MaximumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_Deshabilitar_CDeshabilitar.MinimumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_Deshabilitar_CDeshabilitar.Name = "Comandos_Deshabilitar_CDeshabilitar"
@@ -10836,7 +10840,7 @@ Partial Class FMenu
         '
         Me.Comandos_Deshabilitar_LDeshabilitar.Font = New System.Drawing.Font("Verdana", 8.25!)
         Me.Comandos_Deshabilitar_LDeshabilitar.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
-        Me.Comandos_Deshabilitar_LDeshabilitar.Location = New System.Drawing.Point(346, 249)
+        Me.Comandos_Deshabilitar_LDeshabilitar.Location = New System.Drawing.Point(346, 242)
         Me.Comandos_Deshabilitar_LDeshabilitar.Name = "Comandos_Deshabilitar_LDeshabilitar"
         Me.Comandos_Deshabilitar_LDeshabilitar.Size = New System.Drawing.Size(113, 19)
         Me.Comandos_Deshabilitar_LDeshabilitar.TabIndex = 103
@@ -10873,7 +10877,7 @@ Partial Class FMenu
         '
         Me.Comandos_BloquearPulsacion_LBloquearPulsacion.Font = New System.Drawing.Font("Verdana", 8.25!)
         Me.Comandos_BloquearPulsacion_LBloquearPulsacion.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
-        Me.Comandos_BloquearPulsacion_LBloquearPulsacion.Location = New System.Drawing.Point(346, 309)
+        Me.Comandos_BloquearPulsacion_LBloquearPulsacion.Location = New System.Drawing.Point(346, 292)
         Me.Comandos_BloquearPulsacion_LBloquearPulsacion.Name = "Comandos_BloquearPulsacion_LBloquearPulsacion"
         Me.Comandos_BloquearPulsacion_LBloquearPulsacion.Size = New System.Drawing.Size(117, 19)
         Me.Comandos_BloquearPulsacion_LBloquearPulsacion.TabIndex = 131
@@ -10886,7 +10890,7 @@ Partial Class FMenu
         '
         Me.Comandos_BloquearPulsacion_CBloquearPulsacion.Checked = False
         Me.Comandos_BloquearPulsacion_CBloquearPulsacion.ForeColor = System.Drawing.Color.LightGray
-        Me.Comandos_BloquearPulsacion_CBloquearPulsacion.Location = New System.Drawing.Point(284, 306)
+        Me.Comandos_BloquearPulsacion_CBloquearPulsacion.Location = New System.Drawing.Point(284, 289)
         Me.Comandos_BloquearPulsacion_CBloquearPulsacion.MaximumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_BloquearPulsacion_CBloquearPulsacion.MinimumSize = New System.Drawing.Size(56, 24)
         Me.Comandos_BloquearPulsacion_CBloquearPulsacion.Name = "Comandos_BloquearPulsacion_CBloquearPulsacion"
@@ -12924,7 +12928,7 @@ Partial Class FMenu
         Me.Opciones_MensajeIniciar_BOSD.CTRL = False
         Me.Opciones_MensajeIniciar_BOSD.DoubleText = True
         Me.Opciones_MensajeIniciar_BOSD.FirstLetterColor = System.Drawing.Color.White
-        Me.Opciones_MensajeIniciar_BOSD.Font = New System.Drawing.Font("Copperplate Gothic Light", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Opciones_MensajeIniciar_BOSD.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Opciones_MensajeIniciar_BOSD.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
         Me.Opciones_MensajeIniciar_BOSD.ForeColor2 = System.Drawing.Color.Black
         Me.Opciones_MensajeIniciar_BOSD.ForeColor3 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
@@ -20732,6 +20736,30 @@ Partial Class FMenu
         Me.QuickMenu_MenuNuevo_Pegar.Size = New System.Drawing.Size(130, 22)
         Me.QuickMenu_MenuNuevo_Pegar.Text = "Pegar"
         '
+        'LRemote
+        '
+        Me.LRemote.Font = New System.Drawing.Font("Verdana", 8.25!)
+        Me.LRemote.ForeColor1 = System.Drawing.Color.FromArgb(CType(CType(205, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(0, Byte), Integer))
+        Me.LRemote.Location = New System.Drawing.Point(346, 315)
+        Me.LRemote.Name = "LRemote"
+        Me.LRemote.Size = New System.Drawing.Size(57, 19)
+        Me.LRemote.TabIndex = 188
+        Me.LRemote.TabStop = False
+        Me.LRemote.TextAlign = System.Windows.Forms.HorizontalAlignment.Left
+        Me.LRemote.Value1 = "R"
+        Me.LRemote.Value2 = "emoto"
+        '
+        'CRemote
+        '
+        Me.CRemote.Checked = False
+        Me.CRemote.Location = New System.Drawing.Point(284, 313)
+        Me.CRemote.MaximumSize = New System.Drawing.Size(56, 24)
+        Me.CRemote.MinimumSize = New System.Drawing.Size(56, 24)
+        Me.CRemote.Name = "CRemote"
+        Me.CRemote.Size = New System.Drawing.Size(56, 24)
+        Me.CRemote.TabIndex = 187
+        Me.CRemote.TabStop = False
+        '
         'FMenu
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
@@ -21806,4 +21834,6 @@ Partial Class FMenu
     Friend WithEvents GAplicaciones_Esperar_LActivar As NSLabel
     Friend WithEvents Comandos_MenuAccion_Separador4 As ToolStripSeparator
     Friend WithEvents Comandos_MenuAccion_Cambiar As ToolStripMenuItem
+    Friend WithEvents LRemote As NSLabel
+    Friend WithEvents CRemote As NSOnOffBox
 End Class

@@ -35,6 +35,7 @@ Public Class FMenu
         Dim ID As String
         Dim Nombre As String
         Dim Sonido As String
+        Dim Remote As Boolean
         Dim EjecutarIniciar As Boolean
         Dim EjecutarSalir As Boolean
         Dim EjecutarSiempre As Boolean
@@ -842,7 +843,7 @@ Salta:              Next
 
 #Region " Paneles "
 
-    Private Sub Controles_Comandos_Click(sender As Object, e As EventArgs) Handles BPanelComandos.Click, PanelComandos.Click, Comandos_Nombre_LNombre.Click, Comandos_Sonido_LSonido.Click, Comandos_Sonido_LCSonido.Click, Comandos_Sonido_CSonido.Click, Comandos_Sonido_BPlay.Click, Comandos_Sonido_BExaminar.Click, Comandos_Accion_BAccionAdd.Click, Comandos_Accion_CAccion.Click, Comandos_Accion_Down.Click, Comandos_Accion_Up.Click, Comandos_Accion_NoSettings.Click, Comandos_Accion_LAccion.Click, Comandos_Hotkey_BHotkeyAdd.Click, Comandos_Hotkey_LHotkey.Click, Comandos_Hotkey_LCHotkey.Click, Comandos_EjecutarIniciar_CEjecutarIniciar.Click, Comandos_EjecutarIniciar_LEjecutarIniciar.Click, Comandos_EjecutarSalir_LEjecutarSalir.Click, Comandos_EjecutarSalir_CEjecutarSalir.Click, Comandos_EjecutarSiempre_LEjecutarSiempre.Click, Comandos_EjecutarSiempre_CEjecutarSiempre.Click, Comandos_Deshabilitar_LDeshabilitar.Click, Comandos_Deshabilitar_CDeshabilitar.Click, Comandos_Procesos_CProceso.Click, Comandos_Procesos_CCurrentProcess.Click, Comandos_Procesos_LCProcesos.Click, Comandos_Procesos_BEliminar.Click, Comandos_Procesos_BAñadir.Click, Comandos_Procesos_BExaminar.Click, Comandos_Procesos_LEjecutarProcesos.Click, Comandos_LEjecutarAl.Click
+    Private Sub Controles_Comandos_Click(sender As Object, e As EventArgs) Handles BPanelComandos.Click, PanelComandos.Click, Comandos_Nombre_LNombre.Click, Comandos_Sonido_LSonido.Click, Comandos_Sonido_LCSonido.Click, Comandos_Sonido_CSonido.Click, Comandos_Sonido_BPlay.Click, Comandos_Sonido_BExaminar.Click, Comandos_Accion_BAccionAdd.Click, Comandos_Accion_CAccion.Click, Comandos_Accion_Down.Click, Comandos_Accion_Up.Click, Comandos_Accion_NoSettings.Click, Comandos_Accion_LAccion.Click, Comandos_Hotkey_BHotkeyAdd.Click, Comandos_Hotkey_LHotkey.Click, Comandos_Hotkey_LCHotkey.Click, Comandos_EjecutarIniciar_CEjecutarIniciar.Click, Comandos_EjecutarIniciar_LEjecutarIniciar.Click, Comandos_EjecutarSalir_LEjecutarSalir.Click, Comandos_EjecutarSalir_CEjecutarSalir.Click, Comandos_EjecutarSiempre_LEjecutarSiempre.Click, Comandos_EjecutarSiempre_CEjecutarSiempre.Click, Comandos_Deshabilitar_LDeshabilitar.Click, Comandos_Deshabilitar_CDeshabilitar.Click, Comandos_Procesos_CProceso.Click, Comandos_Procesos_CCurrentProcess.Click, Comandos_Procesos_LCProcesos.Click, Comandos_Procesos_BEliminar.Click, Comandos_Procesos_BAñadir.Click, Comandos_Procesos_BExaminar.Click, Comandos_Procesos_LEjecutarProcesos.Click, Comandos_LEjecutarAl.Click, CRemote.Click, LRemote.Click
         If GPaginaWeb_GNavegadores.Visible = True Then GPaginaWeb_GNavegadores.Visible = False
         If sender.Name = "Comandos_Hotkey_LCHotkey" Then ExitHotKey("Hotkey") : Exit Sub
         If sender.Name <> "Comandos_Sonido_CSonido" And sender.Name <> "Comandos_Procesos_CProceso" And sender.Name <> "Comandos_Procesos_CCurrentProcess" Then HTexto.Focus()
@@ -1269,6 +1270,7 @@ Salta:              Next
             Comandos(Cuenta).Nombre = Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "Nombre")
             If Comandos(Cuenta).Nombre.Trim = "" Then Registro.DelReg(RegPath + "\Comandos\" + SacaComandos(Cuenta)) : GoTo Repite
             Comandos(Cuenta).Sonido = Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "Sonido")
+            Comandos(Cuenta).Remote = CBool(Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "Remote", False))
             Comandos(Cuenta).EjecutarIniciar = CBool(Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "EjecutarIniciar", False))
             Comandos(Cuenta).EjecutarSalir = CBool(Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "EjecutarSalir", False))
             Comandos(Cuenta).EjecutarSiempre = CBool(Registro.GetRegKey(RegPath + "\Comandos\" + SacaComandos(Cuenta), "EjecutarSiempre", False))
@@ -3073,7 +3075,19 @@ Sigue:      CType(MenuLista_Icono.DropDown, ToolStripDropDownMenu).ShowImageMarg
         SLista.Clear() : SLista.Sorting = SortOrder.None : SLista.BeginUpdate() : SLista.Columns.Add("A")
         For Cuenta = 0 To Comandos.Length - 1
             If Comandos IsNot Nothing AndAlso Comandos(Cuenta).Nombre IsNot Nothing AndAlso Comandos(Cuenta).Nombre.Trim <> "" Then SLista.Items.Add(Comandos(Cuenta).Nombre).Tag = Cuenta
-        Next : SLista.EndUpdate() : SLista.Sorting = SortOrder.Ascending : SLista.Sort() : Lista.Clear()
+        Next : SLista.EndUpdate() : SLista.Sorting = SortOrder.None
+        For Cuenta = 0 To SLista.Items.Count - 2
+            For Cuenta2 = Cuenta + 1 To SLista.Items.Count - 1
+                If StringComparer.CurrentCultureIgnoreCase.Compare(SLista.Items(Cuenta).Text, SLista.Items(Cuenta2).Text) > 0 Then
+                    Dim ItemTexto As String = SLista.Items(Cuenta).Text
+                    Dim ItemTag As Object = SLista.Items(Cuenta).Tag
+                    SLista.Items(Cuenta).Text = SLista.Items(Cuenta2).Text
+                    SLista.Items(Cuenta).Tag = SLista.Items(Cuenta2).Tag
+                    SLista.Items(Cuenta2).Text = ItemTexto
+                    SLista.Items(Cuenta2).Tag = ItemTag
+                End If
+            Next
+        Next : Lista.Clear()
         If TBuscar.Visible = True Or Buscado = True Then
             For Cuenta = 0 To SLista.Items.Count - 1
                 If MostrarOcultos = False AndAlso Comandos(SLista.Items(Cuenta).Tag).Oculto = False AndAlso Comandos(SLista.Items(Cuenta).Tag).Nombre.ToLower.Contains(TBuscar.Text.ToLower) Then Lista.AddItem(Comandos(SLista.Items(Cuenta).Tag).Nombre, SLista.Items(Cuenta).Tag)
@@ -3113,6 +3127,18 @@ Salta1:             Next
                     Next
             End Select
         End If
+        For Cuenta = 0 To Lista.Items.Count - 2
+            For Cuenta2 = Cuenta + 1 To Lista.Items.Count - 1
+                If StringComparer.CurrentCultureIgnoreCase.Compare(Lista.Items(Cuenta).Text, Lista.Items(Cuenta2).Text) > 0 Then
+                    Dim ItemTexto As String = Lista.Items(Cuenta).Text
+                    Dim ItemTag As Object = Lista.Items(Cuenta).Tag
+                    Lista.Items(Cuenta).Text = Lista.Items(Cuenta2).Text
+                    Lista.Items(Cuenta).Tag = Lista.Items(Cuenta2).Tag
+                    Lista.Items(Cuenta2).Text = ItemTexto
+                    Lista.Items(Cuenta2).Tag = ItemTag
+                End If
+            Next
+        Next
         Iconos_Update()
         If Lista.Items.Count > 0 Then
             For Cuenta = 0 To Lista.Items.Count - 1
@@ -3258,6 +3284,7 @@ Salta1:             Next
             Comandos_IndiceActual = -1 : Comandos_ComandoNegativo = True
             Comandos_Nombre_TNombre.Text = "" : Comandos_Nombre_TNombre.Tag = "" : Comandos_Sonido_TSonido.Text = ""
             Comandos_Sonido_TSonido.Text = "Sin Sonido" : Comandos_Sonido_LCSonido.Text = "Sin Sonido"
+            CRemote.Checked = False
             Comandos_Hotkey_THotkey.Text = "" : Comandos_Procesos_LCProcesos.Text = "" : Comandos_Hotkey_ListaHotkey.Clear() : Comandos_Procesos_CProceso.Items.Clear() : Comandos_Accion_ListaAccion.Clear()
             Comandos_EjecutarIniciar_CEjecutarIniciar.Checked = False
             Comandos_EjecutarSalir_CEjecutarSalir.Checked = False
@@ -3276,6 +3303,7 @@ Salta1:             Next
             If ComandoActualID = "Negativo" Then
                 Dim Avisar As Boolean
                 If Comandos_Sonido_TSonido.Text <> "Sin Sonido" Then Avisar = True
+                If CRemote.Checked <> False Then Avisar = True
                 If Comandos_EjecutarIniciar_CEjecutarIniciar.Checked <> False Then Avisar = True
                 If Comandos_EjecutarSalir_CEjecutarSalir.Checked <> False Then Avisar = True
                 If Comandos_EjecutarSiempre_CEjecutarSiempre.Checked <> False Then Avisar = True
@@ -3302,6 +3330,7 @@ Salta1:             Next
                 Comandos_ComandoNegativo = True
                 Comandos_Nombre_TNombre.Text = "" : Comandos_Nombre_TNombre.Tag = "" : Comandos_Sonido_TSonido.Text = ""
                 Comandos_Sonido_TSonido.Text = "Sin Sonido" : Comandos_Sonido_LCSonido.Text = "Sin Sonido"
+                CRemote.Checked = False
                 Comandos_Hotkey_THotkey.Text = "" : Comandos_Procesos_LCProcesos.Text = "" : Comandos_Hotkey_ListaHotkey.Clear() : Comandos_Procesos_CProceso.Items.Clear() : Comandos_Accion_ListaAccion.Clear()
                 Comandos_EjecutarIniciar_CEjecutarIniciar.Checked = False
                 Comandos_EjecutarSalir_CEjecutarSalir.Checked = False
@@ -3319,6 +3348,7 @@ Salta1:             Next
             Comandos_Nombre_TNombre.Text = Comandos(Indice).Nombre : Comandos_Nombre_TNombre.Tag = Comandos(Indice).Nombre
             Comandos_Sonido_TSonido.Text = Comandos(Indice).Sonido : If Comandos_Sonido_TSonido.Text = "" Then Comandos_Sonido_TSonido.Text = "Sin Sonido"
             Comandos_Sonido_LCSonido.Text = Comandos(Indice).Sonido : If Comandos_Sonido_LCSonido.Text = "" Then Comandos_Sonido_LCSonido.Text = "Sin Sonido"
+            CRemote.Checked = Comandos(Indice).Remote
             Comandos_Hotkey_THotkey.Text = "" : Comandos_Procesos_LCProcesos.Text = ""
             Comandos_EjecutarIniciar_CEjecutarIniciar.Checked = Comandos(Indice).EjecutarIniciar
             Comandos_EjecutarSalir_CEjecutarSalir.Checked = Comandos(Indice).EjecutarSalir
@@ -3377,6 +3407,7 @@ Salta1:             Next
         If ComandoActualID = "Negativo" Then
             Dim Avisar As Boolean
             If Comandos_Sonido_TSonido.Text <> "Sin Sonido" Then Avisar = True
+            If CRemote.Checked <> False Then Avisar = True
             If Comandos_EjecutarIniciar_CEjecutarIniciar.Checked <> False Then Avisar = True
             If Comandos_EjecutarSalir_CEjecutarSalir.Checked <> False Then Avisar = True
             If Comandos_EjecutarSiempre_CEjecutarSiempre.Checked <> False Then Avisar = True
@@ -3400,6 +3431,7 @@ Salta1:             Next
         Comandos(Comandos.Length - 1).Nombre = "Nuevo Comando"
         Comandos(Comandos.Length - 1).ID = Now.ToString("ddMMyyyyHHmmss")
         Comandos(Comandos.Length - 1).Sonido = "Sin Sonido"
+        Comandos(Comandos.Length - 1).Remote = False
         ReDim Comandos(Comandos.Length - 1).Accion(0)
         ReDim Comandos(Comandos.Length - 1).Hotkey(0) : Comandos(Comandos.Length - 1).Hotkey(0) = ""
         ReDim Comandos(Comandos.Length - 1).Procesos(0) : Comandos(Comandos.Length - 1).Procesos(0) = ""
@@ -3431,6 +3463,7 @@ Salta:  Comando_GuardarTodo(Comandos.Length - 1, False)
         Select Case Nombre
             Case "Nombre" : Comando_GuardarTodo(IndiceID, Ordenar)
             Case "Sonido" : Registro.SetRegKey(RegPath + "\Comandos\" + Comandos(IndiceID).Nombre.Replace("\", "|/|") + "|-|" + Comandos(IndiceID).ID, "Sonido", Comandos(IndiceID).Sonido)
+            Case "Remote" : Registro.SetRegKey(RegPath + "\Comandos\" + Comandos(IndiceID).Nombre.Replace("\", "|/|") + "|-|" + Comandos(IndiceID).ID, "Remote", Comandos(IndiceID).Remote.ToString)
             Case "Hotkey"
                 Dim Hotkeys As String = "" : For Cuenta = 0 To Comandos(IndiceID).Hotkey.Length - 1
                     If Comandos(IndiceID).Hotkey(Cuenta) <> "" Then Hotkeys += "|-|" + Comandos(IndiceID).Hotkey(Cuenta) Else Hotkeys = Comandos(IndiceID).Hotkey(Cuenta)
@@ -3458,6 +3491,7 @@ Salta:  Comando_GuardarTodo(Comandos.Length - 1, False)
         If IndiceID = -1 Then Exit Sub
         Registro.SetRegKey(RegPath + "\Comandos\" + Comandos(IndiceID).Nombre.Replace("\", "|/|") + "|-|" + Comandos(IndiceID).ID, "Nombre", Comandos(IndiceID).Nombre)
         Registro.SetRegKey(RegPath + "\Comandos\" + Comandos(IndiceID).Nombre.Replace("\", "|/|") + "|-|" + Comandos(IndiceID).ID, "Sonido", Comandos(IndiceID).Sonido)
+        Registro.SetRegKey(RegPath + "\Comandos\" + Comandos(IndiceID).Nombre.Replace("\", "|/|") + "|-|" + Comandos(IndiceID).ID, "Remote", Comandos(IndiceID).Remote.ToString)
         Dim Hotkeys As String = "" : For Cuenta = 0 To Comandos(IndiceID).Hotkey.Length - 1
             If Comandos(IndiceID).Hotkey(Cuenta) <> "" Then Hotkeys += "|-|" + Comandos(IndiceID).Hotkey(Cuenta) Else Hotkeys = Comandos(IndiceID).Hotkey(Cuenta)
         Next : If Hotkeys.StartsWith("|-|") = True Then Hotkeys = Hotkeys.Substring(3)
@@ -5305,6 +5339,13 @@ Salta:      End If
         If TypeOf sender Is NSLabel Then If Comandos_BloquearPulsacion_CBloquearPulsacion.Checked = True Then Comandos_BloquearPulsacion_CBloquearPulsacion.Checked = False Else Comandos_BloquearPulsacion_CBloquearPulsacion.Checked = True
         If Comandos_GetByID(ComandoActualID) <> -1 Then Comandos(Comandos_GetByID(ComandoActualID)).BloquearPulsacion = Comandos_BloquearPulsacion_CBloquearPulsacion.Checked
         Comando_GuardarValor("BloquearPulsacion")
+    End Sub
+
+    Private Sub Comandos_Remote_Click(sender As Object, e As MouseEventArgs) Handles CRemote.Click, CRemote.DoubleClick, LRemote.Click, LRemote.DoubleClick
+        If e.Button <> MouseButtons.Left Then Exit Sub
+        If TypeOf sender Is NSLabel Then CRemote.Checked = Not CRemote.Checked
+        If Comandos_GetByID(ComandoActualID) <> -1 Then Comandos(Comandos_GetByID(ComandoActualID)).Remote = CRemote.Checked
+        Comando_GuardarValor("Remote")
     End Sub
 
 #End Region
@@ -17389,9 +17430,12 @@ Salta2:     Dim DSerial As String = Serial_Decrypt(Opciones_Version_Serial) : If
             ListaUDPComandos += vbCrLf + vbCrLf + "SendKey [Letra], SK [Letra]"
 
             ListaUDPComandos += vbCrLf + vbCrLf + "---------------[COMANDOS]---------------" + vbCrLf
-            Contador = 20 : For Cuenta = 0 To Comandos.Length - 1 : ListaUDPComandos += vbCrLf + "[" + (Contador + Cuenta).ToString + "] - " + Comandos(Cuenta).Nombre : Next
+            Contador = 20 : For Cuenta = 0 To SLista.Items.Count - 1
+                Dim IndiceComando As Integer = SLista.Items(Cuenta).Tag
+                If Comandos(IndiceComando).Remote = True Then ListaUDPComandos += vbCrLf + "[" + Contador.ToString + "] - " + Comandos(IndiceComando).Nombre : Contador += 1
+            Next
 
-            UDPEnviar("[" + Comandos.Length.ToString + "] - " + UDPInfo.Comando + " (done)" + ListaUDPComandos, UDPInfo.RemoteEndPoint) : Exit Sub
+            UDPEnviar("[" + (Contador - 20).ToString + "] - " + UDPInfo.Comando + " (done)" + ListaUDPComandos, UDPInfo.RemoteEndPoint) : Exit Sub
         End If
         'Por Indice
         If UDPInfo.Comando.Replace(" ", "").All(AddressOf Char.IsDigit) = True Then
@@ -17435,7 +17479,7 @@ Salta2:     Dim DSerial As String = Serial_Decrypt(Opciones_Version_Serial) : If
                 UDPEnviar("[" + Indice.ToString + "] - " + "Sync -" + " (done)", UDPInfo.RemoteEndPoint) : Keyboard.Send_KeyPress(Keys.D7)
             ElseIf Indice = 19 Then 'Sync+
                 UDPEnviar("[" + Indice.ToString + "] - " + "Sync +" + " (done)", UDPInfo.RemoteEndPoint) : Keyboard.Send_KeyPress(Keys.D9)
-            ElseIf Indice > Comandos.Length + 20 And Check_Comando_Nombre(UDPInfo.Comando) = False Then 'Comando no existe
+            ElseIf Indice < 20 OrElse UDP_IndiceComando(Indice) = -1 Then 'Comando no existe
                 Ejecutado = False
                 UDPEnviar("[" + Indice.ToString + "] - No existe" + vbCrLf + vbCrLf + "El comando no existe, escriba 'Lista' " + vbCrLf + "para ver los comandos disponibles", UDPInfo.RemoteEndPoint)
             Else
@@ -17443,20 +17487,21 @@ Salta2:     Dim DSerial As String = Serial_Decrypt(Opciones_Version_Serial) : If
                 If UDPTaskSwitch = True Then Keyboard.Send_KeyUp(Keys.LMenu) : UDPTaskSwitch = False
                 If Comandos.Length = 0 Then Exit Sub
                 Dim cEjecutarComando As EjecutarComandoST
-                If Comandos(Indice - 20).Deshabilitar = False Then
-                    cEjecutarComando.Indice_Comando = Indice - 20
-                    cEjecutarComando.ID_Comando = Comandos(Indice - 20).ID
-                    cEjecutarComando.Sonido = Comandos(Indice - 20).Sonido
+                Dim IndiceComando As Integer = UDP_IndiceComando(Indice)
+                If Comandos(IndiceComando).Deshabilitar = False Then
+                    cEjecutarComando.Indice_Comando = IndiceComando
+                    cEjecutarComando.ID_Comando = Comandos(IndiceComando).ID
+                    cEjecutarComando.Sonido = Comandos(IndiceComando).Sonido
                     cEjecutarComando.Proceso = Proceso.Get_ProcessST
                     cEjecutarComando.Logger = "Keyboard"
                     cEjecutarComando.Notas = ""
                     Comandos(cEjecutarComando.Indice_Comando).EnEjecucion = True
                     EjecutarComando(cEjecutarComando)
                 Else
-                    UDPEnviar("[" + Indice.ToString + "] - " + Comandos(Indice - 20).Nombre + " (deshabilitado)", UDPInfo.RemoteEndPoint) : Estadisticas.Estadisticas.Comandos_UDP += 1 : Exit Sub
+                    UDPEnviar("[" + Indice.ToString + "] - " + Comandos(IndiceComando).Nombre + " (deshabilitado)", UDPInfo.RemoteEndPoint) : Estadisticas.Estadisticas.Comandos_UDP += 1 : Exit Sub
                 End If : Done = True
                 If Ejecutado = True Then Estadisticas.Estadisticas.Comandos_UDP += 1 : Estadisticas.Guardar()
-                UDPEnviar("[" + Indice.ToString + "] - " + Comandos(Indice - 20).Nombre + " (done)", UDPInfo.RemoteEndPoint)
+                UDPEnviar("[" + Indice.ToString + "] - " + Comandos(IndiceComando).Nombre + " (done)", UDPInfo.RemoteEndPoint)
             End If : Exit Sub
         End If
         'Por Nombre
@@ -17517,7 +17562,7 @@ Sigue:  If UDPInfo.Comando.ToLower <> "tasks" Then If Deshabilitado() = True The
             End If
             UDPEnviar("SendKey [" + UDPInfo.Comando + "] (done)", UDPInfo.RemoteEndPoint) : Done = True
         Else : For Cuenta = 0 To Comandos.Length - 1
-                If UDPInfo.Comando.ToLower = Comandos(Cuenta).Nombre.ToLower Then
+                If UDPInfo.Comando.ToLower = Comandos(Cuenta).Nombre.ToLower AndAlso Comandos(Cuenta).Remote = True Then
                     If UDPTaskSwitch = True Then Keyboard.Send_KeyUp(Keys.LMenu) : UDPTaskSwitch = False
                     If Comandos.Length = 0 Then Exit Sub
                     Dim cEjecutarComando As EjecutarComandoST
@@ -17532,18 +17577,41 @@ Sigue:  If UDPInfo.Comando.ToLower <> "tasks" Then If Deshabilitado() = True The
                         Comandos(cEjecutarComando.Indice_Comando).EnEjecucion = True
                         EjecutarComando(cEjecutarComando)
                     Else
-                        UDPEnviar("[" + (Cuenta + 20).ToString + "] - " + Comandos(Cuenta).Nombre + " (deshabilitado)", UDPInfo.RemoteEndPoint) : Exit Sub
+                        UDPEnviar("[" + UDP_IndiceRemoto(Cuenta).ToString + "] - " + Comandos(Cuenta).Nombre + " (deshabilitado)", UDPInfo.RemoteEndPoint) : Exit Sub
                     End If : Done = True
-                    UDPEnviar("[" + (Cuenta + 20).ToString + "] - " + Comandos(Cuenta).Nombre + " (done)", UDPInfo.RemoteEndPoint)
+                    UDPEnviar("[" + UDP_IndiceRemoto(Cuenta).ToString + "] - " + Comandos(Cuenta).Nombre + " (done)", UDPInfo.RemoteEndPoint)
                 End If
             Next
         End If : If Done = False Then UDPEnviar(UDPInfo.Comando + vbCrLf + "El comando no existe, escriba 'Lista' " + vbCrLf + "para ver los comandos disponibles", UDPInfo.RemoteEndPoint)
         If Ejecutado = True Then Estadisticas.Estadisticas.Comandos_UDP += 1 : Estadisticas.Guardar()
     End Sub
 
+    Private Function UDP_IndiceComando(Indice As Integer) As Integer
+        Dim IndiceRemoto As Integer = 20
+        For Cuenta = 0 To SLista.Items.Count - 1
+            Dim IndiceComando As Integer = SLista.Items(Cuenta).Tag
+            If Comandos(IndiceComando).Remote = True Then
+                If Indice = IndiceRemoto Then Return IndiceComando
+                IndiceRemoto += 1
+            End If
+        Next
+        Return -1
+    End Function
+
+    Private Function UDP_IndiceRemoto(IndiceComando As Integer) As Integer
+        Dim IndiceRemoto As Integer = 20
+        For Cuenta = 0 To IndiceComando
+            If Comandos(Cuenta).Remote = True Then
+                If Cuenta = IndiceComando Then Return IndiceRemoto
+                IndiceRemoto += 1
+            End If
+        Next
+        Return -1
+    End Function
+
     Private Function Check_Comando_Nombre(Nombre As String) As Boolean
         For Cuenta = 0 To Comandos.Length - 1
-            If Comandos(Cuenta).Nombre.ToLower = Nombre.ToLower Then Return True
+            If Comandos(Cuenta).Nombre.ToLower = Nombre.ToLower AndAlso Comandos(Cuenta).Remote = True Then Return True
         Next : Return False
     End Function
 
