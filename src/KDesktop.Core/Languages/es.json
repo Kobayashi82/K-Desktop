@@ -872,6 +872,7 @@
   "pwa.power.done.shutdown": "Apagando el PC…",
   "pwa.power.failed": "No se pudo hacer",
   "pwa.power.notAllowed": "Para apagarlo, reiniciarlo o encenderlo desde aquí, activa en el PC Opciones › Aplicación web › «Encender y apagar el PC».",
+  "pwa.power.showHint": "Los que salen al tocar el PC de arriba. Se guardan para este PC.",
   "pwa.tab.settings": "Ajustes",
   "pwa.search": "Buscar comandos…",
   "pwa.noResults": "Nada coincide con «{0}»",

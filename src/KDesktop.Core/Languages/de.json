@@ -872,6 +872,7 @@
   "pwa.power.done.shutdown": "PC fährt herunter…",
   "pwa.power.failed": "Das ging nicht",
   "pwa.power.notAllowed": "Um ihn von hier aus herunterzufahren, neu zu starten oder einzuschalten, schalte am PC Einstellungen › Web-App › „PC ein- und ausschalten“ ein.",
+  "pwa.power.showHint": "Die, die erscheinen, wenn du oben auf den PC tippst. Gespeichert für diesen PC.",
   "pwa.tab.settings": "Einstellungen",
   "pwa.search": "Befehle suchen…",
   "pwa.noResults": "Nichts passt zu „{0}“",

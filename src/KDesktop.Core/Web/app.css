@@ -661,7 +661,8 @@ body.chat-typing .big-title { display: none; }
 .sheet-head-text span { display: block; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet .section-title { margin: 20px 4px 10px; }
 .sheet-note { margin: 12px 4px 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
-.power-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.power-grid { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 8px; }
+.power-hint { margin: 2px 6px 0; }
 .power-btn {
   display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 84px; padding: 12px 2px 10px; border-radius: 18px;
   background: var(--tile); border: 1px solid var(--line); transition: transform .2s var(--spring), background-color .2s;

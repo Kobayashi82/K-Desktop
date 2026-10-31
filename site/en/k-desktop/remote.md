@@ -69,7 +69,7 @@ did shows as chips («✓ Opened Spotify»).
 The top shows the PC and how the connection is. Touching it: **Refresh** (or **Reconnect** when there is no connection),
 switch PC (in the Android app) and, with
 **Turn the PC on and off** on in *Settings → Web app* (off by default), **Lock**, **Sleep**, **Hibernate**, **Restart** and
-**Shut down** (these two with 5 seconds to cancel).
+**Shut down** (these two with 5 seconds to cancel; which ones show is chosen in *Settings → Power*).
 
 ## What the PC sends
 

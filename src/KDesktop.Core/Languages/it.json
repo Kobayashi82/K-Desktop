@@ -872,6 +872,7 @@
   "pwa.power.done.shutdown": "Spegnimento del PC…",
   "pwa.power.failed": "Non è stato possibile",
   "pwa.power.notAllowed": "Per spegnerlo, riavviarlo o accenderlo da qui, attiva sul PC Impostazioni › App web › «Accendere e spegnere il PC».",
+  "pwa.power.showHint": "Quelli che compaiono toccando il PC in alto. Salvati per questo PC.",
   "pwa.tab.settings": "Impostazioni",
   "pwa.search": "Cerca comandi…",
   "pwa.noResults": "Nessun risultato per «{0}»",

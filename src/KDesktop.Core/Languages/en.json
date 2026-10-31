@@ -872,6 +872,7 @@
   "pwa.power.done.shutdown": "Shutting down the PC…",
   "pwa.power.failed": "It could not be done",
   "pwa.power.notAllowed": "To shut it down, restart it or turn it on from here, turn on Settings › Web app › “Turn the PC on and off” on the PC.",
+  "pwa.power.showHint": "The ones shown when you tap the PC at the top. Kept for this PC.",
   "pwa.tab.settings": "Settings",
   "pwa.search": "Search commands…",
   "pwa.noResults": "Nothing matches \"{0}\"",

@@ -1340,6 +1340,7 @@ function fillSession(s = state.session) {
   speechSettings(!!s.assistants, !!s.local);
   if (state.tab === 'pad') padActive(true, s.input !== false);
   fillAddresses(s);
+  fillPowerSettings(s);
   offerAppUpdate(s);
 }
 
@@ -1724,6 +1725,34 @@ function closeTopSheet() {
 
 const POWER = ['lock', 'sleep', 'hibernate', 'restart', 'shutdown'];
 
+/** The power buttons shown in the PC's sheet: all but the ones hidden in Settings (kept per PC). */
+const shownPower = () => {
+  const hidden = pcStore.get('powerHidden', []);
+  return POWER.filter(a => !hidden.includes(a));
+};
+
+/** Settings › Energía: a switch per button, only for a PC that lets this phone switch it off. */
+function fillPowerSettings(s) {
+  const box = $('powerSettings');
+  box.hidden = !s?.power || !!s.local;
+  if (box.hidden) return;
+  const hidden = new Set(pcStore.get('powerHidden', []));
+  $('powerRows').replaceChildren(...POWER.map(action => {
+    const row = el('label', 'row');
+    row.innerHTML = `<span class="row-icon">${svg(action === 'shutdown' ? 'power' : action)}</span><span class="row-label"></span><input type="checkbox" class="switch">`;
+    row.querySelector('.row-label').textContent = t('pwa.power.' + action);
+    const input = row.querySelector('input');
+    input.checked = !hidden.has(action);
+    input.addEventListener('change', () => {
+      navigator.vibrate?.(6);
+      if (input.checked) hidden.delete(action);
+      else hidden.add(action);
+      pcStore.set('powerHidden', [...hidden]);
+    });
+    return row;
+  }));
+}
+
 /** The header's PC: how the connection is, reconnect, another PC (in the app), and power when the PC allows it. */
 function openPcSheet() {
   navigator.vibrate?.(6);
@@ -1755,11 +1784,14 @@ function openPcSheet() {
     box.append(rows);
 
     // Power: only with «Encender y apagar el PC» on in K-Desktop (the session says so); never for this same PC's browser.
-    if (s && !s.local) {
+    // All of them hidden in Settings: nothing of it (not even its title).
+    const actions = shownPower();
+    if (s && !s.local && (!s.power || actions.length)) {
       box.append(el('h3', 'section-title', t('pwa.power.title')));
-      if (s.power) {
+      if (s.power && actions.length) {
         const grid = el('div', 'power-grid');
-        for (const action of POWER) {
+        grid.style.setProperty('--n', actions.length);
+        for (const action of actions) {
           const b = el('button', 'power-btn' + (action === 'shutdown' ? ' danger' : ''));
           b.innerHTML = `<span>${svg(action === 'shutdown' ? 'power' : action)}</span><b></b>`;
           b.querySelector('b').textContent = t('pwa.power.' + action);

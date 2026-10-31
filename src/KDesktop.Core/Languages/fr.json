@@ -872,6 +872,7 @@
   "pwa.power.done.shutdown": "Arrêt du PC…",
   "pwa.power.failed": "Impossible de le faire",
   "pwa.power.notAllowed": "Pour l’éteindre, le redémarrer ou l’allumer d’ici, activez sur le PC Paramètres › Application web › « Allumer et éteindre le PC ».",
+  "pwa.power.showHint": "Ceux qui s’affichent en touchant le PC en haut. Gardés pour ce PC.",
   "pwa.tab.settings": "Réglages",
   "pwa.search": "Rechercher des commandes…",
   "pwa.noResults": "Rien ne correspond à « {0} »",
