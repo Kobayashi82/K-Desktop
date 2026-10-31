@@ -167,7 +167,8 @@ public sealed class TalkService
         var turn = Guid.NewGuid().ToString("N")[..12];
         // «Asistente: preguntar» that does something else with the answer: nothing is said, it goes back.
         var reply = heard.Reply;
-        if (reply is not null) _quiet[turn] = 0;
+        // Written on the phone (or asked to stay quiet there): the answer is only written, nothing is said.
+        if (reply is not null || heard.Speak == HeardMessage.SpeakNone) _quiet[turn] = 0;
         // An order programmed earlier, now due: what was approved then goes with everything it does.
         using var scheduled = heard.Source == HeardMessage.SourceScheduled && heard.Scheduled is { } key ? ScheduledOrder.Enter(key, heard.Allowed) : null;
         // The conversation is kept only in K-Desktop's memory: the log has each line, to look at it afterwards.
@@ -206,6 +207,7 @@ public sealed class TalkService
                 reply = null;
                 return;
             }
+            if (_quiet.ContainsKey(turn)) return;
             _output.State(who, "speaking");
             await _output.SpeakTurnAsync(who, turn, answer.Text, token).ConfigureAwait(false);
             // Said aloud and answered with a question: the answer may come aloud too, without the wake word (stage 5.3).

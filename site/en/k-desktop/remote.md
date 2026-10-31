@@ -59,7 +59,9 @@ phone's volume keys change the PC's volume while it is there.
 The paper clip (on a phone: **Camera**, **Gallery** or **File**) sends photos and files with the order (100 MB at most each): the assistant gets them as if you dropped them
 on it on the PC, and the photos show in the chat and open on the whole screen (two fingers zoom in).
 
-An order written or said on the phone can be answered there: in *Settings*, **Answers play** *On this phone*, *On the PC*
+What you write on the phone is answered only in writing; what you say with the microphone, aloud. The speaker button, next to the microphone, makes it **never speak** (also when you talk to it).
+
+An order said on the phone can be answered there: in *Settings*, **Answers play** *On this phone*, *On the PC*
 or *On both*. The PC sends the voice sentence by sentence as it is ready; with *On this phone* the character on the PC moves
 its mouth in silence. **Keep listening** opens the microphone again when it finishes answering. Under each answer, what it
 did shows as chips («✓ Opened Spotify»).

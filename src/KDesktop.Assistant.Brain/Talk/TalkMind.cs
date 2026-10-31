@@ -135,6 +135,9 @@ public sealed class TalkMind(ToolRunner tools, ToolChooser chooser, TimeProvider
         var aboutMemory = memory is not null && TalkMemory.IsAbout(said);
         var hidden = new HashSet<string>(leaveOut ?? [], StringComparer.Ordinal);
         if (aboutMemory) hidden.UnionWith(NoteTools);
+        // Pictures given with the order (the phone, Telegram, dropped on it): «¿qué ves?» is about them, not the screen (Kumo
+        // looked at the screen twice for photos sent from the phone). Naming the screen still offers it.
+        if (context.Files.Any(Core.Assistant.ChatImages.IsPicture) && !AboutTheScreen(said)) hidden.Add(LookAtScreenTool);
         var available = hidden.Count > 0 ? [.. tools.Registry.All.Where(t => !hidden.Contains(t.Name))] : tools.Registry.All;
         // An order from another channel (telegram, phase 4.2): what that person may not use is not even offered.
         // What they gave in this turn (a photo) may be looked at anyway: read_file runs only on those files.
@@ -573,6 +576,8 @@ public sealed class TalkMind(ToolRunner tools, ToolChooser chooser, TimeProvider
     private static readonly string[] NoteTools = ["save_note", "find_notes", "edit_note", "delete_note"];
 
     private static readonly string[] ScreenTools = ["look_at_screen", "read_web"];
+
+    private const string LookAtScreenTool = "look_at_screen";
 
     /// <summary>What it does with the files the user gives it (stage 14.1).</summary>
     private static readonly string[] GivenFileTools = ["read_file", "open_file", "move_file", "delete_file", "copy_file", "zip_files", "unzip"];

@@ -5101,6 +5101,8 @@
   "pwa.chat.camera": "Cámara",
   "pwa.chat.gallery": "Galería",
   "pwa.chat.file": "Archivo",
+  "pwa.chat.quietOff": "Te contesta hablando cuando le hablas",
+  "pwa.chat.quietOn": "No habla nunca: te contesta solo por escrito",
   "pwa.chat.remove": "Quitar {0}",
   "pwa.chat.tooBig": "Pesa demasiado (100 MB como mucho)",
   "pwa.chat.openImage": "Ver la imagen",

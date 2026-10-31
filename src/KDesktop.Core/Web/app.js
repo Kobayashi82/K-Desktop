@@ -3,7 +3,7 @@
 import { searchKey, tokens, score } from './fuzzy.js';
 import { setupPad, padActive, padTexts, padSettings } from './pad.js';
 import { setupVoice, voiceAvailable, startVoiceFor } from './voice.js';
-import { setupChat, chatEnabled, chatVoice, chatActive, chatResync, onAssistants, onChatLine, onDid, chatAsked, chatTexts, chatTalk } from './chat.js';
+import { setupChat, chatEnabled, chatVoice, chatActive, chatResync, onAssistants, onChatLine, onDid, chatAsked, chatTexts, chatTalk, chatQuiet } from './chat.js';
 import { setupInbox, fetchInbox } from './inbox.js';
 import { setupAgenda, agendaActive, onCalendarEvent } from './agenda.js';
 import { setupMedia, mediaActive, onMediaEvent, renderApps } from './media.js';
@@ -1916,7 +1916,8 @@ function wireBar() {
 function wire() {
   for (const e of document.querySelectorAll('[data-icon]')) e.innerHTML = svg(e.dataset.icon);
   setupPad({ t, store, pcStore, svg, toast, openSheet, online: setOnline, onUnpaired: () => showPair() });
-  setupVoice({ t, toast, post: postBinary, updateApp, speak: () => speakWhere() });
+  // Said to an assistant with «never speaks» on: answered in writing only.
+  setupVoice({ t, toast, post: postBinary, updateApp, speak: () => (chatQuiet() ? 'none' : speakWhere()) });
   setupInbox({ $, el, svg, t, api, store, toast, lang: () => state.texts?.lang ?? navigator.language });
   setupAgenda({ $, el, svg, t, api, store, pcStore, toast, openSheet, lang: () => state.texts?.lang ?? navigator.language });
   setupSpeech({

@@ -452,7 +452,7 @@ public sealed record AnswerMessage(string Id, string Choice) : PipeMessage
 /// the chat has it) and the answer goes back with <see cref="RepliedMessage"/> with this id.</param>
 /// <param name="Speak">Where its answer sounds (phase 6 of the phone app, 5.0.410): <c>phone</c> (only on the phone that asked:
 /// the voice goes to K-Desktop with <see cref="SpeechAudioMessage"/>, the character moves its mouth in silence) or
-/// <c>both</c>; null: on the PC.</param>
+/// <c>both</c>; null: on the PC; <c>none</c> (5.0.462): not said anywhere, written on the phone (the chat has it).</param>
 /// <param name="Origin">An order from another channel (telegram, phase 4.1; source <c>telegram</c>): who wrote it and what they may use.</param>
 public sealed record HeardMessage(string Text, string Source, string? Assistant = null, IReadOnlyList<string>? Files = null, string? Act = null,
     string? Scheduled = null, IReadOnlyList<string>? Allowed = null, string? Reply = null, string? Speak = null, HeardOrigin? Origin = null) : PipeMessage
@@ -461,6 +461,7 @@ public sealed record HeardMessage(string Text, string Source, string? Assistant 
 
     public const string SpeakPhone = "phone";
     public const string SpeakBoth = "both";
+    public const string SpeakNone = "none";
 
     public const string SourceScheduled = "scheduled";
 

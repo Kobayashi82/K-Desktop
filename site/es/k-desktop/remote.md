@@ -59,7 +59,9 @@ volumen del PC mientras está.
 Con el clip (en el móvil: **Cámara**, **Galería** o **Archivo**) se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
 soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla completa (con dos dedos se amplían).
 
-Una orden escrita o dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En
+Lo que escribes en el móvil se contesta solo por escrito; lo que le dices con el micro, hablando. El botón del altavoz, junto al micro, hace que **no hable nunca** (también cuando le hablas).
+
+Una orden dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En
 el PC* o *En los dos*. El PC manda la voz frase a frase según está lista; con *En este móvil* el personaje del PC mueve la
 boca sin sonido. **Seguir escuchando** vuelve a abrir el micro al acabar de contestar. Bajo cada respuesta, lo que hizo sale
 en pastillas («✓ Abrió Spotify»).

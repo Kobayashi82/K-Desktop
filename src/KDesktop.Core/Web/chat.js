@@ -21,6 +21,14 @@ const MAX_ATTACHED = 8;
 const MAX_FILE = 100 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
+
+/** The phone keyboard: the tallest the page has been (without it) and whether it is up now (the page shrinks for it). */
+const keyboard = { full: 0, up: false };
+
+function keyboardUp() {
+  keyboard.full = Math.max(keyboard.full, window.innerHeight);
+  return window.innerHeight < keyboard.full * 0.78;
+}
 const ASKED_TOAST = 3 * 60 * 1000;
 
 export function setupChat(deps) {
@@ -44,15 +52,36 @@ export function setupChat(deps) {
   });
   // Typing on a phone: the tab bar makes way for the keyboard.
   const touch = matchMedia('(pointer: coarse)');
-  input.addEventListener('focus', () => document.body.classList.toggle('chat-typing', touch.matches));
+  input.addEventListener('focus', () => {
+    keyboard.up = false;
+    keyboardUp();
+    document.body.classList.toggle('chat-typing', touch.matches);
+  });
   input.addEventListener('blur', () => document.body.classList.remove('chat-typing'));
+  // Closed with Android's back button the box keeps the focus: once the keyboard has gone, the typing is over too (the
+  // tab bar stayed hidden).
+  window.addEventListener('resize', () => {
+    if (document.activeElement !== input || !touch.matches) return;
+    const up = keyboardUp();
+    if (keyboard.up && !up) input.blur();
+    keyboard.up = up;
+  });
+  window.addEventListener('orientationchange', () => { keyboard.full = 0; });
   $('chatStop').addEventListener('click', stop);
   // The buttons of the bar keep the focus in the box: taking it closed the phone keyboard, everything moved up and the
   // tap landed somewhere else (nothing was sent). The keyboard stays open, as in any chat app.
-  for (const id of ['chatSend', 'chatStop', 'chatAttach', 'chatMic'])
+  for (const id of ['chatSend', 'chatStop', 'chatAttach', 'chatMic', 'chatQuiet'])
     $(id).addEventListener('pointerdown', e => { if (document.activeElement === input) e.preventDefault(); });
   // Attach: the phone's picker (pictures, files); what is chosen waits above the box until it is sent.
   $('chatAttach').addEventListener('click', attachMenu);
+  // «Never speaks»: also what is said with the microphone is answered only in writing (kept on this phone).
+  showQuiet();
+  $('chatQuiet').addEventListener('click', () => {
+    navigator.vibrate?.(5);
+    ctx.store.set('chatQuiet', !chatQuiet());
+    showQuiet();
+    ctx.toast('info', ctx.t(chatQuiet() ? 'pwa.chat.quietOn' : 'pwa.chat.quietOff'), '', 2200);
+  });
   $('chatFile').addEventListener('change', () => {
     const picked = [...$('chatFile').files];
     $('chatFile').value = '';
@@ -89,10 +118,14 @@ export function chatEnabled(on) {
 /** The microphone of this tab: when the PC understands voice. */
 export function chatVoice(on) {
   $('chatMic').hidden = !on;
+  $('chatQuiet').hidden = !on;
 }
 
 /** The language changed: the texts that name the assistant. */
 export function chatTexts() {
+  // «Today» and the times in the new language: drawn again.
+  drawn.clear();
+  $('chatList')?.replaceChildren();
   if (ctx && c.active) render();
 }
 
@@ -263,43 +296,76 @@ function render(line) {
   if (!lines.length) empty.textContent = ctx.t('pwa.chat.empty', assistant.name);
 
   attach(lines, c.did.get(c.id) ?? []);
-  const existing = line && list.querySelector(`[data-key="${CSS.escape(keyOf(line))}"]`);
-  if (existing) fill(existing, line);
-  else {
-    list.replaceChildren();
-    let day = '';
-    lines.forEach((l, index) => {
-      const d = new Date(l.at).toLocaleDateString(ctx.lang());
-      if (d !== day) {
-        day = d;
-        const tag = document.createElement('p');
-        tag.className = 'day';
-        tag.textContent = d === new Date().toLocaleDateString(ctx.lang()) ? ctx.t('pwa.chat.today') : d;
-        list.append(tag);
-      }
-      const b = document.createElement('div');
-      b.dataset.key = keyOf(l);
-      fill(b, l);
-      if (l.role === 'user') list.append(b);
-      else {
-        // Its picture by the last of its answers in a row, like a chat app.
-        const row = document.createElement('div');
-        row.className = 'chat-row';
-        const avatar = document.createElement('span');
-        avatar.className = 'chat-avatar';
-        if (lines[index + 1]?.role !== 'assistant' && assistant.icon) {
-          const img = new Image();
-          img.alt = '';
-          img.src = 'api/icon/' + assistant.icon + '.png';
-          avatar.append(img);
-        }
-        row.append(avatar, b);
-        list.append(row);
-      }
-    });
-  }
+  // Only what changed is touched: redrawing everything replayed every bubble's entrance and reloaded its pictures
+  // (the chat blinked with each notice while it answered).
+  const wanted = [];
+  let day = '';
+  lines.forEach((l, index) => {
+    const d = new Date(l.at).toLocaleDateString(ctx.lang());
+    if (d !== day) {
+      day = d;
+      wanted.push(dayTag(d));
+    }
+    wanted.push(bubbleOf(l, l.role !== 'user' && lines[index + 1]?.role !== 'assistant' ? assistant.icon : null));
+  });
+  wanted.forEach((node, i) => {
+    if (list.children[i] !== node) list.insertBefore(node, list.children[i] ?? null);
+  });
+  while (list.children.length > wanted.length) list.lastElementChild.remove();
   if (near || !line) list.scrollTop = list.scrollHeight;
   updateBar();
+}
+
+/** The bubbles drawn, by assistant and line: kept while they do not change (see render). */
+const drawn = new Map();
+
+function dayTag(d) {
+  const key = c.id + '|day|' + d;
+  let tag = drawn.get(key)?.node;
+  if (!tag) {
+    tag = document.createElement('p');
+    tag.className = 'day';
+    tag.textContent = d === new Date().toLocaleDateString(ctx.lang()) ? ctx.t('pwa.chat.today') : d;
+    drawn.set(key, { node: tag });
+  }
+  return tag;
+}
+
+/** A line's bubble (in its row with the picture, for the assistant's): the same element, filled again only when it changed. */
+function bubbleOf(l, icon) {
+  const key = c.id + '|' + keyOf(l);
+  const sig = JSON.stringify([l.text, l.final, l.written, l.images, l.files, l.did?.map(d => [d.text, d.ok]), l.at]);
+  let entry = drawn.get(key);
+  if (!entry) {
+    const bubble = document.createElement('div');
+    bubble.dataset.key = keyOf(l);
+    let node = bubble, avatar = null;
+    if (l.role !== 'user') {
+      node = document.createElement('div');
+      node.className = 'chat-row';
+      avatar = document.createElement('span');
+      avatar.className = 'chat-avatar';
+      node.append(avatar, bubble);
+    }
+    entry = { node, bubble, avatar, sig: null, icon: undefined };
+    drawn.set(key, entry);
+  }
+  if (entry.sig !== sig) {
+    fill(entry.bubble, l);
+    entry.sig = sig;
+  }
+  // Its picture by the last of its answers in a row, like a chat app.
+  if (entry.avatar && entry.icon !== icon) {
+    entry.icon = icon;
+    entry.avatar.replaceChildren();
+    if (icon) {
+      const img = new Image();
+      img.alt = '';
+      img.src = 'api/icon/' + icon + '.png';
+      entry.avatar.append(img);
+    }
+  }
+  return entry.node;
 }
 
 const keyOf = l => l.role + '/' + l.turn;
@@ -546,7 +612,8 @@ async function send() {
   navigator.vibrate?.(6);
   try {
     const files = c.attached.length ? await upload() : undefined;
-    await ctx.api('assistants/say', { method: 'POST', body: { id: c.id, text, speak: ctx.speak(), files } });
+    // Written, it answers in writing: nothing is said, on the phone or on the PC.
+    await ctx.api('assistants/say', { method: 'POST', body: { id: c.id, text, speak: 'none', files } });
     c.asked.set(c.id, Date.now());
     input.value = '';
     for (const a of c.attached) if (a.url) URL.revokeObjectURL(a.url);
@@ -669,6 +736,21 @@ function openViewer(urls, index) {
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);
   }, 'viewer');
+}
+
+/** The assistant never speaks to this phone's orders (the speaker button of the chat). */
+export function chatQuiet() {
+  return !!ctx?.store.get('chatQuiet', false);
+}
+
+function showQuiet() {
+  const b = $('chatQuiet');
+  const quiet = chatQuiet();
+  b.innerHTML = ctx.svg(quiet ? 'speakerOff' : 'speaker');
+  b.classList.toggle('on', quiet);
+  b.title = ctx.t(quiet ? 'pwa.chat.quietOn' : 'pwa.chat.quietOff');
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', String(quiet));
 }
 
 /** «Hablar» (a shortcut of the app): to the chosen assistant, in its tab; false when there is none. */

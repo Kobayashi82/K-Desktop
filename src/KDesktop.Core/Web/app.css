@@ -609,6 +609,9 @@ body.chat-typing .big-title { display: none; }
 .chat-send:disabled { background: var(--line); color: var(--text-3); box-shadow: none; }
 .chat-stop { background: var(--danger); color: #fff; box-shadow: none; }
 .chat-mic.on { background: var(--accent-soft); color: var(--accent-text); }
+/* «Never speaks»: on, marked like a muted speaker */
+.chat-quiet { color: var(--text-2); }
+.chat-quiet.on { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 
 /* ── toasts ───────────────────────────────────────────────────── */
 

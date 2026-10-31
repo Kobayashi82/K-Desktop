@@ -151,8 +151,8 @@ public sealed partial class WebServer
     /// <summary>Whether the module is on, for the session (the app shows its tab).</summary>
     private bool AssistantsOn => _host.Assistants is { } a && _host.Invoke(() => a.Enabled);
 
-    /// <summary>Where the phone wants the answer: <c>phone</c>, <c>both</c>, anything else on the PC.</summary>
-    private static string? SpeakOf(string? speak) => speak is "phone" or "both" ? speak : null;
+    /// <summary>Where the phone wants the answer: <c>phone</c>, <c>both</c>, <c>none</c> (only written), anything else on the PC.</summary>
+    private static string? SpeakOf(string? speak) => speak is "phone" or "both" or "none" ? speak : null;
 
     private async Task<bool> AssistantsAsync(WebRequest request, HttpListenerContext context, WebDevice device)
     {
