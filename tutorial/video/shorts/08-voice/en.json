@@ -2,8 +2,8 @@
   "lang": "en",
   "number": 8,
   "title": "Voice control",
-  "next": "Calendar and mail",
-  "nextNumber": 10,
+  "next": "The phone as a remote",
+  "nextNumber": 9,
   "tts": {
     "voice": "af_heart",
     "kokoroLang": "en-us",
@@ -146,7 +146,7 @@
       "beats": [
         {
           "id": "next",
-          "text": "Next up: {next}calendar and mail."
+          "text": "Next up: {next}the phone as a remote."
         },
         {
           "id": "thanks",

@@ -8,6 +8,7 @@ import { KBOARD } from '../shorts/05-kboard/scenes';
 import { EVENTS } from '../shorts/06-events/scenes';
 import { WINDOWS_CLIPBOARD_SCREEN } from '../shorts/07-windows-clipboard-screen/scenes';
 import { VOICE } from '../shorts/08-voice/scenes';
+import { PHONE_REMOTE } from '../shorts/09-phone-remote/scenes';
 import { CALENDAR_MAIL } from '../shorts/10-calendar-mail/scenes';
 import { TELEGRAM } from '../shorts/11-telegram/scenes';
 import { MEET_THE_ASSISTANTS } from '../shorts/12-meet-the-assistants/scenes';
@@ -31,6 +32,7 @@ export const SHORTS: Record<string, Short> = {
   '06-events': EVENTS,
   '07-windows-clipboard-screen': WINDOWS_CLIPBOARD_SCREEN,
   '08-voice': VOICE,
+  '09-phone-remote': PHONE_REMOTE,
   '10-calendar-mail': CALENDAR_MAIL,
   '11-telegram': TELEGRAM,
   '12-meet-the-assistants': MEET_THE_ASSISTANTS,
