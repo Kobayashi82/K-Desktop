@@ -260,7 +260,7 @@ function movePill(pill, target) {
 // ── tabs ───────────────────────────────────────────────────────────
 
 /** The tab bar: the agenda only with a calendar shown in K-Desktop, the assistant only with the module on. Settings is a page of its own, from the header. */
-const TABS = ['all', 'menus', 'pad', 'audio', 'agenda', 'assistant'];
+const TABS = ['all', 'menus', 'pad', 'audio', 'assistant', 'agenda'];
 
 /** Shows or hides a tab that depends on the PC (agenda, assistant); leaving it if it was open. */
 function showTab(tab, on) {

@@ -20,8 +20,8 @@ Las pestañas de la aplicación (*Ajustes* se abre con el botón de arriba a la 
 | **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y deja el menú donde está, mantener abre la hoja del comando |
 | **Touchpad** | Mover el ratón, hacer clic, desplazar y escribir en el PC (solo con *Touchpad y teclado* encendido) |
 | **Multimedia** | Lo que suena en el PC (carátula, título, progreso y sus botones), el volumen, el **Volumen por aplicación** y la salida de audio |
-| **Agenda** | Las citas de tus calendarios, como **Lista** o por **Mes**, y **Nueva cita** (solo con algún calendario a la vista en *Opciones → Calendario*) |
 | **Asistente** | El chat con los asistentes, por escrito, hablando o con fotos y archivos (solo con el módulo Asistente encendido) |
+| **Agenda** | Las citas de tus calendarios, como **Lista** o por **Mes**, y **Nueva cita** (solo con algún calendario a la vista en *Opciones → Calendario*) |
 
 A tener en cuenta:
 

@@ -20,8 +20,8 @@ The tabs of the app (*Settings* opens from the button at the top right):
 | **Menus** | Your QuickMenus drawn like on the PC: a tap runs and keeps the menu where it is, holding opens the command's sheet |
 | **Touchpad** | Move the mouse, click, scroll and type on the PC (only with *Touchpad and keyboard* on) |
 | **Media** | What plays on the PC (cover, title, progress and its buttons), the volume, the **Volume by app** and the audio output |
-| **Agenda** | The events of your calendars, as a **List** or by **Month**, and **New event** (only with a calendar shown in *Settings → Calendar*) |
 | **Assistant** | The chat with the assistants, written, spoken or with photos and files (only with the assistant module on) |
+| **Agenda** | The events of your calendars, as a **List** or by **Month**, and **New event** (only with a calendar shown in *Settings → Calendar*) |
 
 Notes:
 
