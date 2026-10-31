@@ -13,7 +13,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF-5C2D91">
-  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-es%20%7C%20en%20%7C%20fr%20%7C%20de%20%7C%20it%20%7C%20pt-F5C542">
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-es%20%7C%20en%20%7C%20fr%20%7C%20de%20%7C%20it-F5C542">
   <img alt="Sin conexión" src="https://img.shields.io/badge/voz%20e%20IA-100%25%20local-2EA043">
 </p>
 
@@ -23,7 +23,7 @@
 
 > [!WARNING]
 > **En desarrollo.** K-Desktop 5 se usa a diario, pero sigue en desarrollo activo: las versiones publicadas son
-> preliminares, las cosas cambian de una versión a otra y el módulo Asistente aún se está terminando. Si lo pruebas,
+> preliminares y las cosas cambian de una versión a otra. Si lo pruebas,
 > cuenta con que habrá cosas por pulir.
 
 <p align="center">
