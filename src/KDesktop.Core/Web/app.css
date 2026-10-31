@@ -953,3 +953,10 @@ body.chat-typing .shell:has(.chat-view.active) .views, body.kb-open .shell:has(.
   display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #fff;
 }
 .viewer-count { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; color: #fff; font-size: 14px; font-weight: 600; opacity: .8; }
+
+/* The assistant thinking or doing something: its bubble with three dots until the answer starts */
+.bubble.typing { display: flex; align-items: center; gap: 5px; padding: 14px 16px; }
+.bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-2); animation: typing-dot 1.2s ease-in-out infinite; }
+.bubble.typing i:nth-child(2) { animation-delay: .15s; }
+.bubble.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }

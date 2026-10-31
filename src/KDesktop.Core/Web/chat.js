@@ -14,6 +14,8 @@ const c = {
   asked: new Map(),    // id → when this phone last asked it something
   sending: false,
   listTimer: 0,
+  waiting: new Map(),  // id → when this phone asked it something it has not started answering yet (the three dots)
+  waitTimer: 0,
   attached: [],        // what goes with the next order: { file (a File), url (its thumbnail, pictures only) }
 };
 
@@ -200,6 +202,8 @@ export function onChatLine(data) {
     Object.assign(same, line);
   } else lines.push(line);
   if (lines.length > 100) lines.splice(0, lines.length - 100);
+  // Its answer has started: no more dots.
+  if (line.role === 'assistant') c.waiting.delete(id);
 
   if (c.active && id === c.id) render(line);
   else if (line.role === 'assistant' && line.final && line.text && Date.now() - (c.asked.get(id) ?? 0) < ASKED_TOAST) {
@@ -307,6 +311,7 @@ function render(line) {
     }
     wanted.push(bubbleOf(l, l.role !== 'user' && lines[index + 1]?.role !== 'assistant' ? assistant.icon : null));
   });
+  if (thinking(lines, assistant)) wanted.push(typingRow(assistant.icon));
   wanted.forEach((node, i) => {
     if (list.children[i] !== node) list.insertBefore(node, list.children[i] ?? null);
   });
@@ -646,6 +651,7 @@ async function send() {
     // Written, it answers in writing: nothing is said, on the phone or on the PC.
     await ctx.api('assistants/say', { method: 'POST', body: { id: c.id, text, speak: 'none', files } });
     c.asked.set(c.id, Date.now());
+    waitFor(c.id);
     input.value = '';
     for (const a of c.attached) if (a.url) URL.revokeObjectURL(a.url);
     c.attached = [];
@@ -795,4 +801,53 @@ export function chatTalk() {
 /** Said with this tab's microphone: the answer comes as for something written. */
 export function chatAsked(id) {
   c.asked.set(id, Date.now());
+  waitFor(id);
+}
+
+/** How long the dots wait for an answer that does not start (a stopped or failed order says nothing). */
+const WAIT_DOTS = 90 * 1000;
+
+/** Asked something: the dots until its answer starts. */
+function waitFor(id) {
+  c.waiting.set(id, Date.now());
+  clearTimeout(c.waitTimer);
+  c.waitTimer = setTimeout(() => { if (c.active) render(); }, WAIT_DOTS + 100);
+  if (c.active && id === c.id) render();
+}
+
+/** It is thinking or doing something and nothing of its answer is being written yet. */
+function thinking(lines, assistant) {
+  const last = lines[lines.length - 1];
+  if (last?.role === 'assistant' && !last.final) return false;
+  const asked = c.waiting.get(assistant.id);
+  return !!assistant.busy || (asked !== undefined && Date.now() - asked < WAIT_DOTS);
+}
+
+/** Its bubble with three dots, last in the chat (one element, kept). */
+let typing = null;
+
+function typingRow(icon) {
+  if (!typing) {
+    typing = document.createElement('div');
+    typing.className = 'chat-row typing-row';
+    const avatar = document.createElement('span');
+    avatar.className = 'chat-avatar';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble assistant typing';
+    bubble.setAttribute('aria-label', ctx.t('pwa.chat.thinking'));
+    bubble.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+    typing.append(avatar, bubble);
+  }
+  const avatar = typing.firstElementChild;
+  if (avatar.dataset.icon !== (icon ?? '')) {
+    avatar.dataset.icon = icon ?? '';
+    avatar.replaceChildren();
+    if (icon) {
+      const img = new Image();
+      img.alt = '';
+      img.src = 'api/icon/' + icon + '.png';
+      avatar.append(img);
+    }
+  }
+  return typing;
 }

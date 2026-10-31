@@ -5103,6 +5103,7 @@
   "pwa.chat.file": "Fichier",
   "pwa.chat.quietOff": "Il répond à voix haute quand vous lui parlez",
   "pwa.chat.quietOn": "Ne parle jamais : il répond seulement par écrit",
+  "pwa.chat.thinking": "Il réfléchit…",
   "pwa.chat.remove": "Retirer {0}",
   "pwa.chat.tooBig": "Trop lourd (100 Mo au maximum)",
   "pwa.chat.openImage": "Voir l’image",
