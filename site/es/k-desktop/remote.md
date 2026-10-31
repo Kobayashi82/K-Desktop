@@ -16,7 +16,7 @@ Las pestañas de la aplicación (*Ajustes* se abre con el botón de arriba a la 
 
 | Pestaña | Qué tiene |
 |---|---|
-| **Comandos** | Todos los comandos marcados como *Disponible por control remoto*, en filas con lo que hacen, su atajo y dónde valen. Búsqueda, filtros por QuickMenu, **Favoritos** y los más usados arriba, y **Eventos** (los que se lanzan por su nombre). El resultado sale en la propia fila (✓ o ✕) |
+| **Comandos** | Todos los comandos marcados como *Disponible por control remoto*, en filas con lo que hacen, su atajo y dónde valen. Búsqueda, filtros por QuickMenu, **Favoritos** y los más usados arriba (esa fila se puede quitar en *Ajustes*), y **Eventos** (los que se lanzan por su nombre). El resultado sale en la propia fila (✓ o ✕) |
 | **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y deja el menú donde está, mantener abre la hoja del comando |
 | **Touchpad** | Mover el ratón, hacer clic, desplazar y escribir en el PC (solo con *Touchpad y teclado* encendido) |
 | **Multimedia** | Lo que suena en el PC (carátula, título, progreso y sus botones), el volumen, el **Volumen por aplicación** y la salida de audio |

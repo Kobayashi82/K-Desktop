@@ -933,6 +933,8 @@
   "pwa.theme.light": "Hell",
   "pwa.theme.dark": "Dunkel",
   "pwa.settings.language": "Sprache",
+  "pwa.settings.mostUsed": "Meistgenutzte zeigen",
+  "pwa.settings.mostUsedHint": "Eine Reihe oben in Befehle mit denen, die du am häufigsten ausführst",
   "pwa.lang.system": "Die des Browsers",
   "pwa.settings.device": "Dieses Gerät",
   "pwa.settings.connected": "Verbunden mit {0}",

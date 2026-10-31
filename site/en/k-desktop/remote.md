@@ -16,7 +16,7 @@ The tabs of the app (*Settings* opens from the button at the top right):
 
 | Tab | What it has |
 |---|---|
-| **Commands** | Every command marked *Available for remote control*, as rows with what it does, its hotkey and where it works. Search, filters by QuickMenu, **Favorites** and the most used at the top, and **Events** (the ones fired by name). The result shows on the row itself (✓ or ✕) |
+| **Commands** | Every command marked *Available for remote control*, as rows with what it does, its hotkey and where it works. Search, filters by QuickMenu, **Favorites** and the most used at the top (that row can be turned off in *Settings*), and **Events** (the ones fired by name). The result shows on the row itself (✓ or ✕) |
 | **Menus** | Your QuickMenus drawn like on the PC: a tap runs and keeps the menu where it is, holding opens the command's sheet |
 | **Touchpad** | Move the mouse, click, scroll and type on the PC (only with *Touchpad and keyboard* on) |
 | **Media** | What plays on the PC (cover, title, progress and its buttons), the volume, the **Volume by app** and the audio output |

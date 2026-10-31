@@ -141,6 +141,7 @@ const state = {
   menuId: store.get('menu', null),
   filter: store.get('filter', 'all'),       // commands tab: "all", "none" (in no QuickMenu) or a QuickMenu id
   showHidden: store.get('showHidden', false),
+  mostUsed: store.get('mostUsed', true),     // the row of the most used at the top of Commands (this phone)
   path: [],          // ids of the open submenus
   lastLoad: 0,
   favorites: new Set(pcStore.get('favorites', [])),   // ids of the commands pinned at the top (this phone, this PC)
@@ -1220,7 +1221,7 @@ function renderAll() {
   $('favStrip').hidden = favorites.length === 0;
   $('favList').replaceChildren(...favorites.map((c, i) => tile({ label: c.name, icon: iconOf(c), commandId: c.id, index: i })));
   const top = q ? [] : [...commands].filter(c => c.runs > 0 && !state.favorites.has(c.id)).sort((a, b) => b.runs - a.runs).slice(0, 10);
-  $('topStrip').hidden = top.length < 3;
+  $('topStrip').hidden = top.length < 3 || !state.mostUsed;
   $('topList').replaceChildren(...top.map((c, i) => tile({ label: c.name, icon: iconOf(c), commandId: c.id, index: i })));
 
   if (q || list.length < LETTER_SECTIONS) {
@@ -1978,6 +1979,12 @@ function wire() {
     });
   });
   $('unpairButton').addEventListener('click', unpair);
+  $('showMostUsed').checked = state.mostUsed;
+  $('showMostUsed').addEventListener('change', () => {
+    state.mostUsed = $('showMostUsed').checked;
+    store.set('mostUsed', state.mostUsed);
+    renderAll();
+  });
 
   wireBar();
   $('volDown').addEventListener('click', () => stepVolume(-2));

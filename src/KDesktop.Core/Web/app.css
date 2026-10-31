@@ -87,6 +87,8 @@ body.kb-open .title-row { margin: 0 0 8px; }
 
 /* Commands tab filters: all, not in a QuickMenu, each QuickMenu ("hidden" is the eye in the search bar) */
 .chips.filters { margin: 10px -14px 4px; padding: 2px 14px 10px; }
+/* The filter on: marked like a button that is on (the keyboard of the touchpad), not gold */
+.chips.filters .chip.active { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: none; }
 .hidden-toggle {
   flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--text-3);
   transition: background-color .2s, color .2s, transform .2s var(--spring);
@@ -641,7 +643,7 @@ body.chat-typing .big-title { display: none; }
 .inbox-card { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .inbox-head { display: flex; align-items: center; gap: 8px; }
 .inbox-head b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.inbox-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.inbox-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .inbox-url { margin: 0; overflow-wrap: anywhere; }
 .inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
@@ -748,8 +750,8 @@ kbd {
 .menu-count { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 99px; text-align: center; font-size: 11.5px; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); }
 .menu-chevron { flex: none; color: var(--text-3); }
 .menu-chevron svg, .menu-open svg { width: 17px; height: 17px; }
-.menu-open { flex: none; width: 40px; height: 40px; margin: -4px -6px -4px 0; border-radius: 12px; display: grid; place-items: center; color: var(--text-2); border-left: 1px solid var(--line); }
-.menu-open:active { background: var(--line); }
+/* A command with items of its own: the same plain arrow as a submenu (a wider spot to touch, not drawn as a button) */
+.menu-open { flex: none; width: 40px; height: 40px; margin: -4px -8px -4px 0; display: grid; place-items: center; color: var(--text-3); }
 .menu-sep { height: 1px; margin: 5px 12px; background: var(--line-strong); }
 .menu-title { padding: 12px 12px 4px; font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
 .menu-hint { margin: 14px 20px 0; text-align: center; font-size: 12.5px; color: var(--text-3); }
@@ -860,7 +862,7 @@ body.pad-full .keys { grid-column: 1 / 3; grid-row: 3; }
 .agenda-actions { display: flex; justify-content: flex-end; margin: 0 2px 6px; }
 .agenda-row { gap: 10px; }
 .agenda-bar { flex: none; width: 4px; align-self: stretch; border-radius: 4px; }
-.agenda-notes { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.agenda-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .agenda-times { display: flex; gap: 10px; }
 .agenda-times[hidden] { display: none; }
 .agenda-times .field { flex: 1; }

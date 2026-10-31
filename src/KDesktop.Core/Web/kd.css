@@ -106,10 +106,13 @@ body {
   font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: contain;
+  /* An app, not a page: no text is selected by holding it (only what is written in the boxes) */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: background-color .4s var(--ease), color .4s var(--ease);
 }
 
 button, input, select { font: inherit; color: inherit; }
+input, textarea { user-select: text; -webkit-user-select: text; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 h1, h2, h3 { margin: 0; font-weight: 650; }
 p { margin: 0; }

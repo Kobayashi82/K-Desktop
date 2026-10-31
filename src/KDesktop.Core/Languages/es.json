@@ -933,6 +933,8 @@
   "pwa.theme.light": "Claro",
   "pwa.theme.dark": "Oscuro",
   "pwa.settings.language": "Idioma",
+  "pwa.settings.mostUsed": "Ver los más usados",
+  "pwa.settings.mostUsedHint": "Una fila arriba de Comandos con los que más ejecutas",
   "pwa.lang.system": "El del navegador",
   "pwa.settings.device": "Este dispositivo",
   "pwa.settings.connected": "Conectado a {0}",

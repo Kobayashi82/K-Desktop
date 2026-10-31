@@ -1104,6 +1104,9 @@ export function setupPad(deps) {
   const kbButton = document.getElementById('keyboardButton');
   // Cancelling pointerdown keeps the focus in the text box; the keyboard itself only opens from a click.
   kbButton.addEventListener('pointerdown', e => e.preventDefault());
+  // The keys and zoom buttons neither: tapping them took the focus and closed the phone keyboard.
+  for (const id of ['keysButton', 'zoomButton', 'zoomIn', 'zoomOut'])
+    document.getElementById(id).addEventListener('pointerdown', e => e.preventDefault());
   kbButton.addEventListener('click', toggleKeyboard);
   // The zoom around the mouse («Lupa»): on the PC's main monitor, it follows the pointer.
   document.getElementById('zoomButton').addEventListener('click', () => { buzz(5); send({ t: 'z', a: 'toggle' }); });
