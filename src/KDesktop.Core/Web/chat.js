@@ -47,6 +47,10 @@ export function setupChat(deps) {
   input.addEventListener('focus', () => document.body.classList.toggle('chat-typing', touch.matches));
   input.addEventListener('blur', () => document.body.classList.remove('chat-typing'));
   $('chatStop').addEventListener('click', stop);
+  // The buttons of the bar keep the focus in the box: taking it closed the phone keyboard, everything moved up and the
+  // tap landed somewhere else (nothing was sent). The keyboard stays open, as in any chat app.
+  for (const id of ['chatSend', 'chatStop', 'chatAttach', 'chatMic'])
+    $(id).addEventListener('pointerdown', e => { if (document.activeElement === input) e.preventDefault(); });
   // Attach: the phone's picker (pictures, files); what is chosen waits above the box until it is sent.
   $('chatAttach').addEventListener('click', () => $('chatFile').click());
   $('chatFile').addEventListener('change', () => {
@@ -64,6 +68,8 @@ export function setupChat(deps) {
     updateBar();
   });
   $('chatMic').addEventListener('click', () => {
+    // To talk, the keyboard goes (once the tap has landed).
+    input.blur();
     if (c.id) ctx.talk(c.id);
   });
 }
