@@ -78,6 +78,10 @@ const ICONS = {
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   space: '<path d="M4 10.5v3.5h16v-3.5"/>',
   speakers: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="14" r="3"/><path d="M12 7.5h.01"/>',
+  mixer: '<path d="M6 4v5M6 13v7M12 4v10M12 18v2M18 4v2M18 10v10"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="18" cy="8" r="2"/>',
+  attach: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>',
+  file: '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>',
+  list: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
   headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.5-1.5 2.5-4.5 2.5"/>',
   monitor: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/>',
@@ -254,17 +258,19 @@ function movePill(pill, target) {
 
 // ── tabs ───────────────────────────────────────────────────────────
 
-/** The tab bar (five at most: the assistant only with the module on). Settings is a page of its own, from the header. */
+/** The tab bar: the agenda only with a calendar shown in K-Desktop, the assistant only with the module on. Settings is a page of its own, from the header. */
 const TABS = ['all', 'menus', 'pad', 'audio', 'agenda', 'assistant'];
 
-/** The assistant tab only while the module is on. */
-function showAssistantTab(on) {
-  const button = $('tabbar').querySelector('[data-tab="assistant"]');
+/** Shows or hides a tab that depends on the PC (agenda, assistant); leaving it if it was open. */
+function showTab(tab, on) {
+  const button = $('tabbar').querySelector(`[data-tab="${tab}"]`);
+  const changed = button.hidden !== !on;
   button.hidden = !on;
-  $('tabbar').style.setProperty('--tabs', on ? 6 : 5);
-  if (!on && state.tab === 'assistant') setTab('all');
-  else requestAnimationFrame(() => movePill($('tabPill'), $('tabbar').querySelector('button.active')));
+  if (!on && state.tab === tab) setTab('all');
+  else if (changed) requestAnimationFrame(() => movePill($('tabPill'), $('tabbar').querySelector('button.active')));
 }
+
+const showAssistantTab = on => showTab('assistant', on);
 
 function setTitles() {
   $('bigTitle').textContent = t('pwa.tab.' + (state.view ?? state.tab));
@@ -391,19 +397,26 @@ async function changeAudio(change) {
   }
 }
 
+const DEVICE_ICONS = { headphones: 'headphones', headset: 'headset', monitor: 'monitor', digital: 'digital' };
+
 function renderAudio(state) {
   audio.state = state;
   const card = $('volumeCard');
   const has = state.volume !== null && state.volume !== undefined;
   card.classList.toggle('muted', !!state.muted);
-  $('muteButton').innerHTML = svg(state.muted ? 'speakerOff' : 'speaker');
-  $('muteButton').setAttribute('aria-label', t(state.muted ? 'pwa.audio.unmute' : 'pwa.audio.mute'));
+  showMuted(!!state.muted);
   if (!audio.dragging) setVolumeUi(has ? state.volume : 0);
   if (!has) $('volumeValue').textContent = '–';
-  renderApps(state.apps ?? []);
+  const apps = state.apps ?? [];
+  renderApps(apps);
+  $('appsButton').hidden = !apps.length;
+  $('appsText').textContent = apps.map(a => a.name).join(', ');
 
   const list = $('deviceList');
   const devices = state.devices ?? [];
+  const current = devices.find(d => d.default);
+  $('outputText').textContent = current?.name ?? t('pwa.audio.none');
+  $('outputIcon').innerHTML = svg(DEVICE_ICONS[current?.kind] ?? 'speakers');
   if (!devices.length) {
     list.replaceChildren(el('p', 'empty', t('pwa.audio.none')));
     return;
@@ -423,7 +436,7 @@ function renderAudio(state) {
     b.disabled = !d.active;
     b.style.setProperty('--n', i);
     const ic = el('span', 'device-icon');
-    ic.innerHTML = svg({ headphones: 'headphones', headset: 'headset', monitor: 'monitor', digital: 'digital' }[d.kind] ?? 'speakers');
+    ic.innerHTML = svg(DEVICE_ICONS[d.kind] ?? 'speakers');
     const text = el('span', 'device-text');
     text.append(el('b', '', d.name), el('span', '', d.active ? d.adapter : t('pwa.audio.notConnected')));
     const check = el('span', 'device-check');
@@ -441,29 +454,51 @@ function renderAudio(state) {
   }));
 }
 
-/** The dial: a 270° arc from bottom-left to bottom-right; 0 % at the start, 100 % at the end. */
-const DIAL = { cx: 110, cy: 110, r: 92, start: 135, sweep: 270 };
-
+/** The volume on screen (the bar, its number), before or without the PC's answer. */
 function setVolumeUi(value) {
-  const slider = $('volumeSlider');
-  slider.value = value;
-  slider.style.setProperty('--fill', value + '%');
+  audio.value = value;
   $('volumeValue').textContent = value;
-  $('dialFill').style.strokeDasharray = `${value * DIAL.sweep / 360} 100`;
-  const a = (DIAL.start + DIAL.sweep * value / 100) * Math.PI / 180;
-  $('dialKnob').setAttribute('cx', (DIAL.cx + DIAL.r * Math.cos(a)).toFixed(2));
-  $('dialKnob').setAttribute('cy', (DIAL.cy + DIAL.r * Math.sin(a)).toFixed(2));
-  $('dial').setAttribute('aria-valuenow', value);
+  $('volFill').style.width = value + '%';
+  $('volIcon').innerHTML = svg(audio.state?.muted ? 'speakerOff' : value === 0 ? 'speakerOff' : 'speaker');
+  $('volBar').setAttribute('aria-valuenow', value);
 }
 
-/** Volume from a touch on the dial (its angle around the centre). */
-function dialValue(e) {
-  const r = $('dial').getBoundingClientRect();
-  const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
-  let deg = Math.atan2(y, x) * 180 / Math.PI - DIAL.start;
-  while (deg < 0) deg += 360;
-  if (deg > DIAL.sweep) deg = deg - DIAL.sweep < (360 - DIAL.sweep) / 2 ? DIAL.sweep : 0; // the gap at the bottom
-  return Math.round(deg / DIAL.sweep * 100);
+function showMuted(muted) {
+  $('volumeCard').classList.toggle('muted', muted);
+  $('muteButton').innerHTML = svg(muted ? 'speakerOff' : 'speaker');
+  $('muteButton').title = t(muted ? 'pwa.audio.unmute' : 'pwa.audio.mute');
+  $('muteButton').setAttribute('aria-label', $('muteButton').title);
+  $('muteButton').classList.toggle('on', muted);
+}
+
+/** Volume from a touch on the bar: where along it. */
+function barValue(e) {
+  const r = $('volBar').getBoundingClientRect();
+  return Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100);
+}
+
+/** Where the PC sounds: its outputs in a panel, the chosen one ticked; it follows the PC while open. */
+function openOutputs() {
+  navigator.vibrate?.(5);
+  openPartsSheet('pwa.audio.output', $('deviceList'));
+}
+
+/** Each program's volume in a panel, like Windows' mixer. */
+function openApps() {
+  navigator.vibrate?.(5);
+  openPartsSheet('pwa.audio.apps', $('appList'));
+}
+
+/** A sheet with one of the lists kept in #audioParts (they go back there when it closes, to be found and updated). */
+function openPartsSheet(title, part) {
+  const mine = String(Date.now());
+  part.dataset.sheet = mine;
+  openSheet(box => {
+    box.append(el('h2', '', t(title)), part);
+  });
+  // After the sheet slides away (unless it was opened again meanwhile).
+  sheets[sheets.length - 1].onClose = () => setTimeout(() => { if (part.dataset.sheet === mine) $('audioParts').append(part); }, 260);
+  loadAudio();
 }
 
 /** Sends the volume while dragging, at most every 90 ms, and always the last value. */
@@ -484,7 +519,7 @@ function sendVolume(value) {
 }
 
 function stepVolume(delta) {
-  const value = Math.max(0, Math.min(100, Number($('volumeSlider').value) + delta));
+  const value = Math.max(0, Math.min(100, (audio.value ?? 0) + delta));
   navigator.vibrate?.(4);
   setVolumeUi(value);
   sendVolume(value);
@@ -1001,11 +1036,11 @@ function menuItem(node, index) {
       openSubmenu(node);
       return;
     }
-    const status = await tryRun(node.commandId, b, node.label);
-    // As on the PC, running something closes the menu: back to its first level (holding the row keeps it open).
-    if (status === 'ok' && state.path.length) setTimeout(() => { if (state.tab === 'menus' && state.path.length) goToDepth(0); }, 650);
+    // The menu stays where it is: running several things of the same submenu is the usual on the phone.
+    tryRun(node.commandId, b, node.label);
   });
-  if (!folder) onHold(b, () => tryRun(node.commandId, b, node.label));
+  // Holding it: its sheet, as in Commands (favourite, ask first, run).
+  if (!folder) onHold(b, () => { const c = commandById(node.commandId); if (c) openCommandSheet(c, b); });
   return b;
 }
 
@@ -1297,6 +1332,8 @@ function fillSession(s = state.session) {
   voiceAvailable(!!s.voice);
   chatVoice(!!s.voice);
   chatEnabled(!!s.assistants);
+  // A K-Desktop before 5.0.455 does not say it: the agenda stays.
+  showTab('agenda', s.agenda !== false);
   speechSettings(!!s.assistants, !!s.local);
   if (state.tab === 'pad') padActive(true, s.input !== false);
   fillAddresses(s);
@@ -1446,7 +1483,11 @@ function startEvents() {
     try { onSpeechEnd(JSON.parse(e.data)); } catch { /* not for us */ }
   });
   events.addEventListener('inbox', () => fetchInbox());
-  events.addEventListener('calendar', () => onCalendarEvent());
+  events.addEventListener('calendar', () => {
+    onCalendarEvent();
+    // A calendar shown or hidden in K-Desktop: the tab comes or goes.
+    loadSession();
+  });
   events.addEventListener('session', () => loadSession());
   events.addEventListener('assistants', () => onAssistants());
   events.addEventListener('chat', e => {
@@ -1529,6 +1570,14 @@ async function loadSession() {
   } catch { /* offline or unpaired: handled elsewhere */ }
 }
 
+/** What the tab on screen shows, read again from the PC. */
+function refreshView() {
+  if (state.view === 'audio') loadAudio();
+  mediaActive(state.view === 'audio');
+  agendaActive(state.view === 'agenda');
+  chatResync();
+}
+
 /** Session and catalog again. <manual>: tapped on the PC name, so say when it is done. */
 async function connect(manual = false) {
   setOnline(null);
@@ -1542,6 +1591,7 @@ async function connect(manual = false) {
     startEvents();
     fetchInbox();
     await loadCatalog(manual);
+    if (manual) refreshView();
   } catch (e) {
     if (e instanceof Unpaired) return;
     // K-Desktop not reachable: the cached commands are still shown.
@@ -1695,7 +1745,9 @@ function openPcSheet() {
       r.addEventListener('click', run);
       return r;
     };
-    rows.append(row('refresh', t('pwa.pc.reconnect'), () => { close(); connect(true); }));
+    // Connected: everything again (the session, the commands and the tab on screen); else, looking for it again.
+    const online = $('connPill').dataset.state === 'online';
+    rows.append(row('refresh', t(online ? 'pwa.pc.refresh' : 'pwa.pc.reconnect'), () => { close(); connect(true); }));
     if (app?.showPcs) rows.append(row('server', t('pwa.app.changeServer'), () => app.showPcs()));
     box.append(rows);
 
@@ -1778,37 +1830,37 @@ function poweredOff(action) {
 
 // ── wiring ─────────────────────────────────────────────────────────
 
-function wireDial() {
-  const dial = $('dial');
+/**
+ * The volume bar: a touch sets the volume where it lands and dragging follows the finger (the page scrolls from
+ * anywhere else).
+ */
+function wireBar() {
+  const bar = $('volBar');
   const set = e => {
-    const v = dialValue(e);
-    if (v === Number($('volumeSlider').value)) return;
+    const v = barValue(e);
+    if (v === audio.value) return;
     if (v % 10 === 0) navigator.vibrate?.(3);
     setVolumeUi(v);
     sendVolume(v);
   };
-  dial.addEventListener('pointerdown', e => {
-    // Only the ring: the centre has the mute button.
-    const r = dial.getBoundingClientRect();
-    const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-    if (dist < r.width * 0.3) return;
-    dial.setPointerCapture(e.pointerId);
+  bar.addEventListener('pointerdown', e => {
+    bar.setPointerCapture(e.pointerId);
     audio.dragging = true;
-    dial.classList.add('dragging');
+    bar.classList.add('dragging');
     set(e);
   });
-  dial.addEventListener('pointermove', e => { if (dial.hasPointerCapture(e.pointerId)) set(e); });
+  bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) set(e); });
   const end = e => {
-    if (!dial.hasPointerCapture?.(e.pointerId)) return;
-    dial.releasePointerCapture(e.pointerId);
+    if (!bar.hasPointerCapture?.(e.pointerId)) return;
+    bar.releasePointerCapture(e.pointerId);
     audio.dragging = false;
-    dial.classList.remove('dragging');
+    bar.classList.remove('dragging');
   };
-  dial.addEventListener('pointerup', end);
-  dial.addEventListener('pointercancel', end);
-  // The mouse wheel over the dial: 2 % per notch (touchpads send many small steps: they add up).
+  bar.addEventListener('pointerup', end);
+  bar.addEventListener('pointercancel', end);
+  // The mouse wheel over the bar: 2 % per notch (touchpads send many small steps: they add up).
   let wheel = 0;
-  $('volumeCard').querySelector('.dial').addEventListener('wheel', e => {
+  bar.addEventListener('wheel', e => {
     e.preventDefault();
     wheel += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
     const notches = Math.trunc(wheel / 100);
@@ -1816,7 +1868,7 @@ function wireDial() {
     wheel -= notches * 100;
     stepVolume(-2 * notches);
   }, { passive: false });
-  dial.addEventListener('keydown', e => {
+  bar.addEventListener('keydown', e => {
     const step = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2, PageUp: 10, PageDown: -10 }[e.key];
     if (!step) return;
     e.preventDefault();
@@ -1829,7 +1881,7 @@ function wire() {
   setupPad({ t, store, pcStore, svg, toast, openSheet, online: setOnline, onUnpaired: () => showPair() });
   setupVoice({ t, toast, post: postBinary, updateApp, speak: () => speakWhere() });
   setupInbox({ $, el, svg, t, api, store, toast, lang: () => state.texts?.lang ?? navigator.language });
-  setupAgenda({ $, el, svg, t, api, store, toast, openSheet, lang: () => state.texts?.lang ?? navigator.language });
+  setupAgenda({ $, el, svg, t, api, store, pcStore, toast, openSheet, lang: () => state.texts?.lang ?? navigator.language });
   setupSpeech({
     t, store,
     local: () => !!state.session?.local,
@@ -1844,7 +1896,8 @@ function wire() {
     },
   });
   setupChat({
-    t, toast, api, store,
+    t, toast, api, store, svg, openSheet,
+    upload: postBinary,
     speak: () => speakWhere(),
     stopSpeech,
     lang: () => state.texts?.lang ?? navigator.language,
@@ -1879,7 +1932,6 @@ function wire() {
     store.set('showHidden', state.showHidden);
     renderAll();
   });
-  $('reloadButton').addEventListener('click', () => loadCatalog(true));
   $('appUpdateButton').addEventListener('click', updateApp);
   $('backButton').addEventListener('click', () => history.back());
   // Back (button, gesture): the sheet on top, else settings, else the open submenu.
@@ -1925,17 +1977,19 @@ function wire() {
   });
   $('unpairButton').addEventListener('click', unpair);
 
-  wireDial();
+  wireBar();
   $('volDown').addEventListener('click', () => stepVolume(-2));
   $('volUp').addEventListener('click', () => stepVolume(2));
   $('muteButton').addEventListener('click', () => {
     navigator.vibrate?.(8);
     const muted = !audio.state?.muted;
-    $('volumeCard').classList.toggle('muted', muted);
-    $('muteButton').innerHTML = svg(muted ? 'speakerOff' : 'speaker');
     if (audio.state) audio.state.muted = muted;
+    showMuted(muted);
+    setVolumeUi(audio.value ?? 0);
     changeAudio({ muted });
   });
+  $('outputButton').addEventListener('click', openOutputs);
+  $('appsButton').addEventListener('click', openApps);
   for (const b of document.querySelectorAll('[data-media]'))
     b.addEventListener('click', () => {
       navigator.vibrate?.(8);

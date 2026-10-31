@@ -337,9 +337,14 @@
       for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
     }
 
-    function openList() {
+    function openList(tries = 0) {
       loadPcs();
       if (!pcs.length) {
+        // Asked too soon the app may still answer with none: a moment more before «add one».
+        if (app && tries < 3) {
+          setTimeout(() => openList(tries + 1), 150);
+          return;
+        }
         show('welcome');
         return;
       }

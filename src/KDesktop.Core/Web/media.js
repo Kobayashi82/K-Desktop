@@ -207,10 +207,9 @@ function wireNotice() {
 
 const pending = new Map();   // process → the volume still to send (while the finger moves)
 
-/** From the audio state (api/audio): one row per program with sound open; the one being moved is left alone. */
+/** From the audio state (api/audio): one row per program with sound open (its panel opens from Multimedia); the one being moved is left alone. */
 export function renderApps(apps) {
   const list = $('appList');
-  $('appsBlock').hidden = !apps.length;
   const same = list.children.length === apps.length && apps.every((a, i) => list.children[i].dataset.process === a.process);
   if (!same) list.replaceChildren(...apps.map(appRow));
   apps.forEach((a, i) => update(list.children[i], a));

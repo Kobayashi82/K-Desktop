@@ -80,6 +80,8 @@ public sealed partial class WebServer
                     input = InputAllowed,
                     voice = _host.VoiceReady,
                     assistants = AssistantsOn,
+                    // The agenda tab only with a calendar shown in K-Desktop (Options › Calendar).
+                    agenda = Calendar is { } shownCalendar && shownCalendar.Calendars.Any(c => c.Visible),
                     power = PowerAllowed,
                     wake = WakeInfo(context),
                     addresses = Addresses(),

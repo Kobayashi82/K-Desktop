@@ -9,7 +9,9 @@ public sealed record WebAssistantInfo(string Id, string Name, bool Busy, WebIcon
 /// <summary>A line of a conversation (<c>user</c> or <c>assistant</c>); not <paramref name="Final"/> while it is being written.</summary>
 /// <param name="Written">A long answer's whole text in Markdown (stage 14.2; null: none): <paramref name="Text"/> is its summary.</param>
 /// <param name="Images">Its pictures, by their key (never the path on the PC): <c>api/assistants/image?id=…&amp;k=…</c>.</param>
-public sealed record WebChatLine(string Role, string Turn, string Text, bool Final, DateTime At, string? Written = null, IReadOnlyList<string>? Images = null);
+/// <param name="Files">The names of the other files given with an order (5.0.455; null: none).</param>
+public sealed record WebChatLine(string Role, string Turn, string Text, bool Final, DateTime At, string? Written = null, IReadOnlyList<string>? Images = null,
+    IReadOnlyList<string>? Files = null);
 
 /// <summary>
 /// A piece of an answer's voice for the phone that asked (16-bit mono PCM at <paramref name="Rate"/>), or, with
@@ -45,7 +47,8 @@ public interface IWebAssistants
     /// <summary>Sends it an order as written on the phone: null when it went, else why not (<c>notActive</c>, <c>notRunning</c>).</summary>
     /// <param name="device">The phone that wrote it: its answer's voice goes there with <paramref name="speak"/>
     /// (<c>phone</c> or <c>both</c>; null: on the PC).</param>
-    string? Send(string id, string text, string? device = null, string? speak = null);
+    /// <param name="files">Files sent with it from the phone (saved on the PC), as if dropped on the assistant.</param>
+    string? Send(string id, string text, string? device = null, string? speak = null, IReadOnlyList<string>? files = null);
 
     /// <summary>Stops what it is answering.</summary>
     void Stop(string id);

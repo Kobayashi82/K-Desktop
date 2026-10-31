@@ -95,6 +95,8 @@ public class MainActivity extends Activity {
 
     /** The app's own page (the PCs) is the one on screen: only it may manage the list. */
     private volatile boolean onSetup;
+    /** The app's page was asked for and has not started yet: its script may already ask for the PCs (it came back empty). */
+    private volatile boolean setupComing;
     /** The page asked for the whole screen (the touchpad in landscape): no status or navigation bar. */
     private boolean fullscreen;
 
@@ -139,6 +141,10 @@ public class MainActivity extends Activity {
     /** Scanning K-Desktop's QR on the app's page: the camera. */
     private static final int CAMERA_PERMISSION = 9;
     private PermissionRequest pendingCamera;
+
+    /** A page's «choose a file» (files for the assistant's chat): Android's own picker, one or several. */
+    private static final int FILE_CHOOSER = 11;
+    private android.webkit.ValueCallback<Uri[]> pendingFiles;
 
     /** Opened from a notification of K-Desktop: the page shows what arrived once it is loaded. */
     private boolean openInboxPending;
@@ -359,6 +365,7 @@ public class MainActivity extends Activity {
         connectingShown = false;
         afterConnecting = null;
         current = null;
+        setupComing = true;
         web.loadUrl(SETUP + "?connecting=" + Uri.encode(pc.id));
         // Should the page never say it is visible (old WebViews), go on anyway.
         handler.removeCallbacks(connectingFallback);
@@ -491,6 +498,7 @@ public class MainActivity extends Activity {
         String url = SETUP + "?view=pcs";
         if (focus != null) url += "&pc=" + Uri.encode(focus);
         if (error != null) url += "&error=" + Uri.encode(error);
+        setupComing = true;
         web.loadUrl(url);
     }
 
@@ -928,6 +936,29 @@ public class MainActivity extends Activity {
         super.onStop();
     }
 
+    /** What was picked for the page's «choose a file» (several come as ClipData); nothing when cancelled. */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != FILE_CHOOSER) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        android.webkit.ValueCallback<Uri[]> callback = pendingFiles;
+        pendingFiles = null;
+        if (callback == null) return;
+        Uri[] result = null;
+        if (resultCode == RESULT_OK && data != null) {
+            ClipData clip = data.getClipData();
+            if (clip != null && clip.getItemCount() > 0) {
+                result = new Uri[clip.getItemCount()];
+                for (int i = 0; i < result.length; i++) result[i] = clip.getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                result = new Uri[] { data.getData() };
+            }
+        }
+        callback.onReceiveValue(result);
+    }
+
     private void tellPage(String state, String detail) {
         String script = "window.kdAppUpdate && window.kdAppUpdate(" + JSONObject.quote(state) + ", " + JSONObject.quote(detail) + ")";
         runOnUiThread(() -> web.evaluateJavascript(script, null));
@@ -956,12 +987,29 @@ public class MainActivity extends Activity {
                 request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
             });
         }
+
+        /** «Adjuntar» in the assistant's chat: Android's picker (photos, files…). */
+        @Override
+        public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (pendingFiles != null) pendingFiles.onReceiveValue(null);
+            pendingFiles = callback;
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+            try {
+                startActivityForResult(Intent.createChooser(pick, null), FILE_CHOOSER);
+                return true;
+            } catch (Exception e) {
+                pendingFiles = null;
+                return false;
+            }
+        }
     }
 
     private class Client extends WebViewClient {
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             onSetup = url.startsWith(SETUP);
+            setupComing = false;
             if (onSetup) handler.removeCallbacks(loadTimeout);
             if (fullscreen) {
                 fullscreen = false;
@@ -1209,7 +1257,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getPcs() {
-            if (!onSetup) return "[]";
+            if (!onSetup && !setupComing) return "[]";
             JSONArray list = new JSONArray();
             Pcs.Pc now = currentPc();
             try {

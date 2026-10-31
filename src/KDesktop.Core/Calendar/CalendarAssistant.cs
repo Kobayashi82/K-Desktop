@@ -156,9 +156,11 @@ public static class CalendarAssistant
     public static CalendarItem Item(CalendarService calendar, CalendarOccurrence o)
     {
         string Time(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        // All day: the dates of this appearance (a yearly birthday is not on the day of the first one), the last one included.
+        string Day(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return new CalendarItem(o.Key, o.Event.Title,
-            o.AllDay ? o.Event.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : Time(o.Start),
-            o.AllDay ? o.Event.End.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : Time(o.End),
+            o.AllDay ? Day(o.Start) : Time(o.Start),
+            o.AllDay ? Day(o.End > o.Start ? o.End.AddDays(-1) : o.Start) : Time(o.End),
             o.AllDay, calendar.CalendarOf(o.Series)?.Name ?? string.Empty, o.Series.IsRecurring,
             o.Event.Location, o.Event.MeetingUrl, o.Event.Notes is { Length: > 300 } notes ? notes[..300] + "…" : o.Event.Notes);
     }

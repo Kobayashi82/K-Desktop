@@ -36,6 +36,9 @@ public sealed partial class ChatItem(string role, string turn, DateTime at) : Ob
     /// <summary>Its pictures (full paths): the ones given with the order, or the ones of the answer. Empty: none.</summary>
     [ObservableProperty] private IReadOnlyList<string> _images = [];
 
+    /// <summary>The names of the other files given with an order (from the phone, 5.0.455). Empty: none.</summary>
+    public IReadOnlyList<string> Files { get; set; } = [];
+
     public override string ToString() => Text;
 }
 
@@ -77,7 +80,11 @@ public partial class App
 
     private bool _chatsLoaded;
 
-    private sealed record SavedChatLine(string Role, string Turn, DateTime At, string Text, string? Written, IReadOnlyList<string>? Images = null);
+    private sealed record SavedChatLine(string Role, string Turn, DateTime At, string Text, string? Written, IReadOnlyList<string>? Images = null,
+        IReadOnlyList<string>? Files = null);
+
+    /// <summary>The names of the files (not pictures) given with the last order to each one: its line in the chat gets them.</summary>
+    private readonly Dictionary<string, IReadOnlyList<string>> _givenFiles = new(StringComparer.Ordinal);
 
     /// <summary>The conversations of before (once, the first time one is asked for).</summary>
     private void LoadChats()
@@ -89,7 +96,7 @@ public partial class App
             if (!File.Exists(ChatsFile)) return;
             var saved = JsonSerializer.Deserialize<Dictionary<string, List<SavedChatLine>>>(File.ReadAllText(ChatsFile), ChatsJson) ?? [];
             foreach (var (id, lines) in saved)
-                _chats[id] = [.. lines.TakeLast(KeptChat).Select(l => new ChatItem(l.Role, l.Turn, l.At) { Text = l.Text, Written = l.Written, Final = true, Images = l.Images ?? [] })];
+                _chats[id] = [.. lines.TakeLast(KeptChat).Select(l => new ChatItem(l.Role, l.Turn, l.At) { Text = l.Text, Written = l.Written, Final = true, Images = l.Images ?? [], Files = l.Files ?? [] })];
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -104,7 +111,7 @@ public partial class App
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ChatsFile)!);
             var all = _chats.Where(c => c.Value.Count > 0).ToDictionary(c => c.Key,
-                c => c.Value.Where(l => l.Final || l.IsUser).Select(l => new SavedChatLine(l.Role, l.Turn, l.At, l.Text, l.Written, l.Images.Count > 0 ? l.Images : null)).ToList());
+                c => c.Value.Where(l => l.Final || l.IsUser).Select(l => new SavedChatLine(l.Role, l.Turn, l.At, l.Text, l.Written, l.Images.Count > 0 ? l.Images : null, l.Files.Count > 0 ? l.Files : null)).ToList());
             File.WriteAllText(ChatsFile, JsonSerializer.Serialize(all, ChatsJson));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -122,6 +129,7 @@ public partial class App
         if (item is null)
         {
             item = new ChatItem(line.Role, line.Turn, DateTime.Now);
+            if (line.Role == "user" && _givenFiles.Remove(who, out var given)) item.Files = given;
             chat.Add(item);
             if (chat.Count > KeptChat) chat.RemoveRange(0, chat.Count - KeptChat);
         }
@@ -190,6 +198,10 @@ public partial class App
             Log.Info($"Asistente: orden por {source} para «{id}» en espera de que esté listo");
             return true;
         }
+        // The pictures show in its line by themselves; the other files, by their names.
+        var others = files?.Where(f => !Core.Assistant.ChatImages.IsPicture(f)).Select(Path.GetFileName).OfType<string>().ToList();
+        if (others is { Count: > 0 }) _givenFiles[id] = others;
+        else _givenFiles.Remove(id);
         var heard = new HeardMessage(text, source, ProcessIdOf(id), files is { Count: > 0 } ? files : null, act,
             permit?.Key, permit is null ? null : [.. permit.Tools.Order(StringComparer.Ordinal)], reply,
             source == "phone" ? PhoneSpeak.GetValueOrDefault(id) : null, origin);

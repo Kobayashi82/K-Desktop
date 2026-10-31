@@ -32,6 +32,7 @@ public sealed class WebServerTests : IDisposable
     private sealed class FakeAssistants : IWebAssistants
     {
         public List<(string Id, string Text, string? Device, string? Speak)> Sent { get; } = [];
+        public List<IReadOnlyList<string>?> SentFiles { get; } = [];
         public bool Enabled => true;
         public IReadOnlyList<WebAssistantInfo> List() => [new WebAssistantInfo("kobii", "Kobii", false, null)];
         public IReadOnlyList<WebChatLine> Chat(string id) => [];
@@ -41,9 +42,10 @@ public sealed class WebServerTests : IDisposable
 
         public string? Image(string id, string key) => id == "kobii" && key == "pic" ? Picture : null;
         public IReadOnlyList<WebDid> Activity(string id) => [new WebDid("Abrió Spotify", true, DateTimeOffset.Now)];
-        public string? Send(string id, string text, string? device = null, string? speak = null)
+        public string? Send(string id, string text, string? device = null, string? speak = null, IReadOnlyList<string>? files = null)
         {
             Sent.Add((id, text, device, speak));
+            SentFiles.Add(files);
             return null;
         }
         public void Stop(string id) { }
@@ -306,6 +308,36 @@ public sealed class WebServerTests : IDisposable
         finally
         {
             File.Delete(picture);
+        }
+    }
+
+    [Fact]
+    public async Task FilesForTheChatGoWithTheOrderOnlyFromThePhoneThatSentThem()
+    {
+        var asker = await PairAsync("Uno");
+        var other = await PairAsync("Dos");
+        var upload = Request(HttpMethod.Post, "api/assistants/file?name=" + Uri.EscapeDataString("nota de prueba.txt"), asker);
+        upload.Content = new ByteArrayContent(Encoding.UTF8.GetBytes("hola"));
+        var key = (await ReadAsync(await _http.SendAsync(upload))).GetProperty("file").GetString()!;
+        try
+        {
+            // Without text: the assistant is told to look at it; the file keeps its name on the PC.
+            using (var said = await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", asker, new { id = "kobii", text = "", files = new[] { key } })))
+                Assert.Equal(HttpStatusCode.OK, said.StatusCode);
+            var path = Assert.Single(_assistants.SentFiles[^1]!);
+            Assert.Equal("nota de prueba.txt", Path.GetFileName(path));
+            Assert.Equal("hola", await File.ReadAllTextAsync(path));
+            Assert.NotEmpty(_assistants.Sent[^1].Text);
+            // Another phone cannot send it, and a made-up key is nothing.
+            using (await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", other, new { id = "kobii", text = "y esto", files = new[] { key, "nada" } }))) { }
+            Assert.Null(_assistants.SentFiles[^1]);
+            var noName = Request(HttpMethod.Post, "api/assistants/file", asker);
+            noName.Content = new ByteArrayContent([1]);
+            using (var answer = await _http.SendAsync(noName)) Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        }
+        finally
+        {
+            if (_assistants.SentFiles.FirstOrDefault(f => f is not null)?[0] is { } file) Directory.Delete(Path.GetDirectoryName(file)!, true);
         }
     }
 

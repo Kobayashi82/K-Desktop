@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Text.Json;
+using KDesktop.Core.Localization;
 using KDesktop.Core.Voice;
 
 namespace KDesktop.Core.Remote.Web;
@@ -21,6 +23,77 @@ public sealed partial class WebServer
     private sealed record SpeechPiece(string Device, byte[] Wav, DateTime At);
 
     private readonly ConcurrentDictionary<string, SpeechPiece> _speech = new(StringComparer.Ordinal);
+
+    // ── files from the phone's chat (5.0.455) ─────────────────────────
+
+    private const long MaxChatUpload = 100L << 20;
+    private static readonly TimeSpan UploadKept = TimeSpan.FromMinutes(30);
+
+    /// <summary>A file the phone sent for an order, by the key it was given: only that phone can send it.</summary>
+    private sealed record ChatUpload(string Device, string Path, DateTime At);
+
+    private readonly ConcurrentDictionary<string, ChatUpload> _uploads = new(StringComparer.Ordinal);
+
+    /// <summary>Where they are kept: next to Telegram's, in the temporary folder.</summary>
+    private static string UploadFolder => Path.Combine(Path.GetTempPath(), "K-Desktop Phone");
+
+    /// <summary>
+    /// POST api/assistants/file?name=… (the bytes): a file for the next order, saved on the PC as it is named; the answer is
+    /// its key (<c>{ file }</c>), given in <c>files</c> with the order.
+    /// </summary>
+    private async Task ChatUploadAsync(HttpListenerContext context, WebDevice device)
+    {
+        var request = context.Request;
+        var name = SafeName(request.QueryString["name"]);
+        if (name is null || !request.HasEntityBody || request.ContentLength64 > MaxChatUpload)
+        {
+            await WriteJsonAsync(context.Response, new { error = name is null ? "badRequest" : "tooBig" }, 400).ConfigureAwait(false);
+            return;
+        }
+        foreach (var (k, old) in _uploads)
+            if (DateTime.UtcNow - old.At > UploadKept) _uploads.TryRemove(k, out _);
+        // A folder per file: it keeps its own name (the assistant and the chat show it as it is).
+        var key = Guid.NewGuid().ToString("N")[..16];
+        var path = Path.Combine(UploadFolder, key, name);
+        var part = path + ".part";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            long total = 0;
+            await using (var file = File.Create(part))
+            {
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await request.InputStream.ReadAsync(buffer).ConfigureAwait(false)) > 0)
+                {
+                    total += read;
+                    if (total > MaxChatUpload) throw new InvalidDataException("tooBig");
+                    await file.WriteAsync(buffer.AsMemory(0, read)).ConfigureAwait(false);
+                }
+            }
+            File.Move(part, path);
+            _uploads[key] = new ChatUpload(device.Id, path, DateTime.UtcNow);
+            Log.Info($"Web: «{device.Name}» manda {name} para el asistente ({total / 1024} KB)");
+            await WriteJsonAsync(context.Response, new { file = key }).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or HttpListenerException)
+        {
+            try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            Log.Warn($"Web: no se pudo guardar lo que mandó «{device.Name}» para el asistente: {ex.Message}");
+            await WriteJsonAsync(context.Response, new { error = "save" }, 500).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The files of an order (<c>files</c>: the keys of its uploads), only the ones that phone sent and still there.</summary>
+    private List<string> UploadsOf(JsonElement? body, WebDevice device)
+    {
+        var list = new List<string>();
+        if (body is not { ValueKind: JsonValueKind.Object } b || !b.TryGetProperty("files", out var files) || files.ValueKind != JsonValueKind.Array) return list;
+        foreach (var f in files.EnumerateArray())
+            if (f.ValueKind == JsonValueKind.String && _uploads.TryGetValue(f.GetString()!, out var up) && up.Device == device.Id && File.Exists(up.Path))
+                list.Add(up.Path);
+        return list;
+    }
 
     private void WatchAssistants()
     {
@@ -114,9 +187,16 @@ public sealed partial class WebServer
             case ("GET", "/api/assistants/audio"):
                 await SpeechAudioAsync(context, device).ConfigureAwait(false);
                 break;
+            case ("POST", "/api/assistants/file"):
+                await ChatUploadAsync(context, device).ConfigureAwait(false);
+                break;
             case ("POST", "/api/assistants/say"):
                 var body = await ReadJsonAsync(context.Request).ConfigureAwait(false);
                 var text = (Str(body, "text") ?? string.Empty).Trim();
+                var files = UploadsOf(body, device);
+                // Only files: the assistant is told to look at them.
+                if (text.Length == 0 && files.Count > 0)
+                    text = Loc.T(files.All(KDesktop.Core.Assistant.ChatImages.IsPicture) ? (files.Count == 1 ? "telegram.talk.photo" : "pwa.chat.lookPhotos") : "pwa.chat.lookFiles");
                 if (text.Length is 0 or > MaxOrder)
                 {
                     await WriteJsonAsync(response, new { error = "badRequest" }, 400).ConfigureAwait(false);
@@ -124,7 +204,7 @@ public sealed partial class WebServer
                 }
                 var target = Str(body, "id") ?? string.Empty;
                 var speak = SpeakOf(Str(body, "speak"));
-                var error = _host.Invoke(() => assistants.Send(target, text, device.Id, speak));
+                var error = _host.Invoke(() => assistants.Send(target, text, device.Id, speak, files.Count > 0 ? files : null));
                 await WriteJsonAsync(response, error is null ? new { ok = true } : new { error }, error is null ? 200 : 409).ConfigureAwait(false);
                 break;
             case ("POST", "/api/assistants/stop"):

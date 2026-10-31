@@ -1,26 +1,65 @@
-// The agenda on the phone (calendar, phase 9): the citas of the PC's calendars by days (api/calendar), and new,
-// change and delete in a sheet. The PC says «calendar» in the event stream when something changed.
+// The agenda on the phone (calendar, phase 9): the citas of the PC's calendars by days (api/calendar), as a list or as
+// a month, and new, change and delete in a sheet. Which calendars it shows is chosen here (only on this phone). The PC
+// says «calendar» in the event stream when something changed.
 let ctx = null;
 let data = null;
 let days = 14;
 let active = false;
 let loading = false;
+let mode = 'list';           // list | month
+let month = null;            // the first day of the month on screen
+let picked = null;           // the day picked in the month (iso)
+let hidden = new Set();      // keys of the calendars not shown on this phone
 
 const SCOPES = ['this', 'following', 'all'];
 
 export function setupAgenda(context) {
   ctx = context;
-  ctx.$('agendaNew').addEventListener('click', () => openEditor(null));
+  mode = ctx.store.get('agendaMode', 'list') === 'month' ? 'month' : 'list';
+  hidden = new Set(ctx.pcStore.get('agendaHidden', []));
+  ctx.$('agendaNew').addEventListener('click', () => openEditor(null, mode === 'month' ? picked : null));
   ctx.$('agendaMore').addEventListener('click', () => {
     days += 14;
     load();
   });
+  for (const b of ctx.$('agendaMode').querySelectorAll('button'))
+    b.addEventListener('click', () => {
+      if (b.dataset.mode === mode) return;
+      navigator.vibrate?.(4);
+      mode = b.dataset.mode;
+      ctx.store.set('agendaMode', mode);
+      if (mode === 'month' && !month) toMonth(new Date());
+      load();
+    });
+  ctx.$('monthPrev').addEventListener('click', () => stepMonth(-1));
+  ctx.$('monthNext').addEventListener('click', () => stepMonth(1));
+  ctx.$('monthTitle').addEventListener('click', () => {
+    navigator.vibrate?.(4);
+    toMonth(new Date());
+    picked = isoDay(new Date());
+    load();
+  });
+  // A swipe sideways over the month: the next or the previous one.
+  let swipe = null;
+  const grid = ctx.$('monthGrid');
+  grid.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+  grid.addEventListener('pointerup', e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepMonth(dx < 0 ? 1 : -1);
+  });
+  toMonth(new Date());
+  picked = isoDay(new Date());
 }
 
 /** The tab is on screen (or not): it reads the agenda when it shows. */
 export function agendaActive(on) {
   active = on;
-  if (on) load();
+  if (on) {
+    hidden = new Set(ctx.pcStore.get('agendaHidden', []));
+    load();
+  }
 }
 
 /** The PC says the calendar changed. */
@@ -28,14 +67,45 @@ export function onCalendarEvent() {
   if (active) load();
 }
 
+function toMonth(d) {
+  month = new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
+function stepMonth(delta) {
+  navigator.vibrate?.(4);
+  month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
+  // The picked day goes with it: today in this month, else its first day.
+  const today = new Date();
+  picked = today.getFullYear() === month.getFullYear() && today.getMonth() === month.getMonth() ? isoDay(today) : isoDay(month);
+  load();
+}
+
+/** The first day the month grid shows (the start of the week of the 1st) and how many (six weeks). */
+function gridStart() {
+  const shift = (month.getDay() - firstDay() + 7) % 7;
+  return new Date(month.getFullYear(), month.getMonth(), 1 - shift);
+}
+
+/** The first day of the week where the phone is (Monday, or Sunday in English). */
+function firstDay() {
+  try {
+    const info = new Intl.Locale(lang()).weekInfo ?? new Intl.Locale(lang()).getWeekInfo?.();
+    if (info?.firstDay) return info.firstDay % 7;
+  } catch { /* old browsers */ }
+  return lang().startsWith('en') ? 0 : 1;
+}
+
 async function load() {
   if (loading) return;
   loading = true;
+  const from = mode === 'month' ? gridStart() : new Date();
+  const span = mode === 'month' ? 42 : days;
   try {
-    data = await ctx.api(`calendar?from=${isoDay(new Date())}&days=${days}`);
-    ctx.store.set('agenda', data);
+    data = await ctx.api(`calendar?from=${isoDay(from)}&days=${span}`);
+    data.mode = mode;
+    if (mode === 'list') ctx.store.set('agenda', data);
   } catch {
-    data = data ?? ctx.store.get('agenda', null);
+    data = data?.mode === mode ? data : mode === 'list' ? ctx.store.get('agenda', null) : null;
   } finally {
     loading = false;
   }
@@ -67,12 +137,60 @@ function hours(item) {
   return item.end.slice(0, 10) === item.start.slice(0, 10) ? `${start} – ${end}` : start;
 }
 
+/** The citas of the calendars shown on this phone. */
+const shown = () => (data?.items ?? []).filter(i => !hidden.has(i.calendar));
+
 function render() {
+  for (const b of ctx.$('agendaMode').querySelectorAll('button')) b.classList.toggle('active', b.dataset.mode === mode);
+  requestAnimationFrame(() => {
+    const pill = ctx.$('agendaMode').querySelector('.seg-pill');
+    const on = ctx.$('agendaMode').querySelector('button.active');
+    if (pill && on?.offsetWidth) {
+      pill.style.width = on.offsetWidth + 'px';
+      pill.style.transform = `translateX(${on.offsetLeft}px)`;
+    }
+  });
+  ctx.$('agendaNew').hidden = !(data?.calendars ?? []).some(c => c.writable);
+  renderCalendars();
+  ctx.$('agendaMonth').hidden = mode !== 'month';
+  ctx.$('agendaMore').hidden = mode !== 'list';
+  if (mode === 'month') renderMonth();
+  else renderList();
+}
+
+/** One chip per calendar (with two or more): tapping it shows or hides its citas here. */
+function renderCalendars() {
+  const box = ctx.$('agendaCals');
+  const calendars = data?.calendars?.filter(c => c.visible !== false) ?? [];
+  box.hidden = calendars.length < 2;
+  box.replaceChildren(...(calendars.length < 2 ? [] : calendars.map(c => {
+    const chip = ctx.el('button', 'chip cal-chip' + (hidden.has(c.key) ? '' : ' on'));
+    const dot = ctx.el('i', 'cal-dot');
+    dot.style.background = c.color;
+    chip.append(dot, document.createTextNode(c.name));
+    chip.setAttribute('aria-pressed', String(!hidden.has(c.key)));
+    chip.addEventListener('click', () => {
+      navigator.vibrate?.(4);
+      if (hidden.has(c.key)) hidden.delete(c.key);
+      else if (calendars.filter(x => !hidden.has(x.key)).length > 1) hidden.add(c.key);
+      else {
+        // The last one shown stays: an agenda with nothing is not what anyone wants.
+        ctx.toast('info', ctx.t('agenda.lastVisible'), '', 2200);
+        return;
+      }
+      ctx.pcStore.set('agendaHidden', [...hidden]);
+      render();
+    });
+    return chip;
+  })));
+}
+
+/** The days with their citas (the list mode, or the day picked in the month). */
+function renderList() {
   const list = ctx.$('agendaList');
   list.replaceChildren();
-  const items = data?.items ?? [];
+  const items = shown();
   ctx.$('agendaEmpty').hidden = items.length > 0;
-  ctx.$('agendaNew').hidden = !(data?.calendars ?? []).some(c => c.writable);
   const byDay = new Map();
   for (const item of items) {
     const day = item.start.slice(0, 10) < isoDay(new Date()) ? isoDay(new Date()) : item.start.slice(0, 10);
@@ -85,6 +203,77 @@ function render() {
     for (const item of dayItems) group.append(row(item));
     list.append(group);
   }
+}
+
+/** Whether a cita is on a day (iso): it starts then, or it spans it (several days, all day or not). */
+function onDay(item, iso) {
+  const first = item.start.slice(0, 10);
+  let last = item.end.slice(0, 10);
+  // Ending at 00:00 of a day is ending the day before.
+  if (!item.allDay && item.end.slice(11, 16) === '00:00' && last > first) {
+    const [y, m, d] = last.split('-').map(Number);
+    last = isoDay(new Date(y, m - 1, d - 1));
+  }
+  return first <= iso && iso <= last;
+}
+
+/** The month: a grid of six weeks with a dot per cita (in its calendar's colour); a day tapped shows its citas below. */
+function renderMonth() {
+  const title = month.toLocaleDateString(lang(), { month: 'long', year: 'numeric' });
+  ctx.$('monthTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+  const start = gridStart();
+  const names = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    names.push(ctx.el('span', '', d.toLocaleDateString(lang(), { weekday: 'narrow' })));
+  }
+  ctx.$('monthDays').replaceChildren(...names);
+  const items = shown();
+  const today = isoDay(new Date());
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const iso = isoDay(d);
+    const those = items.filter(item => onDay(item, iso));
+    const cell = ctx.el('button', 'month-day');
+    cell.classList.toggle('other', d.getMonth() !== month.getMonth());
+    cell.classList.toggle('today', iso === today);
+    cell.classList.toggle('picked', iso === picked);
+    cell.append(ctx.el('b', '', String(d.getDate())));
+    const dots = ctx.el('span', 'month-dots');
+    for (const item of those.slice(0, 3)) {
+      const dot = ctx.el('i');
+      dot.style.background = calendarOf(item)?.color ?? 'var(--accent)';
+      dots.append(dot);
+    }
+    if (those.length > 3) dots.append(ctx.el('small', '', '+'));
+    cell.append(dots);
+    cell.setAttribute('aria-label', `${dayTitle(iso)} · ${those.length}`);
+    cell.addEventListener('click', () => {
+      navigator.vibrate?.(4);
+      picked = iso;
+      // A day of the month before or after: that month.
+      if (d.getMonth() !== month.getMonth()) {
+        toMonth(d);
+        load();
+        return;
+      }
+      render();
+    });
+    cells.push(cell);
+  }
+  ctx.$('monthGrid').replaceChildren(...cells);
+
+  // The picked day's citas, below.
+  const list = ctx.$('agendaList');
+  const dayItems = items.filter(item => onDay(item, picked));
+  list.replaceChildren(ctx.el('h3', 'section-title', dayTitle(picked)));
+  ctx.$('agendaEmpty').hidden = true;
+  if (dayItems.length) {
+    const group = ctx.el('div', 'group');
+    for (const item of dayItems) group.append(row(item));
+    list.append(group);
+  } else list.append(ctx.el('p', 'muted center agenda-none', ctx.t('pwa.agenda.noneThatDay')));
 }
 
 function row(item) {
@@ -185,11 +374,11 @@ function input(type, value) {
 
 const REMINDERS = [-1, 0, 5, 10, 15, 30, 60, 1440];
 
-/** New (<item> null) or changing one. */
-function openEditor(item) {
+/** New (<item> null; on <day> when one is picked in the month) or changing one. */
+function openEditor(item, day = null) {
   const now = new Date();
   now.setHours(now.getHours() + 1, 0, 0, 0);
-  const startDay = item ? item.start.slice(0, 10) : isoDay(now);
+  const startDay = item ? item.start.slice(0, 10) : day ?? isoDay(now);
   const startTime = item && !item.allDay ? item.start.slice(11, 16) : `${String(now.getHours()).padStart(2, '0')}:00`;
   const endTime = item && !item.allDay ? item.end.slice(11, 16) : `${String((now.getHours() + 1) % 24).padStart(2, '0')}:00`;
   const close = ctx.openSheet(box => {

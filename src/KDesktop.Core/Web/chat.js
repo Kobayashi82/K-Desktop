@@ -14,7 +14,11 @@ const c = {
   asked: new Map(),    // id → when this phone last asked it something
   sending: false,
   listTimer: 0,
+  attached: [],        // what goes with the next order: { file (a File), url (its thumbnail, pictures only) }
 };
+
+const MAX_ATTACHED = 8;
+const MAX_FILE = 100 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
 const ASKED_TOAST = 3 * 60 * 1000;
@@ -43,6 +47,22 @@ export function setupChat(deps) {
   input.addEventListener('focus', () => document.body.classList.toggle('chat-typing', touch.matches));
   input.addEventListener('blur', () => document.body.classList.remove('chat-typing'));
   $('chatStop').addEventListener('click', stop);
+  // Attach: the phone's picker (pictures, files); what is chosen waits above the box until it is sent.
+  $('chatAttach').addEventListener('click', () => $('chatFile').click());
+  $('chatFile').addEventListener('change', () => {
+    const picked = [...$('chatFile').files];
+    $('chatFile').value = '';
+    for (const file of picked) {
+      if (c.attached.length >= MAX_ATTACHED) break;
+      if (file.size > MAX_FILE) {
+        ctx.toast('warning', file.name, ctx.t('pwa.chat.tooBig'), 3000);
+        continue;
+      }
+      c.attached.push({ file, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : null });
+    }
+    drawAttached();
+    updateBar();
+  });
   $('chatMic').addEventListener('click', () => {
     if (c.id) ctx.talk(c.id);
   });
@@ -351,23 +371,37 @@ function fill(b, l) {
   // Its pictures (the ones given with the order, or the ones of the answer), by their key; a tap opens them whole.
   if (l.images?.length && c.id) {
     const pics = document.createElement('div');
-    pics.className = 'pics';
-    for (const key of l.images) {
-      const url = 'api/assistants/image?id=' + encodeURIComponent(c.id) + '&k=' + encodeURIComponent(key);
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
+    pics.className = 'pics' + (l.images.length === 1 ? ' one' : '');
+    const urls = l.images.map(key => 'api/assistants/image?id=' + encodeURIComponent(c.id) + '&k=' + encodeURIComponent(key));
+    urls.forEach((url, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', ctx.t('pwa.chat.openImage'));
       const img = document.createElement('img');
       img.src = url;
       img.loading = 'lazy';
       img.alt = '';
       // Gone from the PC: nothing is left of it.
-      img.addEventListener('error', () => link.remove());
-      link.append(img);
-      pics.append(link);
-    }
+      img.addEventListener('error', () => button.remove());
+      button.append(img);
+      // A tap opens it on the whole screen (and the others of the line, swiping).
+      button.addEventListener('click', () => openViewer(urls, i));
+      pics.append(button);
+    });
     b.append(pics);
+  }
+  // The other files given with the order: by their name.
+  if (l.files?.length) {
+    const files = document.createElement('div');
+    files.className = 'chat-files';
+    for (const name of l.files) {
+      const f = document.createElement('span');
+      f.className = 'chat-file';
+      f.innerHTML = ctx.svg('file');
+      f.append(document.createTextNode(name));
+      files.append(f);
+    }
+    b.append(files);
   }
   if (l.did?.length) {
     const chips = document.createElement('div');
@@ -393,7 +427,7 @@ function updateBar() {
   const lines = c.chats.get(c.id) ?? [];
   const last = lines[lines.length - 1];
   const busy = !!assistant?.busy || (last && !last.final);
-  const typed = $('chatInput').value.trim().length > 0;
+  const typed = $('chatInput').value.trim().length > 0 || c.attached.length > 0;
   $('chatStop').hidden = !busy || typed;
   $('chatSend').hidden = busy && !typed;
   $('chatSend').disabled = !typed || c.sending;
@@ -405,17 +439,68 @@ function grow() {
   input.style.height = Math.min(input.scrollHeight, 120) + 'px';
 }
 
+/** The files waiting to go: a thumbnail for each picture, the name for the rest; each with its ✕. */
+function drawAttached() {
+  const box = $('chatAttached');
+  box.hidden = c.attached.length === 0;
+  box.replaceChildren(...c.attached.map((a, i) => {
+    const item = document.createElement('div');
+    item.className = 'attached' + (a.url ? ' pic' : '');
+    if (a.url) {
+      const img = new Image();
+      img.src = a.url;
+      img.alt = a.file.name;
+      item.append(img);
+    } else {
+      const icon = document.createElement('span');
+      icon.innerHTML = ctx.svg('file');
+      const name = document.createElement('b');
+      name.textContent = a.file.name;
+      item.append(icon, name);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'attached-x';
+    remove.innerHTML = ctx.svg('error');
+    remove.setAttribute('aria-label', ctx.t('pwa.chat.remove', a.file.name));
+    remove.addEventListener('click', () => {
+      navigator.vibrate?.(4);
+      if (a.url) URL.revokeObjectURL(a.url);
+      c.attached.splice(i, 1);
+      drawAttached();
+      updateBar();
+    });
+    item.append(remove);
+    return item;
+  }));
+}
+
+/** Each file to the PC first (its key comes back), then the order with them. */
+async function upload() {
+  const keys = [];
+  for (const a of c.attached) {
+    const r = await ctx.upload('assistants/file?name=' + encodeURIComponent(a.file.name), a.file);
+    keys.push(r.file);
+  }
+  return keys;
+}
+
 async function send() {
   const input = $('chatInput');
   const text = input.value.trim();
-  if (!text || !c.id || c.sending) return;
+  if ((!text && !c.attached.length) || !c.id || c.sending) return;
   c.sending = true;
+  $('chatForm').classList.toggle('uploading', c.attached.length > 0);
   updateBar();
   navigator.vibrate?.(6);
   try {
-    await ctx.api('assistants/say', { method: 'POST', body: { id: c.id, text, speak: ctx.speak() } });
+    const files = c.attached.length ? await upload() : undefined;
+    await ctx.api('assistants/say', { method: 'POST', body: { id: c.id, text, speak: ctx.speak(), files } });
     c.asked.set(c.id, Date.now());
     input.value = '';
+    for (const a of c.attached) if (a.url) URL.revokeObjectURL(a.url);
+    c.attached = [];
+    drawAttached();
     grow();
   } catch (e) {
     if (!e?.unpaired) {
@@ -425,6 +510,7 @@ async function send() {
     }
   } finally {
     c.sending = false;
+    $('chatForm').classList.remove('uploading');
     updateBar();
   }
 }
@@ -434,6 +520,104 @@ async function stop() {
   navigator.vibrate?.(8);
   ctx.stopSpeech(c.id);
   try { await ctx.api('assistants/stop', { method: 'POST', body: { id: c.id } }); } catch { /* offline */ }
+}
+
+// ── the pictures on the whole screen ────────────────────────────
+
+/**
+ * A picture of the chat on the whole screen: fitted to it, two fingers (or a double tap) zoom in, one finger moves it
+ * while zoomed; sideways it goes to the others of the same line, down it closes. Back closes it too.
+ */
+function openViewer(urls, index) {
+  navigator.vibrate?.(5);
+  let at = index;
+  const close = ctx.openSheet(box => {
+    const stage = document.createElement('div');
+    stage.className = 'viewer-stage';
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    stage.append(img);
+    const shut = document.createElement('button');
+    shut.className = 'viewer-close';
+    shut.innerHTML = ctx.svg('error');
+    shut.setAttribute('aria-label', ctx.t('pwa.inbox.close'));
+    shut.addEventListener('click', () => close());
+    const count = document.createElement('span');
+    count.className = 'viewer-count';
+    box.append(stage, shut, count);
+
+    let scale = 1, x = 0, y = 0;
+    const apply = (smooth = false) => {
+      img.style.transition = smooth ? 'transform .25s ease' : 'none';
+      img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    };
+    const show = i => {
+      at = (i + urls.length) % urls.length;
+      img.src = urls[at];
+      scale = 1; x = y = 0;
+      apply();
+      count.textContent = urls.length > 1 ? `${at + 1} / ${urls.length}` : '';
+    };
+    show(at);
+
+    const points = new Map();
+    let start = null, lastTap = 0;
+    stage.addEventListener('pointerdown', e => {
+      stage.setPointerCapture(e.pointerId);
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const p = [...points.values()];
+      start = { scale, x, y, cx: e.clientX, cy: e.clientY, d: p.length === 2 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0, n: p.length, t: Date.now() };
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!points.has(e.pointerId) || !start) return;
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const p = [...points.values()];
+      if (p.length === 2 && start.d) {
+        scale = Math.max(1, Math.min(6, start.scale * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / start.d));
+        apply();
+      } else if (p.length === 1) {
+        const dx = e.clientX - start.cx, dy = e.clientY - start.cy;
+        if (scale > 1) { x = start.x + dx; y = start.y + dy; }
+        else { x = dx; y = Math.max(0, dy); }
+        apply();
+      }
+    });
+    const up = e => {
+      if (!points.delete(e.pointerId) || !start) return;
+      if (points.size) {
+        // One finger left after zooming: it moves from here.
+        const [q] = points.values();
+        start = { scale, x, y, cx: q.x, cy: q.y, d: 0, n: 1, t: Date.now() };
+        return;
+      }
+      const dx = e.clientX - start.cx, dy = e.clientY - start.cy;
+      const moved = Math.hypot(dx, dy) > 10;
+      if (scale <= 1.01) {
+        if (start.n === 1 && dy > 110 && dy > Math.abs(dx)) { close(); return; }
+        if (start.n === 1 && urls.length > 1 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) { show(at + (dx < 0 ? 1 : -1)); return; }
+        scale = 1; x = y = 0;
+        apply(true);
+      }
+      // A double tap: zoomed in where it was, or back to fit.
+      if (!moved && start.n === 1 && Date.now() - start.t < 250) {
+        if (Date.now() - lastTap < 300) {
+          if (scale > 1) { scale = 1; x = y = 0; }
+          else {
+            const r = stage.getBoundingClientRect();
+            scale = 2.5;
+            x = (r.left + r.width / 2 - e.clientX) * 1.5;
+            y = (r.top + r.height / 2 - e.clientY) * 1.5;
+          }
+          apply(true);
+          lastTap = 0;
+        } else lastTap = Date.now();
+      }
+      start = null;
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+  }, 'viewer');
 }
 
 /** «Hablar» (a shortcut of the app): to the chosen assistant, in its tab; false when there is none. */

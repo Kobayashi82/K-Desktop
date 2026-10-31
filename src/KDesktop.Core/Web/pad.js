@@ -5,7 +5,7 @@
 
 const TAP_MS = 230;          // a touch shorter than this (and still) is a tap
 const TAP_SLOP = 9;          // px a tap may wander
-const DRAG_WAIT = 210;       // after a tap, a new touch within this starts a drag instead of a click
+const DRAG_WAIT = 290;       // after a tap, a new touch within this starts a drag instead of a click (210 was too quick to hit)
 const HOLD_MS = 480;         // a still finger held this long starts a drag
 const SENTINEL = '»'.repeat(8);
 
@@ -843,9 +843,22 @@ let padShown = false;
 
 function updateFull() {
   const on = padShown && landscape.matches && !document.body.classList.contains('kb-open');
+  placeBar(on);
   if (document.body.classList.contains('pad-full') === on) return;
   document.body.classList.toggle('pad-full', on);
   window.KDesktopApp?.setFullscreen?.(on);
+}
+
+/**
+ * The keys, keyboard and zoom buttons: on the title line, at its right (pulled up into it with a margin they came out cut
+ * at the top in the app); with the whole screen, in the column on the right.
+ */
+function placeBar(full) {
+  const bar = document.querySelector('.pad-bar');
+  const target = full ? document.querySelector('.pad-view') : document.querySelector('.title-row');
+  if (bar.parentElement === target) return;
+  if (full) target.prepend(bar);
+  else target.append(bar);
 }
 
 function toggleKeyboard() {
@@ -922,7 +935,10 @@ function keyLabel(key) {
   return label.startsWith('pwa.') ? ctx.t(label) : label;
 }
 
-/** Which special keys the row has and in which order: tap one in the row to take it out, another to add it at the end. */
+/**
+ * Which special keys the row has and in which order: the ones in the row are dragged to their place and taken out with
+ * their ✕; one of the others, tapped, goes to the end of the row.
+ */
 function openKeysEditor() {
   buzz(5);
   ctx.openSheet(box => {
@@ -930,37 +946,118 @@ function openKeysEditor() {
     const hint = Object.assign(document.createElement('p'), { className: 'sheet-hint', textContent: ctx.t('pwa.pad.keysHint') });
     const inRow = document.createElement('div');
     const others = document.createElement('div');
-    inRow.className = others.className = 'key-chips';
+    inRow.className = 'key-chips sortable';
+    others.className = 'key-chips';
     const othersTitle = Object.assign(document.createElement('h3'), { className: 'section-title', textContent: ctx.t('pwa.pad.keysMore') });
     const reset = Object.assign(document.createElement('button'), { className: 'btn', textContent: ctx.t('pwa.pad.keysReset') });
-    const chip = (key, on) => {
+    const order = () => [...inRow.children].map(b => b.dataset.key);
+    const save = list => {
+      settings.keys = list;
+      savePad();
+      padSettings();
+    };
+
+    /** A key of the row: dragged (it follows the finger and the others make room), or taken out with its ✕. */
+    const rowChip = key => {
+      const b = document.createElement('div');
+      b.className = 'key-chip on';
+      b.dataset.key = key;
+      b.append(Object.assign(document.createElement('span'), { textContent: keyLabel(key) }));
+      const remove = document.createElement('button');
+      remove.className = 'key-chip-x';
+      remove.innerHTML = ctx.svg('error');
+      remove.setAttribute('aria-label', ctx.t('pwa.pad.keyRemove', keyLabel(key)));
+      remove.addEventListener('click', () => {
+        buzz(5);
+        save(order().filter(k => k !== key));
+        draw();
+      });
+      b.append(remove);
+      // Followed from the window: moving the key in the row takes the pointer capture away from it.
+      let start = null, ghost = null;
+      b.addEventListener('pointerdown', e => {
+        if (e.target.closest('.key-chip-x') || start) return;
+        e.preventDefault();
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+      });
+      const move = e => {
+        if (!start || e.pointerId !== start.id) return;
+        if (!ghost) {
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;
+          // A copy follows the finger; the key itself stays as the hole where it would drop.
+          const r = b.getBoundingClientRect();
+          ghost = b.cloneNode(true);
+          ghost.classList.add('key-ghost');
+          ghost.style.width = r.width + 'px';
+          ghost.style.left = r.left + 'px';
+          ghost.style.top = r.top + 'px';
+          ghost.dataset.dx = String(start.x - r.left);
+          ghost.dataset.dy = String(start.y - r.top);
+          document.body.append(ghost);
+          b.classList.add('placeholder');
+          buzz(8);
+        }
+        ghost.style.left = (e.clientX - Number(ghost.dataset.dx)) + 'px';
+        ghost.style.top = (e.clientY - Number(ghost.dataset.dy)) + 'px';
+        // Over another key of the row: before it or after it, by which half.
+        const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.key-chip');
+        if (over && over !== b && over.parentElement === inRow) {
+          const r = over.getBoundingClientRect();
+          const after = e.clientX > r.left + r.width / 2;
+          const target = after ? over.nextSibling : over;
+          if (target !== b && target !== b.nextSibling) {
+            inRow.insertBefore(b, target);
+            buzz(3);
+          }
+        }
+        // Near the edges of the sheet: it scrolls.
+        const s = box.getBoundingClientRect();
+        if (e.clientY < s.top + 40) box.scrollTop -= 8;
+        else if (e.clientY > s.bottom - 40) box.scrollTop += 8;
+      };
+      const end = e => {
+        if (!start || e.pointerId !== start.id) return;
+        start = null;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        if (!ghost) return;
+        ghost.remove();
+        ghost = null;
+        b.classList.remove('placeholder');
+        save(order());
+        reset.disabled = false;
+      };
+      return b;
+    };
+
+    const otherChip = key => {
       const b = document.createElement('button');
-      b.className = 'key-chip' + (on ? ' on' : '');
-      b.textContent = keyLabel(key);
+      b.className = 'key-chip';
+      b.textContent = '+ ' + keyLabel(key);
       b.addEventListener('click', () => {
         buzz(5);
-        const list = keyList();
-        settings.keys = on ? list.filter(k => k !== key) : [...list, key];
-        changed();
+        save([...order(), key]);
+        draw();
       });
       return b;
     };
     const draw = () => {
       const list = keyList();
-      inRow.replaceChildren(...list.map(k => chip(k, true)));
+      inRow.replaceChildren(...list.map(rowChip));
       const rest = NAV_KEYS.map(([k]) => k).filter(k => !list.includes(k));
-      others.replaceChildren(...rest.map(k => chip(k, false)));
+      others.replaceChildren(...rest.map(otherChip));
       othersTitle.hidden = rest.length === 0;
       reset.disabled = settings.keys === null;
     };
-    const changed = () => {
-      savePad();
-      draw();
-      padSettings();
-    };
     reset.addEventListener('click', () => {
       settings.keys = null;
-      changed();
+      savePad();
+      padSettings();
+      draw();
     });
     const buttons = document.createElement('div');
     buttons.className = 'sheet-buttons';
@@ -1048,7 +1145,8 @@ export function padActive(on, allowed = true) {
   document.getElementById('padOff').hidden = allowed;
   document.getElementById('pad').hidden = !allowed;
   document.querySelector('.pad-buttons').hidden = !allowed;
-  document.querySelector('.pad-bar').hidden = !allowed;
+  // It lives on the title line: only while the pad is on screen.
+  document.querySelector('.pad-bar').hidden = !(on && allowed);
   if (!allowed) document.getElementById('keysPanel').hidden = true;
   else setKeysPanel(!!ctx.store.get('padKeys', false));
   if (noTouch()) {

@@ -19,6 +19,22 @@ public sealed class CalendarAssistantTests : IDisposable
         catch (DirectoryNotFoundException) { }
     }
 
+    [Fact]
+    public void AYearlyAllDayCitaSaysTheDateOfEachYear()
+    {
+        // A birthday since 2020: in 2026 it is the 12th of March of 2026 (the phone and the assistant got 2020's).
+        var birthday = new CalendarEvent
+        {
+            Id = "b", Uid = "b", SourceId = "local", CalendarId = "personal", Title = "Cumpleaños",
+            Start = new DateTime(2020, 3, 12), End = new DateTime(2020, 3, 13), AllDay = true, Recurrence = "FREQ=YEARLY",
+        };
+        var o = Recurrence.Expand(birthday, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero)).Single();
+        var item = CalendarAssistant.Item(_calendar, o);
+        Assert.Equal("2026-03-12", item.Start);
+        Assert.Equal("2026-03-12", item.End);
+        Assert.Equal(new DateOnly(2026, 3, 12), o.Date);
+    }
+
     private Task<CalendarAnswer> Ask(CalendarRequest r) => CalendarAssistant.HandleAsync(_calendar, r, Now);
 
     [Fact]

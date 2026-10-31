@@ -86,11 +86,11 @@ internal sealed class WebAssistants : IWebAssistants
 
     public IReadOnlyList<WebChatLine> Chat(string id) => _app.AssistantChat(id).Select(LineOf).ToList();
 
-    public string? Send(string id, string text, string? device = null, string? speak = null)
+    public string? Send(string id, string text, string? device = null, string? speak = null, IReadOnlyList<string>? files = null)
     {
         if (!Enabled || !App.IsAssistant(id) || !_app.IsOnDesktop(id)) return "notActive";
         FromPhone(id, device, speak);
-        return _app.SendToAssistant(id, text, "phone") ? null : "notRunning";
+        return _app.SendToAssistant(id, text, "phone", files) ? null : "notRunning";
     }
 
     public void Stop(string id)
@@ -108,7 +108,7 @@ internal sealed class WebAssistants : IWebAssistants
     }
 
     private static WebChatLine LineOf(ChatItem item) => new(item.Role, item.Turn, item.Text, item.Final, item.At, item.Written,
-        item.Images.Count > 0 ? [.. item.Images.Select(KeyOf)] : null);
+        item.Images.Count > 0 ? [.. item.Images.Select(KeyOf)] : null, item.Files.Count > 0 ? item.Files : null);
 
     /// <summary>A picture's key for the phone: the path is never sent.</summary>
     private static string KeyOf(string path) =>

@@ -297,7 +297,7 @@ input.switch:checked::before { transform: translateX(20px); }
 /* ── toasts ────────────────────────────────────────────────── */
 
 .toasts {
-  position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 92px);
+  position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(var(--tabbar-h, env(safe-area-inset-bottom)) + 14px);
   display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 0 14px; pointer-events: none;
 }
 .toast {

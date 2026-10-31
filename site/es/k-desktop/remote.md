@@ -17,10 +17,11 @@ Las pestañas de la aplicación (*Ajustes* se abre con el botón de arriba a la 
 | Pestaña | Qué tiene |
 |---|---|
 | **Comandos** | Todos los comandos marcados como *Disponible por control remoto*, en filas con lo que hacen, su atajo y dónde valen. Búsqueda, filtros por QuickMenu, **Favoritos** y los más usados arriba, y **Eventos** (los que se lanzan por su nombre). El resultado sale en la propia fila (✓ o ✕) |
-| **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y vuelve al primer nivel, mantener ejecuta y deja el menú donde está |
+| **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y deja el menú donde está, mantener abre la hoja del comando |
 | **Touchpad** | Mover el ratón, hacer clic, desplazar y escribir en el PC (solo con *Touchpad y teclado* encendido) |
 | **Multimedia** | Lo que suena en el PC (carátula, título, progreso y sus botones), el volumen, el **Volumen por aplicación** y la salida de audio |
-| **Asistente** | El chat con los asistentes, por escrito o hablando (solo con el módulo Asistente encendido) |
+| **Agenda** | Las citas de tus calendarios, como **Lista** o por **Mes**, y **Nueva cita** (solo con algún calendario a la vista en *Opciones → Calendario*) |
+| **Asistente** | El chat con los asistentes, por escrito, hablando o con fotos y archivos (solo con el módulo Asistente encendido) |
 
 A tener en cuenta:
 
@@ -41,18 +42,22 @@ dedos es un clic derecho o central. Con **Gestos con 3 y 4 dedos**, como en un t
 cambian de ventana, hacia arriba abren la vista de tareas y hacia abajo muestran el escritorio; cuatro dedos a los lados
 pasan al escritorio virtual de al lado. **Pellizcar para ampliar** amplía y reduce como Ctrl + rueda. Con el móvil tumbado
 el touchpad ocupa toda la pantalla. En *Ajustes* también se cambian la velocidad, la **Aceleración** y qué **Teclas
-especiales** salen y en qué orden. Estos ajustes se guardan por PC.
+especiales** salen y en qué orden (se arrastran para ordenarlas y se quitan con ✕). Estos ajustes se guardan por PC.
 
 ### Lo que suena y el volumen
 
 **Multimedia** muestra lo que cada programa le dice a Windows que reproduce (Spotify, los navegadores, el Reproductor
 multimedia…) con su carátula, la barra de progreso (para ir a otro punto si el reproductor lo permite) y sus botones; con
-varios, unas pastillas para elegir. Debajo: el volumen del PC, el **Volumen por aplicación** (cada programa con sonido, como
-el mezclador de volumen de Windows) y la salida de audio. En la app de Android, **Lo que suena, en las notificaciones** lo
+varios, unas pastillas para elegir. Debajo, el volumen del PC en una barra (se toca o se arrastra), y dos botones que abren
+su panel: la **Salida de audio** y el **Volumen por aplicación** (cada programa con sonido, como el mezclador de volumen de
+Windows). Los botones de reproducir, anterior y siguiente van a lo que suena, no a un reproductor concreto. En la app de Android, **Lo que suena, en las notificaciones** lo
 muestra como una notificación multimedia (también en la pantalla de bloqueo) y las teclas de volumen del móvil cambian el
 volumen del PC mientras está.
 
 ### Los asistentes en el móvil
+
+Con el clip se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
+soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla completa (con dos dedos se amplían).
 
 Una orden escrita o dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En
 el PC* o *En los dos*. El PC manda la voz frase a frase según está lista; con *En este móvil* el personaje del PC mueve la
@@ -61,7 +66,8 @@ en pastillas («✓ Abrió Spotify»).
 
 ### El PC de arriba
 
-Arriba sale el PC y cómo va la conexión. Al tocarlo: volver a conectar, cambiar de PC (en la app de Android) y, con
+Arriba sale el PC y cómo va la conexión. Al tocarlo: **Actualizar** (o **Volver a conectar** si no hay conexión), cambiar de
+PC (en la app de Android) y, con
 **Encender y apagar el PC** encendido en *Opciones → Aplicación web* (apagado de serie), **Bloquear**, **Suspender**,
 **Hibernar**, **Reiniciar** y **Apagar** (estos dos con 5 segundos para cancelar).
 

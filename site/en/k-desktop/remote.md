@@ -17,10 +17,11 @@ The tabs of the app (*Settings* opens from the button at the top right):
 | Tab | What it has |
 |---|---|
 | **Commands** | Every command marked *Available for remote control*, as rows with what it does, its hotkey and where it works. Search, filters by QuickMenu, **Favorites** and the most used at the top, and **Events** (the ones fired by name). The result shows on the row itself (✓ or ✕) |
-| **Menus** | Your QuickMenus drawn like on the PC: a tap runs and goes back to the first level, holding runs and keeps the menu where it is |
+| **Menus** | Your QuickMenus drawn like on the PC: a tap runs and keeps the menu where it is, holding opens the command's sheet |
 | **Touchpad** | Move the mouse, click, scroll and type on the PC (only with *Touchpad and keyboard* on) |
 | **Media** | What plays on the PC (cover, title, progress and its buttons), the volume, the **Volume by app** and the audio output |
-| **Assistant** | The chat with the assistants, written or spoken (only with the assistant module on) |
+| **Agenda** | The events of your calendars, as a **List** or by **Month**, and **New event** (only with a calendar shown in *Settings → Calendar*) |
+| **Assistant** | The chat with the assistants, written, spoken or with photos and files (only with the assistant module on) |
 
 Notes:
 
@@ -40,18 +41,23 @@ One finger moves, a tap clicks, tap and drag (or hold) drags, two fingers scroll
 right or middle click. With **Three- and four-finger gestures**, like a Windows touchpad: three fingers sideways switch
 windows, up opens the task view and down shows the desktop; four fingers sideways go to the next virtual desktop.
 **Pinch to zoom** zooms in and out like Ctrl + wheel. With the phone on its side the touchpad takes the whole screen. In
-*Settings* you can also change the speed, the **Acceleration** and which **Special keys** show and in which order. These
-settings are kept per PC.
+*Settings* you can also change the speed, the **Acceleration** and which **Special keys** show and in which order (drag them
+to reorder them, ✕ removes one). These settings are kept per PC.
 
 ### What plays and the volume
 
 **Media** shows what each program tells Windows it is playing (Spotify, browsers, the Media Player…) with its cover, the
-progress bar (to move to another point when the player allows it) and its buttons; with several, chips to pick one. Below:
-the PC's volume, **Volume by app** (each program with sound, like Windows' volume mixer) and the audio output. In the
+progress bar (to move to another point when the player allows it) and its buttons; with several, chips to pick one. Below,
+the PC's volume on a bar (tap or drag it), and two buttons that open their panel: the **Audio output** and **Volume by app**
+(each program with sound, like Windows' volume mixer). The play, previous and next buttons go to whatever is playing, not to
+one player in particular. In the
 Android app, **What plays, in the notifications** shows it as a media notification (also on the lock screen) and the
 phone's volume keys change the PC's volume while it is there.
 
 ### The assistants on the phone
+
+The paper clip sends photos and files with the order (100 MB at most each): the assistant gets them as if you dropped them
+on it on the PC, and the photos show in the chat and open on the whole screen (two fingers zoom in).
 
 An order written or said on the phone can be answered there: in *Settings*, **Answers play** *On this phone*, *On the PC*
 or *On both*. The PC sends the voice sentence by sentence as it is ready; with *On this phone* the character on the PC moves
@@ -60,7 +66,8 @@ did shows as chips («✓ Opened Spotify»).
 
 ### The PC at the top
 
-The top shows the PC and how the connection is. Touching it: connect again, change PC (in the Android app) and, with
+The top shows the PC and how the connection is. Touching it: **Refresh** (or **Reconnect** when there is no connection),
+switch PC (in the Android app) and, with
 **Turn the PC on and off** on in *Settings → Web app* (off by default), **Lock**, **Sleep**, **Hibernate**, **Restart** and
 **Shut down** (these two with 5 seconds to cancel).
 

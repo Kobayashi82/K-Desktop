@@ -109,8 +109,8 @@ public sealed record CalendarOccurrence(CalendarEvent Event, CalendarEvent Serie
     /// </summary>
     public CalendarEvent Appearance => RecurrenceId is { } r && ReferenceEquals(Event, Series) ? Event with { Start = r, End = r + Event.Duration } : Event;
 
-    /// <summary>All day: the first date, as it is (no zone).</summary>
-    public DateOnly Date => DateOnly.FromDateTime(AllDay ? Event.Start : Start.LocalDateTime);
+    /// <summary>The date it starts here (all day: the date of this appearance, not the series' first one).</summary>
+    public DateOnly Date => DateOnly.FromDateTime(Start.LocalDateTime);
 }
 
 /// <summary>A calendar inside a source: «Personal», «Trabajo», a .ics of the holidays…</summary>
