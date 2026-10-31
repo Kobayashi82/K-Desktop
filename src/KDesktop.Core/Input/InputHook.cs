@@ -6,7 +6,14 @@ namespace KDesktop.Core.Input;
 public enum MouseButton { None, Left, Right, Middle, X1, X2 }
 public enum MouseMessage { Move, Down, Up, Wheel, HWheel }
 
-public readonly record struct KeyboardInput(int Vk, bool IsDown, bool Extended, bool Injected);
+public readonly record struct KeyboardInput(int Vk, bool IsDown, bool Extended, bool Injected, int ScanCode = 0)
+{
+    /// <summary>
+    /// A Shift the system makes up (NumLock on + Shift + a numeric-pad key: released before the key, pressed after it).
+    /// Its scan code carries 0x200 (0x22A / 0x236).
+    /// </summary>
+    public bool IsFakeShift => Vk is KeyNames.VK_LSHIFT or KeyNames.VK_RSHIFT && (ScanCode & 0x200) != 0;
+}
 public readonly record struct MouseInput(MouseMessage Message, MouseButton Button, int WheelDelta, int X, int Y, bool Injected);
 
 /// <summary>
@@ -114,7 +121,8 @@ public sealed class InputHook : IDisposable
                     (int)data.vkCode,
                     isDown,
                     (data.flags & Win32.LLKHF_EXTENDED) != 0,
-                    (data.flags & Win32.LLKHF_INJECTED) != 0);
+                    (data.flags & Win32.LLKHF_INJECTED) != 0,
+                    (int)data.scanCode);
                 if (handler(input)) return 1;
             }
             catch (Exception ex)

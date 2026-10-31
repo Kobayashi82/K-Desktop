@@ -247,6 +247,17 @@ public static class KeyNames
     public static bool IsModifierVk(int vk) => vk is VK_SHIFT or VK_CONTROL or VK_MENU or VK_LSHIFT or VK_RSHIFT
         or VK_LCONTROL or VK_RCONTROL or VK_LMENU or VK_RMENU or VK_LWIN or VK_RWIN;
 
+    /// <summary>
+    /// The numeric-pad key behind a navigation key that is not extended (with NumLock off, or Shift held with NumLock
+    /// on, NumPad 1 arrives as End): its NumPad VK, or 0 when it is not one.
+    /// </summary>
+    public static int NumPadOf(int vk, bool extended) => extended ? 0 : vk switch
+    {
+        0x2D => 0x60, 0x23 => 0x61, 0x28 => 0x62, 0x22 => 0x63, 0x25 => 0x64,
+        0x0C => 0x65, 0x27 => 0x66, 0x24 => 0x67, 0x26 => 0x68, 0x21 => 0x69, 0x2E => 0x6E,
+        _ => 0,
+    };
+
     public static bool IsExtendedVk(int vk) => vk is >= 0x21 and <= 0x2E or VK_RCONTROL or VK_RMENU or VK_LWIN or VK_RWIN
         or 0x5D or 0x6F or 0x90 or >= 0xA6 and <= 0xB7;
 }

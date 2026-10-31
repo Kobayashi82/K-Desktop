@@ -43,7 +43,11 @@ public sealed partial class HotkeyRouter
     /// <summary>Returns true when K-Board handled (and swallowed) the event, false when it must continue.</summary>
     private bool KBoardKey(KeyboardInput e)
     {
-        var vk = e.Vk;
+        if (e.IsFakeShift) return KBoardFakeShift(e);
+
+        // The numeric pad is the same physical key whatever Windows calls it (NumPad 1 or End), down and up.
+        var pad = KeyNames.NumPadOf(e.Vk, e.Extended);
+        var vk = pad != 0 ? pad : e.Vk;
         if (!e.IsDown)
         {
             if (_heldKeys.Remove(vk, out var held))
@@ -64,7 +68,8 @@ public sealed partial class HotkeyRouter
         var index = _kboard;
         if (!index.IsEmpty && _capture is null && _windowPicker is null && _recorder is null)
         {
-            var rule = index.Resolve(KBoardMods(), KeyNames.FromVk(vk, e.Extended), CurrentProcess);
+            var rule = (pad != 0 ? index.Resolve(KBoardMods(), KeyNames.FromVk(pad), CurrentProcess) : null)
+                ?? index.Resolve(KBoardMods(), KeyNames.FromVk(e.Vk, e.Extended), CurrentProcess);
             if (rule is not null)
             {
                 var held = Press(rule);
@@ -81,6 +86,27 @@ public sealed partial class HotkeyRouter
         }
         if (KeyNames.IsModifierVk(vk)) _physicalModVks.Add(vk);
         return false;
+    }
+
+    private bool _swallowFakeShift;
+
+    /// <summary>
+    /// With NumLock on, Shift + a numeric-pad key makes Windows release Shift for a moment (a fake Shift up before
+    /// the key and down after it). When the numeric pad is remapped, both are swallowed: Shift stays held, so
+    /// "SHIFT + NumPad 1" matches and a Shift remapped to another key is not let go.
+    /// </summary>
+    private bool KBoardFakeShift(KeyboardInput e)
+    {
+        if (!e.IsDown)
+        {
+            var index = _kboard;
+            _swallowFakeShift = !index.IsEmpty && _capture is null && _windowPicker is null && _recorder is null
+                && index.RemapsNumPad(CurrentProcess);
+            return _swallowFakeShift;
+        }
+        var swallow = _swallowFakeShift;
+        _swallowFakeShift = false;
+        return swallow;
     }
 
     // ── mouse ────────────────────────────────────────────────────────────

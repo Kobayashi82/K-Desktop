@@ -42,6 +42,7 @@ public sealed class KBoardIndex
 
     private readonly Dictionary<string, Rule[]> _map;
     private readonly HashSet<string> _disabledIn;
+    private readonly string[] _numPadKeys;
 
     public bool IsEmpty => _map.Count == 0;
 
@@ -64,6 +65,8 @@ public sealed class KBoardIndex
             }
         }
         _map = map.ToDictionary(kv => kv.Key, kv => kv.Value.ToArray(), StringComparer.OrdinalIgnoreCase);
+        _numPadKeys = _map.Keys.Where(k => k.Split(Hotkey.Separator)[^1].Trim() is var main
+            && main.StartsWith("NumPad", StringComparison.OrdinalIgnoreCase) && main != "NumPadEnter").ToArray();
         _disabledIn = disabledIn.Select(ProcessNames.Normalize).ToHashSet();
     }
 
@@ -78,6 +81,16 @@ public sealed class KBoardIndex
 
         if (mods != Modifiers.None && Match(Hotkey.Format(mods, name), Process) is { } exact) return exact;
         return Match(name, Process);
+    }
+
+    /// <summary>Whether a profile on for this program remaps a numeric-pad key (with or without modifiers).</summary>
+    public bool RemapsNumPad(Func<string> foregroundProcess)
+    {
+        string? process = null;
+        string Process() => process ??= foregroundProcess();
+        foreach (var key in _numPadKeys)
+            if (Match(key, Process) is not null) return true;
+        return false;
     }
 
     private Rule? Match(string key, Func<string> process)
