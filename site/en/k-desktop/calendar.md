@@ -58,7 +58,7 @@ do not say another one.
 | **Join the meeting** (action) | Opens the link of the current meeting (from 10 minutes before it starts) or the next one |
 | **Calendar event** (event) | Some minutes before an event, when it starts or when it ends: from a calendar, with a word in the title, online meetings only, with a location… The commands get `{appointment}`, `{appointment_time}`, `{appointment_place}`, `{appointment_notes}`, `{appointment_link}` and `{appointment_calendar}` |
 
-*10 minutes before a Work meeting: do not disturb and open Teams.*
+*10 minutes before a Work meeting: pause the music and open Teams.*
 
 ## The assistants
 

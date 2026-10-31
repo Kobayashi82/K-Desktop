@@ -5809,7 +5809,7 @@
   "calendar.lastDay": "último día",
 
   "event.kind.Calendar": "Cita del calendario",
-  "event.kind.Calendar.desc": "Unos minutos antes de una cita, al empezar o al acabar, de cualquier calendario (también Google, Outlook o un .ics). Por ejemplo, 10 minutos antes de una reunión de Trabajo: no molestar y abrir Teams.",
+  "event.kind.Calendar.desc": "Unos minutos antes de una cita, al empezar o al acabar, de cualquier calendario (también Google, Outlook o un .ics). Por ejemplo, 10 minutos antes de una reunión de Trabajo: pausar la música y abrir Teams.",
   "event.endHint.Calendar": "Cuando acaba la cita (solo con «Empieza»).",
   "event.summary.calendar.before": "{0} min antes de {1}",
   "event.summary.calendar.start": "Al empezar {0}",

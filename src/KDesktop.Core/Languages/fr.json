@@ -5809,7 +5809,7 @@
   "calendar.lastDay": "dernier jour",
 
   "event.kind.Calendar": "Rendez-vous du calendrier",
-  "event.kind.Calendar.desc": "Quelques minutes avant un rendez-vous, à son début ou à sa fin, de n’importe quel calendrier (Google, Outlook ou un .ics aussi). Par exemple, 10 minutes avant une réunion de Travail : ne pas déranger et ouvrir Teams.",
+  "event.kind.Calendar.desc": "Quelques minutes avant un rendez-vous, à son début ou à sa fin, de n’importe quel calendrier (Google, Outlook ou un .ics aussi). Par exemple, 10 minutes avant une réunion de Travail : mettre la musique en pause et ouvrir Teams.",
   "event.endHint.Calendar": "À la fin du rendez-vous (seulement avec « Commence »).",
   "event.summary.calendar.before": "{0} min avant {1}",
   "event.summary.calendar.start": "Au début de {0}",

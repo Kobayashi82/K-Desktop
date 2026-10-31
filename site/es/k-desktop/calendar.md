@@ -57,7 +57,7 @@ también aquí** viene apagado, porque el móvil ya los da. **Probar un aviso** 
 | **Abrir la reunión** (acción) | Abre el enlace de la reunión de ahora (desde 10 minutos antes de empezar) o de la siguiente |
 | **Cita del calendario** (evento) | Unos minutos antes de una cita, al empezar o al terminar: de un calendario, con una palabra en el título, solo reuniones en línea, con lugar… Los comandos reciben `{cita}`, `{cita_hora}`, `{cita_lugar}`, `{cita_notas}`, `{cita_enlace}` y `{cita_calendario}` |
 
-*10 minutos antes de una reunión de Trabajo: no molestar y abrir Teams.*
+*10 minutos antes de una reunión de Trabajo: pausar la música y abrir Teams.*
 
 ## Los asistentes
 

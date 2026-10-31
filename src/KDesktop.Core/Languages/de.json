@@ -5809,7 +5809,7 @@
   "calendar.lastDay": "letzter Tag",
 
   "event.kind.Calendar": "Kalendertermin",
-  "event.kind.Calendar.desc": "Einige Minuten vor einem Termin, zu Beginn oder am Ende, aus jedem Kalender (auch Google, Outlook oder eine .ics). Zum Beispiel 10 Minuten vor einer Arbeitsbesprechung: Nicht stören und Teams öffnen.",
+  "event.kind.Calendar.desc": "Einige Minuten vor einem Termin, zu Beginn oder am Ende, aus jedem Kalender (auch Google, Outlook oder eine .ics). Zum Beispiel 10 Minuten vor einer Arbeitsbesprechung: die Musik pausieren und Teams öffnen.",
   "event.endHint.Calendar": "Wenn der Termin endet (nur mit „Beginnt“).",
   "event.summary.calendar.before": "{0} Min. vor {1}",
   "event.summary.calendar.start": "Wenn {0} beginnt",
