@@ -80,7 +80,6 @@ export function setupChat(deps) {
     navigator.vibrate?.(5);
     ctx.store.set('chatQuiet', !chatQuiet());
     showQuiet();
-    ctx.toast('info', ctx.t(chatQuiet() ? 'pwa.chat.quietOn' : 'pwa.chat.quietOff'), '', 2200);
   });
   $('chatFile').addEventListener('change', () => {
     const picked = [...$('chatFile').files];
