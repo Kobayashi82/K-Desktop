@@ -146,6 +146,10 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER = 11;
     private android.webkit.ValueCallback<Uri[]> pendingFiles;
 
+    /** «Cámara» in the chat: the photo is taken into the gallery (Pictures/K-Desktop), the camera permission first. */
+    private static final int PHOTO_PERMISSION = 12;
+    private Uri pendingPhoto;
+
     /** Opened from a notification of K-Desktop: the page shows what arrived once it is loaded. */
     private boolean openInboxPending;
 
@@ -852,6 +856,14 @@ public class MainActivity extends Activity {
             else js("window.kdInboxState && window.kdInboxState(false)");
             return;
         }
+        if (requestCode == PHOTO_PERMISSION) {
+            if (granted) takePhoto();
+            else if (pendingFiles != null) {
+                pendingFiles.onReceiveValue(null);
+                pendingFiles = null;
+            }
+            return;
+        }
         if (requestCode == CAMERA_PERMISSION) {
             PermissionRequest request = pendingCamera;
             pendingCamera = null;
@@ -863,6 +875,49 @@ public class MainActivity extends Activity {
         if (requestCode != VOICE_PERMISSION) return;
         if (granted) recordVoice();
         else js("window.kdVoiceError && window.kdVoiceError('denied')");
+    }
+
+    /**
+     * The camera app takes a photo into a new picture of the gallery (Android 10+: no storage permission for that; before,
+     * the gallery picker instead). The page gets it like a picked file.
+     */
+    private void takePhoto() {
+        if (Build.VERSION.SDK_INT < 29) {
+            pickInto(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"));
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { Manifest.permission.CAMERA }, PHOTO_PERMISSION);
+            return;
+        }
+        try {
+            android.content.ContentValues values = new android.content.ContentValues();
+            values.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "K-Desktop " + new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.ROOT).format(new java.util.Date()) + ".jpg");
+            values.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            values.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/K-Desktop");
+            pendingPhoto = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            Intent camera = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(android.provider.MediaStore.EXTRA_OUTPUT, pendingPhoto)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            startActivityForResult(camera, FILE_CHOOSER);
+        } catch (Exception e) {
+            if (pendingPhoto != null) {
+                try { getContentResolver().delete(pendingPhoto, null, null); } catch (Exception ignored) { }
+            }
+            pendingPhoto = null;
+            if (pendingFiles != null) pendingFiles.onReceiveValue(null);
+            pendingFiles = null;
+        }
+    }
+
+    /** Opens a picker for the page's «choose a file»; what comes back goes to it (onActivityResult). */
+    private void pickInto(Intent pick) {
+        try {
+            startActivityForResult(Intent.createChooser(pick, null), FILE_CHOOSER);
+        } catch (Exception e) {
+            if (pendingFiles != null) pendingFiles.onReceiveValue(null);
+            pendingFiles = null;
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -945,6 +1000,16 @@ public class MainActivity extends Activity {
         }
         android.webkit.ValueCallback<Uri[]> callback = pendingFiles;
         pendingFiles = null;
+        Uri photo = pendingPhoto;
+        pendingPhoto = null;
+        if (photo != null) {
+            // The camera wrote the photo there; cancelled, the empty entry goes.
+            if (resultCode != RESULT_OK) {
+                try { getContentResolver().delete(photo, null, null); } catch (Exception ignored) { }
+            }
+            if (callback != null) callback.onReceiveValue(resultCode == RESULT_OK ? new Uri[] { photo } : null);
+            return;
+        }
         if (callback == null) return;
         Uri[] result = null;
         if (resultCode == RESULT_OK && data != null) {
@@ -988,20 +1053,41 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** «Adjuntar» in the assistant's chat: Android's picker (photos, files…). */
+        /**
+         * «Adjuntar» in the assistant's chat, by what the page asks: a photo with the camera (capture), the gallery
+         * (pictures and videos) or any file.
+         */
         @Override
         public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (pendingFiles != null) pendingFiles.onReceiveValue(null);
             pendingFiles = callback;
-            Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-            pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-            try {
-                startActivityForResult(Intent.createChooser(pick, null), FILE_CHOOSER);
+            String[] types = params.getAcceptTypes();
+            String accept = types != null && types.length > 0 && types[0] != null ? types[0] : "";
+            boolean multiple = params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+            if (accept.startsWith("image") && params.isCaptureEnabled()) {
+                takePhoto();
                 return true;
-            } catch (Exception e) {
-                pendingFiles = null;
-                return false;
             }
+            Intent pick;
+            if (accept.startsWith("image") && Build.VERSION.SDK_INT >= 33) {
+                // Android's photo picker: the gallery, with videos.
+                pick = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+                if (multiple) pick.putExtra(android.provider.MediaStore.EXTRA_PICK_IMAGES_MAX, 8);
+                try {
+                    startActivityForResult(pick, FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    // no photo picker: the usual one below
+                }
+            }
+            pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+            if (accept.startsWith("image")) {
+                pick.setType("image/*");
+                pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", "video/*" });
+            } else pick.setType("*/*");
+            pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
+            pickInto(pick);
+            return true;
         }
     }
 

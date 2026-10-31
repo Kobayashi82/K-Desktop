@@ -56,7 +56,7 @@ volumen del PC mientras está.
 
 ### Los asistentes en el móvil
 
-Con el clip se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
+Con el clip (en el móvil: **Cámara**, **Galería** o **Archivo**) se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
 soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla completa (con dos dedos se amplían).
 
 Una orden escrita o dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En

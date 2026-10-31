@@ -52,7 +52,7 @@ export function setupChat(deps) {
   for (const id of ['chatSend', 'chatStop', 'chatAttach', 'chatMic'])
     $(id).addEventListener('pointerdown', e => { if (document.activeElement === input) e.preventDefault(); });
   // Attach: the phone's picker (pictures, files); what is chosen waits above the box until it is sent.
-  $('chatAttach').addEventListener('click', () => $('chatFile').click());
+  $('chatAttach').addEventListener('click', attachMenu);
   $('chatFile').addEventListener('change', () => {
     const picked = [...$('chatFile').files];
     $('chatFile').value = '';
@@ -443,6 +443,51 @@ function grow() {
   const input = $('chatInput');
   input.style.height = 'auto';
   input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+}
+
+/** The phone's picker for what is asked: a photo now (the camera), the gallery, or any file (several at once but the photo). */
+function pick(accept, capture) {
+  const input = $('chatFile');
+  input.accept = accept;
+  if (capture) input.setAttribute('capture', 'environment');
+  else input.removeAttribute('capture');
+  input.multiple = !capture;
+  input.click();
+}
+
+/** Attach, on a phone: camera, gallery or file, like a chat app; on a computer, straight to the files. */
+function attachMenu() {
+  if (!matchMedia('(pointer: coarse)').matches) {
+    pick('', false);
+    return;
+  }
+  navigator.vibrate?.(5);
+  $('chatInput').blur();
+  const choices = [
+    ['camera', 'pwa.chat.camera', () => pick('image/*', true)],
+    ['image', 'pwa.chat.gallery', () => pick('image/*,video/*', false)],
+    ['file', 'pwa.chat.file', () => pick('', false)],
+  ];
+  const close = ctx.openSheet(box => {
+    const title = document.createElement('h2');
+    title.textContent = ctx.t('pwa.chat.attach');
+    const grid = document.createElement('div');
+    grid.className = 'power-grid';
+    grid.style.setProperty('--n', choices.length);
+    for (const [icon, label, run] of choices) {
+      const b = document.createElement('button');
+      b.className = 'power-btn';
+      b.innerHTML = `<span>${ctx.svg(icon)}</span><b></b>`;
+      b.querySelector('b').textContent = ctx.t(label);
+      // Still within the tap: the picker opens while the sheet slides away.
+      b.addEventListener('click', () => {
+        run();
+        close();
+      });
+      grid.append(b);
+    }
+    box.append(title, grid);
+  });
 }
 
 /** The files waiting to go: a thumbnail for each picture, the name for the rest; each with its ✕. */
