@@ -144,6 +144,7 @@ const state = {
   filter: store.get('filter', 'all'),       // commands tab: "all", "none" (in no QuickMenu) or a QuickMenu id
   showHidden: store.get('showHidden', false),
   mostUsed: store.get('mostUsed', true),     // the row of the most used at the top of Commands (this phone)
+  pcLoad: store.get('pcLoad', false),         // CPU, RAM, GPU and VRAM in the PC's sheet (this phone)
   path: [],          // ids of the open submenus
   lastLoad: 0,
   favorites: new Set(pcStore.get('favorites', [])),   // ids of the commands pinned at the top (this phone, this PC)
@@ -1805,9 +1806,19 @@ function openPcSheet() {
         box.append(el('p', 'sheet-note', t('pwa.power.notAllowed')));
       }
     }
+    // «Uso del PC» (Settings): the CPU, memory, graphics card and its memory, small, while the sheet is open.
+    if (state.pcLoad && s && $('connPill').dataset.state === 'online') box.append(loadRow());
     if (s?.version) box.append(el('p', 'sheet-note center', 'K-Desktop ' + s.version));
   });
-  sheets[sheets.length - 1].onClose = () => clearInterval(countdown);
+  let loadTimer = 0;
+  if (state.pcLoad) {
+    readLoad();
+    loadTimer = setInterval(() => { if (document.visibilityState === 'visible') readLoad(); }, 2000);
+  }
+  sheets[sheets.length - 1].onClose = () => {
+    clearInterval(countdown);
+    clearInterval(loadTimer);
+  };
 
   /** Shutting down and restarting can't be undone: five seconds to change one's mind. The rest at once. */
   function askPower(action, box) {
@@ -1855,6 +1866,39 @@ function openPcSheet() {
       close();
       toast('error', t('pwa.power.failed'), e.status === 403 ? t('pwa.power.notAllowed') : t('pwa.offline'), 5000);
     }
+  }
+}
+
+const LOADS = [['cpu', 'CPU'], ['ram', 'RAM'], ['gpu', 'GPU'], ['vram', 'VRAM']];
+
+/** CPU, RAM, GPU and VRAM in the PC's sheet: a figure and a thin bar each. */
+function loadRow() {
+  const row = el('div', 'pc-load');
+  row.id = 'pcLoad';
+  for (const [key, label] of LOADS) {
+    const cell = el('div', 'pc-load-cell');
+    cell.dataset.load = key;
+    const head = el('div', 'pc-load-head');
+    head.append(el('span', '', label), el('b', '', '–'));
+    const bar = el('i', 'pc-load-bar');
+    bar.append(el('i'));
+    cell.append(head, bar);
+    row.append(cell);
+  }
+  return row;
+}
+
+async function readLoad() {
+  let load;
+  try { load = await api('pcload'); } catch { return; }
+  const row = $('pcLoad');
+  if (!row) return;
+  for (const [key] of LOADS) {
+    const cell = row.querySelector(`[data-load="${key}"]`);
+    const value = Number.isFinite(load[key]) ? Math.max(0, Math.min(100, load[key])) : null;
+    cell.querySelector('b').textContent = value === null ? '–' : value + ' %';
+    cell.querySelector('.pc-load-bar > i').style.width = (value ?? 0) + '%';
+    cell.classList.toggle('high', value !== null && value >= 85);
   }
 }
 
@@ -2014,6 +2058,11 @@ function wire() {
     });
   });
   $('unpairButton').addEventListener('click', unpair);
+  $('showPcLoad').checked = state.pcLoad;
+  $('showPcLoad').addEventListener('change', () => {
+    state.pcLoad = $('showPcLoad').checked;
+    store.set('pcLoad', state.pcLoad);
+  });
   $('showMostUsed').checked = state.mostUsed;
   $('showMostUsed').addEventListener('change', () => {
     state.mostUsed = $('showMostUsed').checked;

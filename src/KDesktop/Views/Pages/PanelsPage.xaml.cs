@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 using KDesktop.Core.Localization;
+using KDesktop.Core.Achievements;
 using KDesktop.Core.Model;
 using KDesktop.Core.Storage;
 using Wpf.Ui.Controls;
@@ -236,6 +237,7 @@ public sealed partial class PanelsPage : UserControl, IDisposable
         var panel = InfoPanel.CreateDefault(UniqueName(Loc.T("panels.newName")));
         SearchBox.Text = string.Empty;
         Config.Panels.Add(panel);
+        _app.Achievements.Increment(Stat.PanelsCreated);
         PanelList.SelectedItem = panel;
         PanelList.ScrollIntoView(panel);
         Dispatcher.BeginInvoke(() =>
@@ -251,6 +253,7 @@ public sealed partial class PanelsPage : UserControl, IDisposable
         var copy = _selected.Duplicate();
         copy.Name = UniqueName(_selected.Name);
         Config.Panels.Add(copy);
+        _app.Achievements.Increment(Stat.PanelsCreated);
         PanelList.SelectedItem = copy;
         PanelList.ScrollIntoView(copy);
     }

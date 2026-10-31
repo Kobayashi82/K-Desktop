@@ -215,7 +215,7 @@ public partial class App : Application
         TextVariables.HistoryText = n => Config.Settings.ClipboardHistory ? ClipboardUi.History.Text(n) : null;
         ClipboardUi.Start();
         ClipboardUi.Prewarm();
-        InfoPanels = new Panels.PanelManager(() => Config, panel => ShowMainWindow(w => w.OpenPanel(panel.Id)));
+        InfoPanels = new Panels.PanelManager(() => Config, panel => ShowMainWindow(w => w.OpenPanel(panel.Id))) { Unlock = Achievements.Unlock };
         Engine.Executed += Achievements.CommandExecuted;
         Engine.ActionStarting += (action, _) => Achievements.ActionExecuted(action);
         Engine.ActionStarting += AdornAction;

@@ -270,6 +270,7 @@ public sealed partial class WebServer : IDisposable
         _host.Engine.Magnifier.Changed -= BroadcastZoom;
         Stop();
         Devices.Flush();
+        DisposeLoad();
     }
 }
 

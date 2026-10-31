@@ -97,6 +97,9 @@ public static class Stat
     /// <summary>Commands run from Telegram.</summary>
     public const string TelegramCommands = "telegram.commands";
 
+    /// <summary>Panels made («Paneles»: new or duplicated).</summary>
+    public const string PanelsCreated = "panels.created";
+
     // Not real counters: computed by the service.
     public const string Days = "@days";
     public const string Kinds = "@kinds";
@@ -113,7 +116,7 @@ public static class Stat
         ("calendar", [CalendarAdded, RemindersShown, MeetingsJoined]),
         ("mail", [MailSent, MailImportant, InvitationsAdded]),
         ("telegram", [TelegramServed, TelegramSent, TelegramCommands, TelegramVoice]),
-        ("system", [VolumeChanged, AudioSwitched, SoundsPlayed, TopMostToggled, HiddenFilesToggled, DisabledInToggled, RecycleEmptied, PowerUsed, IconsChanged, TipsSeen, AppStarted]),
+        ("system", [VolumeChanged, AudioSwitched, SoundsPlayed, TopMostToggled, HiddenFilesToggled, DisabledInToggled, RecycleEmptied, PowerUsed, IconsChanged, PanelsCreated, TipsSeen, AppStarted]),
     ];
 }
 

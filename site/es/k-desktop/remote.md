@@ -71,7 +71,7 @@ en pastillas («✓ Abrió Spotify»).
 Arriba sale el PC y cómo va la conexión. Al tocarlo: **Actualizar** (o **Volver a conectar** si no hay conexión), cambiar de
 PC (en la app de Android) y, con
 **Encender y apagar el PC** encendido en *Opciones → Aplicación web* (apagado de serie), **Bloquear**, **Suspender**,
-**Hibernar**, **Reiniciar** y **Apagar** (estos dos con 5 segundos para cancelar; cuáles salen se elige en *Ajustes → Energía*).
+**Hibernar**, **Reiniciar** y **Apagar** (estos dos con 5 segundos para cancelar; cuáles salen se elige en *Ajustes → Energía*). Con **Uso del PC** encendido en *Ajustes*, debajo salen la CPU, la RAM, la GPU y la VRAM en %.
 
 ## Lo que manda el PC
 

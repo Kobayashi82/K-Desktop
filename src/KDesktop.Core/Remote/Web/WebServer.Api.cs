@@ -127,6 +127,9 @@ public sealed partial class WebServer
             case ("GET", "/api/media/art"):
                 await MediaArtAsync(context).ConfigureAwait(false);
                 break;
+            case ("GET", "/api/pcload"):
+                await PcLoadAsync(response).ConfigureAwait(false);
+                break;
             case ("POST", "/api/power"):
                 await PowerAsync(context, device).ConfigureAwait(false);
                 break;

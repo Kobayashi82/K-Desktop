@@ -162,6 +162,9 @@ internal sealed class InfoPanelWindow : Window
         !(DwmGetWindowAttribute(hwnd, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0) &&
         UiNative.GetWindowRect(hwnd, out var r) && r.Left < me.Right && r.Right > me.Left && r.Top < me.Bottom && r.Bottom > me.Top;
 
+    /// <summary>Whether it is on a taskbar now (the achievement «panel-taskbar»).</summary>
+    public bool OverTaskbar => _hwnd != IntPtr.Zero && Anchor() != HWND_BOTTOM;
+
     /// <summary>
     /// Where it goes under the other windows (the window to put it after): just over the taskbar it is on, so the taskbar
     /// never covers it; elsewhere, at the bottom (over the desktop). Null: it is there already.

@@ -960,3 +960,13 @@ body.chat-typing .shell:has(.chat-view.active) .views, body.kb-open .shell:has(.
 .bubble.typing i:nth-child(2) { animation-delay: .15s; }
 .bubble.typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes typing-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+
+/* The PC's use in its sheet («Uso del PC»): four small figures with a thin bar */
+.pc-load { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.pc-load-cell { padding: 9px 10px 10px; border-radius: 14px; background: var(--tile); border: 1px solid var(--line); }
+.pc-load-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.pc-load-head span { font-size: 11px; font-weight: 750; letter-spacing: .04em; color: var(--text-3); }
+.pc-load-head b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pc-load-bar { display: block; height: 4px; margin-top: 7px; border-radius: 99px; background: var(--line-strong); overflow: hidden; }
+.pc-load-bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .5s var(--ease); }
+.pc-load-cell.high .pc-load-bar > i { background: var(--danger); }

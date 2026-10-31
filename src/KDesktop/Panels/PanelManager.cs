@@ -37,10 +37,42 @@ public sealed class PanelManager : IDisposable
         _sampler.Sampled += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             foreach (var window in _windows.Values) window.Refresh();
+            CheckAchievements();
         });
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Watch();
         Sync();
+    }
+
+    /// <summary>Unlocks an achievement of the panels (set by K-Desktop).</summary>
+    public Action<string>? Unlock { get; set; }
+
+    /// <summary>The achievements already given this session: not looked at again.</summary>
+    private readonly HashSet<string> _given = new(StringComparer.Ordinal);
+
+    /// <summary>Every figure a panel can show (all of them in one: «panel-all»).</summary>
+    private static readonly PanelItemKind[] Figures = [.. Enum.GetValues<PanelItemKind>().Where(k => k != PanelItemKind.Spacer)];
+
+    /// <summary>
+    /// After each reading, what the panels on screen have earned: a graph, every figure, being on the taskbar, a ghost (no
+    /// background and clicks going through) and a graphics card at 80 °C or more.
+    /// </summary>
+    private void CheckAchievements()
+    {
+        if (Unlock is not { } unlock || _given.Count == 5) return;
+        void Earn(string id)
+        {
+            if (_given.Add(id)) unlock(id);
+        }
+        foreach (var (panel, window) in _windows)
+        {
+            var kinds = panel.Items.Select(i => i.Kind).ToHashSet();
+            if (panel.Items.Any(i => i.Look == PanelItemLook.Graph)) Earn("panel-graph");
+            if (Figures.All(kinds.Contains)) Earn("panel-all");
+            if (panel.ClickThrough && panel.BackgroundOpacity == 0) Earn("panel-ghost");
+            if (kinds.Contains(PanelItemKind.GpuTemp) && _sampler.Value(PanelItemKind.GpuTemp) >= 80) Earn("panel-hot");
+            if (!_given.Contains("panel-taskbar") && window.OverTaskbar) Earn("panel-taskbar");
+        }
     }
 
     /// <summary>After the whole configuration was replaced (imports): the panels of the new one.</summary>

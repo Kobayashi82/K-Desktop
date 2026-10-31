@@ -37,7 +37,7 @@ public static class AchievementCatalog
     public const string First = "first";
 
     public static IReadOnlyList<string> Categories { get; } =
-        ["commands", "actions", "menus", "events", "macros", "kboard", "apps", "system", "remote", "calendar", "mail", "telegram", "voice", "time", "kinds", "misc"];
+        ["commands", "actions", "menus", "events", "macros", "kboard", "apps", "system", "panels", "remote", "calendar", "mail", "telegram", "voice", "time", "kinds", "misc"];
 
     public static string CategorySymbol(string category) => category switch
     {
@@ -49,6 +49,7 @@ public static class AchievementCatalog
         "kboard" => "KeyboardLayoutFloat24",
         "apps" => "WindowApps24",
         "system" => "Wrench24",
+        "panels" => "Gauge24",
         "remote" => "PlugConnected24",
         "calendar" => "CalendarLtr24",
         "mail" => "Mail24",
@@ -129,6 +130,14 @@ public static class AchievementCatalog
         Tier("system", "audio", Stat.AudioSwitched, 1, 10, 100);
         Tier("system", "icon", Stat.IconsChanged, 1, 10);
         list.Add(new("custom-sound", "system"));
+
+        // Panels (5.0.467): made, with a graph, with every figure, over the taskbar; a ghost and a hot graphics card, secret
+        Tier("panels", "panel-create", Stat.PanelsCreated, 1, 5);
+        list.Add(new("panel-graph", "panels"));
+        list.Add(new("panel-all", "panels"));
+        list.Add(new("panel-taskbar", "panels"));
+        list.Add(new("panel-ghost", "panels", Secret: true));
+        list.Add(new("panel-hot", "panels", Secret: true));
 
         // Remote
         Tier("remote", "remote", Stat.RemoteRun, 1, 10, 100);
