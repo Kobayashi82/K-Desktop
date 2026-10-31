@@ -193,8 +193,10 @@ function drawArt(s) {
 function drawProgress() {
   const s = current();
   if (!s?.length || media.seeking) return;
-  let at = s.position ?? 0;
-  if (s.state === 'playing') at += (performance.now() - media.received) / 1000;
+  // A seek on its way: from where it was let go (the list still has the old position).
+  const sought = media.sought?.app === s.appId ? media.sought : null;
+  let at = sought ? sought.at : s.position ?? 0;
+  if (s.state === 'playing') at += (performance.now() - (sought ? sought.when : media.received)) / 1000;
   at = Math.min(at, s.length);
   const seek = $('nowSeek');
   seek.value = Math.round(at / s.length * 1000);
