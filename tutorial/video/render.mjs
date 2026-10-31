@@ -69,6 +69,13 @@ const srt = join(outDir, `subtitles.${lang}.srt`);
 if (!chapter && !frames && existsSync(srt)) {
   copyFileSync(srt, output.replace(/\.mp4$/, '.srt'));
   console.log(output.replace(/\.mp4$/, '.srt'));
+  // A short video in English: its translated subtitles beside it (shorts/<id>/<lang>-subtitles.json, tools/subtitles.py).
+  if (short && lang === 'en' && scale === 1 && existsSync(join(root, 'shorts', short, 'es-subtitles.json'))) {
+    const venv = join(root, '.venv', 'Scripts', 'python.exe');
+    const subs = spawnSync(existsSync(venv) ? venv : 'python', [join(root, 'tools', 'subtitles.py'), '--short', short, '--lang', 'es'], { encoding: 'utf8' });
+    process.stdout.write(subs.stdout ?? '');
+    process.stderr.write(subs.stderr ?? '');
+  }
 }
 
 // With the graphics card, Chromium can stay open after the render and keep node alive: leave explicitly.

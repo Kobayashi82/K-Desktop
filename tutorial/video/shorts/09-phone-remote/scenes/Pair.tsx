@@ -58,7 +58,7 @@ const Scan: React.FC = () => {
             <div style={{ position: 'absolute', left: 86, top: 280, width: 240, height: 240, border: `4px solid ${C.accentText}`, borderRadius: 24, opacity: scanning }}>
               <div style={{ position: 'absolute', left: 10, right: 10, top: 10 + ((f - scanAt) * 6) % 214, height: 3, background: C.accentText, boxShadow: `0 0 12px ${C.accentText}` }} />
             </div>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', fontFamily: SANS, fontSize: 22, fontWeight: 700, color: 'white', opacity: scanning }}>7U7J-QEGJ</div>
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', fontFamily: SANS, fontSize: 22, fontWeight: 700, color: 'white', opacity: scanning }}>CYN8-QF25</div>
           </div>
         )}
       </PhoneStage>

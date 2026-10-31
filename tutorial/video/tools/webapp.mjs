@@ -245,4 +245,12 @@ await shoot('assistant-attach', { tab: 'assistant', after: tap('#chatAttach') })
 await shoot('pc-sheet', { tab: 'all', store: { pcLoad: true }, after: tap('#connPill') });
 await shoot('inbox', { tab: 'all', withInbox: true, after: async p => { await p.waitForTimeout(500); await p.click('#inboxButton').catch(() => {}); } });
 await shoot('settings', { tab: 'all', after: tap('#settingsButton') });
+// A voice order while it listens (the sheet as voice.js opens it; without a real microphone).
+await shoot('voice', { tab: 'all', after: async p => { await p.evaluate(t => {
+  const sheet = document.getElementById('voiceSheet');
+  sheet.hidden = false;
+  document.getElementById('voiceText').textContent = t;
+  document.getElementById('voiceRing').style.setProperty('--level', '0.55');
+  document.getElementById('voiceButton').classList.add('on');
+}, texts['pwa.voice.listening']); } });
 await browser.close();

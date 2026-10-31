@@ -3,21 +3,21 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { CaptureShot } from '../../../src/components/Capture';
 import { Part } from '../../../src/components/Chapter';
 import { Fluent } from '../../../src/components/Icon';
-import { Phone } from '../../../src/components/Phone';
 import { Sfx } from '../../../src/components/Sfx';
-import { VoiceBars } from '../../../src/components/VoiceBars';
-import { pop } from '../../../src/lib/anim';
+import { ease, OUT, pop } from '../../../src/lib/anim';
 import { t } from '../../../src/lib/i18n';
 import { BeatTimes, useBeats, useChapter } from '../../../src/lib/timeline';
 import { TalkPart } from '../../../src/scenes/voice/Talk';
 import { WizardPart } from '../../../src/scenes/voice/Wizard';
 import { C, SANS } from '../../../src/theme';
+import { PhoneStage, Touch } from '../../09-phone-remote/scenes/Kit';
 
-/** The phone as the microphone: a drawn phone with the talk button, the web app or the Android app. */
+/** The phone as the microphone: the real web app's talk button, and its sheet while it listens. */
 const PhonePart: React.FC<{ b: BeatTimes }> = ({ b }) => {
   const f = useCurrentFrame();
-  const k = pop(f, b.cue('phone') - 10, { damping: 15 });
-  const pulse = 1 + 0.06 * Math.sin(f / 5);
+  const tap = b.cue('phone') + 16;
+  const screens: Array<[number, string]> = [[0, 'all'], [tap + 4, 'voice']];
+  const listen = ease(f, tap + 4, tap + 16, OUT);
   const chip = (cue: string, label: string, y: number) => {
     const c = pop(f, b.cue(cue) - 6, { damping: 14 });
     return (
@@ -31,19 +31,18 @@ const PhonePart: React.FC<{ b: BeatTimes }> = ({ b }) => {
   };
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: 760, top: 540, transform: `translate(-50%, -50%) scale(${0.8 + 0.2 * k})`, opacity: Math.min(1, k * 1.4) }}>
-        <Phone width={400}>
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #14161c, #0c0d10)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 50 }}>
-            <VoiceBars beat="phone" bars={18} width={300} height={90} color={C.teal} gain={1.4} />
-            <div style={{ width: 170, height: 170, borderRadius: 85, background: 'linear-gradient(180deg, #3EDCC1, #0C9A87)', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pulse})`, boxShadow: '0 0 60px rgba(62,220,193,0.45)' }}>
-              <Fluent name="mic_24_filled" size={86} color="white" />
-            </div>
-          </div>
-        </Phone>
-      </div>
+      <PhoneStage screens={screens} x={760} y={540} scale={0.84} enter={b.cue('phone') - 10}>
+        <Touch x={328} y={32} at={tap} />
+        {/* The orb's ring breathing while it listens */}
+        {[0, 1].map(i => {
+          const r = ((f + i * 20) % 40) / 40;
+          return <div key={i} style={{ position: 'absolute', left: 206 - 58, top: 713 - 58, width: 116, height: 116, borderRadius: 58, border: `3px solid ${C.accentText}`, opacity: listen * (1 - r) * 0.8, transform: `scale(${1 + r * 0.45})` }} />;
+        })}
+      </PhoneStage>
       {chip('phone', t('Web app'), 400)}
       {chip('android', t('Android app'), 500)}
       <Sfx at={b.cue('phone') - 10} name="whoosh-short" volume={0.22} />
+      <Sfx at={tap} name="click" volume={0.2} />
       <Sfx at={b.cue('android') - 6} name="pop" volume={0.2} />
     </AbsoluteFill>
   );

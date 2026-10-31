@@ -1,0 +1,33 @@
+{
+  "keep": ["Poner en el escritorio", "Enseñar también los comandos que lanzas tú"],
+  "sentences": {
+    "Assistants are characters that live on top of your windows.": "Los asistentes son personajes que viven sobre tus ventanas.",
+    "You talk to them, and they run your commands with gestures you can see.": "Les hablas, y hacen tus comandos con gestos que puedes ver.",
+    "Let's see how to add one, how to talk to it, how it works, and what each one brings.": "Veamos cómo añadir uno, cómo hablarle, cómo funciona y lo que trae cada uno.",
+    "In Settings, Assistant, turn on the Assistant module.": "En Opciones › Asistente, activa el módulo Asistente.",
+    "It runs apart, without administrator rights, and when it's off, nothing of it is loaded.": "Funciona aparte, sin permisos de administrador, y apagado no se carga nada de él.",
+    "The Catalog has the assistants you can install: the Lander, Kobii and Kumo.": "El Catálogo tiene los asistentes que puedes instalar: el Lander, Kobii y Kumo.",
+    "Installing one shows its card first: what it can do, and who signed it.": "Al instalar uno, primero sale su ficha: lo que puede hacer y quién lo firma.",
+    "Its hotkeys become commands you can change.": "Sus atajos pasan a ser comandos que puedes cambiar.",
+    "Then, in Assistants, Put on the desktop, and there it is.": "Luego, en Asistentes, «Poner en el escritorio», y ahí está.",
+    "You can have several at once.": "Puedes tener varios a la vez.",
+    "And in its settings, Try shows it on a test desktop, doing whatever you pick, without touching anything of yours.": "Y en sus ajustes, «Probar» lo enseña en un escritorio de prueba, haciendo lo que elijas, sin tocar nada tuyo.",
+    "To talk to it, say its word, like «Lander», and then the order.": "Para hablarle, di su palabra, como «Lander», y luego la orden.",
+    "Or hold its key and speak.": "O mantén pulsada su tecla y habla.",
+    "With the mouse, press and hold on it while you speak.": "Con el ratón, mantén pulsado el clic sobre él mientras hablas.",
+    "And right-click it to write to it, open its settings, or hide it.": "Y con el clic derecho puedes escribirle, abrir sus ajustes u ocultarlo.",
+    "On the Assistant page, chat with each one, and see what it has been doing.": "En la página Asistente, chatea con cada uno y mira lo que ha estado haciendo.",
+    "And you can also talk to it from your phone, or from Telegram.": "Y también puedes hablarle desde el móvil o desde Telegram.",
+    "When you ask for one of your commands, the assistant does it where you can see it, each one its own way: the Lander shoots the minimize button, Kobii points to where the window goes, and Kumo wraps the window to carry it.": "Cuando le pides uno de tus comandos, el asistente lo hace a la vista, cada uno a su manera: el Lander dispara al botón de minimizar, Kobii señala adónde va la ventana y Kumo envuelve la ventana para llevarla.",
+    "And you always see what it's doing: listening, thinking, or speaking.": "Y siempre ves lo que está haciendo: escuchar, pensar o hablar.",
+    "Your commands have assistant actions too: ask it something, have it say something, open its chat, use a tool, or run one of its own actions.": "Tus comandos también tienen acciones de asistente: preguntarle algo, hacer que diga algo, abrir su chat, usar una herramienta o lanzar una de sus propias acciones.",
+    "The Lander is a little lunar module, with its own game: fly it yourself, take on missions, or race.": "El Lander es un pequeño módulo lunar con su propio juego: pilótalo tú, haz misiones o echa carreras.",
+    "Kobii is a squishy little creature: give it something to eat, its ball, or just watch it play.": "Kobii es una criaturita blandita: dale algo de comer, su pelota o simplemente míralo jugar.",
+    "And Kumo is a cloud that never stops changing shape: a rainbow, a drizzle, or a dance.": "Y Kumo es una nube que no para de cambiar de forma: un arcoíris, una llovizna o un baile.",
+    "You'll find their extras in their right-click menu, and also as an action for your commands.": "Sus extras están en su menú del clic derecho, y también como acción para tus comandos.",
+    "One last tip: in Settings, Assistant, turn on Also show the commands you launch.": "Un último truco: en Opciones › Asistente, enciende «Enseñar también los comandos que lanzas tú».",
+    "When you use a hotkey, a QuickMenu or your phone, the assistant adds a gesture, without delaying anything.": "Cuando usas un atajo, un QuickMenu o el móvil, el asistente añade un gesto, sin retrasar nada.",
+    "Next up: the assistant's brain.": "En el próximo: el cerebro del asistente.",
+    "Thanks for watching.": "Gracias por verlo."
+  }
+}

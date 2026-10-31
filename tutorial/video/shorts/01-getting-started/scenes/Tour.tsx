@@ -8,6 +8,7 @@ import { Callout } from '../../../src/components/Ui';
 import { ease, glide, inOut } from '../../../src/lib/anim';
 import { t } from '../../../src/lib/i18n';
 import { useBeats, useChapter } from '../../../src/lib/timeline';
+import { PhoneStage } from '../../09-phone-remote/scenes/Kit';
 
 // The real pages (tutorial/captures, 1920 × 1080): they share the side menu, so going from one to the next looks like
 // clicking through K-Desktop. `row` is the page's place in the menu (Commands at y 138, then every 44 px).
@@ -84,6 +85,9 @@ export const Tour: React.FC = () => {
           </Callout>
         );
       })}
+      {/* The phone: the real web app, beside the menu's phone button */}
+      <PhoneStage screens={[[0, 'all']]} x={1560} y={600} scale={0.62} enter={more.cue('phone') - 6} />
+      <Sfx at={more.cue('phone') - 6} name="whoosh-short" volume={0.2} />
       {at.map(a => <Sfx key={a} at={a - 1} name="click" volume={0.22} />)}
       <Sfx at={search - 8} name="blip" volume={0.2} />
     </AbsoluteFill>

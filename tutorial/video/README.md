@@ -121,6 +121,16 @@ node tools/stills.mjs all --short 01-getting-started --every 75 --scale 0.25   #
 node render.mjs --short 01-getting-started    # → out/shorts/01-getting-started/K-Desktop-01-getting-started-en.mp4 (+ .srt)
 ```
 
+**Subtítulos en español** de los vídeos en inglés: la traducción va junto al guion, en `shorts/<id>/es-subtitles.json`
+(`sentences`: cada frase de `en.json` tal como se dice, sin las marcas `{cue}`, con su traducción; `keep`: frases que no se
+cortan). `render.mjs --short <id>` deja al lado `K-Desktop-<id>-es.srt`: cada frase traducida ocupa el mismo tiempo que la
+inglesa en el `.srt` y se corta igual (lo que va entre «» no se parte). A mano: `python tools/subtitles.py --all` (o
+`--short <id>`); si cambia el guion, `--short <id> --missing` saca en JSON las frases que faltan por traducir. Los nombres de
+la interfaz, como en `src/KDesktop.Core/Languages/es.json`.
+
+Los móviles de los vídeos cortos enseñan la app real (`public/webapp/en`, `node tools/webapp.mjs`) con `PhoneStage`,
+`Touch` y `ScreenClicks` de `shorts/09-phone-remote/scenes/Kit.tsx`; si hace falta otra pantalla, se añade a `webapp.mjs`.
+
 Los vídeos cortos salen ya comprimidos: el masterizado vuelve a codificar la imagen con x264 (`slow`, crf 28: unos 0,6 Mbit/s, como el vídeo largo, sin diferencia visible con crf 22). Con
 `--compress <crf>` se cambia (también sirve para el vídeo largo, que por defecto no se recomprime). En Remotion Studio
 cada uno es la composición `short-<id>-<lang>`.

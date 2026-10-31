@@ -2,10 +2,11 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { KdIcon } from '../../../src/components/Icon';
 import { Sfx } from '../../../src/components/Sfx';
-import { inOut, pop } from '../../../src/lib/anim';
+import { ease, IN, inOut, pop } from '../../../src/lib/anim';
 import { t } from '../../../src/lib/i18n';
 import { BeatTimes } from '../../../src/lib/timeline';
 import { C, SANS } from '../../../src/theme';
+import { PhoneStage, Touch } from '../../09-phone-remote/scenes/Kit';
 
 const WAYS = [
   { cue: 'menu', icon: 'text_bullet_list_tree_24_filled', color: 'purple', title: t('QuickMenu'), sub: t('Under the mouse') },
@@ -46,6 +47,15 @@ export const AnywherePart: React.FC<{ b: BeatTimes }> = ({ b }) => {
           );
         })}
       </div>
+      {/* From the phone: the real web app, a tap on the favourite «Work mode», then it goes away */}
+      {f >= b.cue('phone') - 10 && f < b.cue('network') + 12 && (
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - ease(f, b.cue('network') - 6, b.cue('network') + 8), transform: `translateY(${ease(f, b.cue('network') - 6, b.cue('network') + 8, IN) * 160}px)` }}>
+          <PhoneStage screens={[[0, 'all']]} x={1770} y={730} scale={0.5} enter={b.cue('phone') - 10}>
+            <Touch x={56} y={339} at={b.cue('phone') + 12} />
+          </PhoneStage>
+        </div>
+      )}
+      <Sfx at={b.cue('phone') + 12} name="click" volume={0.18} />
       <Sfx at={b.from - 4} name="pop" volume={0.2} />
       {WAYS.map(w => <Sfx key={w.cue} at={b.cue(w.cue) - 6} name="pop-high" volume={0.15} />)}
     </AbsoluteFill>

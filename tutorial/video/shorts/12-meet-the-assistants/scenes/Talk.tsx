@@ -3,7 +3,6 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { CaptureShot, Focus } from '../../../src/components/Capture';
 import { Part } from '../../../src/components/Chapter';
 import { Fluent } from '../../../src/components/Icon';
-import { Phone } from '../../../src/components/Phone';
 import { Sfx } from '../../../src/components/Sfx';
 import { Showcase } from '../../../src/components/Showcase';
 import { ease, glide, OUT, pop } from '../../../src/lib/anim';
@@ -11,6 +10,7 @@ import { t } from '../../../src/lib/i18n';
 import { useBeats, useChapter } from '../../../src/lib/timeline';
 import { C, SANS } from '../../../src/theme';
 import { Chat } from '../../11-telegram/scenes/Chat';
+import { PhoneStage } from '../../09-phone-remote/scenes/Kit';
 import { blips } from './Install';
 
 /** «How you talk to it» in the Lander's settings (lander-settings.png): its word and its key. */
@@ -113,45 +113,16 @@ const Panel: React.FC = () => {
   );
 };
 
-const Bubble: React.FC<{ me?: boolean; at: number; children: React.ReactNode }> = ({ me, at, children }) => {
-  const f = useCurrentFrame();
-  const k = pop(f, at, { damping: 15, stiffness: 160 });
-  if (f < at) return null;
-  return (
-    <div style={{
-      alignSelf: me ? 'flex-end' : 'flex-start', maxWidth: '82%', padding: '12px 16px', fontSize: 20, lineHeight: 1.35, color: me ? '#1a1306' : C.text,
-      borderRadius: me ? '16px 16px 4px 16px' : '16px 16px 16px 4px', background: me ? C.accentText : 'rgba(255,255,255,0.09)',
-      opacity: Math.min(1, k * 1.5), transform: `translateY(${(1 - k) * 20}px)`,
-    }}>{children}</div>
-  );
-};
-
-/** From the phone (drawn: its Assistant tab) and from Telegram (the chat of chapter 11). */
+/** From the phone (the real web app: its Assistant tab, and the answer arriving) and from Telegram (the chat of chapter 11). */
 const Elsewhere: React.FC = () => {
   const f = useCurrentFrame();
   const B = useBeats();
   const p = B('panel');
-  const phone = pop(f, p.cue('phone') - 8, { damping: 15 });
   const tg = pop(f, p.cue('telegram') - 8, { damping: 15 });
   const a = p.cue('phone') + 6;
   return (
     <AbsoluteFill style={{ fontFamily: SANS }}>
-      <div style={{ position: 'absolute', left: 560, top: 540, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * phone})`, opacity: Math.min(1, phone * 1.4) }}>
-        <Phone width={400}>
-          <div style={{ position: 'absolute', inset: 0, background: '#121216', padding: '70px 20px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ fontSize: 32, fontWeight: 800, color: C.text }}>{t('Assistant')}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20, color: C.dim, marginBottom: 10 }}>
-              <Fluent name="bot_24_filled" size={24} color={C.accentText} /> {t('Lander')}
-            </div>
-            <Bubble me at={a}>{t('Open my music')}</Bubble>
-            <Bubble at={a + 24}>{t('Done. Music is on its way.')}</Bubble>
-            <div style={{ position: 'absolute', left: 20, right: 20, bottom: 36, height: 56, borderRadius: 28, background: 'rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', padding: '0 20px', fontSize: 19, color: C.faint }}>
-              {t('Write to Lander…')}
-              <Fluent name="mic_24_filled" size={26} color={C.accentText} style={{ marginLeft: 'auto' }} />
-            </div>
-          </div>
-        </Phone>
-      </div>
+      <PhoneStage screens={[[0, 'assistant'], [a + 24, 'assistant-answer']]} x={560} y={540} scale={0.8} enter={p.cue('phone') - 8} />
       <div style={{ position: 'absolute', left: 1380, top: 540, width: 640, height: 620, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * tg})`, opacity: Math.min(1, tg * 1.4) }}>
         <Chat width={640} height={620} msgs={[
           { at: p.cue('telegram') - 2, me: true, voice: 4 },

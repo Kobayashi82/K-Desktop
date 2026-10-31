@@ -3,12 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { CaptureShot, Focus } from '../../../src/components/Capture';
 import { Part } from '../../../src/components/Chapter';
 import { Osd } from '../../../src/components/Osd';
-import { Phone } from '../../../src/components/Phone';
+import { Callout } from '../../../src/components/Ui';
 import { Sfx } from '../../../src/components/Sfx';
 import { glide, inOut, pop } from '../../../src/lib/anim';
 import { t } from '../../../src/lib/i18n';
 import { useBeats, useChapter } from '../../../src/lib/timeline';
 import { C, SANS } from '../../../src/theme';
+import { PhoneStage, ScreenClicks, Touch } from '../../09-phone-remote/scenes/Kit';
 import { REMINDER, SaysBubble, Toast } from './Notices';
 
 type R = Focus['rect'];
@@ -147,45 +148,22 @@ const Ways: React.FC = () => {
   );
 };
 
-const DAYS: Array<[string, Array<[string, string, string]>]> = [
-  [t('Today'), [['8:00 AM', t('Buy a birthday present'), '#5AA9FF'], ['9:00 PM', t('Dentist'), '#5AA9FF']]],
-  [t('Tomorrow'), [['9:30 AM', t('Team stand-up'), '#F2B807'], ['12:00 PM', t('Client call: Atlas project'), '#F2B807'], ['7:00 PM', t('Gym'), '#5AA9FF']]],
-];
-
-/** The Agenda on the phone: a drawn phone with the same appointments as the real page. */
+/** The Agenda on the phone: the real web app's Agenda tab, the list and then the month. */
 const OnPhone: React.FC = () => {
   const f = useCurrentFrame();
   const B = useBeats();
   const p = B('phone');
-  const k = pop(f, p.cue('phone') - 10, { damping: 15 });
-  let row = 0;
+  const tap = p.cue('phone') + 44;
+  const screens: Array<[number, string]> = [[0, 'agenda'], [tap + 6, 'agenda-month']];
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: 960, top: 540, transform: `translate(-50%, -50%) scale(${0.8 + 0.2 * k})`, opacity: Math.min(1, k * 1.4) }}>
-        <Phone width={420}>
-          <div style={{ position: 'absolute', inset: 0, background: '#121216', padding: '70px 22px 0', fontFamily: SANS, boxSizing: 'border-box' }}>
-            <div style={{ fontSize: 34, fontWeight: 800, color: C.text, marginBottom: 18 }}>{t('Agenda')}</div>
-            {DAYS.map(([day, items]) => (
-              <div key={day} style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: C.accentText, marginBottom: 8 }}>{day}</div>
-                {items.map(([time, title, color]) => {
-                  const c = pop(f, p.cue('phone') + 2 * row++, { damping: 15 });
-                  return (
-                    <div key={title} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 14px', marginBottom: 8, borderRadius: 12, background: 'rgba(255,255,255,0.06)', opacity: Math.min(1, c * 1.4) }}>
-                      <div style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, background: color }} />
-                      <div>
-                        <div style={{ fontSize: 19, fontWeight: 600, color: C.text }}>{title}</div>
-                        <div style={{ fontSize: 15, color: C.dim }}>{time}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </Phone>
-      </div>
+      <PhoneStage screens={screens} x={820} y={540} scale={0.84} enter={p.cue('phone') - 10}>
+        <Touch x={91} y={143} at={tap} />
+      </PhoneStage>
+      <Callout show={inOut(f, p.cue('phone') - 4, p.to + 40, 8)} x={1420} y={340} size={30}>{t('Your Agenda')}</Callout>
+      <Callout show={inOut(f, p.cue('phone') + 6, p.to + 40, 8)} x={1420} y={420} size={26} gold={false}>{t('Web app · Android app')}</Callout>
       <Sfx at={p.cue('phone') - 10} name="whoosh-short" volume={0.22} />
+      <ScreenClicks screens={screens} />
     </AbsoluteFill>
   );
 };

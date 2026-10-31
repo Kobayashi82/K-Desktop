@@ -1,0 +1,33 @@
+{
+  "keep": ["dotnet new kdassistant", "kaisign keygen", "--assistant-dev"],
+  "sentences": {
+    "Want an assistant of your own?": "¿Quieres un asistente propio?",
+    "It can be just pictures and JSON, or a .NET project with the SDK.": "Puede ser solo imágenes y JSON, o un proyecto .NET con el SDK.",
+    "Let's see one without code, one with code, how to try it, and how to share it.": "Veamos uno sin código, uno con código, cómo probarlo y cómo compartirlo.",
+    "Without code, it's a folder: assistant.json, character.json, an icon, and its pictures, PNG with transparency.": "Sin código, es una carpeta: assistant.json, character.json, un icono y sus imágenes, PNG con transparencia.",
+    "Each animation has a name: idle, the only one you need, walk, talk, listen, think.": "Cada animación tiene un nombre: idle, la única obligatoria, walk, talk, listen, think.",
+    "A missing one uses another.": "La que falta usa otra.",
+    "K-Desktop moves it: it stands on the taskbar or on your windows, strolls, and sleeps when you're away.": "K-Desktop lo mueve: se pone sobre la barra de tareas o sobre tus ventanas, pasea y duerme cuando no estás.",
+    "And it talks, thinks and uses tools like any other.": "Y habla, piensa y usa herramientas como cualquier otro.",
+    "Pip is a complete example.": "Pip es un ejemplo completo.",
+    "pack.ps1 zips the folder into a .kai, and you open it with K-Desktop to install it.": "pack.ps1 comprime la carpeta en un .kai, y lo abres con K-Desktop para instalarlo.",
+    "With code, install the template from NuGet, and dotnet new kdassistant makes the project.": "Con código, instala la plantilla desde NuGet, y dotnet new kdassistant crea el proyecto.",
+    "Every build leaves the .kai ready.": "Cada compilación deja listo el .kai.",
+    "Your class implements IAssistant: it draws itself, has a click area, and Tick says how long it can sleep.": "Tu clase implementa IAssistant: se dibuja a sí misma, tiene una zona para los clics, y Tick dice cuánto puede dormir.",
+    "K-Desktop asks for gestures: what it wants, never how.": "K-Desktop pide gestos: qué quiere, nunca cómo.",
+    "Press a button, move a window, point at something.": "Pulsar un botón, mover una ventana, señalar algo.",
+    "Knowing just Communicate and React is enough: for the rest, the module does the action itself.": "Basta con saber Communicate y React: para lo demás, el módulo hace la acción él mismo.",
+    "To try it without installing, run KDesktop.exe --assistant-dev with your project folder.": "Para probarlo sin instalarlo, ejecuta KDesktop.exe --assistant-dev con la carpeta de tu proyecto.",
+    "It reloads it on every build.": "Lo vuelve a cargar en cada compilación.",
+    "settings.json gives it tabs in its settings, and panel.json its own panel.": "settings.json le da pestañas en sus ajustes, y panel.json su propio panel.",
+    "K-Desktop draws them, without loading your code.": "K-Desktop los dibuja sin cargar tu código.",
+    "kaisign keygen makes your key, once.": "kaisign keygen crea tu clave, una sola vez.",
+    "From then on, every build signs the .kai, and K-Desktop checks that nobody changed it.": "A partir de ahí, cada compilación firma el .kai, y K-Desktop comprueba que nadie lo ha cambiado.",
+    "Then put it in a catalog: a JSON at a fixed address that says where each package is.": "Luego ponlo en un catálogo: un JSON en una dirección fija que dice dónde está cada paquete.",
+    "With updates in its manifest, K-Desktop offers its new versions.": "Con «updates» en su manifiesto, K-Desktop ofrece sus versiones nuevas.",
+    "One last tip: the documentation has it all: what the host gives you, the gestures, and the API reference.": "Un último truco: la documentación lo tiene todo: lo que te da el anfitrión, los gestos y la referencia de la API.",
+    "That's the whole series.": "Y con esto acaba la serie.",
+    "Now, make it yours.": "Ahora, hazlo tuyo.",
+    "Thanks for watching.": "Gracias por verlo."
+  }
+}

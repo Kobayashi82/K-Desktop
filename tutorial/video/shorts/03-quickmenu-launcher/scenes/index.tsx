@@ -3,8 +3,6 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { CaptureShot } from '../../../src/components/Capture';
 import { Part } from '../../../src/components/Chapter';
 import { Keycap } from '../../../src/components/Keys';
-import { Phone } from '../../../src/components/Phone';
-import { MAIN_MENU, QuickMenuPanel } from '../../../src/components/QuickMenu';
 import { Callout } from '../../../src/components/Ui';
 import { ShortAgenda, ShortEnd, ShortTitle } from '../../../src/components/Short';
 import { Sfx } from '../../../src/components/Sfx';
@@ -15,6 +13,7 @@ import { Launcher } from '../../../src/scenes/Launcher';
 import { QuickMenuScene } from '../../../src/scenes/QuickMenu';
 import type { Short } from '../../../src/shorts';
 import { C, MOODS, SANS } from '../../../src/theme';
+import { PhoneStage, ScreenClicks, Touch } from '../../09-phone-remote/scenes/Kit';
 
 const COMBOS = ['Ctrl + Alt + B', 'Ctrl + Shift + S', 'Win + Alt + C', 'Ctrl + Alt + M', 'Alt + F7', 'Ctrl + Win + 3', 'Shift + F11', 'Ctrl + Alt + J'];
 
@@ -82,26 +81,22 @@ const Search: React.FC = () => {
   );
 };
 
-/** The QuickMenus on the phone: a drawn phone with the menu, ready to tap. */
+/** The QuickMenus on the phone: the real web app's Menus tab, and a tap into a submenu. */
 const OnPhone: React.FC = () => {
   const f = useCurrentFrame();
   const B = useBeats();
   const ph = B('phone');
-  const k = pop(f, ph.cue('phone') - 10, { damping: 15 });
   const tap = ph.cue('phone') + 30;
+  const screens: Array<[number, string]> = [[0, 'menus'], [tap + 6, 'menus-sub']];
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', left: 960, top: 540, transform: `translate(-50%, -50%) scale(${0.8 + 0.2 * k}) rotate(${(1 - k) * -6}deg)`, opacity: Math.min(1, k * 1.4) }}>
-        <Phone width={430}>
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #1a1a20, #101014)', display: 'flex', justifyContent: 'center', paddingTop: 70 }}>
-            <QuickMenuPanel items={MAIN_MENU} scale={1.55} width={250} hot={f > tap ? 1 : -1} flash={inOut(f, tap, tap + 14, 4)} />
-          </div>
-        </Phone>
-      </div>
+      <PhoneStage screens={screens} x={820} y={540} scale={0.84} enter={ph.cue('phone') - 10}>
+        <Touch x={150} y={412} at={tap} />
+      </PhoneStage>
       <Callout show={inOut(f, ph.cue('menus') - 4, ph.to + 40, 8)} x={1420} y={300} size={30}>{t('Your QuickMenus')}</Callout>
       <Callout show={inOut(f, ph.cue('phone'), ph.to + 40, 8)} x={1420} y={380} size={26} gold={false}>{t('Web app · Android app')}</Callout>
       <Sfx at={ph.cue('phone') - 10} name="whoosh-short" volume={0.22} />
-      <Sfx at={tap} name="click" volume={0.25} />
+      <ScreenClicks screens={screens} />
     </AbsoluteFill>
   );
 };
