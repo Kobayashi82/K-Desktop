@@ -11,9 +11,6 @@ music, timers, notes and your own documents.
 
 ![K-Desktop's main window](../images/k-desktop-en.png)
 
-> [!WARNING]
-> K-Desktop 5 is used every day but is still under active development: things change from one version to the next.
-
 ## What is in this documentation
 
 | | |

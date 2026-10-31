@@ -21,11 +21,6 @@
   <b>English</b> · <a href="README.es.md">Español</a> · <a href="https://kobayashi82.github.io/K-Desktop/en/">Documentation</a>
 </p>
 
-> [!WARNING]
-> **Work in progress.** K-Desktop 5 is used every day, but it is still under active development: the releases are
-> previews and things change from one version to the next. If you try
-> it, expect rough edges.
-
 <p align="center">
   <img src="assets/images/k-desktop-en.png" alt="K-Desktop main window with the command list and a command being edited" width="900">
 </p>
@@ -42,16 +37,42 @@ timers, notes and your own documents.
 K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF / .NET 10**. The commands, QuickMenus and
 icons of K-Desktop 4 are brought over once with a small program of their own, in `importer/`.
 
-## Video
+## Video tutorials
 
-https://github.com/user-attachments/assets/f8e5aefc-33bf-4548-b61d-3f6fdc5642fb
+18 short videos on YouTube, one per feature, with English and Spanish subtitles.
 
 <p align="center">
-  <a href="assets/videos/K-Desktop-en.srt">Subtitles (.srt)</a>
+  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw">
+    <img src="https://img.youtube.com/vi/f06sQZm0lKY/maxresdefault.jpg" alt="K-Desktop video tutorials on YouTube" width="720">
+  </a>
+  <br>
+  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw"><b>Watch the whole playlist</b></a>
 </p>
+
+| # | Video | What it covers |
+|---|---|---|
+| 00 | [Introduction](https://www.youtube.com/watch?v=f06sQZm0lKY&list=PLQFpXsqJpvkw) | What K-Desktop is and the idea of the command |
+| 01 | [Getting Started](https://www.youtube.com/watch?v=rcFQg4GorUI&list=PLQFpXsqJpvkw) | Download, first setup, a tour of the panel and your first command |
+| 02 | [Commands](https://www.youtube.com/watch?v=pZaXtzw6Exg&list=PLQFpXsqJpvkw) | Hotkeys, mouse gestures, the action catalog and the If action |
+| 03 | [QuickMenu & Launcher](https://www.youtube.com/watch?v=6-lqfZisFPY&list=PLQFpXsqJpvkw) | Menus at the mouse and a search box for commands, programs and files |
+| 04 | [Macros & Texts](https://www.youtube.com/watch?v=5UdL3pLg1ds&list=PLQFpXsqJpvkw) | Record and replay what you do, and expand abbreviations into text |
+| 05 | [K-Board](https://www.youtube.com/watch?v=Q28Oup9xspI&list=PLQFpXsqJpvkw) | Remap keys and mouse buttons, per app |
+| 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Run commands when something happens on your PC |
+| 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Window layouts, clipboard history and copying text from the screen |
+| 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Spoken orders, dictation and wake words, all on your PC |
+| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Commands, touchpad, media and assistants from your phone |
+| 10 | [Calendar & Mail](https://www.youtube.com/watch?v=_mTWClLzlkU&list=PLQFpXsqJpvkw) | The Agenda, your calendars and mail notices |
+| 11 | [Telegram](https://www.youtube.com/watch?v=nNTdfZWuSNE&list=PLQFpXsqJpvkw) | Run commands and talk to your assistant from anywhere |
+| 12 | [Meet the Assistants](https://www.youtube.com/watch?v=w4GcibTv0MU&list=PLQFpXsqJpvkw) | The Lander, Kobii and Kumo, and how to talk to them |
+| 13 | [The Brain](https://www.youtube.com/watch?v=Cevb4_CD75E&list=PLQFpXsqJpvkw) | The local AI model, other servers and sharing the graphics card |
+| 14 | [Tools](https://www.youtube.com/watch?v=6N5q8aQt54E&list=PLQFpXsqJpvkw) | Built-in tools, your own tools, MCP servers and sharing them |
+| 15 | [Memory & Knowledge](https://www.youtube.com/watch?v=u3Hrl07qXFA&list=PLQFpXsqJpvkw) | What the assistants remember, notes and answers from your documents |
+| 16 | [Voice & Personality](https://www.youtube.com/watch?v=_kQ3h2P0tLA&list=PLQFpXsqJpvkw) | Voices, voice profiles with effects, and personality |
+| 17 | [Create Your Assistant](https://www.youtube.com/watch?v=pJIR9ZfO0NE&list=PLQFpXsqJpvkw) | A character without code, or a .NET project with the SDK |
 
 ## Contents
 
+- [Video tutorials](#video-tutorials)
 - [Features](#features)
 - [Actions](#actions)
 - [Privacy](#privacy)
@@ -208,8 +229,7 @@ is stored in `%APPDATA%\K-Desktop 5`.
 ## Assistants
 
 > [!NOTE]
-> The Assistant module is in active development. While it is off, K-Desktop loads nothing from it and behaves exactly
-> as before.
+> The Assistant module is optional. While it is off, K-Desktop loads nothing from it and behaves exactly as before.
 
 An assistant is a character that lives on top of your windows. It walks or flies around, reacts to what happens on
 the PC, and you can talk to it ("Lander, minimise Chrome", "Kobii, what's the weather tomorrow?"). When it runs one

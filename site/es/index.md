@@ -11,9 +11,6 @@ música, temporizadores, notas y tus propios documentos.
 
 ![La ventana principal de K-Desktop](../images/k-desktop-es.png)
 
-> [!WARNING]
-> K-Desktop 5 se usa a diario, pero sigue en pleno desarrollo: las cosas cambian de una versión a otra.
-
 ## Qué hay en esta documentación
 
 | | |

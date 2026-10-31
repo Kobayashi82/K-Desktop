@@ -21,11 +21,6 @@
   <a href="README.md">English</a> · <b>Español</b> · <a href="https://kobayashi82.github.io/K-Desktop/es/">Documentación</a>
 </p>
 
-> [!WARNING]
-> **En desarrollo.** K-Desktop 5 se usa a diario, pero sigue en desarrollo activo: las versiones publicadas son
-> preliminares y las cosas cambian de una versión a otra. Si lo pruebas,
-> cuenta con que habrá cosas por pulir.
-
 <p align="center">
   <img src="assets/images/k-desktop-es.png" alt="Ventana principal de K-Desktop con la lista de comandos y el editor de un comando" width="900">
 </p>
@@ -39,19 +34,45 @@ Además, el **módulo Asistente** (opcional) pone en el escritorio personajes a 
 modelo de IA local, usan tus comandos con gestos que se ven y tienen herramientas para archivos, la web, la pantalla,
 la música, temporizadores, notas y tus propios documentos.
 
-K-Desktop 5 es la reescritura completa de K-Desktop 4 (VB.NET / WinForms) en **C# / WPF / .NET 10**. La primera vez
-que se ejecuta importa los comandos, QuickMenus e iconos de la versión anterior.
+K-Desktop 5 es la reescritura completa de K-Desktop 4 (VB.NET / WinForms) en **C# / WPF / .NET 10**. Los comandos,
+QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa aparte, en `importer/`.
 
-## Vídeo
+## Vídeos tutoriales
 
-https://github.com/user-attachments/assets/1b2e6c1e-cccf-4956-9942-88c14eba4420
+18 vídeos cortos en YouTube, uno por función, en inglés con subtítulos en español.
 
 <p align="center">
-  <a href="assets/videos/K-Desktop-es.srt">Subtítulos (.srt)</a>
+  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw">
+    <img src="https://img.youtube.com/vi/f06sQZm0lKY/maxresdefault.jpg" alt="Vídeos tutoriales de K-Desktop en YouTube" width="720">
+  </a>
+  <br>
+  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw"><b>Ver la lista completa</b></a>
 </p>
+
+| # | Vídeo | De qué trata |
+|---|---|---|
+| 00 | [Introduction](https://www.youtube.com/watch?v=f06sQZm0lKY&list=PLQFpXsqJpvkw) | Qué es K-Desktop y la idea del comando |
+| 01 | [Getting Started](https://www.youtube.com/watch?v=rcFQg4GorUI&list=PLQFpXsqJpvkw) | Descarga, primera configuración, un repaso del panel y tu primer comando |
+| 02 | [Commands](https://www.youtube.com/watch?v=pZaXtzw6Exg&list=PLQFpXsqJpvkw) | Atajos, gestos del ratón, el catálogo de acciones y la acción Si |
+| 03 | [QuickMenu & Launcher](https://www.youtube.com/watch?v=6-lqfZisFPY&list=PLQFpXsqJpvkw) | Menús junto al ratón y un buscador de comandos, programas y archivos |
+| 04 | [Macros & Texts](https://www.youtube.com/watch?v=5UdL3pLg1ds&list=PLQFpXsqJpvkw) | Grabar y repetir lo que haces, y abreviaturas que se convierten en texto |
+| 05 | [K-Board](https://www.youtube.com/watch?v=Q28Oup9xspI&list=PLQFpXsqJpvkw) | Cambiar lo que hacen las teclas y los botones del ratón, por programa |
+| 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Ejecutar comandos cuando pasa algo en el PC |
+| 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Distribuciones de ventanas, historial del portapapeles y copiar texto de la pantalla |
+| 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Órdenes habladas, dictado y palabras de activación, todo en tu PC |
+| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Comandos, touchpad, multimedia y asistentes desde el móvil |
+| 10 | [Calendar & Mail](https://www.youtube.com/watch?v=_mTWClLzlkU&list=PLQFpXsqJpvkw) | La Agenda, tus calendarios y los avisos del correo |
+| 11 | [Telegram](https://www.youtube.com/watch?v=nNTdfZWuSNE&list=PLQFpXsqJpvkw) | Ejecutar comandos y hablar con tu asistente desde cualquier sitio |
+| 12 | [Meet the Assistants](https://www.youtube.com/watch?v=w4GcibTv0MU&list=PLQFpXsqJpvkw) | El Lander, Kobii y Kumo, y cómo hablar con ellos |
+| 13 | [The Brain](https://www.youtube.com/watch?v=Cevb4_CD75E&list=PLQFpXsqJpvkw) | El modelo de IA local, otros servidores y compartir la gráfica |
+| 14 | [Tools](https://www.youtube.com/watch?v=6N5q8aQt54E&list=PLQFpXsqJpvkw) | Herramientas incluidas, las tuyas, servidores MCP y compartirlas |
+| 15 | [Memory & Knowledge](https://www.youtube.com/watch?v=u3Hrl07qXFA&list=PLQFpXsqJpvkw) | Lo que recuerdan los asistentes, notas y respuestas desde tus documentos |
+| 16 | [Voice & Personality](https://www.youtube.com/watch?v=_kQ3h2P0tLA&list=PLQFpXsqJpvkw) | Voces, perfiles de voz con efectos y personalidad |
+| 17 | [Create Your Assistant](https://www.youtube.com/watch?v=pJIR9ZfO0NE&list=PLQFpXsqJpvkw) | Un personaje sin código, o un proyecto .NET con el SDK |
 
 ## Contenido
 
+- [Vídeos tutoriales](#vídeos-tutoriales)
 - [Funciones](#funciones)
 - [Acciones](#acciones)
 - [Privacidad](#privacidad)
@@ -204,8 +225,8 @@ datos se guardan en `%APPDATA%\K-Desktop 5`.
 ## Asistentes
 
 > [!NOTE]
-> El módulo Asistente está en desarrollo. Mientras está apagado, K-Desktop no carga nada de él y funciona exactamente
-> como siempre.
+> El módulo Asistente es opcional. Mientras está apagado, K-Desktop no carga nada de él y funciona exactamente como
+> siempre.
 
 Un asistente es un personaje que vive sobre tus ventanas. Anda o vuela por ellas, reacciona a lo que pasa en el PC y
 se le habla («Lander, minimiza el Chrome», «Kobii, ¿qué tiempo hará mañana?»). Cuando ejecuta uno de tus comandos,
