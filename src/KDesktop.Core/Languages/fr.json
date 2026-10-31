@@ -842,7 +842,7 @@
 
   "web.pairTitle": "Associer un appareil",
   "web.pairHint": "Scannez le code avec l’appareil photo du téléphone, ou ouvrez l’application web et tapez le code. Il ne fonctionne qu’une fois.",
-  "web.pairNoHttps": "Cette adresse n’est pas en HTTPS : l’application fonctionnera mais ne pourra pas être installée sur l’écran d’accueil. Mettez l’adresse de votre proxy dans « Adresse publique ».",
+  "web.pairNoHttps": "Cette adresse n’est pas en HTTPS : l’application fonctionnera mais ne pourra pas être installée sur l’écran d’accueil. Mettez l’adresse de votre proxy dans « Adresse internet ».",
   "web.newCode": "Nouveau code",
   "web.codeExpires": "Expire dans {0}",
   "web.codeExpired": "Le code a expiré",

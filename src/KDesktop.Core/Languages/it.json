@@ -842,7 +842,7 @@
 
   "web.pairTitle": "Abbina un dispositivo",
   "web.pairHint": "Inquadra il codice con la fotocamera del telefono, oppure apri l’app web e scrivi il codice. Funziona una sola volta.",
-  "web.pairNoHttps": "Questo indirizzo non è HTTPS: l’app funzionerà ma non si potrà installare nella schermata Home. Metti l’indirizzo del tuo proxy in «Indirizzo pubblico».",
+  "web.pairNoHttps": "Questo indirizzo non è HTTPS: l’app funzionerà ma non si potrà installare nella schermata Home. Metti l’indirizzo del tuo proxy in «Indirizzo internet».",
   "web.newCode": "Nuovo codice",
   "web.codeExpires": "Scade tra {0}",
   "web.codeExpired": "Il codice è scaduto",

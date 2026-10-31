@@ -842,7 +842,7 @@
 
   "web.pairTitle": "Emparejar un dispositivo",
   "web.pairHint": "Escanea el código con la cámara del móvil, o abre la aplicación web y escribe el código. Sirve una sola vez.",
-  "web.pairNoHttps": "Esta dirección no es HTTPS: la app se podrá usar, pero no instalar en la pantalla de inicio. Pon la dirección de tu proxy en «Dirección pública».",
+  "web.pairNoHttps": "Esta dirección no es HTTPS: la app se podrá usar, pero no instalar en la pantalla de inicio. Pon la dirección de tu proxy en «Dirección de internet».",
   "web.newCode": "Código nuevo",
   "web.codeExpires": "Caduca en {0}",
   "web.codeExpired": "El código ha caducado",

@@ -842,7 +842,7 @@
 
   "web.pairTitle": "Gerät koppeln",
   "web.pairHint": "Scanne den Code mit der Kamera des Handys oder öffne die Web-App und gib den Code ein. Er funktioniert nur einmal.",
-  "web.pairNoHttps": "Diese Adresse ist kein HTTPS: Die App funktioniert, kann aber nicht auf dem Startbildschirm installiert werden. Trage die Adresse deines Proxys unter „Öffentliche Adresse“ ein.",
+  "web.pairNoHttps": "Diese Adresse ist kein HTTPS: Die App funktioniert, kann aber nicht auf dem Startbildschirm installiert werden. Trage die Adresse deines Proxys unter „Internetadresse“ ein.",
   "web.newCode": "Neuer Code",
   "web.codeExpires": "Läuft ab in {0}",
   "web.codeExpired": "Der Code ist abgelaufen",

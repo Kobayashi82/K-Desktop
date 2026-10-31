@@ -842,7 +842,7 @@
 
   "web.pairTitle": "Pair a device",
   "web.pairHint": "Scan the code with the phone's camera, or open the web app and type the code. It works only once.",
-  "web.pairNoHttps": "This address is not HTTPS: the app will work but cannot be installed on the home screen. Put your proxy's address in \"Public address\".",
+  "web.pairNoHttps": "This address is not HTTPS: the app will work but cannot be installed on the home screen. Put your proxy's address in \"Internet address\".",
   "web.newCode": "New code",
   "web.codeExpires": "Expires in {0}",
   "web.codeExpired": "The code has expired",
