@@ -596,10 +596,42 @@ function drawAttached() {
 async function upload() {
   const keys = [];
   for (const a of c.attached) {
-    const r = await ctx.upload('assistants/file?name=' + encodeURIComponent(a.file.name), a.file);
+    const file = await shrink(a.file);
+    const r = await ctx.upload('assistants/file?name=' + encodeURIComponent(file.name), file);
     keys.push(r.file);
   }
   return keys;
+}
+
+const SHRINK_SIDE = 2048;
+const SHRINK_FROM = 600 * 1024;
+
+/**
+ * A big photo is made smaller here before it goes: 2048 px at most, as JPEG (a phone's 4 MB photo becomes some 500 KB:
+ * quicker, and the model looks at 1600 px anyway). It also comes upright, its EXIF orientation applied. Small files, GIFs
+ * and anything that does not get smaller go as they are.
+ */
+async function shrink(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || file.size < SHRINK_FROM) return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, SHRINK_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const g = canvas.getContext('2d');
+    // A transparent PNG on white (JPEG has no transparency: it would go black).
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file;
+  }
 }
 
 async function send() {

@@ -156,24 +156,30 @@ internal static class PictureFile
             await file.WriteAsync(bytes.AsBuffer()).AsTask(cancellationToken).ConfigureAwait(false);
             file.Seek(0);
             var decoder = await BitmapDecoder.CreateAsync(file).AsTask(cancellationToken).ConfigureAwait(false);
-            var scale = Math.Min(1.0, maxSide / (double)Math.Max(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight));
+            // The scaling is of the picture as stored; turning it upright (EXIF, a phone's photos) comes after, so the size
+            // of the result is the scaled one turned (scaling by the upright size scrambled the rows of a rotated photo:
+            // the model saw «a glitched image with scan lines»).
+            var scale = Math.Min(1.0, maxSide / (double)Math.Max(decoder.PixelWidth, decoder.PixelHeight));
             var transform = new BitmapTransform
             {
-                ScaledWidth = (uint)Math.Max(1, Math.Round(decoder.OrientedPixelWidth * scale)),
-                ScaledHeight = (uint)Math.Max(1, Math.Round(decoder.OrientedPixelHeight * scale)),
+                ScaledWidth = (uint)Math.Max(1, Math.Round(decoder.PixelWidth * scale)),
+                ScaledHeight = (uint)Math.Max(1, Math.Round(decoder.PixelHeight * scale)),
                 InterpolationMode = BitmapInterpolationMode.Fant,
             };
+            var turned = decoder.OrientedPixelWidth != decoder.PixelWidth;
+            var width = turned ? transform.ScaledHeight : transform.ScaledWidth;
+            var height = turned ? transform.ScaledWidth : transform.ScaledHeight;
             var data = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform,
                 ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb).AsTask(cancellationToken).ConfigureAwait(false);
             var pixels = data.DetachPixelData();
             using var output = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output).AsTask(cancellationToken).ConfigureAwait(false);
-            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform.ScaledWidth, transform.ScaledHeight, 96, 96, pixels);
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, width, height, 96, 96, pixels);
             await encoder.FlushAsync().AsTask(cancellationToken).ConfigureAwait(false);
             var jpeg = new byte[output.Size];
             output.Seek(0);
             await output.ReadAsync(jpeg.AsBuffer(), (uint)jpeg.Length, InputStreamOptions.None).AsTask(cancellationToken).ConfigureAwait(false);
-            return (jpeg, new BgraImage((int)transform.ScaledWidth, (int)transform.ScaledHeight, pixels));
+            return (jpeg, new BgraImage((int)width, (int)height, pixels));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException or ArgumentException)
         {
