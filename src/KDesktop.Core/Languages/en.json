@@ -976,7 +976,6 @@
   "pwa.audio.previous": "Previous",
   "pwa.audio.playPause": "Play or pause",
   "pwa.audio.next": "Next",
-  "pwa.audio.keysHint": "Keys for the player in front",
   "pwa.audio.keyUp": "Up (its volume up)",
   "pwa.audio.keyDown": "Down (its volume down)",
   "pwa.audio.keyLeft": "Left (rewind)",

@@ -976,7 +976,6 @@
   "pwa.audio.previous": "Anterior",
   "pwa.audio.playPause": "Reproducir o pausar",
   "pwa.audio.next": "Siguiente",
-  "pwa.audio.keysHint": "Teclas para el reproductor que esté delante",
   "pwa.audio.keyUp": "Arriba (subir su volumen)",
   "pwa.audio.keyDown": "Abajo (bajar su volumen)",
   "pwa.audio.keyLeft": "Izquierda (retroceder)",
