@@ -155,18 +155,18 @@
           </div>
         </div>
         <div class="card volume-card" id="volumeCard">
-          <!-- The PC's volume: a wide bar, dragged or tapped anywhere; mute, − and + under it -->
+          <!-- The PC's volume: a wide bar, dragged or tapped anywhere; mute and − before it, + after it -->
           <div class="vol-head">
             <span class="vol-title" data-i18n="pwa.audio.volume"></span>
             <span class="volume-value"><b id="volumeValue">–</b><span>%</span></span>
           </div>
-          <div class="vol-bar" id="volBar" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" data-i18n-title="pwa.audio.volume">
-            <span class="vol-fill" id="volFill"></span>
-            <span class="vol-icon" id="volIcon"></span>
-          </div>
           <div class="volume-row">
             <button class="round-btn" id="muteButton"></button>
             <button class="round-btn" id="volDown" data-icon="minus" aria-label="−"></button>
+            <div class="vol-bar" id="volBar" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" data-i18n-title="pwa.audio.volume">
+              <span class="vol-fill" id="volFill"></span>
+              <span class="vol-icon" id="volIcon"></span>
+            </div>
             <button class="round-btn" id="volUp" data-icon="plus" aria-label="+"></button>
           </div>
           <div class="media-row" id="mediaKeys">
