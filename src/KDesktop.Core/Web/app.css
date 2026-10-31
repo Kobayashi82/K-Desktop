@@ -266,7 +266,7 @@ body.kb-open .title-row { margin: 0 0 8px; }
 .volume-value span { font-size: 17px; color: var(--text-3); margin-left: 2px; font-weight: 600; }
 /* The bar: wide and tall, the gold fills it from the left; touched anywhere it goes there */
 .vol-bar {
-  position: relative; width: 100%; height: 34px; border-radius: 12px; overflow: hidden; isolation: isolate; outline: 0;
+  position: relative; width: 100%; height: 24px; border-radius: 9px; overflow: hidden; isolation: isolate; outline: 0;
   background: color-mix(in srgb, var(--text) 9%, transparent); border: 1px solid var(--line);
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
   transition: transform .25s var(--spring), box-shadow .25s;
@@ -279,8 +279,8 @@ body.kb-open .title-row { margin: 0 0 8px; }
   transition: width .3s var(--ease), filter .3s;
 }
 .vol-bar.dragging .vol-fill { transition: none; }
-.vol-icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--text); }
-.vol-icon svg { width: 19px; height: 19px; }
+.vol-icon { position: absolute; left: 8px; top: 50%; translate: 0 -50%; color: var(--text); }
+.vol-icon svg { width: 16px; height: 16px; display: block; }
 .volume-card.muted .vol-fill { filter: grayscale(1) opacity(.45); box-shadow: none; }
 .volume-card.muted .volume-value b { opacity: .35; }
 
