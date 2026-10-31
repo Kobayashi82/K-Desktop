@@ -206,6 +206,7 @@ public class MainActivity extends Activity {
 
         // Messages with the app closed: the service runs again whenever the app is opened (it may have been stopped).
         if (InboxService.enabled(this)) InboxService.start(this);
+        else InboxService.clearLeftover(this);
         if (InboxService.ACTION_OPEN_INBOX.equals(getIntent().getAction())) openInboxPending = true;
 
         if (state != null && web.restoreState(state) != null) return;

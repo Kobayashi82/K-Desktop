@@ -69,6 +69,12 @@ public class InboxService extends Service {
         else context.stopService(new Intent(context, InboxService.class));
     }
 
+    /** Off: a fixed notification left behind (by an older version that did not remove it) goes away. */
+    static void clearLeftover(Context context) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(ONGOING_ID);
+    }
+
     static void start(Context context) {
         Intent intent = new Intent(context, InboxService.class);
         try {
@@ -123,10 +129,15 @@ public class InboxService extends Service {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void onDestroy() {
         running = false;
         kick();
         if (worker != null) worker.interrupt();
+        // Turned off: the fixed notification goes with it (also one the worker posted while stopping).
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
+        else stopForeground(true);
+        cancelOngoing();
         if (networkCallback != null && Build.VERSION.SDK_INT >= 24) {
             try {
                 ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);
@@ -348,10 +359,17 @@ public class InboxService extends Service {
     }
 
     private void update(String text) {
-        if (text.equals(shown)) return;
+        if (!running || text.equals(shown)) return;
         shown = text;
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(ONGOING_ID, ongoing(text));
+        // Stopped while posting it: it would stay forever.
+        if (!running) cancelOngoing();
+    }
+
+    private void cancelOngoing() {
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(ONGOING_ID);
     }
 
     @SuppressWarnings("deprecation")
