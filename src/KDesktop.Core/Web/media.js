@@ -10,6 +10,7 @@ const media = {
   poll: 0,
   tick: 0,
   seeking: false,
+  sought: null,              // { app, at, when }: a seek the player has not reported yet
   busy: false,
 };
 
@@ -49,7 +50,9 @@ export function setupMedia(deps) {
     media.seeking = false;
     if (!s?.canSeek) return;
     buzz(6);
-    await send({ app: s.appId, position: seek.value / 1000 * s.length });
+    const at = seek.value / 1000 * s.length;
+    media.sought = { app: s.appId, at, when: performance.now() };
+    await send({ app: s.appId, position: at });
   });
   document.addEventListener('visibilitychange', () => { if (media.active && document.visibilityState === 'visible') loadMedia(); });
 }
@@ -88,7 +91,10 @@ async function send(body) {
   media.busy = true;
   try {
     const answer = await ctx.api('media', { method: 'POST', body });
-    if (!answer.done) ctx.toast('warning', current()?.app ?? '', ctx.t('pwa.media.refused'), 2500);
+    if (!answer.done) {
+      media.sought = null;
+      ctx.toast('warning', current()?.app ?? '', ctx.t('pwa.media.refused'), 2500);
+    }
     render(answer.state);
   } catch {
     ctx.toast('error', ctx.t('pwa.offline'), '', 2500);
@@ -111,6 +117,7 @@ const current = () => media.list.find(s => s.appId === media.chosen) ?? media.li
 function render(state) {
   media.list = state?.sessions ?? [];
   media.received = performance.now();
+  keepSought();
   const s = current();
   if (s) media.chosen = s.appId;
   if (noticeOn()) window.KDesktopApp.setMedia(JSON.stringify({ sessions: media.list }), media.chosen);
@@ -143,6 +150,21 @@ function render(state) {
   $('nowProgress').hidden = !s.length;
   $('nowSeek').disabled = !s.canSeek;
   drawProgress();
+}
+
+/**
+ * Many players (the browsers above all) tell Windows their new position some seconds after a seek: until then the old
+ * one comes back and the bar would jump back. The seek holds until the player says something close, 8 s at most.
+ */
+function keepSought() {
+  const sought = media.sought;
+  if (!sought) return;
+  const s = media.list.find(x => x.appId === sought.app);
+  const gone = (media.received - sought.when) / 1000;
+  if (!s?.length || gone > 8) { media.sought = null; return; }
+  const expected = Math.min(sought.at + (s.state === 'playing' ? gone : 0), s.length);
+  if (Math.abs((s.position ?? 0) - expected) < 2.5) media.sought = null;
+  else s.position = expected;
 }
 
 function setPlaying(playing) {
