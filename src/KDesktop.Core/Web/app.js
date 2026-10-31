@@ -286,6 +286,7 @@ function showView(view, back = false) {
   }
   const settings = view === 'settings';
   $('titleBack').hidden = !settings;
+  $('audioTools').hidden = view !== 'audio';
   $('settingsButton').classList.toggle('active', settings);
   $('tabbar').classList.toggle('dimmed', settings);
   setTitles();
@@ -410,13 +411,14 @@ function renderAudio(state) {
   const apps = state.apps ?? [];
   renderApps(apps);
   $('appsButton').hidden = !apps.length;
-  $('appsText').textContent = apps.map(a => a.name).join(', ');
 
   const list = $('deviceList');
   const devices = state.devices ?? [];
   const current = devices.find(d => d.default);
-  $('outputText').textContent = current?.name ?? t('pwa.audio.none');
-  $('outputIcon').innerHTML = svg(DEVICE_ICONS[current?.kind] ?? 'speakers');
+  // The button says where it sounds now: its kind of device, and its name in the tooltip.
+  $('outputButton').innerHTML = svg(DEVICE_ICONS[current?.kind] ?? 'speakers');
+  $('outputButton').title = t('pwa.audio.output') + (current ? ': ' + current.name : '');
+  $('outputButton').setAttribute('aria-label', $('outputButton').title);
   if (!devices.length) {
     list.replaceChildren(el('p', 'empty', t('pwa.audio.none')));
     return;

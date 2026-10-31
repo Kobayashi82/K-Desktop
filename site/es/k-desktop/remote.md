@@ -48,8 +48,8 @@ especiales** salen y en qué orden (se arrastran para ordenarlas y se quitan con
 
 **Multimedia** muestra lo que cada programa le dice a Windows que reproduce (Spotify, los navegadores, el Reproductor
 multimedia…) con su carátula, la barra de progreso (para ir a otro punto si el reproductor lo permite) y sus botones; con
-varios, unas pastillas para elegir. Debajo, el volumen del PC en una barra (se toca o se arrastra), y dos botones que abren
-su panel: la **Salida de audio** y el **Volumen por aplicación** (cada programa con sonido, como el mezclador de volumen de
+varios, unas pastillas para elegir. Debajo, el volumen del PC en una barra (se toca o se arrastra); arriba a la derecha, dos
+botones que abren su panel: la **Salida de audio** y el **Volumen por aplicación** (cada programa con sonido, como el mezclador de volumen de
 Windows). Los botones de reproducir, anterior y siguiente van a lo que suena, no a un reproductor concreto. En la app de Android, **Lo que suena, en las notificaciones** lo
 muestra como una notificación multimedia (también en la pantalla de bloqueo) y las teclas de volumen del móvil cambian el
 volumen del PC mientras está.

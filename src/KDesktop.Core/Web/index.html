@@ -60,6 +60,11 @@
       <div class="title-row">
         <button class="icon-btn title-back" id="titleBack" data-icon="back" data-i18n-title="pwa.back" hidden></button>
         <h1 class="big-title" id="bigTitle"></h1>
+        <!-- Multimedia: where it sounds and each program's volume, a panel each (like the pad's buttons on this line) -->
+        <span class="title-tools" id="audioTools" hidden>
+          <button class="icon-btn small" id="appsButton" data-icon="mixer" data-i18n-title="pwa.audio.apps" hidden></button>
+          <button class="icon-btn small" id="outputButton" data-icon="speakers" data-i18n-title="pwa.audio.output"></button>
+        </span>
       </div>
 
       <section class="view" data-view="menus">
@@ -180,19 +185,6 @@
               <button class="round-btn key-space" data-key="space" data-icon="space" data-i18n-title="pwa.audio.keySpace"></button>
             </div>
           </div>
-        </div>
-        <!-- Where it sounds and each program's volume: a button each, that opens its panel -->
-        <div class="group audio-more">
-          <button class="row row-button" id="outputButton">
-            <span class="row-icon" id="outputIcon" data-icon="speakers"></span>
-            <span class="row-label"><span data-i18n="pwa.audio.output"></span><small class="row-sub" id="outputText"></small></span>
-            <span class="row-chevron" data-icon="chevron"></span>
-          </button>
-          <button class="row row-button" id="appsButton" hidden>
-            <span class="row-icon" data-icon="mixer"></span>
-            <span class="row-label"><span data-i18n="pwa.audio.apps"></span><small class="row-sub" id="appsText"></small></span>
-            <span class="row-chevron" data-icon="chevron"></span>
-          </button>
         </div>
         <!-- What the panels show; kept here while they are closed -->
         <div id="audioParts" hidden>

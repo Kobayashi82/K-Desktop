@@ -48,7 +48,7 @@ to reorder them, ✕ removes one). These settings are kept per PC.
 
 **Media** shows what each program tells Windows it is playing (Spotify, browsers, the Media Player…) with its cover, the
 progress bar (to move to another point when the player allows it) and its buttons; with several, chips to pick one. Below,
-the PC's volume on a bar (tap or drag it), and two buttons that open their panel: the **Audio output** and **Volume by app**
+the PC's volume on a bar (tap or drag it); at the top right, two buttons that open their panel: the **Audio output** and **Volume by app**
 (each program with sound, like Windows' volume mixer). The play, previous and next buttons go to whatever is playing, not to
 one player in particular. In the
 Android app, **What plays, in the notifications** shows it as a media notification (also on the lock screen) and the

@@ -264,7 +264,7 @@ body.kb-open .title-row { margin: 0 0 8px; }
 .volume-value span { font-size: 17px; color: var(--text-3); margin-left: 2px; font-weight: 600; }
 /* The bar: wide and tall, the gold fills it from the left; touched anywhere it goes there */
 .vol-bar {
-  position: relative; width: 100%; height: 62px; border-radius: 20px; overflow: hidden; isolation: isolate; outline: 0;
+  position: relative; width: 100%; height: 34px; border-radius: 12px; overflow: hidden; isolation: isolate; outline: 0;
   background: color-mix(in srgb, var(--text) 9%, transparent); border: 1px solid var(--line);
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
   transition: transform .25s var(--spring), box-shadow .25s;
@@ -277,14 +277,13 @@ body.kb-open .title-row { margin: 0 0 8px; }
   transition: width .3s var(--ease), filter .3s;
 }
 .vol-bar.dragging .vol-fill { transition: none; }
-.vol-icon { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: var(--text); mix-blend-mode: normal; }
-.vol-icon svg { width: 26px; height: 26px; }
+.vol-icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--text); }
+.vol-icon svg { width: 19px; height: 19px; }
 .volume-card.muted .vol-fill { filter: grayscale(1) opacity(.45); box-shadow: none; }
 .volume-card.muted .volume-value b { opacity: .35; }
 
 .volume-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; margin-top: 14px; }
 .volume-row #muteButton.on { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); border-color: transparent; }
-.audio-more { margin-top: 2px; }
 .round-btn {
   width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
   background: var(--tile); border: 1px solid var(--line); color: var(--text);
@@ -344,11 +343,11 @@ body.kb-open .title-row { margin: 0 0 8px; }
 .pad-view.active { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
 body.kb-open .views { padding-bottom: 10px; }
 body.kb-open .tabbar { transform: translateY(110%); opacity: 0; pointer-events: none; }
-body.kb-open .big-title { display: none; }
 
 /* the keys / keyboard / zoom buttons sit on the title line, at its right (pad.js moves them there) */
-.pad-bar { display: flex; margin-left: auto; }
-.pad-bar[hidden] { display: none; }
+.pad-bar, .title-tools { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+.pad-bar[hidden], .title-tools[hidden] { display: none; }
+.title-tools .icon-btn { background: var(--tile); border: 1px solid var(--line); }
 .pad-bar-buttons { display: flex; gap: 4px; align-items: center; }
 /* The zoom's − ×2 + float at the top of the pad while the magnifier is on (the bar has no room on a phone). */
 .zoom-steps { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 4px;
