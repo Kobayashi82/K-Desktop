@@ -135,6 +135,7 @@ public sealed class TelegramCommands
         if (at >= 0) word = word[..at];
         if (word.Length == 0) return;
         var key = Key(word);
+        Log.Info($"Telegram: «/{word}» de {_telegram.NameOf(m.From.Id)} ({_telegram.Kind})");
         if (ListWords.Contains(key) || key == Key(Loc.T("telegram.cmd.word")))
         {
             ShowList(m, v);
@@ -214,6 +215,7 @@ public sealed class TelegramCommands
             return;
         }
         var buttons = shown.Take(MaxButtons).Select(c => new TelegramButton(c.Name, "c:" + c.Id)).Chunk(2).Select(row => (IReadOnlyList<TelegramButton>)row).ToList();
+        Log.Info($"Telegram: lista de {shown.Count} comando(s) para {_telegram.NameOf(m.From.Id)}");
         var text = Loc.T("telegram.cmd.choose") + (shown.Count > MaxButtons ? "\n" + Loc.T("telegram.cmd.more", shown.Count - MaxButtons) : string.Empty);
         _telegram.Post(m.ChatId, text, buttons);
     }
