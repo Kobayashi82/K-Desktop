@@ -57,6 +57,7 @@
                                   DropDownOpened="OnProcessDropDown" DropDownClosed="OnProcessPicked" KeyDown="OnProcessKeyDown" />
                         <ui:Button Appearance="Primary" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddProcess" />
                         <ui:Button Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickProcess" ToolTip="{l:Tr picker.tooltip}" />
+                        <ui:Button Tag="exe" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickProcess" ToolTip="{l:Tr picker.exeTooltip}" />
                     </StackPanel>
                 </StackPanel>
             </DataTemplate>

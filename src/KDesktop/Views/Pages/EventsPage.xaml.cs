@@ -516,7 +516,7 @@ public sealed partial class EventsPage : UserControl, IDisposable
     private void OnPickProcess(object sender, RoutedEventArgs e)
     {
         if (Processes is not { } list) return;
-        WindowPicker.Pick(name =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!list.Contains(name)) list.Add(name);
         });

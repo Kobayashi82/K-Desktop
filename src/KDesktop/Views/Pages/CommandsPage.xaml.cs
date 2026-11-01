@@ -1066,7 +1066,7 @@ public sealed partial class CommandsPage : UserControl, IDisposable
     private void OnPickProcess(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } cmd) return;
-        WindowPicker.Pick(name =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!cmd.Processes.Contains(name)) cmd.Processes.Add(name);
         });

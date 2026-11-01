@@ -969,6 +969,7 @@
                             <ComboBox x:Name="ClipboardExcludedBox" IsEditable="True" Width="240" v:Placeholder.Text="{l:Tr common.processPlaceholder}" DropDownOpened="OnProcessDropDown" DropDownClosed="OnProcessPicked" KeyDown="OnProcessKeyDown" />
                             <ui:Button Appearance="Primary" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddClipboardExcluded" />
                             <ui:Button MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickClipboardExcluded" ToolTip="{l:Tr picker.tooltip}" />
+                            <ui:Button Tag="exe" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickClipboardExcluded" ToolTip="{l:Tr picker.exeTooltip}" />
                         </StackPanel>
                         <Border Height="1" Margin="0,14,0,12" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
                         <StackPanel Orientation="Horizontal">
@@ -1555,6 +1556,7 @@
                         <ComboBox x:Name="DisabledInBox" IsEditable="True" Width="240" v:Placeholder.Text="{l:Tr common.processPlaceholder}" DropDownOpened="OnProcessDropDown" DropDownClosed="OnProcessPicked" KeyDown="OnProcessKeyDown" />
                         <ui:Button Appearance="Primary" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddDisabledIn" />
                         <ui:Button MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickDisabledIn" ToolTip="{l:Tr picker.tooltip}" />
+                        <ui:Button Tag="exe" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickDisabledIn" ToolTip="{l:Tr picker.exeTooltip}" />
                     </StackPanel>
                     <Border Height="1" Margin="0,14,0,6" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
                     <Grid Style="{StaticResource SettingRow}">
@@ -1658,6 +1660,7 @@
                             <ComboBox x:Name="GesturesOffBox" IsEditable="True" Width="240" v:Placeholder.Text="{l:Tr common.processPlaceholder}" DropDownOpened="OnProcessDropDown" DropDownClosed="OnProcessPicked" KeyDown="OnProcessKeyDown" />
                             <ui:Button Appearance="Primary" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddGesturesOff" />
                             <ui:Button MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickGesturesOff" ToolTip="{l:Tr picker.tooltip}" />
+                            <ui:Button Tag="exe" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickGesturesOff" ToolTip="{l:Tr picker.exeTooltip}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -1680,6 +1683,7 @@
                         <ComboBox x:Name="SideButtonsBox" IsEditable="True" Width="240" v:Placeholder.Text="{l:Tr common.processPlaceholder}" DropDownOpened="OnProcessDropDown" DropDownClosed="OnProcessPicked" KeyDown="OnProcessKeyDown" />
                         <ui:Button Appearance="Primary" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddSideButtons" />
                         <ui:Button MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickSideButtons" ToolTip="{l:Tr picker.tooltip}" />
+                        <ui:Button Tag="exe" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickSideButtons" ToolTip="{l:Tr picker.exeTooltip}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

@@ -309,7 +309,7 @@ public sealed partial class KBoardPage : UserControl, IDisposable
     private void OnPickProcess(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } profile) return;
-        WindowPicker.Pick(name =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!profile.Processes.Contains(name)) profile.Processes.Add(name);
         });

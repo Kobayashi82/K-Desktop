@@ -399,16 +399,23 @@ public sealed partial class ArrangementsPage : UserControl, IDisposable
         ProcessBox.Text = string.Empty;
     }
 
-    private void OnPickProcess(object sender, RoutedEventArgs e) => WindowPicker.Pick(AddProgram);
+    private void OnPickProcess(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: WindowPicker.ExeTag }) WindowPicker.PickFile(Window.GetWindow(this), AddProgram);
+        else WindowPicker.Pick(text => AddProgram(text));
+    }
 
-    /// <summary>A program to the zone marked: its name and file from one of its windows, if it is open (to open it when it is not).</summary>
-    private void AddProgram(string text)
+    /// <summary>
+    /// A program to the zone marked: its name and file (the one chosen, or from one of its windows if it is open) to
+    /// open it when it is not.
+    /// </summary>
+    private void AddProgram(string text, string? file = null)
     {
         if (_zone is not { } zone) return;
         var process = ProcessNames.Normalize(text);
         if (process.Length == 0 || zone.Programs.Any(p => p.Process == process)) return;
         var window = AppFinder.OpenWindows().FirstOrDefault(w => w.Process.Equals(process, StringComparison.OrdinalIgnoreCase));
-        var path = window is null ? string.Empty : WindowTools.ProcessPath((int)window.Pid) ?? string.Empty;
+        var path = file ?? (window is null ? string.Empty : WindowTools.ProcessPath((int)window.Pid) ?? string.Empty);
         if (process == "applicationframehost") path = string.Empty;
         zone.Programs.Add(new ZoneProgram { Process = process, Name = window?.DisplayName ?? string.Empty, Path = path });
         Surface.Refresh(zone);

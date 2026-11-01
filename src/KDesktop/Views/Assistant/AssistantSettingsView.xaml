@@ -260,6 +260,8 @@
                     <ui:Button Appearance="Primary" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}" Icon="{ui:SymbolIcon Add24}" Click="OnAddApp" />
                     <ui:Button MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.button}" Icon="{ui:SymbolIcon Cursor24}" Click="OnPickApp"
                                ToolTip="{l:Tr picker.tooltip}" />
+                    <ui:Button Tag="exe" MinHeight="36" Margin="8,0,0,0" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr picker.exeButton}" Icon="{ui:SymbolIcon FolderOpen24}" Click="OnPickApp"
+                               ToolTip="{l:Tr picker.exeTooltip}" />
                 </StackPanel>
             </StackPanel>
         </DataTemplate>

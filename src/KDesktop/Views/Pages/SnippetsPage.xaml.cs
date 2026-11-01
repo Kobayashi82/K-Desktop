@@ -84,7 +84,7 @@ public sealed partial class SnippetsPage : UserControl, IDisposable
     private void OnPickProcess(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } snippet) return;
-        WindowPicker.Pick(name =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!snippet.Processes.Contains(name)) snippet.Processes.Add(name);
         });

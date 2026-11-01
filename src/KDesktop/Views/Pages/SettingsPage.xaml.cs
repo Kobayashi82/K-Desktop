@@ -462,7 +462,7 @@ public partial class SettingsPage : UserControl
 
     private void OnAddClipboardExcluded(object sender, RoutedEventArgs e) => ProcessCombo.AddTyped(ClipboardExcludedBox, _app.Config.Settings.ClipboardExcluded);
 
-    private void OnPickClipboardExcluded(object sender, RoutedEventArgs e) => PickInto(_app.Config.Settings.ClipboardExcluded);
+    private void OnPickClipboardExcluded(object sender, RoutedEventArgs e) => PickInto(sender, _app.Config.Settings.ClipboardExcluded);
 
     // ── web ──────────────────────────────────────────────────────────────
 
@@ -956,19 +956,19 @@ public partial class SettingsPage : UserControl
 
     private void OnAddGesturesOff(object sender, RoutedEventArgs e) => ProcessCombo.AddTyped(GesturesOffBox, _app.Config.Settings.GesturesOffIn);
 
-    private void OnPickGesturesOff(object sender, RoutedEventArgs e) => PickInto(_app.Config.Settings.GesturesOffIn);
+    private void OnPickGesturesOff(object sender, RoutedEventArgs e) => PickInto(sender, _app.Config.Settings.GesturesOffIn);
 
     private void OnGestureButton(object sender, RoutedEventArgs e)
     {
         if (sender is RadioButton { Tag: string tag } && Enum.TryParse<Core.Input.MouseButton>(tag, out var button)) _app.Config.Settings.GestureButton = button;
     }
 
-    private void OnPickDisabledIn(object sender, RoutedEventArgs e) => PickInto(_app.Config.Settings.DisabledIn);
+    private void OnPickDisabledIn(object sender, RoutedEventArgs e) => PickInto(sender, _app.Config.Settings.DisabledIn);
 
-    private void OnPickSideButtons(object sender, RoutedEventArgs e) => PickInto(_app.Config.Settings.BlockSideButtonsIn);
+    private void OnPickSideButtons(object sender, RoutedEventArgs e) => PickInto(sender, _app.Config.Settings.BlockSideButtonsIn);
 
-    private static void PickInto(ObservableCollection<string> list) =>
-        WindowPicker.Pick(name =>
+    private static void PickInto(object sender, ObservableCollection<string> list) =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!list.Contains(name)) list.Add(name);
         });

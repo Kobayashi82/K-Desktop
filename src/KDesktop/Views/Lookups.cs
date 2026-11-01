@@ -288,7 +288,10 @@ public static class Lookups
 public static class EditorCommands
 {
     /// <summary>«Elegir ventana» next to an action's process box (not routed: it works on every page with editors).</summary>
-    public static readonly ICommand PickWindow = new PickWindowCommand();
+    public static readonly ICommand PickWindow = new PickWindowCommand(fromFile: false);
+
+    /// <summary>«Elegir ejecutable» next to the same boxes: the process of a program file chosen.</summary>
+    public static readonly ICommand PickExe = new PickWindowCommand(fromFile: true);
 
     public static readonly RoutedUICommand BrowseFile = new("BrowseFile", nameof(BrowseFile), typeof(EditorCommands));
     public static readonly RoutedUICommand BrowseFolder = new("BrowseFolder", nameof(BrowseFolder), typeof(EditorCommands));
@@ -324,8 +327,8 @@ public static class EditorCommands
     public static readonly RoutedUICommand PickCommand = new("PickCommand", nameof(PickCommand), typeof(EditorCommands));
 }
 
-/// <summary>The program of the window clicked next goes into the action (the parameter) as its process.</summary>
-public sealed class PickWindowCommand : ICommand
+/// <summary>The program of the window clicked next (or of the file chosen) goes into the action (the parameter) as its process.</summary>
+public sealed class PickWindowCommand(bool fromFile) : ICommand
 {
     public event EventHandler? CanExecuteChanged { add { } remove { } }
 
@@ -342,6 +345,8 @@ public sealed class PickWindowCommand : ICommand
             ConditionAction a => name => a.Text = name,
             _ => null,
         };
-        if (set is not null) WindowPicker.Pick(set);
+        if (set is null) return;
+        if (fromFile) WindowPicker.PickFile(System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive), (name, _) => set(name));
+        else WindowPicker.Pick(set);
     }
 }

@@ -282,7 +282,7 @@ public partial class AssistantSettingsView : UserControl
     private void OnPickApp(object sender, RoutedEventArgs e)
     {
         if (AppsOf(sender) is not { } apps) return;
-        WindowPicker.Pick(name =>
+        WindowPicker.Pick(sender, name =>
         {
             if (!apps.Apps.Contains(name)) apps.Apps.Add(name);
         });
