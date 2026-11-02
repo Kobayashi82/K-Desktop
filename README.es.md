@@ -334,7 +334,6 @@ templates/kdassistant         plantilla de dotnet new para un asistente nuevo
 android/                      app de Android (WebView de la app web del PC; micrófono, voz, widget, botones… nativos)
 tests/                        pruebas del núcleo, del módulo Asistente y Dot, el asistente de las pruebas
 site/                         la web de la documentación (DocFX), publicada en GitHub Pages con site/publish.ps1
-tutorial/                     el vídeo explicativo (Remotion), sus capturas y los scripts que las hacen
 tools/                        scripts de publicación, KaiSign, icono, APK, imágenes de Pip
 catalog.json                  el catálogo oficial de asistentes que lee K-Desktop
 ```

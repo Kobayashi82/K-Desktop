@@ -334,7 +334,6 @@ templates/kdassistant         dotnet new template for a new assistant
 android/                      Android app (WebView of the PC's web app; native microphone, voice, widget, tiles…)
 tests/                        core tests, Assistant module tests and Dot, the test assistant
 site/                         documentation website (DocFX), published to GitHub Pages with site/publish.ps1
-tutorial/                     the tutorial video (Remotion), its screenshots and the scripts that take them
 tools/                        release scripts, KaiSign, icon, APK, Pip's pictures
 catalog.json                  the official assistant catalog read by K-Desktop
 ```
