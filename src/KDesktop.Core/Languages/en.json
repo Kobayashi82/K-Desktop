@@ -4343,6 +4343,7 @@
   "assistantVoice.region.BR": "Brazil",
   "assistantVoice.region.PT": "Portugal",
   "assistantPersonal.piperNotDownloaded": "Not downloaded: it downloads when you choose it, or from Assistant module › Voice.",
+  "assistantPersonal.paradeeNotDownloaded": "Not downloaded: download it in Assistant module › Voice › Voices.",
   "assistantPersonal.personalityModule": "K-Desktop’s usual one, in {0}.",
   "brainOptions.state.inMemory": "{0}, in memory",
   "brainOptions.state.nothingLoaded": "No model in memory. It loads by itself when you talk to an assistant.",

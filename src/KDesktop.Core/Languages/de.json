@@ -4343,6 +4343,7 @@
   "assistantVoice.region.BR": "Brasilien",
   "assistantVoice.region.PT": "Portugal",
   "assistantPersonal.piperNotDownloaded": "Nicht geladen: Sie wird beim Auswählen geladen oder unter Assistent-Modul › Stimme.",
+  "assistantPersonal.paradeeNotDownloaded": "Nicht geladen: Laden Sie sie unter Assistent-Modul › Stimme › Stimmen.",
   "assistantPersonal.personalityModule": "Die übliche von K-Desktop, auf {0}.",
   "brainOptions.state.inMemory": "{0}, im Speicher",
   "brainOptions.state.nothingLoaded": "Kein Modell im Speicher. Es lädt sich von selbst, wenn du mit einem Assistenten sprichst.",

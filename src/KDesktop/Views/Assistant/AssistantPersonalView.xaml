@@ -101,6 +101,17 @@
                     </Grid>
                 </StackPanel>
 
+                <!-- Paradee (5.0.480): one of its four voices; it only speaks English -->
+                <Grid x:Name="ParadeeRow" Style="{StaticResource SettingRow}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                        <TextBlock Text="{l:Tr assistantVoice.paradeeVoice}" />
+                        <TextBlock x:Name="ParadeeHint" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ComboBox x:Name="ParadeeVoiceBox" Grid.Column="1" MinWidth="260" VerticalAlignment="Center" DisplayMemberPath="Name"
+                              SelectionChanged="OnVoiceChanged" AutomationProperties.Name="{l:Tr assistantVoice.paradeeVoice}" />
+                </Grid>
+
                 <StackPanel x:Name="PiperRows">
                 <Grid Style="{StaticResource SettingRow}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

@@ -84,6 +84,7 @@ internal sealed class ModuleVoice : IDisposable
                 Engine = Enum.TryParse<SpeechEngineKind>(own.Engine, true, out var engine) ? engine : settings.Engine,
                 KokoroVoice = own.KokoroVoice.Length > 0 ? own.KokoroVoice : settings.KokoroVoice,
                 PiperVoice = own.PiperVoice.Length > 0 ? own.PiperVoice : settings.PiperVoice,
+                ParadeeVoice = own.ParadeeVoice.Length > 0 ? own.ParadeeVoice : settings.ParadeeVoice,
                 WindowsVoice = own.WindowsVoice.Length > 0 ? own.WindowsVoice : settings.WindowsVoice,
                 Speed = own.Speed is { } speed ? Math.Clamp(speed, 0.5, 2) : settings.Speed,
             };

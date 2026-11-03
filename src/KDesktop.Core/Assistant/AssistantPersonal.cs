@@ -27,6 +27,9 @@ public sealed record AssistantPersonal
     /// <summary>Its Piper voice («key» or «key#speaker»); empty: the general one (if it is of its language, else the language's default).</summary>
     public string PiperVoice { get; init; } = string.Empty;
 
+    /// <summary>Its Paradee voice (<c>af_heart</c>…, 5.0.480); empty: the general one.</summary>
+    public string ParadeeVoice { get; init; } = string.Empty;
+
     /// <summary>Its Windows voice by name; empty: the general one.</summary>
     public string WindowsVoice { get; init; } = string.Empty;
 
@@ -51,10 +54,10 @@ public sealed record AssistantPersonal
 
     /// <summary>Something of its voice is its own.</summary>
     [JsonIgnore]
-    public bool HasOwnVoice => Engine.Length > 0 || KokoroVoice.Length > 0 || PiperVoice.Length > 0 || WindowsVoice.Length > 0 || Profile.Length > 0 || Speed is not null || Volume is not null;
+    public bool HasOwnVoice => Engine.Length > 0 || KokoroVoice.Length > 0 || PiperVoice.Length > 0 || ParadeeVoice.Length > 0 || WindowsVoice.Length > 0 || Profile.Length > 0 || Speed is not null || Volume is not null;
 
     /// <summary>The voice as the general one again (its language and its personality stay).</summary>
-    public AssistantPersonal WithoutVoice() => this with { Engine = string.Empty, KokoroVoice = string.Empty, PiperVoice = string.Empty, WindowsVoice = string.Empty, Profile = string.Empty, Speed = null, Volume = null };
+    public AssistantPersonal WithoutVoice() => this with { Engine = string.Empty, KokoroVoice = string.Empty, PiperVoice = string.Empty, ParadeeVoice = string.Empty, WindowsVoice = string.Empty, Profile = string.Empty, Speed = null, Volume = null };
 
     /// <summary>The <c>personal</c> section: assistant id → what it has of its own.</summary>
     public static JsonObject ToJson(IReadOnlyDictionary<string, AssistantPersonal> all) =>

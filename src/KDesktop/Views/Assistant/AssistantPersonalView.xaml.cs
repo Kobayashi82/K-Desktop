@@ -265,6 +265,19 @@ public partial class AssistantPersonalView : UserControl
             : PiperModels.Installed(language, _app.PiperVoiceOf(Id)) ? Loc.T("assistantVoice.piperVoiceHint")
             : Loc.T("assistantPersonal.piperNotDownloaded");
 
+        // Paradee: its four voices («Como los demás» is the general one); English only, downloaded in Voz › Voces.
+        List<Option> paradeeVoices =
+        [
+            new(string.Empty, AsOthers(AssistantVoiceSection.VoiceTitle(_app.ParadeeVoice, ParadeeModels.Language))),
+            .. ParadeeModels.Voices.Select(v => new Option(v, AssistantVoiceSection.VoiceTitle(v, ParadeeModels.Language))),
+        ];
+        ParadeeVoiceBox.ItemsSource = paradeeVoices;
+        ParadeeVoiceBox.SelectedItem = paradeeVoices.FirstOrDefault(v => v.Value == own.ParadeeVoice) ?? paradeeVoices[0];
+        ParadeeHint.Text = !ParadeeModels.Supports(language) ? Loc.T("assistantVoice.paradeeOnlyEnglish", CultureInfo.GetCultureInfo(language).NativeName)
+            : _app.ParadeeDownload.IsDownloading ? Loc.T("assistantPersonal.kokoroDownloading")
+            : !ParadeeModels.Installed ? Loc.T("assistantPersonal.paradeeNotDownloaded")
+            : Loc.T("assistantVoice.paradeeVoiceHint");
+
         var state = _app.AssistantVoice;
         var windowsVoices = state?.WindowsVoicesOf?.GetValueOrDefault(language) ?? (language == _app.AssistantLanguage ? state?.WindowsVoices : null) ?? [];
         List<Option> windows =
@@ -284,6 +297,7 @@ public partial class AssistantPersonalView : UserControl
             engine = supported && KokoroModels.ModelInstalled ? "kokoro" : PiperModels.Installed(language, _app.PiperVoiceOf(Id)) ? "piper" : "windows";
         KokoroRows.Visibility = supported && engine is "kokoro" or "pocket" ? Visibility.Visible : Visibility.Collapsed;
         PiperRows.Visibility = engine == "piper" ? Visibility.Visible : Visibility.Collapsed;
+        ParadeeRow.Visibility = engine == "paradee" ? Visibility.Visible : Visibility.Collapsed;
         // Kokoro does not speak its language: Windows says it (and its hint says why).
         WindowsRow.Visibility = engine == "windows" || (!supported && engine is "kokoro" or "pocket") ? Visibility.Visible : Visibility.Collapsed;
         var silent = engine == "off";
@@ -371,6 +385,7 @@ public partial class AssistantPersonalView : UserControl
             Profile = Value(ProfileBox),
             KokoroVoice = KokoroRows.Visibility == Visibility.Visible ? spec : o.KokoroVoice,
             PiperVoice = piper.Length == 0 ? string.Empty : PiperModels.Spec(piper, speaker),
+            ParadeeVoice = Value(ParadeeVoiceBox),
             WindowsVoice = Value(WindowsVoiceBox),
             Speed = SpeedSwitch.IsChecked == true ? Math.Round(SpeedSlider.Value, 2) : null,
             Volume = VolumeSwitch.IsChecked == true ? Math.Round(VolumeSlider.Value / 100, 2) : null,
