@@ -218,12 +218,12 @@ internal static class UiNative
     public static bool FullscreenOn(RECT monitor)
     {
         if (SHQueryUserNotificationState(out var state) == 0 && state is 3 /* D3D full screen */ or 4 /* presentation */) return true;
+        // The window with the focus filling it; else (the focus elsewhere, also on the taskbar, the desktop or K-Desktop) the
+        // window in front on that monitor decides: with the focus there, the film on the other screen showed the panel again.
         var fg = GetForegroundWindow();
-        if (fg == IntPtr.Zero) return false;
-        GetWindowThreadProcessId(fg, out var pid);
-        if (pid == Environment.ProcessId) return false;
-        if (ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;
-        if (GetWindowRect(fg, out var r) && Fills(r, monitor)) return true;
+        if (fg != IntPtr.Zero && GetWindowThreadProcessId(fg, out var pid) != 0 && pid != Environment.ProcessId
+            && ClassName(fg) is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+            && GetWindowRect(fg, out var r) && Fills(r, monitor)) return true;
         return FrontFills(monitor);
     }
 
