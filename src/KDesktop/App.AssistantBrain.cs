@@ -257,6 +257,12 @@ public partial class App
             Ui.ShowOsd(Loc.T(op == Core.Model.AssistantBrainOp.Unload ? "osd.brainNothing" : "assistantExtra.moduleOff"), Core.Engine.OsdKind.Warning);
             return;
         }
+        // Disabled, nothing is loaded for it (it would only take the graphics card).
+        if (op == Core.Model.AssistantBrainOp.Load && Config.Settings.AssistantDisabled)
+        {
+            Ui.ShowOsd(Loc.T("assistantState.disabled", AssistantName(null)), Core.Engine.OsdKind.Warning);
+            return;
+        }
         var loaded = AssistantBrain is { Loaded.Count: > 0 } or { Loading: not null };
         AskAssistantBrain(op == Core.Model.AssistantBrainOp.Unload ? "unload" : "load");
         Ui.ShowOsd(Loc.T(op == Core.Model.AssistantBrainOp.Load ? "osd.brainLoading" : loaded ? "osd.brainFreed" : "osd.brainNothing"));

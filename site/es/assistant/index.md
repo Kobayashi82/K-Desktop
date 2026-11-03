@@ -35,7 +35,8 @@ Cerebro, voz, herramientas, memoria, notas y documentos tienen su propia página
 
 - Cómo está, qué está haciendo y su modelo, en una línea.
 - **Opciones**, **Liberar el cerebro** (solo cuando hay algo en la gráfica) y **Deshabilitar**: no escucha ni contesta
-  hasta que lo vuelvas a **Habilitar**, mientras el módulo (su proceso, cerebro y voz) sigue activo. Para apagarlo
+  hasta que lo vuelvas a **Habilitar**, y sus modelos (el del cerebro y el de la voz) salen de la memoria y de la
+  gráfica; el módulo sigue activo, y se vuelven a cargar al habilitarlo y hablarle. Para apagarlo
   todo, *Opciones → Asistente → Activar el módulo Asistente*.
 - Su **chat**, escrito o hablado, con un botón para *Parar*.
 - Su **Actividad**: lo que ha hecho, con deshacer.

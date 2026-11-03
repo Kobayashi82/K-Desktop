@@ -235,7 +235,7 @@ The assistant is K-Desktop itself: you talk or write to it in plain language ("e
 and open YouTube", "what do I have tomorrow?") and it does it, using your commands and its tools. It has no character
 on the desktop: what it is doing shows on the OSD and in *Panel → Assistant*, where its chat, what it did (with undo)
 and its log are. It runs in its own process, without administrator rights. *Disable* in that panel leaves it without
-listening or answering while the module stays on; turning the module off in *Settings → Assistant* stops all of it.
+listening or answering and frees its models (brain and voice) while the module stays on; turning the module off in *Settings → Assistant* stops all of it.
 
 **Brain.** It thinks with a local model. K-Desktop runs GGUF models with `llama-server` itself: it starts them on
 demand, keeps one or several loaded depending on GPU memory, downloads models from Hugging Face, and frees the GPU when

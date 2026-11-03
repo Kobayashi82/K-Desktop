@@ -158,6 +158,7 @@ public partial class App
             AssistantStatus = null;
             ResetAssistantInput();
             SendPendingOrders(AssistantTargeting.KDesktop);
+            if (Config.Settings.AssistantDisabled) FreeDisabledModels();
             // Which voice speaks: it was forgotten when the process went (a new language restarts it).
             AskAssistantVoice("state");
         });
@@ -276,14 +277,19 @@ public partial class App
 
     /// <summary>
     /// Disables the assistant (Panel → Assistant) without turning the module off, or enables it again: disabled, it neither
-    /// listens nor answers; what it was saying stops.
+    /// listens nor answers, what it was saying stops, and its models (the brain's and the voice's) leave the memory and the
+    /// graphics card; they load again when it is enabled and talked to.
     /// </summary>
     public void SetAssistantDisabled(bool disabled)
     {
         if (Config.Settings.AssistantDisabled == disabled) return;
         Config.Settings.AssistantDisabled = disabled;
-        Log.Info(disabled ? "Asistente: deshabilitado (el módulo sigue activo)" : "Asistente: habilitado");
-        if (disabled) StopAssistant(AssistantTargeting.KDesktop);
+        Log.Info(disabled ? "Asistente: deshabilitado (el módulo sigue activo; se liberan el cerebro y la voz)" : "Asistente: habilitado");
+        if (disabled)
+        {
+            StopAssistant(AssistantTargeting.KDesktop);
+            FreeDisabledModels();
+        }
         RebuildIndex();
         AssistantChanged?.Invoke();
     }
@@ -334,6 +340,14 @@ public partial class App
         var panel = new System.Windows.Controls.MenuItem { Header = Loc.T("assistantMenu.panel") };
         panel.Click += (_, _) => ShowMainWindow(w => w.Navigate("assistant"));
         menu.Items.Add(panel);
+    }
+
+    /// <summary>Disabled: the brain's models and the voice leave the memory and the graphics card (quietly, no OSD).</summary>
+    private void FreeDisabledModels()
+    {
+        if (_assistant is not { IsRunning: true }) return;
+        if (!AssistantBrainOff) AskAssistantBrain("unload");
+        AskAssistantVoice("unload");
     }
 
     /// <summary>Closes the assistant process and starts a new one (Panel → Assistant).</summary>

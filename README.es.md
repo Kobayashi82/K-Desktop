@@ -232,7 +232,7 @@ El asistente es el propio K-Desktop: le hablas o le escribes con naturalidad («
 abre YouTube», «¿qué tengo mañana?») y lo hace, con tus comandos y sus herramientas. No tiene personaje en el
 escritorio: lo que está haciendo sale en el OSD y en *Panel → Asistente*, donde están su chat, lo que ha hecho (con
 deshacer) y su registro. Va en un proceso aparte, sin permisos de administrador. *Deshabilitar* en ese panel lo deja sin
-escuchar ni contestar con el módulo activo; apagar el módulo en *Opciones → Asistente* lo para entero.
+escuchar ni contestar y libera sus modelos (cerebro y voz) con el módulo activo; apagar el módulo en *Opciones → Asistente* lo para entero.
 
 **Cerebro.** Piensa con un modelo local. K-Desktop ejecuta modelos GGUF con `llama-server` por su cuenta: los arranca
 cuando hacen falta, mantiene uno o varios cargados según la memoria de la gráfica, descarga modelos de Hugging Face y

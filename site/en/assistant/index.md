@@ -34,7 +34,8 @@ Brain, voice, tools, memory, notes and documents have their own pages in the sam
 
 - How it is doing, what it is doing now and its model, in one line.
 - **Settings**, **Free the brain** (only when something is in the graphics card) and **Disable**: it neither listens
-  nor answers until you **Enable** it again, while the module (its process, brain and voice) stays on. To turn all of it
+  nor answers until you **Enable** it again, and its models (the brain's and the voice's) leave the memory and the
+  graphics card; the module stays on, and they load again when you enable it and talk to it. To turn all of it
   off, use *Settings → Assistant → Turn on the assistant module*.
 - Its **chat**, written or spoken, with a *Stop* button.
 - Its **Activity**: what it did, with undo.
