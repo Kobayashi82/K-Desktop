@@ -265,14 +265,28 @@ public partial class App
 
     // ── whether it is there ──────────────────────────────────────────────
 
-    /// <summary>The assistant there is now: K-Desktop while the module is on, nobody when it is off.</summary>
-    public IReadOnlyList<string> AssistantsOnDesktop => Config.Settings.AssistantEnabled ? [AssistantTargeting.KDesktop] : [];
+    /// <summary>The assistant there is now: K-Desktop while the module is on and it is not disabled, else nobody.</summary>
+    public IReadOnlyList<string> AssistantsOnDesktop => Config.Settings.AssistantActive ? [AssistantTargeting.KDesktop] : [];
 
-    /// <summary>The assistant is K-Desktop's and the module is on.</summary>
-    public bool IsOnDesktop(string id) => Config.Settings.AssistantEnabled && AssistantTargeting.IsSystem(id);
+    /// <summary>The assistant is K-Desktop's, the module is on and it is not disabled.</summary>
+    public bool IsOnDesktop(string id) => Config.Settings.AssistantActive && AssistantTargeting.IsSystem(id);
 
-    /// <summary>The one K-Desktop turns to by itself: K-Desktop while the module is on, else nobody.</summary>
-    public string? PickAssistant() => Config.Settings.AssistantEnabled ? AssistantTargeting.KDesktop : null;
+    /// <summary>The one K-Desktop turns to by itself: K-Desktop while it is active, else nobody.</summary>
+    public string? PickAssistant() => Config.Settings.AssistantActive ? AssistantTargeting.KDesktop : null;
+
+    /// <summary>
+    /// Disables the assistant (Panel → Assistant) without turning the module off, or enables it again: disabled, it neither
+    /// listens nor answers; what it was saying stops.
+    /// </summary>
+    public void SetAssistantDisabled(bool disabled)
+    {
+        if (Config.Settings.AssistantDisabled == disabled) return;
+        Config.Settings.AssistantDisabled = disabled;
+        Log.Info(disabled ? "Asistente: deshabilitado (el módulo sigue activo)" : "Asistente: habilitado");
+        if (disabled) StopAssistant(AssistantTargeting.KDesktop);
+        RebuildIndex();
+        AssistantChanged?.Invoke();
+    }
 
     /// <summary>The key to talk to an assistant (5.0.113), or empty.</summary>
     public string TalkHotkeyOf(string id) => Config.Settings.AssistantTalkHotkeys.GetValueOrDefault(id) ?? string.Empty;

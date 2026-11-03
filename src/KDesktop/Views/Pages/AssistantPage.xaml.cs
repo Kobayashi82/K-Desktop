@@ -61,7 +61,11 @@ public partial class AssistantPage : UserControl
         var (state, brush) = AssistantLook.Summary(_app);
         HeroState.Text = state;
         HeroDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brush);
-        Chat.Show(_shown, name, true);
+        var disabled = _app.Config.Settings.AssistantDisabled;
+        DisableButton.Content = Loc.T(disabled ? "assistantPanel.enable" : "assistantPanel.disable");
+        DisableButton.Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = disabled ? Wpf.Ui.Controls.SymbolRegular.Play24 : Wpf.Ui.Controls.SymbolRegular.Pause24 };
+        DisableButton.Appearance = disabled ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
+        Chat.Show(_shown, name, !disabled);
         Activity.Show(_shown, name);
 
         // What the assistant says of itself (its own status, or the process's), only while it is there: one short line.
@@ -176,8 +180,8 @@ public partial class AssistantPage : UserControl
 
     private void OnTurnOn(object sender, RoutedEventArgs e) => _app.Config.Settings.AssistantEnabled = true;
 
-    /// <summary>Turns the module off (the whole of it: its process, its brain and its voice go).</summary>
-    private void OnTurnOff(object sender, RoutedEventArgs e) => _app.Config.Settings.AssistantEnabled = false;
+    /// <summary>Disables the assistant (it neither listens nor answers) or enables it again; the module stays on.</summary>
+    private void OnToggleDisabled(object sender, RoutedEventArgs e) => _app.SetAssistantDisabled(!_app.Config.Settings.AssistantDisabled);
 
     private void OnBrainChanged() => Dispatcher.BeginInvoke(() => FreeBrainButton.IsEnabled = _app.AssistantBrainInMemory);
 

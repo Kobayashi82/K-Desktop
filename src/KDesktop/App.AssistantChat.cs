@@ -179,6 +179,11 @@ public partial class App
             Ui.ShowOsd(Loc.T("assistantExtra.moduleOff"), Core.Engine.OsdKind.Warning);
             return false;
         }
+        if (Config.Settings.AssistantDisabled)
+        {
+            Ui.ShowOsd(Loc.T("assistantState.disabled", AssistantName(id)), Core.Engine.OsdKind.Warning);
+            return false;
+        }
         if (id is null)
         {
             Log.Info($"Asistente: orden por {source} sin ningún asistente activo");
@@ -266,7 +271,9 @@ public partial class App
     /// </summary>
     private bool CanCommandAssistant(string id)
     {
-        var why = _assistant is null ? Loc.T("assistantExtra.moduleOff") : null;
+        var why = _assistant is null ? Loc.T("assistantExtra.moduleOff")
+            : Config.Settings.AssistantDisabled ? Loc.T("assistantState.disabled", AssistantName(id))
+            : null;
         if (why is null) return true;
         Log.Info($"Asistente: acción para «{id}» que no se ejecuta: {why}");
         Ui.ShowOsd(why, Core.Engine.OsdKind.Warning);

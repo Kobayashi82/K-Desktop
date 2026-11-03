@@ -28,7 +28,10 @@ public static class AssistantLook
 
     /// <summary>How the module is doing in a few words, and the brush of its colour (status icon, Options and the panel).</summary>
     public static (string Text, string Brush) Summary(App app) =>
-        ProcessSummary(app) ?? (Loc.T("assistantState.systemActive", App.AssistantName(AssistantTargeting.KDesktop)), "Kd.Success");
+        ProcessSummary(app)
+        ?? (app.Config.Settings.AssistantDisabled
+            ? (Loc.T("assistantState.disabled", App.AssistantName(AssistantTargeting.KDesktop)), "Kd.Warning")
+            : (Loc.T("assistantState.systemActive", App.AssistantName(AssistantTargeting.KDesktop)), "Kd.Success"));
 
     /// <summary>How the assistant is doing (the hero of Panel → Assistant).</summary>
     public static (string Text, string Brush) Summary(App app, string id) => Summary(app);

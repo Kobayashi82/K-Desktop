@@ -870,6 +870,15 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _assistantEnabled;
 
     /// <summary>
+    /// The assistant disabled from Panel → Assistant, with the module still on: it neither listens (its word, its key) nor
+    /// answers (chat, commands, phone, Telegram) until it is enabled again. Its process, brain and voice stay.
+    /// </summary>
+    [ObservableProperty] private bool _assistantDisabled;
+
+    /// <summary>The module is on and the assistant is not disabled: it listens and answers.</summary>
+    [JsonIgnore] public bool AssistantActive => AssistantEnabled && !AssistantDisabled;
+
+    /// <summary>
     /// The wake word of the assistant: its id (<see cref="Assistant.AssistantTargeting.KDesktop"/>) → id of a recorded wake
     /// word. A word belongs to one owner at most (<see cref="Voice.WakeOwners"/>). Replaced whole on every change (so it is saved).
     /// </summary>

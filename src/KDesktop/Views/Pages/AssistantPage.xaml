@@ -77,8 +77,8 @@
                             <!-- The models out of the graphics card; only when there is something in it -->
                             <ui:Button x:Name="FreeBrainButton" Margin="0,0,0,8" HorizontalAlignment="Stretch" Content="{l:Tr assistantMenu.freeBrain}"
                                        Icon="{ui:SymbolIcon Broom24}" Click="OnFreeBrain" IsEnabled="False" />
-                            <ui:Button HorizontalAlignment="Stretch" Content="{l:Tr assistantPanel.turnOff}"
-                                       Icon="{ui:SymbolIcon Power24}" Click="OnTurnOff" />
+                            <!-- Disabled: it neither listens nor answers; the module (its process, brain and voice) stays on -->
+                            <ui:Button x:Name="DisableButton" HorizontalAlignment="Stretch" Click="OnToggleDisabled" />
                         </StackPanel>
                     </Grid>
                 </Border>

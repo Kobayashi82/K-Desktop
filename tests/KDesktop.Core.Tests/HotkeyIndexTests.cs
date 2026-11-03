@@ -104,6 +104,10 @@ public class HotkeyIndexTests
         Assert.True(index.IsTalkKey(Hotkey.Normalize("Scroll"), () => "notepad", out who));
         Assert.Null(who);
         Assert.False(index.IsTalkKey(Hotkey.Normalize("F9"), () => "notepad", out _));
+        // Disabled from its panel (the module still on): its key is nobody's.
+        settings.AssistantDisabled = true;
+        Assert.False(new HotkeyIndex([], settings).IsTalkKey(talk, () => "notepad", out _));
+        settings.AssistantDisabled = false;
         Assert.False(new HotkeyIndex([], settings, paused: true).IsTalkKey(talk, () => "notepad", out _));
         Assert.Contains("Pause", settings.OwnHotkeys);
     }

@@ -53,7 +53,7 @@ public partial class App
 
         var why = await Dispatcher.InvokeAsync(() =>
         {
-            if (_assistant is null) return "telegram.talk.off";
+            if (_assistant is null || Config.Settings.AssistantDisabled) return "telegram.talk.off";
             id = AssistantTargeting.KDesktop;
             _telegramTurns[turn.Origin.Key] = turn;
             _telegramLatest[m.ChatId] = turn.Origin.Key;
