@@ -37,6 +37,27 @@ public sealed class QuickMenuController
 
     private static readonly TimeSpan KeepOpenAfterRun = TimeSpan.FromSeconds(4);
 
+    /// <summary>
+    /// While the menu is open without the focus (what a right click started kept it, or it never got it), a click outside
+    /// does not reach it as a lost focus: this looks for one.
+    /// </summary>
+    private readonly DispatcherTimer _outsideTimer = new() { Interval = TimeSpan.FromMilliseconds(80) };
+
+    /// <summary>The mouse buttons were all up once since it opened (one held to open it does not close it).</summary>
+    private bool _buttonsReleased;
+
+    private void OnOutsideTimer(object? sender, EventArgs e)
+    {
+        if (!IsOpen) { _outsideTimer.Stop(); return; }
+        var down = UiNative.MouseButtonDown();
+        if (!down) { _buttonsReleased = true; return; }
+        if (!_buttonsReleased || PointerOverMenu()) return;
+        var foreground = ForegroundWindow.Capture();
+        if (_levels.Any(l => l.Hwnd == foreground.Handle)) return;
+        Log.Info($"QuickMenu: se cierra por un clic fuera (activa: {foreground.ProcessName})");
+        CloseAll(restoreFocus: false);
+    }
+
     /// <summary>(commandId, menuId) — commandId is null to edit the whole menu.</summary>
     public event Action<string?, string?>? EditRequested;
 
@@ -50,6 +71,7 @@ public sealed class QuickMenuController
         _config = config;
         _engine = engine;
         _hoverTimer.Tick += OnHoverTimer;
+        _outsideTimer.Tick += OnOutsideTimer;
         ThemeService.Changed += () =>
         {
             _root?.ApplyTheme();
@@ -114,6 +136,8 @@ public sealed class QuickMenuController
             return (Math.Max(work.Left, x), Math.Max(work.Top, y));
         }, cursor);
 
+        _buttonsReleased = false;
+        _outsideTimer.Start();
         root.Activate();
         var focused = WindowTools.ForceForeground(root.Hwnd);
         Keyboard.Focus(root);
@@ -136,6 +160,7 @@ public sealed class QuickMenuController
         try
         {
             _hoverTimer.Stop();
+            _outsideTimer.Stop();
             _pendingHover = null;
             for (var i = _levels.Count - 1; i >= 0; i--) Release(_levels[i]);
             _levels.Clear();
@@ -177,7 +202,9 @@ public sealed class QuickMenuController
                 // The focus went to one of its own submenus: the menu is still in use.
                 var foreground = ForegroundWindow.Capture();
                 if (_levels.Any(l => l.Hwnd == foreground.Handle)) return;
-                if (DateTime.UtcNow < _keepOpenUntil)
+                // After a right click, a program it started may take the focus: the menu takes it back. But a click of the
+                // user's outside the menu (a button held down as the focus goes) closes it as always.
+                if (DateTime.UtcNow < _keepOpenUntil && !(UiNative.MouseButtonDown() && !PointerOverMenu()))
                 {
                     TakeFocusBack(w);
                     return;

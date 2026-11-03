@@ -5,7 +5,8 @@
              xmlns:l="clr-namespace:KDesktop.Localization">
     <!-- Options → Assistant → Voice (stages 5.4–5.6; DataContext: the settings, from the options page). Two pages of one control
          (5.0.279, «Part»): «speech», how they speak (engine, profile, speed, volume, test, when), and «speech/voices», the voices of
-         each engine (Kokoro and Piper downloaded here, the user's folders, Windows' voices). -->
+         each engine (Paradee, Kokoro and Piper downloaded here, the user's folders, Windows' voices), each one a card that folds
+         and can be turned off (5.0.479). -->
     <StackPanel>
     <Border x:Name="GeneralCard" Style="{StaticResource Card}">
         <StackPanel>
@@ -132,10 +133,55 @@
         </StackPanel>
     </Border>
 
+    <!-- Paradee (5.0.479): Kokoro distilled to 8M, very light, English only; espeak-ng shared with Kokoro and Piper -->
+    <ui:CardExpander x:Name="ParadeeCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon PersonVoice24}" HorizontalContentAlignment="Stretch"
+                     Expanded="OnCardFolded" Collapsed="OnCardFolded" AutomationProperties.Name="Paradee">
+        <ui:CardExpander.Header>
+            <Grid>
+                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="Paradee" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ui:ToggleSwitch x:Name="ParadeeOn" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,8,0" Checked="OnEngineOnClick" Unchecked="OnEngineOnClick"
+                                 ToolTip="{l:Tr assistantVoice.voiceOn}" AutomationProperties.Name="{l:Tr assistantVoice.voiceOn}" />
+            </Grid>
+        </ui:CardExpander.Header>
+        <StackPanel x:Name="ParadeeBody">
+            <TextBlock x:Name="ParadeeText" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:Tr assistantVoice.paradeeAbout}" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <ui:Button MinHeight="36" x:Name="ParadeeDownloadButton" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Click="OnParadeeDownload" />
+                <ui:Button MinHeight="36" x:Name="ParadeeCancelButton" Margin="8,0,0,0" Content="{l:Tr common.cancel}" Click="OnParadeeCancel" />
+                <ui:Button MinHeight="36" x:Name="ParadeeDeleteButton" Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete24}" Content="{l:Tr assistantVoice.delete}" Click="OnParadeeDelete" />
+            </StackPanel>
+            <ProgressBar x:Name="ParadeeBar" Height="4" Margin="0,10,0,0" Maximum="1" />
+            <Grid Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                    <TextBlock Text="{l:Tr assistantVoice.paradeeVoice}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantVoice.paradeeVoiceHint}" />
+                </StackPanel>
+                <ComboBox x:Name="ParadeeVoiceBox" Grid.Column="1" MinWidth="230" VerticalAlignment="Center" DisplayMemberPath="Name"
+                          SelectionChanged="OnParadeeVoiceChanged" AutomationProperties.Name="{l:Tr assistantVoice.paradeeVoice}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <ui:Button MinHeight="36" x:Name="ParadeeTestButton" Tag="paradee" Icon="{ui:SymbolIcon Play24}" Content="{l:Tr assistantVoice.testVoice}" Click="OnTestEngine" />
+                <ui:Button Margin="8,0,0,0" Padding="10,6" VerticalAlignment="Stretch" Click="OnStopTest" ToolTip="{l:Tr assistantVoice.testStop}"
+                           AutomationProperties.Name="{l:Tr assistantVoice.testStop}">
+                    <ui:SymbolIcon Symbol="RecordStop24" FontSize="16" />
+                </ui:Button>
+            </StackPanel>
+        </StackPanel>
+    </ui:CardExpander>
+
     <!-- Kokoro: the natural voice, downloaded once (espeak-ng apart for the languages that need it) -->
-    <Border x:Name="KokoroCard" Style="{StaticResource Card}">
-        <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="Kokoro" />
+    <ui:CardExpander x:Name="KokoroCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon PersonVoice24}" HorizontalContentAlignment="Stretch"
+                     Expanded="OnCardFolded" Collapsed="OnCardFolded" AutomationProperties.Name="Kokoro">
+        <ui:CardExpander.Header>
+            <Grid>
+                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="Kokoro" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ui:ToggleSwitch x:Name="KokoroOn" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,8,0" Checked="OnEngineOnClick" Unchecked="OnEngineOnClick"
+                                 ToolTip="{l:Tr assistantVoice.voiceOn}" AutomationProperties.Name="{l:Tr assistantVoice.voiceOn}" />
+            </Grid>
+        </ui:CardExpander.Header>
+        <StackPanel x:Name="KokoroBody">
             <TextBlock x:Name="KokoroText" Style="{StaticResource Caption}" TextWrapping="Wrap" />
             <TextBlock x:Name="EspeakText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <StackPanel x:Name="DownloadRow" Orientation="Horizontal" Margin="0,8,0,0">
@@ -196,12 +242,19 @@
                 </ui:Button>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- Piper: a model per voice, downloaded when chosen (5.0.110); it needs espeak-ng, shared with Kokoro -->
-    <Border x:Name="PiperCard" Style="{StaticResource Card}">
-        <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="Piper" />
+    <ui:CardExpander x:Name="PiperCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon PersonVoice24}" HorizontalContentAlignment="Stretch"
+                     Expanded="OnCardFolded" Collapsed="OnCardFolded" AutomationProperties.Name="Piper">
+        <ui:CardExpander.Header>
+            <Grid>
+                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="Piper" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ui:ToggleSwitch x:Name="PiperOn" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,8,0" Checked="OnEngineOnClick" Unchecked="OnEngineOnClick"
+                                 ToolTip="{l:Tr assistantVoice.voiceOn}" AutomationProperties.Name="{l:Tr assistantVoice.voiceOn}" />
+            </Grid>
+        </ui:CardExpander.Header>
+        <StackPanel x:Name="PiperBody">
             <TextBlock x:Name="PiperText" Style="{StaticResource Caption}" TextWrapping="Wrap" />
             <TextBlock x:Name="PiperNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:Tr assistantVoice.piperNote}" />
             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -250,12 +303,19 @@
                 </ui:Button>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- The voices Windows has -->
-    <Border x:Name="WindowsCard" Style="{StaticResource Card}">
-        <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr assistantVoice.windowsTitle}" />
+    <ui:CardExpander x:Name="WindowsCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon PersonVoice24}" HorizontalContentAlignment="Stretch"
+                     Expanded="OnCardFolded" Collapsed="OnCardFolded" AutomationProperties.Name="{l:Tr assistantVoice.windowsTitle}">
+        <ui:CardExpander.Header>
+            <Grid>
+                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr assistantVoice.windowsTitle}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ui:ToggleSwitch x:Name="WindowsOn" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,8,0" Checked="OnEngineOnClick" Unchecked="OnEngineOnClick"
+                                 ToolTip="{l:Tr assistantVoice.voiceOn}" AutomationProperties.Name="{l:Tr assistantVoice.voiceOn}" />
+            </Grid>
+        </ui:CardExpander.Header>
+        <StackPanel x:Name="WindowsBody">
             <Grid Style="{StaticResource SettingRow}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -274,6 +334,6 @@
                 </ui:Button>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
     </StackPanel>
 </UserControl>

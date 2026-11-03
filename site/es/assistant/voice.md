@@ -15,16 +15,19 @@ ese idioma (*El de K-Desktop*, o uno de los seis).
 
 | Motor | |
 |---|---|
-| **Automático** | Kokoro; si no, Piper; si no, las voces de Windows |
+| **Automático** | Kokoro; si no, Paradee; si no, Piper; si no, las voces de Windows. Las apagadas no se usan |
 | **Voz natural (Kokoro)** | La más natural. Español, inglés, francés, italiano y portugués (alemán todavía no). Unos 325 MB, más medio megabyte por voz |
+| **Voz ligera (Paradee, solo inglés)** | Una Kokoro en pequeño: 8,5 MB y muy rápida, con cuatro voces; solo habla inglés |
 | **Voz natural (Piper)** | Voces en todos los idiomas, de 20 a 115 MB cada una; las de calidad alta suenan mejor (las de calidad baja no se ofrecen) |
 | **Voces de Windows** | Sin descargas. Hay más en *Configuración de Windows → Hora e idioma → Voz* |
 | **Solo pitidos** | |
 | **No hablar (solo el bocadillo)** | |
 
 **Velocidad** y **Volumen de la voz** van en la misma página. Las voces de cada motor (descargarlas y elegirlas) están en
-*Voz → Voces*:
+*Voz → Voces*, una tarjeta por motor (Paradee, Kokoro, Piper y Windows) que se pliega y tiene su interruptor **Usar esta
+voz**: apagada, esa voz no se usa nunca, ni de reserva, y deja la memoria al momento.
 
+- **Voz de Paradee**: una de sus cuatro voces (van en el mismo archivo). Su **Probar esta voz** la dice en inglés.
 - **Carpetas con tus voces** de Kokoro: voces que ya tienes (`.pt` o `.bin`, con su nombre de Kokoro, como `af_bella`; el
   idioma sale de la primera letra) se usan desde ahí sin descargarlas, marcadas como *tuya*. Una que también está en la
   lista sale una sola vez. K-Desktop nunca borra nada ahí.
@@ -32,7 +35,7 @@ ese idioma (*El de K-Desktop*, o uno de los seis).
 - **Voz de Piper** y su **Variante** (algunas voces tienen varias personas o formas de hablar). **Carpetas con tus voces**:
   las voces de Piper que ya tienes (`.onnx` con su `.onnx.json`) se usan desde ahí sin descargarlas, y K-Desktop nunca
   borra nada de ahí. **Borrar las que no se usan** libera sitio.
-- Para algunos idiomas Kokoro, y Piper siempre, necesitan **espeak-ng** (licencia GPL, 9 MB), que se descarga aparte con
+- Para algunos idiomas Kokoro, y Paradee y Piper siempre, necesitan **espeak-ng** (licencia GPL, 9 MB), que se descarga aparte con
   la voz.
 - **Voz de Windows**: cuál de las que tiene Windows.
 - **Probar esta voz**, debajo de cada una: la frase de prueba con esa voz, tal cual (sin efectos).

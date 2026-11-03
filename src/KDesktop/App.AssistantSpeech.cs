@@ -22,6 +22,7 @@ public partial class App
     private string? _assistantVoiceSent;
     private ModelDownloader? _kokoroDownload;
     private ModelDownloader? _piperDownload;
+    private ModelDownloader? _paradeeDownload;
     private static int _oldVoiceCleaned;
 
     /// <summary>The last state the process sent of its voice (null while it is not running).</summary>
@@ -61,6 +62,32 @@ public partial class App
         });
     }
 
+    /// <summary>The download of Paradee (its model and config and, the first time, espeak-ng).</summary>
+    public ModelDownloader ParadeeDownload
+    {
+        get
+        {
+            if (_paradeeDownload is not null) return _paradeeDownload;
+            _paradeeDownload = new ModelDownloader(ParadeeModels.Files, "Paradee");
+            _paradeeDownload.Changed += () => VoiceDownloadChanged(_paradeeDownload, () => ParadeeModels.Missing() > 0);
+            return _paradeeDownload;
+        }
+    }
+
+    /// <summary>The Paradee voice chosen (else its first one).</summary>
+    public string ParadeeVoice => ParadeeModels.VoiceOrDefault(Config.Settings.AssistantVoiceParadee);
+
+    /// <summary>Removes Paradee, and espeak-ng if nothing else needs it (the process lets them go first).</summary>
+    public async Task DeleteParadeeAsync()
+    {
+        ParadeeDownload.Cancel();
+        AskAssistantVoice("unload");
+        await Task.Delay(800);
+        await Task.Run(ParadeeModels.Delete);
+        AskAssistantVoice("state");
+        AssistantVoiceChanged?.Invoke();
+    }
+
     /// <summary>The download of Kokoro (the model, the voice or mix chosen and, if the language needs it, espeak-ng).</summary>
     public ModelDownloader KokoroDownload
     {
@@ -94,6 +121,11 @@ public partial class App
             ["profile"] = s.AssistantVoiceProfile,
             ["kokoroVoice"] = KokoroVoice,
             ["piperVoice"] = PiperVoice,
+            ["paradeeVoice"] = ParadeeVoice,
+            ["kokoroOn"] = s.AssistantKokoroOn,
+            ["piperOn"] = s.AssistantPiperOn,
+            ["paradeeOn"] = s.AssistantParadeeOn,
+            ["windowsOn"] = s.AssistantWindowsVoiceOn,
             ["piperFolders"] = new JsonArray([.. s.AssistantPiperFolders.Select(f => (JsonNode?)f)]),
             ["kokoroFolders"] = new JsonArray([.. s.AssistantKokoroFolders.Select(f => (JsonNode?)f)]),
             ["windowsVoice"] = s.AssistantVoiceWindows,
@@ -140,7 +172,8 @@ public partial class App
     public void TestAssistantVoiceEngine(string engine)
     {
         if (_assistant is not { IsRunning: true } supervisor) return;
-        var text = TestSentence(AssistantLanguage, AssistantName(AssistantTargeting.KDesktop));
+        // Paradee only speaks English: it is heard in English.
+        var text = TestSentence(engine == "paradee" ? ParadeeModels.Language : AssistantLanguage, AssistantName(AssistantTargeting.KDesktop));
         Voice.OwnVoices.Said("test", text, DateTime.Now);
         supervisor.Send(new VoiceMessage("test", text, Engine: engine));
     }

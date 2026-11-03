@@ -600,6 +600,19 @@ public partial class App
         if (AssistantTargeting.IsSystem(id)) StopAssistant(id);
         else if (_assistant is { IsRunning: true } supervisor) UnloadAssistant(supervisor, id, UnloadMessage.Dismissed);
         AssistantChanged?.Invoke();
+        _ = FreeVoiceAfterLeavingAsync();
+    }
+
+    /// <summary>
+    /// One left the desktop: once it has said goodbye, the voices (Kokoro, Piper, Paradee) leave the memory, as they would
+    /// after a while unused; the ones still there load them again (in half a second, while the AI thinks).
+    /// </summary>
+    private async Task FreeVoiceAfterLeavingAsync()
+    {
+        await Task.Delay(ExitTime + TimeSpan.FromSeconds(2));
+        if (_assistant is not { IsRunning: true }) return;
+        AskAssistantVoice("unload");
+        Log.Info("Asistente: voz soltada de la memoria (uno ha dejado el escritorio)");
     }
 
     public void HideAllAssistants()

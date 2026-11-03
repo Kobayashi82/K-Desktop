@@ -119,6 +119,9 @@ No van dentro del ejecutable: se descargan desde Opciones › Voz a la carpeta `
   los asistentes, que se descarga desde Opciones › Módulo Asistente › Voz a `Models\kokoro`. Los fonemas del español
   los escribe K-Desktop con reglas propias (`KDesktop.Assistant.Voice/Kokoro/SpanishPhonemes`), comprobadas contra lo
   que escribe espeak-ng; el vocabulario de fonemas y el tratamiento de cada idioma siguen a misaki (hexgrad, Apache 2.0).
+- **Paradee 8M** ([sahilmahendrakar/Paradee-8M-v1.2](https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.2), en un
+  commit fijo, Apache 2.0): Kokoro destilado a 8M de parámetros, la voz ligera de los asistentes (solo inglés), que se
+  descarga desde Opciones › Módulo Asistente › Voz › Voces a `Models\paradee`. Usa los fonemas en inglés de Kokoro.
 - **Piper** ([rhasspy/piper](https://github.com/rhasspy/piper), MIT) y sus voces
   ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), en un commit fijo): la segunda voz natural de los
   asistentes. K-Desktop no lleva código de Piper: lee sus `.onnx` con ONNX Runtime y escribe los números de los fonemas

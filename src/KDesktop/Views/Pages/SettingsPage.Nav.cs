@@ -424,7 +424,7 @@ public partial class SettingsPage
             AutomationProperties.SetName(item, Loc.T(text));
             _speechItem!.Items.Add(item);
         }
-        Add("speech/voices", "MicSparkle24", "settings.nav.voices", Loc.T("settings.nav.voices.hint") + " Kokoro Piper Windows " + Loc.T("assistantVoice.piperFolders"));
+        Add("speech/voices", "MicSparkle24", "settings.nav.voices", Loc.T("settings.nav.voices.hint") + " Paradee Kokoro Piper Windows " + Loc.T("assistantVoice.piperFolders"));
         Add("speech/profiles", "SlideMicrophone24", "settings.nav.voiceProfiles", Loc.T("settings.nav.voiceProfiles.hint") + " " + Loc.T("voiceProfiles.intro"));
     }
 

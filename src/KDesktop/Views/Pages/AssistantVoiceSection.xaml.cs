@@ -41,7 +41,11 @@ public partial class AssistantVoiceSection : UserControl
         {
             var voices = Part == "speech/voices";
             GeneralCard.Visibility = WhenCard.Visibility = voices ? Visibility.Collapsed : Visibility.Visible;
-            KokoroCard.Visibility = PiperCard.Visibility = WindowsCard.Visibility = voices ? Visibility.Visible : Visibility.Collapsed;
+            ParadeeCard.Visibility = KokoroCard.Visibility = PiperCard.Visibility = WindowsCard.Visibility = voices ? Visibility.Visible : Visibility.Collapsed;
+            // Folded or open as they were left (5.0.479).
+            _folding = true;
+            foreach (var (card, key) in Cards()) card.IsExpanded = !_app.Config.Settings.AssistantVoicesFolded.Contains(key);
+            _folding = false;
             _app.AssistantVoiceChanged += Refresh;
             _app.AssistantChanged += Refresh;
             _app.AskAssistantVoice("state");
@@ -83,6 +87,7 @@ public partial class AssistantVoiceSection : UserControl
         [
             new("auto", Loc.T("assistantVoice.engineAuto")),
             new("kokoro", Loc.T("assistantVoice.engineKokoro")),
+            new("paradee", Loc.T("assistantVoice.engineParadee")),
             new("piper", Loc.T("assistantVoice.enginePiper")),
             new("windows", Loc.T("assistantVoice.engineWindows")),
             new("beeps", Loc.T("assistantVoice.engineBeeps")),
@@ -104,6 +109,7 @@ public partial class AssistantVoiceSection : UserControl
         {
             "kokoro" => Loc.T("assistantVoice.stateKokoro", VoiceTitle(_app.KokoroVoice)),
             "piper" => Loc.T("assistantVoice.statePiper", PiperTitle(_app.PiperVoice)),
+            "paradee" => Loc.T("assistantVoice.stateParadee", VoiceTitle(_app.ParadeeVoice, ParadeeModels.Language)),
             "windows" => Loc.T("assistantVoice.stateWindows", s.AssistantVoiceWindows is { Length: > 0 } w && state.WindowsVoices.Contains(w) ? w : state.WindowsVoices.Count > 0 ? state.WindowsVoices[0] : "?"),
             "beeps" => Loc.T("assistantVoice.stateBeeps"),
             _ => Loc.T("assistantVoice.stateOff"),
@@ -157,6 +163,11 @@ public partial class AssistantVoiceSection : UserControl
         }
 
         RefreshPiper(language);
+        RefreshParadee(language, languageName);
+        ShowOn(ParadeeOn, ParadeeBody, s.AssistantParadeeOn);
+        ShowOn(KokoroOn, KokoroBody, s.AssistantKokoroOn);
+        ShowOn(PiperOn, PiperBody, s.AssistantPiperOn);
+        ShowOn(WindowsOn, WindowsBody, s.AssistantWindowsVoiceOn);
 
         List<Option> windows = [new(string.Empty, Loc.T("assistantVoice.windowsFirst")), .. (_app.AssistantVoice?.WindowsVoices ?? []).Order(StringComparer.CurrentCultureIgnoreCase).Select(v => new Option(v, v))];
         WindowsVoiceBox.ItemsSource = windows;
@@ -168,9 +179,10 @@ public partial class AssistantVoiceSection : UserControl
         TestButton.IsEnabled = StopButton.IsEnabled = running;
         ShowSpeaking(s.AssistantVoiceEngine);
         // Each voice is heard once it is there (Windows' only when Windows has one for the language).
-        KokoroTestButton.IsEnabled = running && supported && missing == 0 && !download.IsDownloading;
-        PiperTestButton.IsEnabled = running && !_app.PiperMissing && !_app.PiperDownload.IsDownloading;
-        WindowsTestButton.IsEnabled = running && _app.AssistantVoice is { WindowsVoices.Count: > 0 };
+        KokoroTestButton.IsEnabled = running && s.AssistantKokoroOn && supported && missing == 0 && !download.IsDownloading;
+        PiperTestButton.IsEnabled = running && s.AssistantPiperOn && !_app.PiperMissing && !_app.PiperDownload.IsDownloading;
+        WindowsTestButton.IsEnabled = running && s.AssistantWindowsVoiceOn && _app.AssistantVoice is { WindowsVoices.Count: > 0 };
+        ParadeeTestButton.IsEnabled = running && s.AssistantParadeeOn && ParadeeModels.Installed && !_app.ParadeeDownload.IsDownloading;
         var picked = _app.PickAssistant() ?? AssistantTargeting.KDesktop;
         List<Option> who = [.. _app.AssistantsOnDesktop.Append(AssistantTargeting.KDesktop).Distinct().Select(id => new Option(id, App.AssistantName(id)))];
         var chosen = (WhoBox.SelectedItem as Option)?.Value ?? picked;
@@ -226,6 +238,86 @@ public partial class AssistantVoiceSection : UserControl
         List<Option> who = [.. speakers.Select(name => new Option(name, SpeakerName(name, alone: true)))];
         PiperSpeakerBox.ItemsSource = who;
         PiperSpeakerBox.SelectedItem = who.FirstOrDefault(o => o.Value == PiperModels.SpeakerOf(spec)) ?? who.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Paradee (5.0.479): downloaded, downloading or still to download, a word when the assistants speak another language
+    /// (it only speaks English), and its four voices.
+    /// </summary>
+    private void RefreshParadee(string language, string languageName)
+    {
+        var download = _app.ParadeeDownload;
+        var missing = ParadeeModels.Missing();
+        var size = ParadeeModels.InstalledSize();
+        var disk = missing == 0 ? Loc.T("assistantVoice.downloadedSize", Mb(size)) : Loc.T("assistantVoice.paradeeMissing", Mb(missing));
+        ParadeeText.Text = download.IsDownloading ? Loc.T("assistantVoice.downloading", Mb(download.Done), Mb(download.Total))
+            : ParadeeModels.Supports(language) ? disk
+            : Loc.T("assistantVoice.paradeeOnlyEnglish", languageName) + " " + disk;
+        ParadeeDownloadButton.Content = Loc.T("assistantVoice.download", Mb(missing));
+        ParadeeDownloadButton.Visibility = !download.IsDownloading && missing > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ParadeeCancelButton.Visibility = download.IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+        ParadeeDeleteButton.Visibility = !download.IsDownloading && size > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ParadeeDeleteButton.Margin = new Thickness(ParadeeDownloadButton.Visibility == Visibility.Visible ? 8 : 0, 0, 0, 0);
+        ParadeeBar.Visibility = download.IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+        ParadeeBar.Value = download.Total > 0 ? download.Done / (double)download.Total : 0;
+        List<Option> voices = [.. ParadeeModels.Voices.Select(v => new Option(v, VoiceTitle(v, ParadeeModels.Language)))];
+        ParadeeVoiceBox.ItemsSource = voices;
+        ParadeeVoiceBox.SelectedItem = voices.FirstOrDefault(v => v.Value == _app.ParadeeVoice) ?? voices[0];
+    }
+
+    /// <summary>A voice turned off: its switch off and its card dimmed and still (like a row turned off in the lists).</summary>
+    private static void ShowOn(Wpf.Ui.Controls.ToggleSwitch toggle, FrameworkElement body, bool on)
+    {
+        toggle.IsChecked = on;
+        body.IsEnabled = on;
+        body.Opacity = on ? 1 : 0.55;
+    }
+
+    /// <summary>The cards of the voices and the name each one is remembered by (folded or not).</summary>
+    private IEnumerable<(Wpf.Ui.Controls.CardExpander Card, string Key)> Cards() =>
+        [(ParadeeCard, "paradee"), (KokoroCard, "kokoro"), (PiperCard, "piper"), (WindowsCard, "windows")];
+
+    private bool _folding;
+
+    private void OnCardFolded(object sender, RoutedEventArgs e)
+    {
+        if (_folding || !IsLoaded) return;
+        _app.Config.Settings.AssistantVoicesFolded = [.. Cards().Where(c => c.Card.IsExpanded != true).Select(c => c.Key)];
+    }
+
+    /// <summary>A voice turned on or off: it is (not) used from now on, and turned off it leaves the memory at once.</summary>
+    private void OnEngineOnClick(object sender, RoutedEventArgs e)
+    {
+        if (_filling || sender is not Wpf.Ui.Controls.ToggleSwitch toggle) return;
+        var on = toggle.IsChecked == true;
+        var s = _app.Config.Settings;
+        if (ReferenceEquals(toggle, ParadeeOn)) s.AssistantParadeeOn = on;
+        else if (ReferenceEquals(toggle, KokoroOn)) s.AssistantKokoroOn = on;
+        else if (ReferenceEquals(toggle, PiperOn)) s.AssistantPiperOn = on;
+        else if (ReferenceEquals(toggle, WindowsOn)) s.AssistantWindowsVoiceOn = on;
+        Refresh();
+        Dispatcher.BeginInvoke(() => _app.AskAssistantVoice("state"), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private void OnParadeeVoiceChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_filling || ParadeeVoiceBox.SelectedItem is not Option option) return;
+        _app.Config.Settings.AssistantVoiceParadee = option.Value;
+    }
+
+    private void OnParadeeDownload(object sender, RoutedEventArgs e)
+    {
+        _app.ParadeeDownload.Start();
+        Refresh();
+    }
+
+    private void OnParadeeCancel(object sender, RoutedEventArgs e) => _app.ParadeeDownload.Cancel();
+
+    private async void OnParadeeDelete(object sender, RoutedEventArgs e)
+    {
+        ParadeeDeleteButton.IsEnabled = false;
+        try { await _app.DeleteParadeeAsync(); }
+        finally { ParadeeDeleteButton.IsEnabled = true; }
     }
 
     /// <summary>

@@ -60,7 +60,7 @@ En *Opciones → Asistente → Asistentes*, cada asistente tiene su página:
   ajustes que comparten todos los asistentes —**tamaño**, **volumen**, **lo movido que es** (cuánto se mueve por su cuenta) y
   si se puede **coger con el ratón**— además de «Usar siempre el bocadillo de K-Desktop».
 - **Personalidad**: otro idioma y otra personalidad para este asistente.
-- **Voz**: quién habla (Kokoro, Piper, Windows…) con solo los ajustes de ese motor, su perfil, y su velocidad y volumen
+- **Voz**: quién habla (Kokoro, Paradee, Piper, Windows…) con solo los ajustes de ese motor, su perfil, y su velocidad y volumen
   propios.
 - **Probar**: el asistente en un pequeño escritorio de mentira para él solo, haciendo cada cosa que sabe enseñar (sus
   animaciones, entradas y salidas, estados, reacciones, gestos, lo que le hace a una ventana). Nada de eso toca tu

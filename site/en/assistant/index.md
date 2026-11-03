@@ -60,7 +60,7 @@ In *Settings → Assistant → Assistants*, each assistant has its page:
   every assistant shares —**size**, **volume**, **liveliness** (how much it moves on its own), and whether it can be
   **picked up** with the mouse— plus «Always use K-Desktop's bubble».
 - **Personality**: another language and personality for this assistant.
-- **Voice**: who speaks (Kokoro, Piper, Windows…) with only that engine's settings, its profile, and its own speed and
+- **Voice**: who speaks (Kokoro, Paradee, Piper, Windows…) with only that engine's settings, its profile, and its own speed and
   volume.
 - **Try**: the assistant on a small pretend desktop of its own, doing each thing it can show (its animations, entrances
   and exits, states, reactions, gestures, what it does to a window). Nothing of it touches your desktop.

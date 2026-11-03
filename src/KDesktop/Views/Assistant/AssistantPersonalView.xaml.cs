@@ -23,7 +23,7 @@ public partial class AssistantPersonalView : UserControl
         public override string ToString() => Name;
     }
 
-    private static readonly string[] Engines = ["auto", "kokoro", "piper", "windows", "beeps", "off"];
+    private static readonly string[] Engines = ["auto", "kokoro", "paradee", "piper", "windows", "beeps", "off"];
 
     private readonly App _app = App.Current;
     private readonly DispatcherTimer _promptSave = new() { Interval = TimeSpan.FromMilliseconds(700) };
@@ -280,7 +280,7 @@ public partial class AssistantPersonalView : UserControl
 
         // Only the settings of who says it aloud: the one chosen, or the one the general «auto» takes for its language.
         var engine = own.Engine.Length > 0 ? own.Engine : s.AssistantVoiceEngine;
-        if (engine is not ("kokoro" or "pocket" or "piper" or "windows" or "beeps" or "off"))
+        if (engine is not ("kokoro" or "pocket" or "paradee" or "piper" or "windows" or "beeps" or "off"))
             engine = supported && KokoroModels.ModelInstalled ? "kokoro" : PiperModels.Installed(language, _app.PiperVoiceOf(Id)) ? "piper" : "windows";
         KokoroRows.Visibility = supported && engine is "kokoro" or "pocket" ? Visibility.Visible : Visibility.Collapsed;
         PiperRows.Visibility = engine == "piper" ? Visibility.Visible : Visibility.Collapsed;
@@ -310,6 +310,7 @@ public partial class AssistantPersonalView : UserControl
     private static string EngineName(string engine) => engine switch
     {
         "kokoro" or "pocket" => Loc.T("assistantVoice.engineKokoro"),
+        "paradee" => Loc.T("assistantVoice.engineParadee"),
         "piper" => Loc.T("assistantVoice.enginePiper"),
         "windows" => Loc.T("assistantVoice.engineWindows"),
         "beeps" => Loc.T("assistantVoice.engineBeeps"),

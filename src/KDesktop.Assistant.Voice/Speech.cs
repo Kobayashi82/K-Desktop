@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using KDesktop.Assistant.Voice.Effects;
 using KDesktop.Assistant.Voice.Kokoro;
+using KDesktop.Assistant.Voice.Paradee;
 using KDesktop.Assistant.Voice.Piper;
 using KDesktop.Core;
 using KDesktop.Core.Assistant.Voice;
@@ -21,6 +22,9 @@ public enum SpeechEngineKind
 
     /// <summary>Only the bubble.</summary>
     Off,
+
+    /// <summary>Paradee (5.0.479): Kokoro distilled to 8M, very light, English only.</summary>
+    Paradee,
 }
 
 /// <summary>How an assistant speaks.</summary>
@@ -31,9 +35,15 @@ public enum SpeechEngineKind
 /// <param name="Profile">Its voice profile (stage 5.5: engine and effects); null: «Natural».</param>
 /// <param name="Moods">The situations it is in (<c>error</c>, <c>far</c>, <c>happy</c>…): their effects are added.</param>
 /// <param name="PiperVoice">The Piper voice chosen in Options («key» or «key#speaker»); null: the language's default.</param>
+/// <param name="ParadeeVoice">The Paradee voice chosen in Options; null: its first one.</param>
+/// <param name="Off">The voices turned off in Options → Voz → Voces (5.0.479): never used, not even as a fallback.</param>
 public sealed record VoiceSettings(SpeechEngineKind Engine = SpeechEngineKind.Auto, string? KokoroVoice = null, string? WindowsVoice = null, double Speed = 1,
-    VoiceProfile? Profile = null, IReadOnlyList<string>? Moods = null, string? PiperVoice = null)
+    VoiceProfile? Profile = null, IReadOnlyList<string>? Moods = null, string? PiperVoice = null, string? ParadeeVoice = null,
+    IReadOnlySet<SpeechEngineKind>? Off = null)
 {
+    /// <summary>That voice is turned off.</summary>
+    public bool IsOff(SpeechEngineKind engine) => Off?.Contains(engine) == true;
+
     public VoiceProfile EffectiveProfile => Profile ?? VoiceProfile.Default;
 
     /// <summary>Its speed and the profile's together.</summary>
@@ -73,6 +83,8 @@ public sealed class Speech : IDisposable
 
     public PiperEngine Piper { get; } = new();
 
+    public ParadeeEngine Paradee { get; } = new();
+
     /// <summary>The engine that will really speak: <see cref="SpeechEngineKind.Auto"/> resolved, and what is not there skipped.</summary>
     public SpeechEngineKind Resolve(string language, VoiceSettings settings)
     {
@@ -82,24 +94,27 @@ public sealed class Speech : IDisposable
             "beeps" => SpeechEngineKind.Beeps,
             "windows" => SpeechEngineKind.Windows,
             "piper" => SpeechEngineKind.Piper,
+            "paradee" => SpeechEngineKind.Paradee,
             _ => SpeechEngineKind.Auto,
         };
         if (wanted is SpeechEngineKind.Off or SpeechEngineKind.Beeps) return wanted;
         // The one chosen if it is there; else the others in order; else beeps.
         SpeechEngineKind[] order = wanted switch
         {
-            SpeechEngineKind.Windows => [SpeechEngineKind.Windows, SpeechEngineKind.Kokoro, SpeechEngineKind.Piper],
-            SpeechEngineKind.Piper => [SpeechEngineKind.Piper, SpeechEngineKind.Kokoro, SpeechEngineKind.Windows],
-            _ => [SpeechEngineKind.Kokoro, SpeechEngineKind.Piper, SpeechEngineKind.Windows],
+            SpeechEngineKind.Windows => [SpeechEngineKind.Windows, SpeechEngineKind.Kokoro, SpeechEngineKind.Paradee, SpeechEngineKind.Piper],
+            SpeechEngineKind.Piper => [SpeechEngineKind.Piper, SpeechEngineKind.Kokoro, SpeechEngineKind.Paradee, SpeechEngineKind.Windows],
+            SpeechEngineKind.Paradee => [SpeechEngineKind.Paradee, SpeechEngineKind.Kokoro, SpeechEngineKind.Piper, SpeechEngineKind.Windows],
+            _ => [SpeechEngineKind.Kokoro, SpeechEngineKind.Paradee, SpeechEngineKind.Piper, SpeechEngineKind.Windows],
         };
         return order.FirstOrDefault(e => Has(e, language, settings), SpeechEngineKind.Beeps);
     }
 
     /// <summary>That voice can speak the language now (downloaded, or Windows has one).</summary>
-    private bool Has(SpeechEngineKind engine, string language, VoiceSettings settings) => engine switch
+    private bool Has(SpeechEngineKind engine, string language, VoiceSettings settings) => !settings.IsOff(engine) && engine switch
     {
         SpeechEngineKind.Kokoro => KokoroModels.Supports(language) && KokoroEngine.Available(language, settings.KokoroVoiceFor(language)),
         SpeechEngineKind.Piper => PiperEngine.Available(language, settings.PiperVoiceFor(language)),
+        SpeechEngineKind.Paradee => ParadeeEngine.Available(language),
         SpeechEngineKind.Windows => HasWindows(language),
         _ => true,
     };
@@ -109,7 +124,8 @@ public sealed class Speech : IDisposable
     {
         SpeechEngineKind[] next = failed switch
         {
-            SpeechEngineKind.Kokoro => [SpeechEngineKind.Piper, SpeechEngineKind.Windows],
+            SpeechEngineKind.Kokoro => [SpeechEngineKind.Paradee, SpeechEngineKind.Piper, SpeechEngineKind.Windows],
+            SpeechEngineKind.Paradee => [SpeechEngineKind.Piper, SpeechEngineKind.Windows],
             SpeechEngineKind.Piper => [SpeechEngineKind.Windows],
             _ => [],
         };
@@ -132,6 +148,9 @@ public sealed class Speech : IDisposable
             case SpeechEngineKind.Piper:
                 Piper.Warm(settings.PiperVoiceFor(language));
                 break;
+            case SpeechEngineKind.Paradee:
+                Paradee.Warm();
+                break;
         }
     }
 
@@ -140,6 +159,17 @@ public sealed class Speech : IDisposable
     {
         Kokoro.Release();
         Piper.Release();
+        Paradee.Release();
+    }
+
+    /// <summary>
+    /// Lets the voices turned off go from memory now (the rest stay: they leave by themselves after a while unused).
+    /// </summary>
+    public void ReleaseOff(VoiceSettings settings)
+    {
+        if (settings.IsOff(SpeechEngineKind.Kokoro)) Kokoro.Release();
+        if (settings.IsOff(SpeechEngineKind.Piper)) Piper.Release();
+        if (settings.IsOff(SpeechEngineKind.Paradee)) Paradee.Release();
     }
 
     /// <summary>One sentence in audio, whole, or null when it is not said aloud (off, nothing speakable, cancelled).</summary>
@@ -174,6 +204,7 @@ public sealed class Speech : IDisposable
             var rate = engine switch
             {
                 SpeechEngineKind.Kokoro => KokoroModel.SampleRate,
+                SpeechEngineKind.Paradee => ParadeeEngine.SampleRate,
                 SpeechEngineKind.Piper => PiperEngine.SampleRateOf(settings.PiperVoiceFor(language)),
                 SpeechEngineKind.Windows => WindowsVoices.SampleRate,
                 _ => Beeps.SampleRate,
@@ -195,6 +226,11 @@ public sealed class Speech : IDisposable
                             var shaper = new Shaper(rate);
                             await Kokoro.SayAsync(text, language, settings.KokoroVoiceFor(language), settings.EffectiveSpeed, cancellationToken,
                                 piece => { if (shaper.Shape(piece) is { Length: > 0 } shaped) Put(shaped); }).ConfigureAwait(false);
+                            break;
+                        case SpeechEngineKind.Paradee:
+                            var paradeeShaper = new Shaper(rate);
+                            await Paradee.SayAsync(text, settings.ParadeeVoice ?? string.Empty, settings.EffectiveSpeed, cancellationToken,
+                                piece => { if (paradeeShaper.Shape(piece) is { Length: > 0 } shaped) Put(shaped); }).ConfigureAwait(false);
                             break;
                         case SpeechEngineKind.Piper:
                             var piperShaper = new Shaper(rate);
@@ -329,5 +365,6 @@ public sealed class Speech : IDisposable
     {
         Kokoro.Dispose();
         Piper.Dispose();
+        Paradee.Dispose();
     }
 }

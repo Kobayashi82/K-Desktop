@@ -104,14 +104,22 @@ internal sealed class ModuleVoice : IDisposable
         if (voice["piperFolders"] is JsonArray folders) PiperModels.UseFolders(folders.Select(f => f?.GetValue<string>() ?? string.Empty));
         if (voice["kokoroFolders"] is JsonArray kokoro) KokoroModels.UseFolders(kokoro.Select(f => f?.GetValue<string>() ?? string.Empty));
         var engine = Enum.TryParse<SpeechEngineKind>(voice["engine"]?.GetValue<string>(), true, out var e) ? e : SpeechEngineKind.Auto;
+        // The voices turned off (Options → Voz → Voces, 5.0.479): never used, and out of memory at once.
+        HashSet<SpeechEngineKind> off = [];
+        if (voice["kokoroOn"]?.GetValue<bool>() == false) off.Add(SpeechEngineKind.Kokoro);
+        if (voice["piperOn"]?.GetValue<bool>() == false) off.Add(SpeechEngineKind.Piper);
+        if (voice["paradeeOn"]?.GetValue<bool>() == false) off.Add(SpeechEngineKind.Paradee);
+        if (voice["windowsOn"]?.GetValue<bool>() == false) off.Add(SpeechEngineKind.Windows);
         _settings = new VoiceSettings(engine, voice["kokoroVoice"]?.GetValue<string>(), voice["windowsVoice"]?.GetValue<string>(),
-            voice["speed"]?.GetValue<double>() ?? 1, PiperVoice: voice["piperVoice"]?.GetValue<string>());
+            voice["speed"]?.GetValue<double>() ?? 1, PiperVoice: voice["piperVoice"]?.GetValue<string>(),
+            ParadeeVoice: voice["paradeeVoice"]?.GetValue<string>(), Off: off);
+        Speech.ReleaseOff(_settings);
         _volume = Math.Clamp(voice["volume"]?.GetValue<double>() ?? 1, 0, 1);
         _profile = voice["profile"]?.GetValue<string>() is { Length: > 0 } fixedProfile ? fixedProfile : null;
         _pan = voice["pan"]?.GetValue<bool>() ?? true;
         _night = voice["night"]?.GetValue<bool>() ?? false;
         _hushFullscreen = voice["fullscreen"]?.GetValue<bool>() ?? false;
-        Log.Info($"Asistente: voz {engine} (en uso: {Speech.Resolve(Loc.Instance.Language, _settings)}), velocidad {_settings.Speed:0.00}, volumen {_volume:0.00}"
+        Log.Info($"Asistente: voz {engine}{(off.Count > 0 ? $" (apagadas: {string.Join(", ", off)})" : "")} (en uso: {Speech.Resolve(Loc.Instance.Language, _settings)}), velocidad {_settings.Speed:0.00}, volumen {_volume:0.00}"
             + $"{(_pan ? "" : ", sin panorama")}{(_night ? ", más bajo de noche" : "")}{(_hushFullscreen ? ", calla con pantalla completa" : "")}");
     }
 
@@ -152,7 +160,7 @@ internal sealed class ModuleVoice : IDisposable
         var turn = "test-" + Guid.NewGuid().ToString("N")[..8];
         _testMoods[turn] = mood is { Length: > 0 } ? [mood] : [];
         if (profile is not null) _testProfiles[turn] = profile;
-        if (Enum.TryParse<SpeechEngineKind>(engine, true, out var kind) && kind is SpeechEngineKind.Kokoro or SpeechEngineKind.Piper or SpeechEngineKind.Windows)
+        if (Enum.TryParse<SpeechEngineKind>(engine, true, out var kind) && kind is SpeechEngineKind.Kokoro or SpeechEngineKind.Piper or SpeechEngineKind.Paradee or SpeechEngineKind.Windows)
             _testEngines[turn] = kind;
         var stop = new CancellationTokenSource();
         Interlocked.Exchange(ref _test, stop)?.Cancel();
@@ -439,7 +447,8 @@ internal sealed class ModuleVoice : IDisposable
                     if (_owner._testEngines.TryGetValue(Turn.TrimEnd('+'), out var engine))
                     {
                         settings = _owner._settings with { Engine = engine, Profile = VoiceProfile.Default, Moods = [] };
-                        said = Loc.Instance.Language;
+                        // Paradee only speaks English: its test is in English whatever the assistants speak.
+                        said = engine == SpeechEngineKind.Paradee ? ParadeeModels.Language : Loc.Instance.Language;
                     }
                     await foreach (var chunk in _owner.Speech.StreamAsync(sentence, said, settings, token).ConfigureAwait(false))
                     {

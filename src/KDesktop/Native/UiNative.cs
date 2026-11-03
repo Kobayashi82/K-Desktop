@@ -151,6 +151,12 @@ internal static class UiNative
     public static POINT CursorPosition() => GetCursorPos(out var p) ? p : default;
 
     [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
+
+    /// <summary>Whether a mouse button (left, right or middle) is held down right now, wherever it is.</summary>
+    public static bool MouseButtonDown() => GetAsyncKeyState(0x01) < 0 || GetAsyncKeyState(0x02) < 0 || GetAsyncKeyState(0x04) < 0;
+
+    [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
 
     /// <summary>The whole area and the work area (without the taskbar) of the monitor chosen in Options.</summary>
@@ -217,9 +223,56 @@ internal static class UiNative
         GetWindowThreadProcessId(fg, out var pid);
         if (pid == Environment.ProcessId) return false;
         if (ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;
-        return GetWindowRect(fg, out var r)
-            && r.Left <= monitor.Left && r.Top <= monitor.Top && r.Right >= monitor.Right && r.Bottom >= monitor.Bottom;
+        if (GetWindowRect(fg, out var r) && Fills(r, monitor)) return true;
+        return FrontFills(monitor);
     }
+
+    private static bool Fills(RECT r, RECT monitor) =>
+        r.Left <= monitor.Left && r.Top <= monitor.Top && r.Right >= monitor.Right && r.Bottom >= monitor.Bottom;
+
+    /// <summary>
+    /// The window in front on <paramref name="monitor"/>, though the focus is on another one (a film on one screen while you
+    /// work on the other): from the top down, the first real window over that monitor decides (overlays that let the
+    /// mouse through, tool windows, cloaked ones, the shell and K-Desktop's own are passed by).
+    /// </summary>
+    private static bool FrontFills(RECT monitor)
+    {
+        for (var w = GetTopWindow(IntPtr.Zero); w != IntPtr.Zero; w = GetWindow(w, 2 /* GW_HWNDNEXT */))
+        {
+            if (!IsWindowVisible(w) || IsIconic(w)) continue;
+            var ex = GetWindowLongPtr(w, GWL_EXSTYLE).ToInt64();
+            if ((ex & (WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) != 0) continue;
+            if (DwmGetWindowAttribute(w, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0) continue;
+            if (!GetWindowRect(w, out var r) || r.Right - r.Left <= 0 || r.Bottom - r.Top <= 0) continue;
+            // Not on this monitor: it says nothing about it.
+            if (r.Left >= monitor.Right || r.Right <= monitor.Left || r.Top >= monitor.Bottom || r.Bottom <= monitor.Top) continue;
+            GetWindowThreadProcessId(w, out var pid);
+            if (pid == Environment.ProcessId) continue;
+            var cls = ClassName(w);
+            if (cls is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") continue;
+            // The desktop, or a window that does not fill it, in front: nothing full screen there.
+            if (cls is "Progman" or "WorkerW") return false;
+            return Fills(r, monitor);
+        }
+        return false;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetTopWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hwnd, uint cmd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 
     /// <summary>Left out of screenshots and screen recordings (Windows 10 2004 and later; before it, nothing).</summary>
     public const uint WDA_EXCLUDEFROMCAPTURE = 0x11;

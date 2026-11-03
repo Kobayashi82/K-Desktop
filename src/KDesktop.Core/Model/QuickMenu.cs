@@ -65,9 +65,58 @@ public partial class QuickMenuItem : ObservableObject
     [ObservableProperty] private string? _label;
     [ObservableProperty] private string? _icon;
 
-    public ObservableCollection<QuickMenuItem> Children { get; set { field = value ?? []; _childrenHooked = false; } } = [];
+    public ObservableCollection<QuickMenuItem> Children
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value)) return;
+            field.CollectionChanged -= OnChildrenChanged;
+            field = value ?? [];
+            field.CollectionChanged += OnChildrenChanged;
+            foreach (var child in field)
+                foreach (var listener in _listeners) Hook(child, listener);
+        }
+    } = [];
 
-    private bool _childrenHooked;
+    /// <summary>
+    /// Who wants to know of any change in this item or below it (the menus it is in). Kept on the item, so an item cut
+    /// from one menu and pasted in another, or whose children are replaced, still tells the menu it is in now: with a
+    /// «hooked once» flag, the children of a moved item kept telling only the old menu and the editor missed, for one,
+    /// a new icon.
+    /// </summary>
+    private readonly HashSet<Action> _listeners = [];
+
+    public QuickMenuItem()
+    {
+        Children.CollectionChanged += OnChildrenChanged;
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(IsSeparator) or nameof(HasChildren)) return;
+            Notify();
+        };
+    }
+
+    private void Notify()
+    {
+        foreach (var listener in _listeners.ToList()) listener();
+    }
+
+    private void OnChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.NewItems is not null)
+            foreach (QuickMenuItem n in e.NewItems)
+                foreach (var listener in _listeners) Hook(n, listener);
+        OnPropertyChanged(nameof(HasChildren));
+        Notify();
+    }
+
+    /// <summary>Makes <paramref name="item"/> and everything below it tell <paramref name="changed"/> (once).</summary>
+    private static void Hook(QuickMenuItem item, Action changed)
+    {
+        if (!item._listeners.Add(changed)) return;
+        foreach (var child in item.Children) Hook(child, changed);
+    }
 
     [JsonIgnore] public bool IsSeparator => Kind == QuickMenuItemKind.Separator;
     [JsonIgnore] public bool HasChildren => Children.Count > 0;
@@ -90,32 +139,12 @@ public partial class QuickMenuItem : ObservableObject
     /// <summary>Subscribes <paramref name="changed"/> to any change inside the item tree, including items added later.</summary>
     internal static void HookTree(ObservableCollection<QuickMenuItem> items, Action changed)
     {
-        void HookItem(QuickMenuItem item)
+        items.CollectionChanged += (_, e) =>
         {
-            item.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName is nameof(IsSeparator) or nameof(HasChildren)) return;
-                changed();
-            };
-            if (!item._childrenHooked)
-            {
-                item._childrenHooked = true;
-                HookCollection(item.Children, item);
-            }
-        }
-
-        void HookCollection(ObservableCollection<QuickMenuItem> col, QuickMenuItem? owner)
-        {
-            col.CollectionChanged += (_, e) =>
-            {
-                if (e.NewItems is not null) foreach (QuickMenuItem n in e.NewItems) HookItem(n);
-                owner?.OnPropertyChanged(nameof(HasChildren));
-                changed();
-            };
-            foreach (var i in col) HookItem(i);
-        }
-
-        HookCollection(items, null);
+            if (e.NewItems is not null) foreach (QuickMenuItem n in e.NewItems) Hook(n, changed);
+            changed();
+        };
+        foreach (var i in items) Hook(i, changed);
     }
 
     public override string ToString() => Label ?? Kind.ToString();

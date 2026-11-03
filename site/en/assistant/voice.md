@@ -15,16 +15,19 @@ offered are of that language (*K-Desktop's*, or one of the six).
 
 | Engine | |
 |---|---|
-| **Automatic** | Kokoro; otherwise Piper; otherwise the Windows voices |
+| **Automatic** | Kokoro; otherwise Paradee; otherwise Piper; otherwise the Windows voices. Voices turned off are never used |
 | **Natural voice (Kokoro)** | The most natural one. English, Spanish, French, Italian and Portuguese (not German yet). About 325 MB, plus half a megabyte per voice |
+| **Light voice (Paradee, English only)** | A small Kokoro: 8.5 MB and very fast, with four voices; it only speaks English |
 | **Natural voice (Piper)** | Voices in every language, from 20 to 115 MB each; high-quality ones sound better (low-quality ones are not offered) |
 | **Windows voices** | No downloads. There are more in *Windows Settings → Time & language → Speech* |
 | **Beeps only** | |
 | **Don't speak (bubble only)** | |
 
 **Speed** and **Voice volume** are on the same page. The voices of each engine (downloading and choosing them) are in
-*Voice → Voices*:
+*Voice → Voices*, one card per engine (Paradee, Kokoro, Piper and Windows) that folds and has its own **Use this voice**
+switch: turned off, that voice is never used, not even as a fallback, and leaves the memory at once.
 
+- **Paradee voice**: one of its four voices (they come in the same file). Its **Try this voice** says it in English.
 - Kokoro **Folders with your voices**: voices you already have (`.pt` or `.bin`, with their Kokoro name, like `af_bella`;
   the language comes from the first letter) are used from there without downloading them, marked as *yours*. One that is
   also in the list shows only once. K-Desktop never deletes anything there.
@@ -32,7 +35,7 @@ offered are of that language (*K-Desktop's*, or one of the six).
 - **Piper voice** and its **Variant** (some voices have several people or ways of speaking). **Folders with your voices**:
   Piper voices you already have (`.onnx` with its `.onnx.json`) are used from there without downloading them, and
   K-Desktop never deletes anything there. **Delete the unused ones** frees space.
-- For some languages Kokoro, and Piper always, need **espeak-ng** (GPL licence, 9 MB), downloaded separately with the voice.
+- For some languages Kokoro, and Paradee and Piper always, need **espeak-ng** (GPL licence, 9 MB), downloaded separately with the voice.
 - **Windows voice**: which of the ones Windows has.
 - **Try this voice**, under each one: the test sentence with that voice, as it is (no effects).
 

@@ -937,6 +937,27 @@ public partial class AppSettings : ObservableObject
     /// <summary>The Windows voice by name; empty: the first one of the language.</summary>
     [ObservableProperty] private string _assistantVoiceWindows = string.Empty;
 
+    /// <summary>The Paradee voice (English only: <c>af_heart</c>…, 5.0.479); empty: its first one.</summary>
+    [ObservableProperty] private string _assistantVoiceParadee = string.Empty;
+
+    /// <summary>
+    /// Each voice of Options → Voz → Voces can be turned off (5.0.479): it is never used, not even as a fallback, and leaves
+    /// the memory at once.
+    /// </summary>
+    [ObservableProperty] private bool _assistantParadeeOn = true;
+
+    /// <inheritdoc cref="AssistantParadeeOn"/>
+    [ObservableProperty] private bool _assistantKokoroOn = true;
+
+    /// <inheritdoc cref="AssistantParadeeOn"/>
+    [ObservableProperty] private bool _assistantPiperOn = true;
+
+    /// <inheritdoc cref="AssistantParadeeOn"/>
+    [ObservableProperty] private bool _assistantWindowsVoiceOn = true;
+
+    /// <summary>The cards of Options → Voz → Voces folded (5.0.479), by engine (<c>paradee</c>, <c>kokoro</c>…). Replaced whole.</summary>
+    [ObservableProperty] private List<string> _assistantVoicesFolded = [];
+
     /// <summary>
     /// The voice profile for all of them (stage 5.5: one of K-Desktop's, <c>robot</c>, <c>mission</c>…); empty: each one's
     /// own (the one its package brings, or «Natural»).

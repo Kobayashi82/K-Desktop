@@ -53,6 +53,9 @@ public sealed partial class QuickMenusPage : UserControl, IDisposable
 
     private readonly ListCollectionView _view;
 
+    /// <summary>It was shown before (the first time it is built fresh).</summary>
+    private bool _seen;
+
     public QuickMenusPage()
     {
         InitializeComponent();
@@ -67,7 +70,13 @@ public sealed partial class QuickMenusPage : UserControl, IDisposable
         if (!_view.IsEmpty) MenuList.SelectedIndex = 0;
         else ShowEditor();
         // Opened with the mouse, the editor takes the keys (Ctrl+Z, Supr…); walking the side bar with the keyboard keeps the focus there.
-        Loaded += (_, _) => { if (InputManager.Current.MostRecentInputDevice is not KeyboardDevice) Canvas.Focus(); };
+        Loaded += (_, _) =>
+        {
+            if (InputManager.Current.MostRecentInputDevice is not KeyboardDevice) Canvas.Focus();
+            // The page is kept between visits: a command changed meanwhile (its icon, its name) is shown as it is now.
+            if (_seen) { RefreshPalette(); Rebuild(); }
+            _seen = true;
+        };
     }
 
     public void Dispose()
