@@ -119,6 +119,21 @@ public sealed class AppConfig
         // Until the simplification the voice could be automatic, Windows' or beeps, and each assistant had its own: now one
         // voice (Paradee, Kokoro or Piper) or none, and if it cannot speak it does not.
         if (MigrateVoice()) changed = true;
+        // Since the simplification K-Desktop is in Spanish and English only: French, German and Italian become English
+        // (unless the user has a language file of their own for it).
+        static bool Gone(string? code) => code is "fr" or "de" or "it" && !Localization.Loc.Available().Any(l => l.Code == code);
+        if (Gone(Settings.Language))
+        {
+            Log.Info($"El idioma «{Settings.Language}» ya no está: pasa a inglés");
+            Settings.Language = Localization.Loc.Fallback;
+            changed = true;
+        }
+        if (Gone(Settings.AssistantLanguage))
+        {
+            Log.Info($"El idioma del asistente «{Settings.AssistantLanguage}» ya no está: pasa a inglés");
+            Settings.AssistantLanguage = Localization.Loc.Fallback;
+            changed = true;
+        }
         // In 5.0.111 what K-Desktop had of its own (answering without an assistant) went under the empty key; since 5.0.112
         // K-Desktop is an assistant with its id.
         if (Settings.AssistantPersonal.TryGetValue(string.Empty, out var bodiless))
@@ -305,19 +320,23 @@ public sealed class AppConfig
     private bool MigrateVoice()
     {
         var s = Settings;
+        // The voices turned off before (5.0.479) were never used, not even as a fallback.
+        bool paradeeOn = s.AssistantParadeeOn != false, kokoroOn = s.AssistantKokoroOn != false, piperOn = s.AssistantPiperOn != false;
+        var flags = s.AssistantParadeeOn is not null || s.AssistantKokoroOn is not null || s.AssistantPiperOn is not null;
+        s.AssistantParadeeOn = s.AssistantKokoroOn = s.AssistantPiperOn = null;
         var engine = s.AssistantVoiceEngine;
         if (engine == "pocket") engine = "kokoro";
         if (engine is "paradee" or "kokoro" or "piper" or "off")
         {
-            if (engine == s.AssistantVoiceEngine) return false;
+            if (engine == s.AssistantVoiceEngine) return flags;
             s.AssistantVoiceEngine = engine;
             return true;
         }
         var language = s.AssistantLanguage is { Length: > 0 } chosen ? chosen : Localization.Loc.Instance.Language;
         var now =
-            Assistant.Voice.KokoroModels.Supports(language) && Assistant.Voice.KokoroModels.Installed(language, Assistant.Voice.KokoroModels.VoiceOrDefault(language, s.AssistantVoiceKokoro)) ? "kokoro"
-            : Assistant.Voice.ParadeeModels.Supports(language) && Assistant.Voice.ParadeeModels.Installed ? "paradee"
-            : Assistant.Voice.PiperModels.Installed(language, Assistant.Voice.PiperModels.VoiceOrDefault(language, s.AssistantVoicePiper)) ? "piper"
+            kokoroOn && Assistant.Voice.KokoroModels.Supports(language) && Assistant.Voice.KokoroModels.Installed(language, Assistant.Voice.KokoroModels.VoiceOrDefault(language, s.AssistantVoiceKokoro)) ? "kokoro"
+            : paradeeOn && Assistant.Voice.ParadeeModels.Supports(language) && Assistant.Voice.ParadeeModels.Installed ? "paradee"
+            : piperOn && Assistant.Voice.PiperModels.Installed(language, Assistant.Voice.PiperModels.VoiceOrDefault(language, s.AssistantVoicePiper)) ? "piper"
             : "off";
         Log.Info($"Voz del asistente: «{engine}» pasa a ser «{now}»");
         s.AssistantVoiceEngine = now;
@@ -917,6 +936,24 @@ public partial class AppSettings : ObservableObject
 
     /// <summary>The Paradee voice (English only: <c>af_heart</c>…, 5.0.479); empty: its first one.</summary>
     [ObservableProperty] private string _assistantVoiceParadee = string.Empty;
+
+    /// <summary>
+    /// Until the simplification each voice could be turned off (5.0.479): only read, so the voice of before is the one that
+    /// spoke (<see cref="AppConfig.Upgrade"/>).
+    /// </summary>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private bool? _assistantParadeeOn;
+
+    /// <inheritdoc cref="AssistantParadeeOn"/>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private bool? _assistantKokoroOn;
+
+    /// <inheritdoc cref="AssistantParadeeOn"/>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private bool? _assistantPiperOn;
 
     /// <summary>How fast it speaks: 1 = normal (0.5 … 2).</summary>
     [ObservableProperty] private double _assistantVoiceSpeed = 1;

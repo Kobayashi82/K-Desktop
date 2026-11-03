@@ -3,21 +3,9 @@ using KDesktop.Core.Model;
 
 namespace KDesktop.Core.Tests;
 
-/// <summary>Stage 1.11: several assistants on the desktop and their wake words; 5.0.113: each one called by its own word or key.</summary>
+/// <summary>The assistant's wake word and key (5.0.113), and what was of the other assistants before the simplification.</summary>
 public class AssistantTargetingTests
 {
-    private static readonly string[] Both = ["dot", "lander"];
-
-    [Fact]
-    public void KDesktopTurnsToTheLastOneTalkedTo()
-    {
-        Assert.Equal("lander", AssistantTargeting.Pick("lander", Both));
-        // Nobody talked to yet, or that one left the desktop: the first one put there.
-        Assert.Equal("dot", AssistantTargeting.Pick(null, Both));
-        Assert.Equal("dot", AssistantTargeting.Pick("blob", Both));
-        Assert.Null(AssistantTargeting.Pick("dot", []));
-    }
-
     [Fact]
     public void AWakeWordCallsOneAssistantAtMost()
     {
@@ -34,26 +22,20 @@ public class AssistantTargetingTests
         Assert.Empty(words);
     }
 
-    /// <summary>5.0.113: the word «for the assistant» is nobody's, and the one key to talk goes to the last one talked to.</summary>
+    /// <summary>The simplification: the words, keys and own things of the other assistants go, K-Desktop's stay.</summary>
     [Fact]
-    public void WhatWasForAnyAssistantGoes()
+    public void WhatWasOfOtherAssistantsGoes()
     {
         var config = Json.Deserialize<AppConfig>("""
-            { "schemaVersion": 3, "settings": { "assistantEnabled": true, "assistantTarget": "fixed", "assistantTargetId": "dot",
-              "assistantWakeWords": { "lander": "w1", "*": "w2" }, "assistantTalkHotkey": "Pause", "assistantLastTalkedTo": "lander" } }
+            { "schemaVersion": 3, "settings": { "assistantEnabled": true,
+              "assistantWakeWords": { "lander": "w1", "kdesktop": "w2" }, "assistantTalkHotkeys": { "lander": "Pause", "kdesktop": "F8" },
+              "assistantPersonal": { "lander": { "prompt": "Soy Lander" } } } }
             """)!;
         Assert.True(config.Upgrade());
-        Assert.Equal(new Dictionary<string, string> { ["lander"] = "w1" }, config.Settings.AssistantWakeWords);
-        Assert.Equal(new Dictionary<string, string> { ["lander"] = "Pause" }, config.Settings.AssistantTalkHotkeys);
-        var saved = Json.Serialize(config);
-        Assert.DoesNotContain("assistantTalkHotkey\"", saved);
-        Assert.DoesNotContain("assistantTarget", saved);
-        Assert.False(Json.Deserialize<AppConfig>(saved)!.Upgrade());
-
-        // Nobody talked to yet: K-Desktop's.
-        var empty = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "assistantTalkHotkey": "F8" } }""")!;
-        Assert.True(empty.Upgrade());
-        Assert.Equal("F8", empty.Settings.AssistantTalkHotkeys[AssistantTargeting.KDesktop]);
+        Assert.Equal(new Dictionary<string, string> { [AssistantTargeting.KDesktop] = "w2" }, config.Settings.AssistantWakeWords);
+        Assert.Equal(new Dictionary<string, string> { [AssistantTargeting.KDesktop] = "F8" }, config.Settings.AssistantTalkHotkeys);
+        Assert.Empty(config.Settings.AssistantPersonal);
+        Assert.False(Json.Deserialize<AppConfig>(Json.Serialize(config))!.Upgrade());
     }
 
     /// <summary>5.0.113: a key to talk is of one at most, and not one a command or K-Desktop already answers.</summary>
@@ -62,22 +44,21 @@ public class AssistantTargetingTests
     {
         var config = new AppConfig();
         config.Settings.AssistantEnabled = true;
-        config.Settings.AssistantTalkHotkeys = new() { ["lander"] = "Pause" };
+        config.Settings.AssistantTalkHotkeys = new() { [AssistantTargeting.KDesktop] = "Pause" };
         config.Commands.Add(new Command { Name = "Mío", Hotkeys = ["F8"] });
-        Assert.Equal(["lander"], config.HotkeyUsers("Pause"));
-        Assert.Empty(config.HotkeyUsers("Pause", exceptAssistant: "lander"));
-        Assert.Equal(["Mío"], config.HotkeyUsers("F8", exceptAssistant: "lander"));
+        Assert.Equal(["K-Desktop"], config.HotkeyUsers("Pause"));
+        Assert.Empty(config.HotkeyUsers("Pause", exceptAssistant: AssistantTargeting.KDesktop));
+        Assert.Equal(["Mío"], config.HotkeyUsers("F8", exceptAssistant: AssistantTargeting.KDesktop));
         Assert.Contains("Pause", config.Settings.OwnHotkeys);
     }
-
     [Fact]
     public void WakeWordsAndKeysOfTheAssistantsAreSaved()
     {
         var config = new AppConfig();
-        config.Settings.AssistantWakeWords = AssistantTargeting.Assign(config.Settings.AssistantWakeWords, "dot", "w1");
-        config.Settings.AssistantTalkHotkeys = new() { ["dot"] = "F9" };
+        config.Settings.AssistantWakeWords = AssistantTargeting.Assign(config.Settings.AssistantWakeWords, AssistantTargeting.KDesktop, "w1");
+        config.Settings.AssistantTalkHotkeys = new() { [AssistantTargeting.KDesktop] = "F9" };
         var back = Json.Deserialize<AppConfig>(Json.Serialize(config))!;
-        Assert.Equal("w1", back.Settings.AssistantWakeWords["dot"]);
-        Assert.Equal("F9", back.Settings.AssistantTalkHotkeys["dot"]);
+        Assert.Equal("w1", back.Settings.AssistantWakeWords[AssistantTargeting.KDesktop]);
+        Assert.Equal("F9", back.Settings.AssistantTalkHotkeys[AssistantTargeting.KDesktop]);
     }
 }

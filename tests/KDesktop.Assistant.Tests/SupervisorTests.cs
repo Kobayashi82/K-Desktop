@@ -5,7 +5,7 @@ using KDesktop.Core.Assistant.Pipe;
 
 namespace KDesktop.Assistant.Tests;
 
-/// <summary>Stage 1.3: the assistant process comes back when it dies, stays off when stopped, and a faulty assistant is unloaded.</summary>
+/// <summary>Stage 1.3: the assistant process comes back when it dies, and stays off when stopped.</summary>
 public class SupervisorTests
 {
     private static string Exe { get; } = Path.GetFullPath(typeof(SupervisorTests).Assembly
@@ -49,22 +49,23 @@ public class SupervisorTests
     }
 
     [Fact]
-    public async Task ThreeFallsUnloadTheNewestAssistant()
+    public async Task AProcessThatKeepsFallingIsStartedAgainAfterAWait()
     {
-        // A process that dies at once, as if the assistant it loads made it crash.
-        static Process? Crashing(string exe, string args) =>
-            Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 3") { UseShellExecute = false, CreateNoWindow = true });
+        // A process that dies at once: it is launched again, waiting longer each time (1 s, 2 s…).
+        var launches = 0;
+        Process? Crashing(string exe, string args)
+        {
+            Interlocked.Increment(ref launches);
+            return Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 3") { UseShellExecute = false, CreateNoWindow = true });
+        }
 
         await using var supervisor = new AssistantSupervisor(Welcome, Crashing, UniquePipe(), executable: Exe);
-        // Two on the desktop: the one put there last is the one blamed; the other stays.
-        supervisor.MarkLoaded("dot");
-        supervisor.MarkLoaded("blob");
-        var failed = new TaskCompletionSource<string>();
-        supervisor.AssistantFailed += id => failed.TrySetResult(id);
+        var restarting = false;
+        supervisor.StateChanged += state => restarting |= state == AssistantProcessState.Restarting;
         supervisor.Start();
-
-        Assert.Equal("blob", await failed.Task.WaitAsync(TimeSpan.FromSeconds(20)));
-        Assert.Equal(["dot"], supervisor.LoadedAssistants);
+        await Until(() => Volatile.Read(ref launches) >= 3, 15);
+        Assert.True(restarting);
+        Assert.False(supervisor.IsRunning);
     }
 
     [Fact]

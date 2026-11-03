@@ -89,7 +89,9 @@ public partial class AssistantVoiceSection : UserControl
         ShowState(languageName);
 
         var running = _app.Assistant is { IsRunning: true };
-        TestButton.IsEnabled = StopButton.IsEnabled = running;
+        // «Probar» only when the voice chosen can speak now (downloaded and of the language); «Parar» whenever it runs.
+        TestButton.IsEnabled = running && Engine != "off" && _app.AssistantVoice?.Engine == Engine;
+        StopButton.IsEnabled = running;
         // Empty or still the sentence it had (another language): the one for now.
         if (TestBox.Text.Length == 0 || TestBox.Text == _testDefault)
             TestBox.Text = _testDefault = App.TestSentence(language, App.AssistantName(null));

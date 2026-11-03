@@ -174,14 +174,6 @@ public partial class App
                 if (status.LastError is { Length: > 0 } error) SetAssistantError(error);
                 AssistantChanged?.Invoke();
                 break;
-            case OpenMessage open:
-                ShowMainWindow(w => w.Navigate(open.Page switch
-                {
-                    "assistant" => "assistant",
-                    "assistantVoice" => "settings/speech",
-                    _ => "settings/assistant",
-                }));
-                break;
             case NotifyMessage notify:
                 Ui.ShowOsd(notify.Title.Length > 0 ? $"{notify.Title}: {notify.Text}" : notify.Text, Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(5));
                 break;

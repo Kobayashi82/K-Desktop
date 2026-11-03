@@ -44,7 +44,6 @@ public sealed class BenchTests : IDisposable
     [Theory]
     [InlineData("es")]
     [InlineData("en")]
-    [InlineData("de")]
     public void TheBuiltInBenchOnlyAsksForToolsThatExist(string language)
     {
         using var builtin = new BuiltinTools(_folder);

@@ -1,13 +1,13 @@
-// The assistants from the phone: the same conversations as Panel → Assistant on the PC. An order written here (or said
-// with the microphone of this tab) goes to the chosen assistant; its answer arrives line by line through the event
-// stream (event "chat"), and away from this tab it comes as a toast. Only the active ones (on the desktop) are listed.
+// The assistant from the phone: the same conversation as Panel → Assistant on the PC. An order written here (or said
+// with the microphone of this tab) goes to it; its answer arrives line by line through the event stream (event "chat"),
+// and away from this tab it comes as a toast. Only while it is active.
 
 let ctx;
 const c = {
   enabled: false,      // the module is on: the tab is shown
   active: false,       // this tab is on screen
   list: [],
-  id: null,            // the chosen assistant
+  id: null,            // the assistant (the one the PC lists)
   chats: new Map(),    // id → lines [{ role, turn, text, final, at }]
   did: new Map(),      // id → what it did [{ text, ok, at }]: chips under the answer of that moment
   loaded: new Set(),   // conversations read from the PC (the rest only have what came by events)
@@ -35,7 +35,6 @@ const ASKED_TOAST = 3 * 60 * 1000;
 
 export function setupChat(deps) {
   ctx = deps;
-  c.id = ctx.store.get('assistant', null);
   const input = $('chatInput');
   $('chatForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -209,8 +208,6 @@ export function onChatLine(data) {
   else if (line.role === 'assistant' && line.final && line.text && Date.now() - (c.asked.get(id) ?? 0) < ASKED_TOAST) {
     const who = c.list.find(a => a.id === id)?.name ?? id;
     ctx.toast('info', who, line.text, Math.min(15000, 3000 + line.text.length * 60), () => {
-      c.id = id;
-      ctx.store.set('assistant', id);
       ctx.openTab();
     });
   }
@@ -230,8 +227,7 @@ async function loadList(withChat = true) {
     const r = await ctx.api('assistants');
     chatEnabled(r.enabled);
     c.list = r.assistants ?? [];
-    if (!c.list.some(a => a.id === c.id)) c.id = c.list[0]?.id ?? null;
-    renderChips();
+    c.id = c.list[0]?.id ?? null;
     if (c.id && (withChat || !c.loaded.has(c.id))) await loadChat(c.id);
     else render();
   } catch (e) {
@@ -247,35 +243,6 @@ async function loadChat(id) {
     c.loaded.add(id);
   } catch { /* keep what came by events */ }
   if (id === c.id) render();
-}
-
-function renderChips() {
-  const box = $('assistantChips');
-  box.replaceChildren();
-  // With one there is nothing to choose: its name is enough in the box's placeholder.
-  box.hidden = c.list.length < 2;
-  for (const a of c.list) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip' + (a.id === c.id ? ' active' : '') + (a.busy ? ' busy' : '');
-    if (a.icon) {
-      const img = document.createElement('img');
-      img.src = 'api/icon/' + a.icon + '.png';
-      img.alt = '';
-      chip.append(img);
-    }
-    chip.append(document.createTextNode(a.name), document.createElement('i'));
-    chip.addEventListener('click', () => {
-      if (a.id === c.id) return;
-      navigator.vibrate?.(4);
-      c.id = a.id;
-      ctx.store.set('assistant', a.id);
-      renderChips();
-      if (c.loaded.has(a.id)) render();
-      else loadChat(a.id);
-    });
-    box.append(chip);
-  }
 }
 
 /** The conversation; with <line>, only that bubble changes (the answer as it is written). */

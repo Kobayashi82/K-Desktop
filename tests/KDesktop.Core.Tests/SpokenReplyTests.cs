@@ -27,8 +27,7 @@ public class SpokenReplyTests
     [InlineData("Yes please", SpokenReplyKind.Yes)]
     [InlineData("nope", SpokenReplyKind.No)]
     [InlineData("Don't ask again", SpokenReplyKind.Always)]
-    [InlineData("oui", SpokenReplyKind.Yes)]
-    [InlineData("nein danke", SpokenReplyKind.No)]
+    [InlineData("no thanks", SpokenReplyKind.No)]
     public void ShortAnswersAreUnderstood(string said, SpokenReplyKind expected) => Assert.Equal(expected, SpokenReply.Of(said));
 
     [Theory]

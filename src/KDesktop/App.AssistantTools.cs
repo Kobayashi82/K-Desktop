@@ -162,11 +162,10 @@ public partial class App
         AssistantActivityChanged?.Invoke();
     }
 
-    /// <summary>Forgets the activity: everyone's, or (<paramref name="assistant"/>, 5.0.289) only what that one did.</summary>
-    public void ClearAssistantActivity(string? assistant = null)
+    /// <summary>Forgets the activity.</summary>
+    public void ClearAssistantActivity()
     {
-        if (assistant is null) Activity().Clear();
-        else Activity().RemoveAll(item => IsActivityOf(item, assistant));
+        Activity().Clear();
         SaveActivity();
         AssistantActivityChanged?.Invoke();
     }
@@ -202,9 +201,6 @@ public partial class App
     }
 
     private sealed record SavedActivity(ActivityEntry Entry, string? Assistant, bool Undone);
-
-    /// <summary>The name of who did a line: the assistant, or K-Desktop without a body.</summary>
-    public static string ActivityWho(ActivityItem item) => AssistantName(item.Assistant);
 
     /// <summary>Whether <paramref name="assistant"/> did it (K-Desktop's lines have no id).</summary>
     public static bool IsActivityOf(ActivityItem item, string assistant) =>

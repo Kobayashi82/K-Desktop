@@ -80,9 +80,8 @@ public class DictationTests
     [InlineData("Deja de dictar.", DictationOrder.Stop)]
     [InlineData("Stop dictating", DictationOrder.Stop)]
     [InlineData("New paragraph.", DictationOrder.NewParagraph)]
-    [InlineData("Lösch das!", DictationOrder.Undo)]
-    [InlineData("Cancella l'ultimo.", DictationOrder.Undo)]
-    [InlineData("À la ligne.", DictationOrder.NewLine)]
+    [InlineData("Borra eso.", DictationOrder.Undo)]
+    [InlineData("Punto y aparte.", DictationOrder.NewParagraph)]
     public void TheOrdersAreUnderstoodInEveryLanguage(string said, DictationOrder order) =>
         Assert.Equal((string.Empty, order), DictationWriter.Orders.Split(said));
 

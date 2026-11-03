@@ -15,19 +15,13 @@ public sealed record ExecutionContext(
     ForegroundWindow Foreground,
     bool IsRepeat,
     CancellationToken Token,
-    int Depth = 0,
-    IChoreography? Choreography = null)
+    int Depth = 0)
 {
     public bool Quiet => Source is TriggerSource.Startup or TriggerSource.Exit;
 
     /// <summary>Run from a menu-like window (QuickMenu, launcher): actions that type or click go back to the window it was opened over.</summary>
     public bool FromPopup => Source is TriggerSource.QuickMenu or TriggerSource.Launcher;
 
-    /// <summary>
-    /// What stops the commands this one calls: a choreographed run stops whole (its assistant cancelled it); any other
-    /// one as always, each nested command on its own.
-    /// </summary>
-    public CancellationToken ChoreographyToken => Choreography is null ? CancellationToken.None : Token;
 }
 
 /// <summary>Runs commands: sequential actions, cancellation, filters and the "Esc" cancel of long operations.</summary>
@@ -128,17 +122,9 @@ public sealed partial class CommandEngine
     public Task RunByIdAsync(string id, TriggerSource source, ForegroundWindow? foreground = null) =>
         Config.FindCommand(id) is { } cmd ? RunAsync(cmd, source, foreground) : Task.CompletedTask;
 
-    /// <summary>
-    /// Runs a command with an assistant's choreography (phase 6): before each action (also those of the commands it
-    /// calls) <paramref name="choreography"/> has its turn, at most its step time. <paramref name="cancellationToken"/>
-    /// stops it like re-triggering would.
-    /// </summary>
-    public Task RunChoreographedAsync(Command command, TriggerSource source, IChoreography choreography, CancellationToken cancellationToken = default) =>
-        RunAsync(command, source, ForegroundWindow.Capture(), false, 0, choreography, null, cancellationToken);
-
     /// <param name="variables">Shared with the caller (a command run by another, the commands of one event); null: its own.</param>
     private async Task RunAsync(Command command, TriggerSource source, ForegroundWindow foreground, bool isRepeat, int depth,
-        IChoreography? choreography = null, CommandVariables? variables = null, CancellationToken cancellationToken = default)
+        CommandVariables? variables = null)
     {
         if (depth > MaxNesting)
         {
@@ -168,12 +154,7 @@ public sealed partial class CommandEngine
             command.IsRunning = true;
             RunningChanged?.Invoke();
         }
-        using var stop = cancellationToken.Register(() =>
-        {
-            try { cts.Cancel(); } catch (ObjectDisposedException) { }
-        });
-
-        var ctx = new ExecutionContext(command, source, foreground, isRepeat, cts.Token, depth, choreography);
+        var ctx = new ExecutionContext(command, source, foreground, isRepeat, cts.Token, depth);
         CommandVariables.Use(variables ?? new CommandVariables());
         var started = Environment.TickCount64;
         var detail = depth == 0 ? ExecutionHistory.CurrentDetail : null;
@@ -185,9 +166,6 @@ public sealed partial class CommandEngine
 
             var actions = command.Actions.ToArray();
             var skip = 0;
-            // The steps of a choreographed run: the enabled actions (a «Si…» is not one: it only decides).
-            var steps = choreography is null ? 0 : actions.Count(a => a.Enabled && a is not ConditionAction);
-            var position = 0;
             foreach (var action in actions)
             {
                 if (cts.IsCancellationRequested)
@@ -203,20 +181,9 @@ public sealed partial class CommandEngine
                 }
                 if (!action.Enabled) continue;
                 if (isRepeat && action is not VolumeAction) continue;
-                ChoreographyStep? step = null;
                 try
                 {
                     if (!isRepeat) ActionStarting?.Invoke(action, ctx);
-                    if (choreography is not null && action is not ConditionAction)
-                    {
-                        step = new ChoreographyStep(action, ctx, ++position, steps);
-                        if (await AwaitStepAsync(choreography, step, ctx.Token).ConfigureAwait(false) == StepGo.Skip)
-                        {
-                            Log.Info($"'{command.Name}' → {action.Info.Name}: el asistente lo salta");
-                            choreography.After(step, StepOutcome.Skipped, null);
-                            continue;
-                        }
-                    }
                     if (action is ConditionAction condition)
                     {
                         if (await Conditions.IsMetAsync(condition, ctx.Foreground, ctx.Token).ConfigureAwait(false)) continue;
@@ -236,7 +203,7 @@ public sealed partial class CommandEngine
                             {
                                 Log.Info($"'{command.Name}': no se cumple «{what}», ejecuta '{instead.Name}'");
                                 message = Localization.Loc.T("history.notMetRan", what, instead.Name);
-                                await RunAsync(instead, TriggerSource.Command, ctx.Foreground, false, depth + 1, choreography, CommandVariables.Current, ctx.ChoreographyToken).ConfigureAwait(false);
+                                await RunAsync(instead, TriggerSource.Command, ctx.Foreground, false, depth + 1, CommandVariables.Current).ConfigureAwait(false);
                             }
                             else
                             {
@@ -251,7 +218,6 @@ public sealed partial class CommandEngine
                     }
                     await TakeSelectionAsync(action, ctx).ConfigureAwait(false);
                     await ExecuteActionAsync(action, ctx).ConfigureAwait(false);
-                    if (step is not null) choreography!.After(step, StepOutcome.Ok, null);
                 }
                 catch (OperationCanceledException)
                 {
@@ -266,7 +232,6 @@ public sealed partial class CommandEngine
                         outcome = RunOutcome.Error;
                         message = $"{action.Info.Name}: {ex.Message}";
                     }
-                    if (step is not null) choreography!.After(step, StepOutcome.Failed, $"{action.Info.Name}: {ex.Message}");
                 }
             }
             if (!isRepeat) Executed?.Invoke(command, source);
@@ -282,32 +247,6 @@ public sealed partial class CommandEngine
                 RunningChanged?.Invoke();
             }
             cts.Dispose();
-        }
-    }
-
-    /// <summary>
-    /// The assistant's turn before a step: at most <see cref="IChoreography.StepTimeout"/>; no answer, or an error of its
-    /// own, and the action runs anyway (an assistant never holds a command back). Cancelling the run cancels the wait.
-    /// </summary>
-    private static async Task<StepGo> AwaitStepAsync(IChoreography choreography, ChoreographyStep step, CancellationToken token)
-    {
-        try
-        {
-            return await choreography.BeforeAsync(step, token).WaitAsync(choreography.TimeoutOf(step), token).ConfigureAwait(false);
-        }
-        catch (TimeoutException)
-        {
-            Log.Info($"'{step.Context.Command.Name}' → {step.Action.Info.Name}: el asistente no contesta en {choreography.TimeoutOf(step).TotalSeconds:0.#} s; se ejecuta");
-            return StepGo.Run;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            Log.Warn($"'{step.Context.Command.Name}' → {step.Action.Info.Name}: la coreografía falló ({ex.Message}); se ejecuta");
-            return StepGo.Run;
         }
     }
 
@@ -349,7 +288,7 @@ public sealed partial class CommandEngine
 
     /// <param name="depth">Nesting: an event run by a command that an event ran… stops like nested commands do.</param>
     private async Task RunEventAsync(EventRule rule, bool end, TriggerSource source, ForegroundWindow foreground, int depth,
-        IChoreography? choreography = null, CommandVariables? variables = null, CancellationToken cancellationToken = default)
+        CommandVariables? variables = null)
     {
         if (depth > MaxNesting)
         {
@@ -368,10 +307,9 @@ public sealed partial class CommandEngine
         foreach (var command in EventCommands(rule, end))
         {
             Log.Info($"Evento «{rule.Name}»{(end ? " (al terminar)" : "")} → «{command.Name}»");
-            if (cancellationToken.IsCancellationRequested) break;
-            await RunAsync(command, source, foreground, false, depth, choreography, variables, cancellationToken).ConfigureAwait(false);
+            await RunAsync(command, source, foreground, false, depth, variables).ConfigureAwait(false);
         }
-        if (!end && rule.Ask is { IsEmpty: false } ask && !cancellationToken.IsCancellationRequested)
+        if (!end && rule.Ask is { IsEmpty: false } ask)
         {
             Log.Info($"Evento «{rule.Name}» → pide a «{ask.Assistant}»: «{ask.Text.Trim()}»");
             if (ask.IsScheduled) _ui.AskAssistantScheduled(ask);

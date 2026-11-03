@@ -1,19 +1,6 @@
 {
   "t": "voiceState",
   "engine": "kokoro",
-  "windowsVoices": [
-    "Microsoft Helena Desktop"
-  ],
   "kokoroLoaded": true,
-  "windowsVoicesOf": {
-    "es": [
-      "Microsoft Helena Desktop"
-    ],
-    "en": [
-      "Microsoft Zira Desktop",
-      "Microsoft David Desktop"
-    ],
-    "de": []
-  },
-  "piperLoaded": "de_DE-thorsten-medium"
+  "piperLoaded": "es_ES-davefx-medium"
 }

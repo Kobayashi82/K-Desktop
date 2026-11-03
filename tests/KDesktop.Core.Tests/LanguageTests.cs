@@ -5,7 +5,7 @@ namespace KDesktop.Core.Tests;
 
 public class LanguageTests
 {
-    private static readonly string[] Languages = ["es", "en", "fr", "de", "it"];
+    private static readonly string[] Languages = ["es", "en"];
 
     private static Dictionary<string, string> Load(string code)
     {
@@ -15,7 +15,7 @@ public class LanguageTests
         return JsonSerializer.Deserialize<Dictionary<string, string>>(json)!;
     }
 
-    /// <summary>Every key that some language has must be in all six (a missing one would show up in English or as the key).</summary>
+    /// <summary>Every key that some language has must be in both (a missing one would show up in English or as the key).</summary>
     [Fact]
     public void AllLanguagesHaveTheSameKeys()
     {

@@ -602,7 +602,7 @@ public sealed partial class CommandEngine
         {
             case CommandControlMode.Run:
                 if (ReferenceEquals(target, ctx.Command)) return;
-                await RunAsync(target, TriggerSource.Command, ctx.Foreground, false, ctx.Depth + 1, ctx.Choreography, CommandVariables.Current, ctx.ChoreographyToken).ConfigureAwait(false);
+                await RunAsync(target, TriggerSource.Command, ctx.Foreground, false, ctx.Depth + 1, CommandVariables.Current).ConfigureAwait(false);
                 break;
             case CommandControlMode.Enable:
                 _ui.RunOnUi(() => target.Enabled = true);
@@ -625,7 +625,7 @@ public sealed partial class CommandEngine
         switch (a.Mode)
         {
             case CommandControlMode.Run:
-                await RunEventAsync(rule, false, TriggerSource.Command, ctx.Foreground, ctx.Depth + 1, ctx.Choreography, cancellationToken: ctx.ChoreographyToken).ConfigureAwait(false);
+                await RunEventAsync(rule, false, TriggerSource.Command, ctx.Foreground, ctx.Depth + 1).ConfigureAwait(false);
                 break;
             case CommandControlMode.Enable:
                 _ui.RunOnUi(() => rule.Enabled = true);

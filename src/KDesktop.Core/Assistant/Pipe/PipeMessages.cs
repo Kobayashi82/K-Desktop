@@ -77,99 +77,6 @@ public sealed record PauseMessage(bool Paused) : PipeMessage
     public override string Type => "pause";
 }
 
-/// <summary>Puts an assistant on the desktop, next to those already there; one that is there already (another version) is replaced.</summary>
-/// <param name="Entrance">Why it comes (stage 13.1): <see cref="Startup"/>, <see cref="Summoned"/> or <see cref="Reloaded"/>.</param>
-public sealed record LoadMessage(string Assistant, string Version, string Path, string Data, string Entrance) : PipeMessage
-{
-    public override string Type => "load";
-
-    /// <summary>K-Desktop started or the module was switched on.</summary>
-    public const string Startup = "startup";
-
-    /// <summary>The user put it on the desktop.</summary>
-    public const string Summoned = "summoned";
-
-    /// <summary>
-    /// It was there a moment ago and comes back with no show: a new version, another language, its data started afresh,
-    /// the process restarted or recovering from a fall.
-    /// </summary>
-    public const string Reloaded = "reloaded";
-}
-
-/// <summary>Takes one assistant off the desktop (with its exit); the others stay.</summary>
-/// <param name="Reason">Why it leaves (stage 13.1): <see cref="Dismissed"/>, <see cref="Uninstalling"/> or <see cref="Reloading"/>.</param>
-public sealed record UnloadMessage(string Assistant, string Reason) : PipeMessage
-{
-    public override string Type => "unload";
-
-    /// <summary>The user took it off the desktop.</summary>
-    public const string Dismissed = "dismissed";
-
-    /// <summary>It is being removed.</summary>
-    public const string Uninstalling = "uninstalling";
-
-    /// <summary>It comes back at once with a <c>load</c> <see cref="LoadMessage.Reloaded"/>.</summary>
-    public const string Reloading = "reloading";
-}
-
-public sealed record LoadedMessage(string Assistant, bool Ok, string? Error = null) : PipeMessage
-{
-    public override string Type => "loaded";
-}
-
-/// <summary>«Assistant: action», or a button of its settings or its panel: run one of its extras.</summary>
-public sealed record ExtraMessage(string Assistant, string Action) : PipeMessage
-{
-    public override string Type => "extra";
-}
-
-/// <summary>
-/// The hotkeys of the commands that run an assistant's extras, as K-Desktop shows them (extra id → «CTRL + ALT + L»;
-/// extras without one are left out). Sent after its <c>load</c> and whenever the commands change.
-/// </summary>
-public sealed record ExtraKeysMessage(string Assistant, IReadOnlyDictionary<string, string> Keys) : PipeMessage
-{
-    public override string Type => "extraKeys";
-}
-
-// ── keyboard and wheel (K-Desktop's hook, which also works over elevated windows) ──
-
-/// <summary>
-/// K-Desktop swallows these keys (WPF <c>Key</c> names: «Up», «A», «Escape»…) while pressed without Ctrl, Alt or Win,
-/// and sends their changes to that assistant (the Lander's game). Empty: let them go.
-/// </summary>
-public sealed record KeysMessage(string Assistant, IReadOnlyList<string> Capture) : PipeMessage
-{
-    public override string Type => "keys";
-}
-
-/// <summary>A captured key went down or up.</summary>
-public sealed record KeyMessage(string Assistant, string Key, bool Down) : PipeMessage
-{
-    public override string Type => "key";
-}
-
-/// <summary>Whether the process wants every turn of the mouse wheel (<see cref="WheelMessage"/>): only while an assistant asks.</summary>
-public sealed record WatchWheelMessage(bool Watch) : PipeMessage
-{
-    public override string Type => "watchWheel";
-}
-
-/// <summary>
-/// The wheel turned: where (screen pixels), how much (120 per notch; positive is up or to the right, as Windows says)
-/// and over which top-level window.
-/// </summary>
-public sealed record WheelMessage(int X, int Y, int Delta, bool Horizontal, long Hwnd) : PipeMessage
-{
-    public override string Type => "wheel";
-}
-
-/// <summary>The user scrolled hard (always sent: it is rare). <paramref name="Strength"/> 0…1, positive downwards.</summary>
-public sealed record FastScrollMessage(double Strength, int X, int Y) : PipeMessage
-{
-    public override string Type => "fastScroll";
-}
-
 // ── from the assistant to K-Desktop's panel ─────────────────────────────
 
 /// <param name="State">
@@ -197,145 +104,6 @@ public sealed record StatusMessage(
 public sealed record NotifyMessage(string Title, string Text, string? Assistant = null) : PipeMessage
 {
     public override string Type => "notify";
-}
-
-/// <param name="Assistant">The assistant the page is about (its panel, its settings), if any.</param>
-public sealed record OpenMessage(string Page, string? Assistant = null) : PipeMessage
-{
-    public override string Type => "open";
-}
-
-/// <summary>
-/// Data for the assistant's own panel (the binds of its panel.json), merged with what it published before (objects key
-/// by key; anything else replaces). <paramref name="Assistant"/> is whose it is, filled in by the host.
-/// </summary>
-public sealed record PanelMessage(JsonObject Data, string? Assistant = null) : PipeMessage
-{
-    public override string Type => "panel";
-}
-
-/// <summary>
-/// Right click on an assistant: K-Desktop shows its menu (panel, settings, its extras, hide) at that point, in screen
-/// pixels, like the rest of its menus.
-/// </summary>
-public sealed record MenuMessage(string Assistant, int X, int Y) : PipeMessage
-{
-    public override string Type => "menu";
-}
-
-/// <summary>
-/// Middle click on an assistant (stage 3.6): K-Desktop opens the box to write to it above that point (where its bubble
-/// points), in screen pixels. What is written comes back as <c>heard</c> with source <c>bubble</c>.
-/// </summary>
-public sealed record WriteMessage(string Assistant, int X, int Y) : PipeMessage
-{
-    public override string Type => "write";
-}
-
-/// <summary>
-/// Files dropped on an assistant (stage 13.8): the full paths and where they fell, in screen pixels. The assistant has
-/// already shown that it caught them; what to do with them is K-Desktop's (stage 14.1).
-/// </summary>
-public sealed record DroppedMessage(string Assistant, IReadOnlyList<string> Files, int X, int Y) : PipeMessage
-{
-    public override string Type => "dropped";
-}
-
-/// <summary>
-/// The showcase of an assistant on the desktop (stage 13.9). <paramref name="Op"/>: <c>list</c> (answered with
-/// <see cref="ShowcaseListMessage"/>), <c>play</c> one <paramref name="Item"/> (<paramref name="Own"/>: one of its own, not
-/// one of the host's; answered with <see cref="ShowcaseDoneMessage"/> when it ends) or <c>stop</c> what it is playing.
-/// </summary>
-public sealed record ShowcaseMessage(string Assistant, string Op, string Item = "", bool Own = false) : PipeMessage
-{
-    public override string Type => "showcase";
-
-    public const string List = "list";
-    public const string Play = "play";
-    public const string Stop = "stop";
-}
-
-/// <summary>
-/// One thing an assistant can show. The host's own ones (<paramref name="Own"/> false) have fixed ids that K-Desktop names
-/// itself (<c>enter.summoned</c>, <c>state.thinking</c>, <c>react.success</c>, <c>gesture.announce</c>…); the assistant's
-/// own ones bring their <paramref name="Names"/> by language (none: K-Desktop's own name for that id, or the id).
-/// </summary>
-/// <param name="Group">
-/// <c>entrances</c>, <c>exits</c>, <c>states</c>, <c>reactions</c>, <c>gestures</c>, and for its own ones <c>idle</c>,
-/// <c>moving</c>, <c>playing</c>, <c>feelings</c>, <c>tricks</c> or <c>other</c>.
-/// </param>
-public sealed record ShowcaseEntry(string Id, string Group, bool Own = false, IReadOnlyDictionary<string, string>? Names = null);
-
-/// <summary>What an assistant can show (answer to <c>showcase</c> <c>list</c>): the host's ones first, then its own.</summary>
-public sealed record ShowcaseListMessage(string Assistant, IReadOnlyList<ShowcaseEntry> Items) : PipeMessage
-{
-    public override string Type => "showcaseList";
-}
-
-/// <summary>
-/// An item of the showcase ended. <paramref name="Result"/>: <c>done</c>, <c>notPerformed</c> (it does not know how, or
-/// cannot now), <c>stopped</c> (stopped, or another one came), <c>unknown</c> (no such item, or the assistant is not on the
-/// desktop) or <c>failed</c>.
-/// </summary>
-public sealed record ShowcaseDoneMessage(string Assistant, string Item, bool Own, string Result) : PipeMessage
-{
-    public override string Type => "showcaseDone";
-
-    public const string Done = "done";
-    public const string NotPerformed = "notPerformed";
-    public const string Stopped = "stopped";
-    public const string Unknown = "unknown";
-    public const string Failed = "failed";
-}
-
-/// <summary>
-/// The showcase's stage (phase 16), K-Desktop → its process: the user's pointer over the stage's picture, in pixels of the
-/// stage (<c>cursor</c>, <c>leave</c>, <c>down</c> and <c>up</c> of the left button), or <c>reset</c> (its windows back where
-/// they started).
-/// </summary>
-public sealed record StageMessage(string Op, int X = 0, int Y = 0) : PipeMessage
-{
-    public override string Type => "stage";
-
-    public const string Cursor = "cursor";
-    public const string Leave = "leave";
-    public const string Down = "down";
-    public const string Up = "up";
-    public const string Reset = "reset";
-}
-
-/// <summary>
-/// A new picture of the stage (phase 16), its process → K-Desktop: in the shared memory <paramref name="Map"/> (made by the
-/// stage's process), half number <paramref name="Slot"/> (0 or 1) of two, BGRA top-down, <paramref name="Width"/> ×
-/// <paramref name="Height"/>. Numbered by <paramref name="Seq"/>: an older one that comes late is not shown.
-/// </summary>
-public sealed record StageFrameMessage(string Map, int Slot, int Width, int Height, long Seq) : PipeMessage
-{
-    public override string Type => "stageFrame";
-}
-
-/// <summary>
-/// An assistant shows, greys out or hides one of its extras in its menu and its panel buttons (all are shown after each
-/// <c>load</c>). <paramref name="State"/>: <c>shown</c>, <c>disabled</c> or <c>hidden</c>.
-/// </summary>
-public sealed record ExtraStateMessage(string Assistant, string Extra, string State) : PipeMessage
-{
-    public override string Type => "extraState";
-}
-
-/// <summary>
-/// The menu K-Desktop opened for <c>menu</c> closed (or was not opened): the assistant's hit areas, which step aside while it
-/// is open so that they neither cover it nor take its clicks, come back.
-/// </summary>
-public sealed record MenuClosedMessage(string Assistant) : PipeMessage
-{
-    public override string Type => "menuClosed";
-}
-
-/// <summary>Right-click menu → «Hide»: K-Desktop takes that assistant off the desktop (the others stay).</summary>
-public sealed record HideMessage(string Assistant) : PipeMessage
-{
-    public override string Type => "hide";
 }
 
 // ── the brain (Options → Assistant → Brain) ─────────────────────────────
@@ -505,12 +273,6 @@ public sealed record ListenMessage(int Seconds, IReadOnlyList<string>? Expect = 
 public sealed record DictateMessage(string? Assistant = null) : PipeMessage
 {
     public override string Type => "dictate";
-}
-
-/// <summary>A long click on the character starts recording the user, and letting go stops it (stage 5.2).</summary>
-public sealed record TalkMessage(string Assistant, bool Active) : PipeMessage
-{
-    public override string Type => "talk";
 }
 
 /// <summary>«Lander, para», Escape or the panel: stop what it is doing (the answer it is thinking, the order it is carrying out).</summary>
@@ -782,103 +544,14 @@ public sealed record MatchedMessage(string Id, double Score, IReadOnlyList<strin
     public override string Type => "matched";
 }
 
-/// <summary>Runs a command for an assistant (without choreography until phase 6). Answered with <see cref="EndMessage"/>.</summary>
+/// <summary>Runs a command for the assistant. Answered with <see cref="EndMessage"/>.</summary>
 /// <param name="Scheduled">For an order programmed by an assistant: its key (<see cref="HeardMessage.Scheduled"/>); nobody is asked.</param>
 /// <param name="Shared">Asked by another program through the MCP server (<see cref="Sharing.McpShare"/>): its name, for the history.</param>
 /// <param name="Origin">In an order from another channel: its key (<see cref="HeardOrigin.Key"/>); K-Desktop applies that person's limits.</param>
-public sealed record RunMessage(string Assistant, string Run, string Command, bool Choreography = false, string? Scheduled = null, string? Shared = null,
+public sealed record RunMessage(string Assistant, string Run, string Command, string? Scheduled = null, string? Shared = null,
     string? Origin = null) : PipeMessage
 {
     public override string Type => "run";
-}
-
-/// <summary>A rectangle of the screen, in pixels (<c>x</c>, <c>y</c>, <c>w</c>, <c>h</c>).</summary>
-public sealed record StepRect(int X, int Y, int W, int H);
-
-/// <summary>
-/// Where a step of a choreographed run happens (stage 6.2): the window it acts on, where it is now and where it will
-/// end up (when K-Desktop knows), its state and whether it belongs to an administrator's process (then only K-Desktop
-/// can move it: <c>window</c>).
-/// </summary>
-/// <param name="Hwnd">The window; 0 when there is none yet (a program still to open: <paramref name="Process"/> only).</param>
-/// <param name="Rect">Its visible part now (null when it is minimised).</param>
-/// <param name="Result">Its visible part when the step is done (null when it is not known or it disappears).</param>
-/// <param name="State"><c>normal</c>, <c>maximized</c> or <c>minimized</c>.</param>
-public sealed record StepTarget(long Hwnd, string Process, string Title, string State, bool Elevated, StepRect? Rect = null, StepRect? Result = null);
-
-/// <summary>
-/// The step a choreographed run is about to take (stage 6.3): K-Desktop waits up to <paramref name="TimeoutMs"/> for
-/// <see cref="GoMessage"/>, <see cref="DoneMessage"/> or <see cref="SkipMessage"/>, and then runs it anyway.
-/// </summary>
-/// <param name="Index">Unique and increasing within the run (the steps of the commands it calls go on counting).</param>
-/// <param name="Count">How many steps the command this one belongs to has.</param>
-/// <param name="Depth">0 for the command run; 1 and up for the commands it calls.</param>
-/// <param name="Kind">The kind of action (<c>Window</c>, <c>Volume</c>…).</param>
-/// <param name="Op">What it does within its kind (<c>Snap</c>, <c>Minimize</c>, <c>Close</c>…), or empty.</param>
-/// <param name="Summary">The action in words, in the user's language.</param>
-/// <param name="Target">Where it happens; null for actions without a place.</param>
-/// <param name="Speed">How long the manoeuvre may take (stage 6.7): <c>showy</c>, <c>normal</c> or <c>fast</c> (under half a
-/// second); null: normal.</param>
-public sealed record StepMessage(string Run, int Index, int Count, int Depth, string Kind, string Op, string Summary, int TimeoutMs,
-    StepTarget? Target = null, string? Speed = null) : PipeMessage
-{
-    public override string Type => "step";
-}
-
-/// <summary>One action of a command launched another way, for <see cref="ObservedMessage"/>.</summary>
-public sealed record ObservedStep(string Kind, string Op, string Summary, StepTarget? Target = null);
-
-/// <summary>
-/// The adornment (stage 6.7, off by default): an action of a command launched another way (a hotkey, a menu, K-Desktop's
-/// voice, the phone…) is about to run, and the assistant may show it. Nothing waits for it: it is only decoration.
-/// </summary>
-/// <param name="Source"><c>hotkey</c>, <c>menu</c>, <c>launcher</c>, <c>voice</c>, <c>web</c>, <c>udp</c>, <c>event</c> or <c>manual</c>.</param>
-/// <param name="Command">The command's id.</param>
-public sealed record ObservedMessage(string Assistant, string Source, string Command, IReadOnlyList<ObservedStep> Steps) : PipeMessage
-{
-    public override string Type => "observed";
-}
-
-/// <summary>«Do it now» (at the instant of the gesture: the impact of the shot).</summary>
-public sealed record GoMessage(string Run, int Index) : PipeMessage
-{
-    public override string Type => "go";
-}
-
-/// <summary>«I did it myself» (a window dragged): K-Desktop applies the exact result anyway.</summary>
-public sealed record DoneMessage(string Run, int Index) : PipeMessage
-{
-    public override string Type => "done";
-}
-
-/// <summary>Not to be run; with <paramref name="All"/>, nor anything left in the run (it was cancelled: it ends <c>cancelled</c>).</summary>
-public sealed record SkipMessage(string Run, int Index, bool? All = null) : PipeMessage
-{
-    public override string Type => "skip";
-}
-
-/// <param name="Status"><c>ok</c>, <c>failed</c> or <c>skipped</c>.</param>
-/// <param name="Message">What failed, in the user's language.</param>
-public sealed record StepResultMessage(string Run, int Index, string Status, string? Message = null) : PipeMessage
-{
-    public override string Type => "result";
-}
-
-/// <summary>
-/// A window K-Desktop changes for the assistant's process (stage 6.5): one of an administrator's process, which it
-/// cannot touch itself, or bringing one to the front, which Windows only lets K-Desktop do.
-/// </summary>
-/// <param name="Op"><c>move</c> (to <paramref name="Rect"/>, its visible part), <c>minimize</c>, <c>maximize</c>,
-/// <c>restore</c> or <c>activate</c>.</param>
-public sealed record WindowMessage(string Id, long Hwnd, string Op, StepRect? Rect = null) : PipeMessage
-{
-    public override string Type => "window";
-}
-
-/// <summary>How a <see cref="WindowMessage"/> went.</summary>
-public sealed record WindowDoneMessage(string Id, bool Ok) : PipeMessage
-{
-    public override string Type => "windowDone";
 }
 
 /// <param name="Status"><c>ok</c>, <c>failed</c> or <c>cancelled</c>.</param>
@@ -1150,7 +823,7 @@ public sealed record RunEventMessage(string Assistant, string Run, string Event,
 /// <summary>
 /// «minimiza Steam», «sal de Chrome», «silencia Spotify» (stage 8.1): one thing done to a program, which K-Desktop finds
 /// by the user's words among the open windows and does as a command made for the occasion, with the actions of its
-/// catalogue (in its history, asking first like a command, with the assistant's steps when <paramref name="Choreography"/>).
+/// catalogue (in its history, asking first like a command).
 /// Only the operations of <see cref="AssistantActs"/>: never any action. Answered with <see cref="EndMessage"/>.
 /// </summary>
 /// <param name="Op">What to do: <see cref="AssistantActs.Ops"/>.</param>
@@ -1204,13 +877,13 @@ public sealed record PhoneSentMessage(string Id, bool Ok, IReadOnlyList<string> 
     public override string Type => "phoneSent";
 }
 
-public sealed record SystemMessage(string Assistant, string Run, string Group, string Op, int? Value = null, string Text = "", bool Choreography = false,
+public sealed record SystemMessage(string Assistant, string Run, string Group, string Op, int? Value = null, string Text = "",
     string? Scheduled = null, string? Shared = null, string? Origin = null) : PipeMessage
 {
     public override string Type => "system";
 }
 
-public sealed record ActMessage(string Assistant, string Run, string Op, string App = "", int? Value = null, bool Choreography = false, string? Scheduled = null, string? Shared = null,
+public sealed record ActMessage(string Assistant, string Run, string Op, string App = "", int? Value = null, string? Scheduled = null, string? Shared = null,
     IReadOnlyList<string>? Apps = null, string? Layout = null, string? Origin = null) : PipeMessage
 {
     public override string Type => "act";
@@ -1364,31 +1037,8 @@ public static class PipeJson
         ["error"] = typeof(ErrorMessage),
         ["config"] = typeof(ConfigMessage),
         ["pause"] = typeof(PauseMessage),
-        ["load"] = typeof(LoadMessage),
-        ["unload"] = typeof(UnloadMessage),
-        ["loaded"] = typeof(LoadedMessage),
         ["status"] = typeof(StatusMessage),
         ["notify"] = typeof(NotifyMessage),
-        ["open"] = typeof(OpenMessage),
-        ["panel"] = typeof(PanelMessage),
-        ["hide"] = typeof(HideMessage),
-        ["extra"] = typeof(ExtraMessage),
-        ["extraKeys"] = typeof(ExtraKeysMessage),
-        ["extraState"] = typeof(ExtraStateMessage),
-        ["menu"] = typeof(MenuMessage),
-        ["menuClosed"] = typeof(MenuClosedMessage),
-        ["write"] = typeof(WriteMessage),
-        ["dropped"] = typeof(DroppedMessage),
-        ["showcase"] = typeof(ShowcaseMessage),
-        ["showcaseList"] = typeof(ShowcaseListMessage),
-        ["showcaseDone"] = typeof(ShowcaseDoneMessage),
-        ["stage"] = typeof(StageMessage),
-        ["stageFrame"] = typeof(StageFrameMessage),
-        ["keys"] = typeof(KeysMessage),
-        ["key"] = typeof(KeyMessage),
-        ["watchWheel"] = typeof(WatchWheelMessage),
-        ["wheel"] = typeof(WheelMessage),
-        ["fastScroll"] = typeof(FastScrollMessage),
         ["brain"] = typeof(BrainMessage),
         ["brainState"] = typeof(BrainStateMessage),
         ["log"] = typeof(LogMessage),
@@ -1397,7 +1047,6 @@ public static class PipeJson
         ["answer"] = typeof(AnswerMessage),
         ["heard"] = typeof(HeardMessage),
         ["listening"] = typeof(ListeningMessage),
-        ["talk"] = typeof(TalkMessage),
         ["listen"] = typeof(ListenMessage),
         ["dictate"] = typeof(DictateMessage),
         ["cancel"] = typeof(CancelMessage),
@@ -1420,14 +1069,6 @@ public static class PipeJson
         ["match"] = typeof(MatchMessage),
         ["matched"] = typeof(MatchedMessage),
         ["run"] = typeof(RunMessage),
-        ["step"] = typeof(StepMessage),
-        ["observed"] = typeof(ObservedMessage),
-        ["go"] = typeof(GoMessage),
-        ["done"] = typeof(DoneMessage),
-        ["skip"] = typeof(SkipMessage),
-        ["result"] = typeof(StepResultMessage),
-        ["window"] = typeof(WindowMessage),
-        ["windowDone"] = typeof(WindowDoneMessage),
         ["end"] = typeof(EndMessage),
         ["media"] = typeof(MediaMessage),
         ["describe"] = typeof(DescribeMessage),

@@ -97,7 +97,7 @@ public class VoiceTests
     [Fact]
     public void TheCatalogHasPiperVoicesInEveryLanguage()
     {
-        foreach (var language in new[] { "es", "en", "fr", "de", "it", "pt" })
+        foreach (var language in new[] { "es", "en" })
         {
             Assert.True(PiperModels.Supports(language), language);
             var voice = PiperModels.DefaultVoice(language);
@@ -112,9 +112,6 @@ public class VoiceTests
             Assert.Equal(EspeakFiles.Download, files[2]);
         }
         Assert.Equal("Jenny Dioco", PiperModels.Find("en_GB-jenny_dioco-medium")!.Name);
-        Assert.Equal(22050, PiperModels.Find("de_DE-thorsten-medium")!.SampleRate);
-        // A name that is not plain in a URL.
-        Assert.Contains("tug%C3%A3o", PiperModels.Files("pt_PT-tugão-medium")[0].Url, StringComparison.Ordinal);
         Assert.Empty(PiperModels.Files("nobody"));
     }
 
@@ -244,7 +241,7 @@ public class VoiceTests
     [Fact]
     public void TheCatalogHasEveryLanguageKokoroSpeaks()
     {
-        foreach (var language in new[] { "es", "en", "fr", "it", "pt" })
+        foreach (var language in new[] { "es", "en" })
         {
             Assert.True(KokoroModels.Supports(language), language);
             var voice = KokoroModels.DefaultVoice(language);
@@ -257,7 +254,9 @@ public class VoiceTests
             Assert.Equal(language != "es", KokoroModels.NeedsEspeak(language));
             Assert.Equal(language == "es" ? 2 : 3, files.Count);
         }
-        Assert.False(KokoroModels.Supports("de"));
+        // Since the simplification, only the languages K-Desktop is in.
+        Assert.False(KokoroModels.Supports("fr"));
+        Assert.False(PiperModels.Supports("de"));
         Assert.Equal(["em_alex", "ef_dora", "em_santa"], KokoroModels.Voices("es"));
         // Still the first of Kokoro's list by default, whatever the order shown.
         Assert.Equal("ef_dora", KokoroModels.DefaultVoice("es"));

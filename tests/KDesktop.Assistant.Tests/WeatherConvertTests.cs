@@ -140,7 +140,6 @@ public sealed class WeatherConvertTests
     [InlineData("¿Qué tiempo hará mañana en San Sebastián?", QuickRuleKind.WeatherTomorrow, "San Sebastián")]
     [InlineData("¿Qué tiempo hará el fin de semana?", QuickRuleKind.WeatherWeek, null)]
     [InlineData("What's the weather like in London?", QuickRuleKind.Weather, "London")]
-    [InlineData("Wie wird das Wetter morgen?", QuickRuleKind.WeatherTomorrow, null)]
     public void TheWeatherIsAskedWithoutTheAi(string said, QuickRuleKind kind, string? place)
     {
         var rule = QuickRules.Match(said, ["Lander"]);

@@ -66,10 +66,6 @@ public sealed class TalkTests : IDisposable
     [InlineData("remind me in 20 minutes to call Bob", QuickRuleKind.Timer, 1200.0, "call Bob")]
     [InlineData("set a 10 minute timer", QuickRuleKind.Timer, 600.0, null)]
     [InlineData("What's the time?", QuickRuleKind.Time, null, null)]
-    [InlineData("erinnere mich in fünfzehn Minuten", QuickRuleKind.Timer, 900.0, null)]
-    [InlineData("Wie spät ist es?", QuickRuleKind.Time, null, null)]
-    [InlineData("rappelle-moi dans une demi-heure", QuickRuleKind.Timer, 1800.0, null)]
-    [InlineData("ricordami tra venti minuti di chiamare Luca", QuickRuleKind.Timer, 1200.0, "chiamare Luca")]
     public void TheFixedRulesUnderstand(string said, QuickRuleKind kind, double? seconds, string? text)
     {
         var rule = QuickRules.Match(said, ["Lander"]);
@@ -432,8 +428,6 @@ public sealed class TalkTests : IDisposable
     [InlineData("Te he pedido descargar el modelo también", QuickRuleKind.FreeBrain)]
     [InlineData("quiero que liberes la gráfica", QuickRuleKind.FreeBrain)]
     [InlineData("free up the GPU", QuickRuleKind.FreeBrain)]
-    [InlineData("gib das Gehirn frei", QuickRuleKind.FreeBrain)]
-    [InlineData("libère le cerveau", QuickRuleKind.FreeBrain)]
     [InlineData("que cargues el modelo", QuickRuleKind.LoadBrain)]
     public void TheBrainRulesUnderstand(string said, QuickRuleKind kind) => Assert.Equal(kind, QuickRules.Match(said, ["Lander"])?.Kind);
 
@@ -515,7 +509,6 @@ public sealed class TalkTests : IDisposable
     [InlineData("quiero dictarte algo")]
     [InlineData("modo dictado")]
     [InlineData("type what I say")]
-    [InlineData("je veux dicter")]
     public void ADictationIsAskedForWithoutTheAi(string said) => Assert.Equal(QuickRuleKind.Dictate, QuickRules.Match(said, ["Lander"])?.Kind);
 
     public void Dispose()

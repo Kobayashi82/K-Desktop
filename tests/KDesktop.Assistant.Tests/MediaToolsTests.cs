@@ -75,7 +75,6 @@ public class MediaToolsTests
     [InlineData("¿qué canción es esta?")]
     [InlineData("cómo se llama esta canción")]
     [InlineData("what's playing")]
-    [InlineData("wie heißt dieses Lied")]
     public void WhatsPlayingIsAskedWithoutTheAi(string said) => Assert.Equal(QuickRuleKind.WhatsPlaying, QuickRules.Match(said, ["Lander"])?.Kind);
 
     [Fact]

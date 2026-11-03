@@ -48,38 +48,33 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
     /// <param name="assistant">Who asks (empty: the module without a body), for K-Desktop's history.</param>
     public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
     {
-        // One on the desktop shows each step (stage 6.3); without a body there is nothing to show.
-        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            return new RunMessage(assistant ?? string.Empty, id, command, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
+            return new RunMessage(assistant ?? string.Empty, id, command, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken)
     {
-        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            return new ActMessage(assistant ?? string.Empty, id, op, app, value, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin: Origin);
+            return new ActMessage(assistant ?? string.Empty, id, op, app, value, ScheduledOrder.Current?.Key, McpShare.Caller, Origin: Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken)
     {
-        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            return new SystemMessage(assistant ?? string.Empty, id, group, op, value, text, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
+            return new SystemMessage(assistant ?? string.Empty, id, group, op, value, text, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken)
     {
-        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            return new ActMessage(assistant ?? string.Empty, id, AssistantActs.Arrange, string.Empty, monitor, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, apps, layout, Origin);
+            return new ActMessage(assistant ?? string.Empty, id, AssistantActs.Arrange, string.Empty, monitor, ScheduledOrder.Current?.Key, McpShare.Caller, apps, layout, Origin);
         }, Waiting, cancellationToken);
     }
 

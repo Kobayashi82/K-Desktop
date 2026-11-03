@@ -90,11 +90,6 @@ public partial class App
                         else supervisor.Send(await AssistantText.HandleAsync(text, new SystemTextDesk()).ConfigureAwait(false));
                     }, TaskScheduler.Default).Unwrap();
                 return true;
-            case WindowMessage window:
-                // One after another, off the pipe's thread (a window that hangs only holds these back).
-                lock (_windowGate)
-                    _windowChain = _windowChain.ContinueWith(_ => supervisor.Send(new WindowDoneMessage(window.Id, AssistantWindows.Apply(window))), TaskScheduler.Default);
-                return true;
             case DescribeMessage describe:
                 supervisor.Send(AssistantCommands.Describe(Config, describe));
                 return true;

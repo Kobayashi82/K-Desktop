@@ -217,7 +217,6 @@ public sealed class MemoryTests : IDisposable
     [InlineData("Lander, recuerda que mi jefe se llama Luis", QuickRuleKind.Remember, "mi jefe se llama Luis")]
     [InlineData("quiero que recuerdes que trabajo de noche", QuickRuleKind.Remember, "trabajo de noche")]
     [InlineData("remember that I'm allergic to seafood", QuickRuleKind.Remember, "I'm allergic to seafood")]
-    [InlineData("ricorda che mia figlia si chiama Ana", QuickRuleKind.Remember, "mia figlia si chiama Ana")]
     [InlineData("¿Qué tienes en la memoria?", QuickRuleKind.Recall, null)]
     [InlineData("que tienes en la memoria.", QuickRuleKind.Recall, null)]
     [InlineData("qué tienes en en tu memoria?", QuickRuleKind.Recall, null)]

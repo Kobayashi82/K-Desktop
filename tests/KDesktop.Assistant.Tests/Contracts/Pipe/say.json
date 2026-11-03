@@ -2,6 +2,5 @@
   "t": "say",
   "text": "La copia de seguridad ha terminado.",
   "assistant": "lander",
-  "aloud": false,
-  "catchEye": true
+  "aloud": false
 }

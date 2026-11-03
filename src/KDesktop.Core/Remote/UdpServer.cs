@@ -307,15 +307,13 @@ public sealed partial class UdpServer : IDisposable
     /// <summary>A remote command called exactly that: it wins over the words («Mostrar escritorio» is not «show»).</summary>
     private bool IsCommandName(string text) => RemoteCommands().Any(c => SameName(c.Name, text));
 
-    /// <summary>"run Abrir Chrome", "ask Lander qué hora es", "lista", "21", "Abrir Chrome"…</summary>
+    /// <summary>"run Abrir Chrome", "ask qué hora es", "lista", "21", "Abrir Chrome"…</summary>
     internal static Request ParseText(string text)
     {
         var space = text.IndexOf(' ');
         var rest = space < 0 ? string.Empty : text[(space + 1)..].Trim();
         if (Canonical(space < 0 ? text : text[..space], Words) is not { } word) return new Request("run", text);
-        if (word != "ask") return new Request(word, rest);
-        var gap = rest.IndexOf(' ');
-        return gap < 0 ? new Request("ask", string.Empty, rest) : new Request("ask", rest[(gap + 1)..].Trim(), rest[..gap]);
+        return new Request(word, rest);
     }
 
     /// <summary><c>{"cmd":"run","arg":"Abrir Chrome"}</c>; null when it is not a JSON object with a known <c>cmd</c>.</summary>
@@ -440,14 +438,13 @@ public sealed partial class UdpServer : IDisposable
     private Reply Ask(string assistant, string text)
     {
         if (!Options.AllowAssistants) return Reply.Error("off", Loc.T("udp.off"));
-        if (assistant.Length == 0 || text.Length == 0) return Reply.Error("badRequest", Loc.T("udp.missing", "ask"));
+        if (text.Length == 0) return Reply.Error("badRequest", Loc.T("udp.missing", "ask"));
         if (text.Length > 2000) return Reply.Error("badRequest", Loc.T("udp.tooLong"));
         if (Assistants is not { } assistants) return Reply.Error("assistantsOff", Loc.T("udp.assistantsOff"));
         var result = (string?)OnUi(() =>
         {
             if (!assistants.Enabled) return "assistantsOff";
-            var who = assistants.List().FirstOrDefault(a => SameName(a.Id, assistant) || SameName(a.Name, assistant));
-            if (who is null) return "noAssistant";
+            if (assistants.List() is not [var who, ..]) return "noAssistant";
             return assistants.Send(who.Id, text) is { } error ? error : Sent + who.Name;
         });
         if (result?.StartsWith(Sent, StringComparison.Ordinal) == true) return Reply.Done(Loc.T("udp.asked", result[Sent.Length..]));
@@ -455,7 +452,7 @@ public sealed partial class UdpServer : IDisposable
         {
             "assistantsOff" => Reply.Error("assistantsOff", Loc.T("udp.assistantsOff")),
             "notRunning" => Reply.Error("notRunning", Loc.T("udp.assistantStarting")),
-            _ => Reply.Error("noAssistant", Loc.T("udp.noAssistant", assistant)),
+            _ => Reply.Error("noAssistant", Loc.T("udp.noAssistant")),
         };
     }
 

@@ -1,28 +1,18 @@
 namespace KDesktop.Core.Assistant;
 
 /// <summary>
-/// Who the assistants are to K-Desktop: K-Desktop itself is one of them, and each one is called by its own word or its own
-/// key (5.0.113: there is no word, key or choice «for the assistant»). <see cref="Pick"/> is only for what K-Desktop decides
-/// on its own (showing the commands you run, «Probar»).
+/// The assistant to K-Desktop: K-Desktop itself, without a body, called by its own word or its own key. Its settings are
+/// kept under its id (<see cref="KDesktop"/>).
 /// </summary>
 public static class AssistantTargeting
 {
     /// <summary>
-    /// K-Desktop itself as an assistant (5.0.112): of the system, without a package, a figure or gestures. «On the desktop»
-    /// is active: it answers with a notice and its voice, and runs commands without gestures. In the assistant process it is
-    /// the one without an id (null), never a loaded package; its own model and what it has of its own go under this key.
+    /// K-Desktop itself as the assistant (5.0.112): it answers with a notice and its voice. In the assistant process it is
+    /// the one without an id (null); what it has of its own goes under this key.
     /// </summary>
     public const string KDesktop = "kdesktop";
 
     public static bool IsSystem(string? id) => id == KDesktop;
-
-    /// <summary>
-    /// The one on the desktop K-Desktop turns to by itself: the last one talked to, else the first one put there; null
-    /// with nobody on the desktop.
-    /// </summary>
-    /// <param name="onDesktop">The assistants on the desktop, in the order they were put there.</param>
-    public static string? Pick(string? lastTalkedTo, IReadOnlyList<string> onDesktop) =>
-        onDesktop.Count == 0 ? null : lastTalkedTo is not null && onDesktop.Contains(lastTalkedTo) ? lastTalkedTo : onDesktop[0];
 
     /// <summary>The assistant a wake word calls (null: none of them).</summary>
     public static string? ForWakeWord(IReadOnlyDictionary<string, string> wakeWords, string wakeWordId) =>

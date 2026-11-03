@@ -154,7 +154,7 @@ public sealed class UdpServerTests
     [Fact]
     public void TextOrdersAreParsed()
     {
-        Assert.Equal(new UdpServer.Request("ask", "qué hora es", "Lander"), UdpServer.ParseText("ask Lander qué hora es"));
+        Assert.Equal(new UdpServer.Request("ask", "qué hora es"), UdpServer.ParseText("ask qué hora es"));
         Assert.Equal(new UdpServer.Request("run", "Abrir Chrome"), UdpServer.ParseText("Abrir Chrome"));
         Assert.Equal(new UdpServer.Request("media", "next"), UdpServer.ParseText("MEDIA next"));
         Assert.Null(UdpServer.ParseJson("{\"cmd\":\"format c:\"}"));

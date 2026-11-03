@@ -19,9 +19,7 @@ public enum AssistantProcessState
 /// <summary>
 /// Runs the assistant process for K-Desktop (stage 1.3): opens the pipe, launches <c>KDesktop.exe --assistant</c> as
 /// the normal user, and keeps it alive. If it ends or stops answering, it is started again after a growing wait
-/// (1, 2, 4… up to 60 s); three falls in a row with the same assistant the last one loaded, each within two minutes of
-/// the previous one, take that assistant off the desktop (<see cref="AssistantFailed"/>): with several, the newest is
-/// the likeliest culprit, and if the falls go on the next one is blamed. Only exists while the module is on, and is
+/// (1, 2, 4… up to 60 s; a run that lasted a while starts the waits again). Only exists while the module is on, and is
 /// used once: turning the module on again makes a new one.
 /// </summary>
 public sealed class AssistantSupervisor : IAsyncDisposable
@@ -42,12 +40,7 @@ public sealed class AssistantSupervisor : IAsyncDisposable
     private TaskCompletionSource _lost = NewSignal();
     private TaskCompletionSource _connected = NewSignal();
     private bool _expectedExit;
-    private int _falls;
-    private DateTime _lastFall = DateTime.MinValue;
-    private string? _fallsWith;
     private int _failures;
-    /// <summary>The assistants loaded in the process now, in the order they were loaded.</summary>
-    private readonly List<string> _loaded = [];
 
     /// <param name="welcome">K-Desktop's language, theme, pause and options when the process connects.</param>
     /// <param name="start">Starts the process (executable, arguments); tests replace it. Default: as the normal user.</param>
@@ -70,7 +63,7 @@ public sealed class AssistantSupervisor : IAsyncDisposable
         {
             lock (_gate) _lost.TrySetResult();
         };
-        _server.Received += OnReceived;
+        _server.Received += message => Received?.Invoke(message);
     }
 
     public string Executable { get; }
@@ -80,41 +73,14 @@ public sealed class AssistantSupervisor : IAsyncDisposable
     /// <summary>Process id of the assistant process now (0 if none).</summary>
     public int ProcessId { get { lock (_gate) return _process is { } p ? SafeId(p) : 0; } }
 
-    /// <summary>
-    /// The assistants the process has loaded, in the order they were loaded (their «loaded» came back ok). Whoever
-    /// sends <c>unload</c> calls <see cref="MarkUnloaded"/>; a new process starts with none.
-    /// </summary>
-    public IReadOnlyList<string> LoadedAssistants { get { lock (_gate) return [.. _loaded]; } }
-
-    public bool IsLoaded(string id)
-    {
-        lock (_gate) return _loaded.Contains(id);
-    }
-
-    /// <summary>It is loaded (a «loaded» that went well; tests). A new version keeps its place.</summary>
-    public void MarkLoaded(string id)
-    {
-        lock (_gate)
-            if (!_loaded.Contains(id)) _loaded.Add(id);
-    }
-
-    /// <summary>It is no longer loaded («unload» sent, or its «loaded» failed).</summary>
-    public void MarkUnloaded(string id)
-    {
-        lock (_gate) _loaded.Remove(id);
-    }
-
     /// <summary>When the state changes (any thread).</summary>
     public event Action<AssistantProcessState>? StateChanged;
 
-    /// <summary>The process connected (again): send it what it needs (load…). Pool thread.</summary>
+    /// <summary>The process connected (again): send it what it needs. Pool thread.</summary>
     public event Action? Connected;
 
     /// <summary>A message from the assistant process. Pool thread, in order.</summary>
     public event Action<PipeMessage>? Received;
-
-    /// <summary>This assistant made the process fall three times in a row and was unloaded: tell the user.</summary>
-    public event Action<string>? AssistantFailed;
 
     public bool IsRunning => State == AssistantProcessState.Running;
 
@@ -147,7 +113,7 @@ public sealed class AssistantSupervisor : IAsyncDisposable
         SetState(AssistantProcessState.Off);
     }
 
-    /// <summary>Closes the process and starts a new one at once (an assistant was switched in development…).</summary>
+    /// <summary>Closes the process and starts a new one at once.</summary>
     public void Restart()
     {
         lock (_gate) _expectedExit = true;
@@ -163,16 +129,6 @@ public sealed class AssistantSupervisor : IAsyncDisposable
     private bool IsOurs(int pid)
     {
         lock (_gate) return _process is { } p && SafeId(p) == pid;
-    }
-
-    private void OnReceived(PipeMessage message)
-    {
-        if (message is LoadedMessage loaded)
-        {
-            if (loaded.Ok) MarkLoaded(loaded.Assistant);
-            else MarkUnloaded(loaded.Assistant);
-        }
-        Received?.Invoke(message);
     }
 
     private async Task LoopAsync(CancellationToken token)
@@ -206,7 +162,6 @@ public sealed class AssistantSupervisor : IAsyncDisposable
             if (first == connected)
             {
                 _failures = 0;
-                lock (_gate) _loaded.Clear(); // a new process: what the last one had loaded is gone
                 try { Connected?.Invoke(); } catch (Exception ex) { Log.Error("Asistente: error al conectar", ex); }
                 var lost = _lost.Task;
                 if (await Task.WhenAny(exited, lost).ConfigureAwait(false) == lost && !exited.IsCompleted)
@@ -237,31 +192,11 @@ public sealed class AssistantSupervisor : IAsyncDisposable
             }
 
             Log.Warn($"Asistente: su proceso ha terminado de forma inesperada (código {code}, tras {(DateTime.UtcNow - startedAt).TotalSeconds:0} s)");
-            CountFall();
             SetState(AssistantProcessState.Restarting);
             // A run that lasted a while starts the waits from the beginning.
             if (DateTime.UtcNow - startedAt > FallWindow) _failures = 0;
             if (!await RetryAfterAsync(Backoff(++_failures), token).ConfigureAwait(false)) return;
         }
-    }
-
-    /// <summary>
-    /// Three falls in a row with the same assistant the last one loaded, each within two minutes of the last: unload it.
-    /// </summary>
-    private void CountFall()
-    {
-        var now = DateTime.UtcNow;
-        string? with;
-        lock (_gate) with = _loaded.Count > 0 ? _loaded[^1] : null;
-        _falls = with is not null && with == _fallsWith && now - _lastFall <= FallWindow ? _falls + 1 : 1;
-        _fallsWith = with;
-        _lastFall = now;
-        if (with is null || _falls < 3) return;
-        Log.Warn($"Asistente: «{with}» ha hecho caer el proceso 3 veces seguidas; se desactiva");
-        _falls = 0;
-        _fallsWith = null;
-        MarkUnloaded(with);
-        try { AssistantFailed?.Invoke(with); } catch (Exception ex) { Log.Error("Asistente: error al desactivarlo", ex); }
     }
 
     private static TimeSpan Backoff(int failures) => TimeSpan.FromSeconds(Math.Min(60, 1 << Math.Clamp(failures - 1, 0, 6)));

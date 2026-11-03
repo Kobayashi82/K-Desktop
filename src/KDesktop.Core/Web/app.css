@@ -562,12 +562,6 @@ body.chat-typing .tabbar { transform: translateY(110%); opacity: 0; pointer-even
 body.chat-typing .big-title { display: none; }
 
 .chat-view .empty { flex: 1; display: grid; place-items: center; margin: 0 24px 12px; line-height: 1.45; }
-.assistant-chips { margin-bottom: 8px; }
-.assistant-chips .chip { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; }
-.assistant-chips .chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--line); }
-.assistant-chips .chip i { width: 7px; height: 7px; border-radius: 50%; background: transparent; transition: background .3s; }
-.assistant-chips .chip.busy i { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
-.assistant-chips .chip.active.busy i { background: var(--on-accent); }
 
 .chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px 12px;
   scrollbar-width: none; overscroll-behavior: contain; }

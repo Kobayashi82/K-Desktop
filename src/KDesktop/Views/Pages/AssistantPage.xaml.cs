@@ -66,7 +66,6 @@ public partial class AssistantPage : UserControl
         DisableButton.Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = disabled ? Wpf.Ui.Controls.SymbolRegular.Play24 : Wpf.Ui.Controls.SymbolRegular.Pause24 };
         DisableButton.Appearance = disabled ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
         Chat.Show(_shown, name, !disabled);
-        Activity.Show(_shown, name);
 
         // What the assistant says of itself (its own status, or the process's), only while it is there: one short line.
         var status = _app.AssistantStatus;

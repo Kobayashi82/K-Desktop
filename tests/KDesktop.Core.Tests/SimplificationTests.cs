@@ -48,6 +48,42 @@ public class SimplificationTests
         Assert.False(Json.Deserialize<AppConfig>(Json.Serialize(config))!.Upgrade());
     }
 
+    /// <summary>The voices turned off before (5.0.479) count when moving «auto», and their switches go.</summary>
+    [Fact]
+    public void TheVoicesTurnedOffBeforeAreNotChosenAndTheirSwitchesGo()
+    {
+        var config = Json.Deserialize<AppConfig>("""
+            { "schemaVersion": 3, "settings": { "assistantVoiceEngine": "auto", "assistantLanguage": "en",
+              "assistantParadeeOn": false, "assistantKokoroOn": false, "assistantPiperOn": false } }
+            """)!;
+        Assert.False(config.Settings.AssistantKokoroOn);
+        Assert.True(config.Upgrade());
+        Assert.Equal("off", config.Settings.AssistantVoiceEngine);
+        var saved = Json.Serialize(config);
+        Assert.DoesNotContain("ParadeeOn", saved, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("KokoroOn", saved, StringComparison.OrdinalIgnoreCase);
+
+        // A voice already chosen stays, and its switches go too.
+        var kept = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "assistantVoiceEngine": "kokoro", "assistantKokoroOn": true } }""")!;
+        Assert.True(kept.Upgrade());
+        Assert.Equal("kokoro", kept.Settings.AssistantVoiceEngine);
+        Assert.Null(kept.Settings.AssistantKokoroOn);
+    }
+
+    /// <summary>Spanish and English only: French, German and Italian become English.</summary>
+    [Fact]
+    public void TheLanguagesThatAreGoneBecomeEnglish()
+    {
+        Assert.Equal(["en", "es"], Localization.Loc.Available().Select(l => l.Code).Order());
+        var config = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "language": "fr", "assistantLanguage": "it" } }""")!;
+        Assert.True(config.Upgrade());
+        Assert.Equal("en", config.Settings.Language);
+        Assert.Equal("en", config.Settings.AssistantLanguage);
+        var spanish = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "language": "es", "assistantLanguage": "es" } }""")!;
+        spanish.Upgrade();
+        Assert.Equal("es", spanish.Settings.Language);
+    }
+
     [Fact]
     public void PocketBecomesKokoroAndTheOthersStay()
     {
