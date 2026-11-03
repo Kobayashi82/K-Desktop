@@ -12,19 +12,15 @@ using KDesktop.Core.Assistant.Pipe;
 namespace KDesktop.Assistant.Tests;
 
 /// <summary>
-/// Stage 3.4 with the real KDesktop.exe in assistant mode, Dot on the desktop and a fake Ollama over HTTP: «¿qué hora
-/// es?» is answered by a rule without asking the model; anything else goes to the model and comes back as <c>chat</c>,
-/// with the assistant thinking first. The tools reach the model chosen by meaning (stage 3.5): this fake K-Desktop
-/// answers <c>embed</c>. Dot shows for a few seconds; the data folder is a temporary one.
+/// Stage 3.4 with the real KDesktop.exe in assistant mode (K-Desktop's assistant, without a body) and a fake Ollama over
+/// HTTP: «¿qué hora es?» is answered by a rule without asking the model; anything else goes to the model and comes back
+/// as <c>chat</c>, with the assistant thinking first. The tools reach the model chosen by meaning (stage 3.5): this fake
+/// K-Desktop answers <c>embed</c>. The data folder is a temporary one.
 /// </summary>
 public class TalkProcessTests
 {
     private static string Exe { get; } = Path.GetFullPath(typeof(TalkProcessTests).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "KDesktopExe").Value!);
-
-    private static string DotPackage =>
-        DevLoader.FindPackage(Path.Combine(Contracts.Root, "tests", "DotAssistant"))
-        ?? throw new InvalidOperationException("Compila tests/DotAssistant primero");
 
     [Fact]
     public async Task AnOrderGoesByTheRulesOrByTheAi()
@@ -53,26 +49,24 @@ public class TalkProcessTests
         try
         {
             await hello.Task.WaitAsync(TimeSpan.FromSeconds(20));
-            Assert.True(server.Send(new LoadMessage("dot", "1.2.0", DotPackage, Path.Combine(data, "Assistants", "Data", "dot"), "startup")));
-            await Until(() => received.OfType<LoadedMessage>().Any() && received.OfType<BrainStateMessage>().Any(b => b.State == "ready"));
+            await Until(() => received.OfType<BrainStateMessage>().Any(b => b.State == "ready"));
             // Connected, it got the vectors of its tools' example phrases ready (kept by K-Desktop).
             await Until(() => received.OfType<EmbedMessage>().Any(e => e.Keep == true));
-            Assert.True(received.OfType<LoadedMessage>().Single().Ok);
 
             // A rule: no model involved.
-            Assert.True(server.Send(new HeardMessage("¿Qué hora es?", "panel", "dot")));
+            Assert.True(server.Send(new HeardMessage("¿Qué hora es?", "panel")));
             await Until(() => Answers(received).Count >= 1);
             Assert.StartsWith("Son las ", Answers(received)[0].Text, StringComparison.Ordinal);
-            Assert.Contains(received.OfType<ChatLineMessage>(), c => c is { Role: "user", Text: "¿Qué hora es?", Assistant: "dot" });
+            Assert.Contains(received.OfType<ChatLineMessage>(), c => c is { Role: "user", Text: "¿Qué hora es?", Assistant: null });
             Assert.Equal(0, ollama.Chats);
             await Until(() => received.OfType<LogMessage>().Any(l => l.Entry.Route == "rule"));
 
-            // Anything else: the model, with Dot thinking first.
-            Assert.True(server.Send(new HeardMessage("cuéntame algo", "panel", "dot")));
+            // Anything else: the model, with the assistant thinking first.
+            Assert.True(server.Send(new HeardMessage("cuéntame algo", "panel")));
             await Until(() => Answers(received).Count >= 2);
             Assert.Equal("Hola, soy Dot y te escucho.", Answers(received)[1].Text);
             Assert.Equal(1, ollama.Chats);
-            Assert.Contains(received.OfType<StatusMessage>(), s => s is { State: "thinking", Assistant: "dot" });
+            Assert.Contains(received.OfType<StatusMessage>(), s => s is { State: "thinking", Assistant: null });
             using (var request = JsonDocument.Parse(ollama.LastRequest))
             {
                 Assert.StartsWith("cuéntame algo\n", request.RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString(), StringComparison.Ordinal);
@@ -81,17 +75,17 @@ public class TalkProcessTests
                 Assert.Contains(request.RootElement.GetProperty("tools").EnumerateArray(), t => t.GetProperty("function").GetProperty("name").GetString() == "think_harder");
             }
             Assert.Contains(received.OfType<EmbedMessage>(), e => e.Keep is null && e.Texts.SequenceEqual(["cuéntame algo"]));
-            // The second order came while Dot was still saying the first, which it replaced: one «idle» at the end.
-            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant == "dot") is { State: "idle" });
+            // The second order came while it was still saying the first, which it replaced: one «idle» at the end.
+            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant is null) is { State: "idle" });
 
             // D1 (5.0.370): «Asistente: preguntar» that keeps the answer: it comes back as «replied», without saying it.
-            var speaking = received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: "dot" });
-            Assert.True(server.Send(new HeardMessage("cuéntame otra cosa", "command", "dot", Reply: "r-1")));
+            var speaking = received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: null });
+            Assert.True(server.Send(new HeardMessage("cuéntame otra cosa", "command", Reply: "r-1")));
             await Until(() => received.OfType<RepliedMessage>().Any());
-            Assert.Equal(new RepliedMessage("r-1", true, "Hola, soy Dot y te escucho.", null, "dot"), received.OfType<RepliedMessage>().Single());
+            Assert.Equal(new RepliedMessage("r-1", true, "Hola, soy Dot y te escucho.", null, null), received.OfType<RepliedMessage>().Single());
             Assert.True(ollama.Chats >= 2); // and what it learns from it, in the background
-            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant == "dot") is { State: "idle" });
-            Assert.Equal(speaking, received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: "dot" }));
+            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant is null) is { State: "idle" });
+            Assert.Equal(speaking, received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: null }));
 
             Assert.True(server.Send(new ByeMessage("exit")));
             using var exited = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -110,11 +104,11 @@ public class TalkProcessTests
     }
 
     /// <summary>
-    /// 5.0.105: what an assistant has of its own (the <c>personal</c> section). Dot speaks English and has the personality
-    /// the user wrote, while the process speaks Spanish; with nothing of its own, all of it is the general again.
+    /// The prompt written for the assistant (the <c>personal</c> section) and the language of its voice (the welcome's):
+    /// it answers in English with that personality; with nothing of its own, the module's again.
     /// </summary>
     [Fact]
-    public async Task AnAssistantSpeaksInItsOwnLanguageWithItsOwnPersonality()
+    public async Task TheAssistantSpeaksInItsVoicesLanguageWithItsOwnPrompt()
     {
         var root = Path.Combine(Path.GetTempPath(), "kdesktop-tests", "personal-" + Guid.NewGuid().ToString("N")[..8]);
         var data = Path.Combine(root, "data");
@@ -123,12 +117,12 @@ public class TalkProcessTests
         var config = new JsonObject
         {
             ["brain"] = new JsonObject { ["model"] = "", ["remotes"] = new JsonArray(new JsonObject { ["id"] = "r1", ["kind"] = "ollama", ["endpoint"] = ollama.Address }) },
-            ["personal"] = new JsonObject { ["dot"] = new JsonObject { ["language"] = "en", ["prompt"] = "You are Zorg, a grumpy little robot." } },
+            ["personal"] = new JsonObject { ["kdesktop"] = new JsonObject { ["prompt"] = "You are Zorg, a grumpy little robot." } },
         };
 
         Process? process = null;
         var received = new ConcurrentQueue<PipeMessage>();
-        await using var server = new AssistantPipeServer(name, new ClientPolicy(Exe, pid => pid == process?.Id), () => new WelcomeMessage("es", "dark", false, config));
+        await using var server = new AssistantPipeServer(name, new ClientPolicy(Exe, pid => pid == process?.Id), () => new WelcomeMessage("en", "dark", false, config));
         var hello = new TaskCompletionSource();
         server.Connected += _ => hello.TrySetResult();
         server.Received += received.Enqueue;
@@ -143,16 +137,15 @@ public class TalkProcessTests
         try
         {
             await hello.Task.WaitAsync(TimeSpan.FromSeconds(20));
-            Assert.True(server.Send(new LoadMessage("dot", "1.2.0", DotPackage, Path.Combine(data, "Assistants", "Data", "dot"), "startup")));
-            await Until(() => received.OfType<LoadedMessage>().Any() && received.OfType<BrainStateMessage>().Any(b => b.State == "ready"));
+            await Until(() => received.OfType<BrainStateMessage>().Any(b => b.State == "ready"));
 
-            // A rule, said in Spanish, answered in its language.
-            Assert.True(server.Send(new HeardMessage("¿Qué hora es?", "panel", "dot")));
+            // A rule, said in Spanish, answered in its language (its voice's).
+            Assert.True(server.Send(new HeardMessage("¿Qué hora es?", "panel")));
             await Until(() => Answers(received).Count >= 1);
             Assert.StartsWith("It's ", Answers(received)[0].Text, StringComparison.Ordinal);
 
             // The AI: its personality and its language.
-            Assert.True(server.Send(new HeardMessage("cuéntame algo", "panel", "dot")));
+            Assert.True(server.Send(new HeardMessage("cuéntame algo", "panel")));
             await Until(() => Answers(received).Count >= 2);
             using (var request = JsonDocument.Parse(ollama.RequestFor("cuéntame algo")))
             {
@@ -161,16 +154,16 @@ public class TalkProcessTests
                 Assert.EndsWith("(Answer in English.)", messages[^1].GetProperty("content").GetString(), StringComparison.Ordinal);
             }
 
-            // Nothing of its own: the general again, without loading it again.
+            // Nothing of its own: the module's again.
             Assert.True(server.Send(new ConfigMessage("personal", new JsonObject())));
             await Task.Delay(300);
-            Assert.True(server.Send(new HeardMessage("cuéntame otra cosa", "panel", "dot")));
+            Assert.True(server.Send(new HeardMessage("cuéntame otra cosa", "panel")));
             await Until(() => Answers(received).Count >= 3);
             using (var request = JsonDocument.Parse(ollama.RequestFor("cuéntame otra cosa")))
             {
                 var messages = request.RootElement.GetProperty("messages").EnumerateArray().ToList();
                 Assert.DoesNotContain("Zorg", messages[0].GetProperty("content").GetString(), StringComparison.Ordinal);
-                Assert.EndsWith("(Contesta en español.)", messages[^1].GetProperty("content").GetString(), StringComparison.Ordinal);
+                Assert.EndsWith("(Answer in English.)", messages[^1].GetProperty("content").GetString(), StringComparison.Ordinal);
             }
 
             Assert.True(server.Send(new ByeMessage("exit")));
@@ -183,7 +176,7 @@ public class TalkProcessTests
             process.Dispose();
         }
         var log = await File.ReadAllTextAsync(Path.Combine(data, "Logs", "assistant.log"));
-        Assert.Contains("lo propio de «dot»: idioma en", log);
+        Assert.Contains("personalidad propia", log);
     }
 
     private static List<ChatLineMessage> Answers(ConcurrentQueue<PipeMessage> received) =>

@@ -37,7 +37,7 @@ a bit of normal speech so it learns what is *not* the word.
   how it does.
 - *Answer faster*: when the detector has no doubt, it answers without checking with Parakeet.
 - Nothing shows (no «Listening…», no sound, no music turned down) until it has checked it really was the word.
-- Said in the middle of a sentence («I was showing my brother the Lander») it takes it you are talking *about* it, not
+- Said in the middle of a sentence («I was showing my brother K-Desktop») it takes it you are talking *about* it, not
   *to* it, and does nothing.
 
 ## While you speak

@@ -1,117 +1,62 @@
-# Asistentes
+# El asistente
 
-Un asistente es un personaje que vive encima de tus ventanas. Anda o vuela, reacciona a lo que pasa en el PC y se le
-puede hablar: «Lander, minimiza Chrome», «Kobii, ¿qué tiempo hará mañana?». Cuando ejecuta uno de tus comandos, cada paso
-se ve: el Lander vuela hasta el botón de minimizar y le dispara, y la ventana se minimiza justo en el impacto.
+El asistente es el propio K-Desktop: le hablas o le escribes con naturalidad y lo hace, con tus comandos y sus
+herramientas. «Vacía la papelera, para la música y abre YouTube», «¿qué tengo mañana?», «avísame cuando acabe la
+descarga».
 
-![Asistentes en el escritorio](../../images/es/desktop-assistants.png)
+No tiene personaje en el escritorio: lo que está haciendo (escuchando, pensando, usando una herramienta…) sale en el OSD
+y en *Panel → Asistente*. Va en un proceso aparte, sin permisos de administrador.
 
 > [!NOTE]
-> El módulo Asistente es opcional. Mientras está apagado, K-Desktop no carga nada de él y funciona igual que sin él.
+> El módulo Asistente es opcional. Mientras está apagado, K-Desktop no carga nada de él y funciona exactamente igual que
+> sin él.
 
-## Los asistentes
+## Activarlo
 
-| Asistente | Qué es |
-|---|---|
-| **Lander** | Un pequeño módulo lunar que vuela entre tus ventanas, se posa en ellas, las remolca con un gancho y tiene su propio juego (modo manual, misiones, carreras) |
-| **Kobii** | Una criaturita que anda, trepa por tus ventanas, juega, come, duerme y se deja acariciar, cepillar o chocar los cinco |
-| **Kumo** | Una nube blandita que flota, envuelve las ventanas para llevarlas, llueve, hace arcoíris y baila con tu música |
-| **K-Desktop** | El asistente incluido, sin personaje, para cuando quieres respuestas sin nadie en el escritorio |
+1. *Opciones → Asistente →* **Activar el módulo Asistente**.
+2. La primera vez, K-Desktop pregunta si descarga su voz (por defecto Paradee, unos pocos megas). Si dices que no, no se
+   descarga nada: contesta por escrito hasta que descargues una voz en [Voz](voice.md).
+3. En [Cerebro](brain.md), elige el modelo con el que piensa (o descarga uno).
+4. En *Opciones → Asistente → Cómo se le llama*, dale una **palabra de activación** y una **tecla para hablarle**.
 
-Puede haber varios a la vez en el escritorio; cada uno tiene su palabra de activación, su tecla para hablarle, su idioma,
-su personalidad, su voz y hasta su propio modelo de IA.
+## Opciones → Asistente
 
-## Encenderlo e instalar uno
+- **Activar el módulo Asistente**, y cómo está.
+- **Dónde estás**: para el tiempo cuando no se dice el sitio.
+- **Preguntar antes de hacer algo**: nunca, solo lo arriesgado (energía, scripts…) o también la primera vez.
+- **Cómo se le llama**: su palabra de activación y su tecla para hablarle. Una palabra grabada es de un solo dueño: los
+  comandos de K-Desktop, el asistente o nadie. Con la voz de K-Desktop apagada, el asistente tampoco escucha.
+- **Personalidad → Editar prompt…**: las instrucciones que recibe su IA, en una ventana propia. *Restablecer* vuelve a
+  poner el de K-Desktop; *Guardar* se queda con el tuyo.
 
-1. *Opciones → Asistente → General →* **Activar el módulo Asistente**.
-2. *Opciones → Asistente → Catálogo*: cada asistente con sus vídeos, lo que sabe hacer e **Instalar…**. También
-   puedes abrir un paquete `.kai` con doble clic, o usar *Asistentes → Añadir asistente*.
-3. La **ficha de instalación** enseña qué es, qué sabe hacer y quién lo firma, y ofrece grabar su nombre como palabra de
-   activación, crear comandos para sus atajos y descargar el modelo de IA que sugiere.
+Cerebro, voz, herramientas, memoria, notas y documentos tienen su propia página en el mismo grupo.
 
-   ![La ficha de instalación](../../images/es/assistant-install.png)
-4. Pulsa **Instalar**.
+## Panel → Asistente
 
-Una versión nueva se instala encima de la anterior y se cambia en caliente, conservando los datos del asistente
-(`%APPDATA%\K-Desktop 5\Assistants\Data\<id>`, incluidos en las copias de seguridad). Los asistentes instalados avisan
-cuando hay una versión nueva (*Opciones → Actualizaciones*): siempre se ofrece, nunca se instala sin preguntar.
+- Cómo está, qué está haciendo y su modelo, en una línea.
+- **Opciones**, **Liberar el cerebro** (solo cuando hay algo en la gráfica) y **Desactivar** (el módulo entero).
+- Su **chat**, escrito o hablado, con un botón para *Parar*.
+- Su **Actividad**: lo que ha hecho, con deshacer.
+- Los detalles técnicos: su proceso, memoria y procesador, **Reiniciar** y **Ver el registro**.
 
-### Paquetes firmados
-
-La ficha dice quién ha firmado un paquete:
-
-| Enseña | Significa |
-|---|---|
-| **Verificado · nombre** | Firmado con una clave que K-Desktop conoce (los asistentes del propio K-Desktop) |
-| **Firmado por «nombre»** | Firmado con otra clave: el nombre es solo lo que dice el paquete, pero las actualizaciones tienen que venir con la misma clave |
-| **Sin firma** | Sin firma: se instala, con el aviso de siempre |
-| *(no se instala)* | La firma no cuadra: algo del paquete ha cambiado después de firmarlo |
-
-Si una actualización la firma otro distinto que la versión que tienes, la ficha avisa en rojo.
-
-## Su ficha
-
-En *Opciones → Asistente → Asistentes*, cada asistente tiene su página:
-
-![Los ajustes de un asistente](../../images/es/assistant-settings.png)
-
-- **Poner en el escritorio / Esconder** (Activar / Desactivar en K-Desktop).
-- **Básico**: su palabra de activación, su tecla para hablarle, el modelo con el que piensa (y con el que piensa más), y los
-  ajustes que comparten todos los asistentes —**tamaño**, **volumen**, **lo movido que es** (cuánto se mueve por su cuenta) y
-  si se puede **coger con el ratón**— además de «Usar siempre el bocadillo de K-Desktop».
-- **Personalidad**: otro idioma y otra personalidad para este asistente.
-- **Voz**: quién habla (Kokoro, Paradee, Piper, Windows…) con solo los ajustes de ese motor, su perfil, y su velocidad y volumen
-  propios.
-- **Probar**: el asistente en un pequeño escritorio de mentira para él solo, haciendo cada cosa que sabe enseñar (sus
-  animaciones, entradas y salidas, estados, reacciones, gestos, lo que le hace a una ventana). Nada de eso toca tu
-  escritorio.
-
-  ![Probar](../../images/es/lander-try.png)
-
-- Debajo, en otra fila, sus propias páginas (de su paquete): las opciones del juego del Lander, el color de Kobii…
-
-Lo que no se cambia se queda en **Global**: lo de *Opciones → Asistente* para todos.
-
-*Panel → Asistente* enseña cada asistente con lo que está haciendo y su modelo en una línea, y dos pestañas:
-**Conversación** (el chat, su **Actividad** —lo que ha hecho, con deshacer; *Todos* enseña la de todos— y los detalles
-técnicos) y **Panel de …** (puntuaciones, logros, botones), que se ve también cuando no está en el escritorio.
-
-![El panel del asistente](../../images/es/assistant-panel.png)
-
-## Hablarle
+## Cómo hablarle
 
 | Cómo | |
 |---|---|
-| **Su palabra de activación** | «Lander, …». Se graba en su ficha; cada asistente tiene la suya |
-| **Su tecla para hablarle** | Mantenla pulsada y habla (cada asistente puede tener una) |
-| **Clic mantenido** | Mantén el botón izquierdo sobre él medio segundo y habla |
-| **Por escrito** | Clic central sobre él, o *Escribir a …* en su menú del botón derecho, abre una caja; o el chat de *Panel → Asistente* |
-| **Móvil** | La pestaña *Asistente* de la aplicación web, por escrito o hablando |
-| **Comandos** | *Asistente: preguntar* le manda un texto (o abre la caja para escribirle); la respuesta se puede decir, pegar en lugar de la selección, copiar, ver en una hoja o guardar en `{resultado}` |
-
-Su **menú del botón derecho** tiene *Escribir a …*, sus acciones propias (extras), su panel, sus ajustes y *Esconder*.
-
-**Soltarle archivos** encima (desde el Explorador) abre una ventanita: «¿Qué hago con «archivo»?», con sugerencias según el
-tipo (resumir o leer un documento, decir qué es una imagen o leer su texto, resumir un audio o pasarlo a texto, ver qué hay en una carpeta, abrirlo…) o lo que
-le digas tú.
+| **Su palabra** | Dila y después la orden |
+| **Su tecla** | Mantenla pulsada y habla |
+| **Escribiendo** | El chat de *Panel → Asistente*, la ventana de chat, o la caja que abre *Asistente: preguntar* sin texto |
+| **Móvil** | La pestaña *Asistente* de la app web, escrito o hablado |
+| **Telegram** | Por escrito o con notas de voz, que contesta con su voz (mira [Telegram](../k-desktop/telegram.md)) |
+| **Comandos** | *Asistente: preguntar* le manda un texto; la respuesta se puede decir, pegar sobre lo seleccionado, copiar, enseñar en una hoja o guardar en `{resultado}` |
 
 ## Qué pasa cuando le pides algo
 
 1. Primero las **frases fijas**, sin IA: «¿qué hora es?», «pon un temporizador de 10 minutos», «recuerda que…», «abre
-   youtube.com», «¿qué suena?», «¿qué tiempo hará mañana?», «descarga el cerebro»… Contestan al momento.
-2. **Tus comandos**: si lo que has dicho nombra claramente uno de tus comandos, se ejecuta (con sus gestos).
-3. Si no, contesta **la IA**, eligiendo entre sus [herramientas](tools.md) las que vienen a cuento.
+   youtube.com», «¿qué suena?», «el tiempo mañana», «libera el cerebro»… Contestan al momento.
+2. **Tus comandos**: si lo que dices nombra claramente uno de tus comandos, se ejecuta.
+3. Si no, contesta **la IA**, eligiendo entre sus [herramientas](tools.md) las que encajan. Varias cosas en una orden se
+   hacen una detrás de otra.
 
-Lo arriesgado (cerrar programas, borrar archivos, apagar) pregunta antes con una ventanita, también de palabra («sí» /
-«no» / «sí, y no vuelvas a preguntar»). *Opciones → Asistente → General → Preguntar antes de hacer algo* lo decide:
-nunca, solo lo peligroso, o también la primera vez.
-
-## Gestos y rapidez
-
-*Opciones → Asistente → General*:
-
-- **Maniobras**: *Vistosas*, *Normales* o *Rápidas* (menos de medio segundo).
-- **Comandos largos**: en los comandos con muchas acciones, solo enseña lo que hace con las ventanas; lo demás pasa al
-  momento.
-- **Enseñar también los comandos que lanzas tú**: los comandos lanzados con un atajo, un QuickMenu, el móvil… también se
-  enseñan con un gesto, de adorno, sin retrasar nada.
+Lo arriesgado (cerrar programas, borrar archivos, apagar) pregunta antes con una ventanita, también por voz («sí» / «no» /
+«sí, y no vuelvas a preguntar»), según *Preguntar antes de hacer algo*.

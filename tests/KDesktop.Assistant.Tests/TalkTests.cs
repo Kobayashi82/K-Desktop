@@ -4,7 +4,7 @@ using KDesktop.Assistant.Brain.Models;
 using KDesktop.Assistant.Brain.Talk;
 using KDesktop.Assistant.Tools;
 using KDesktop.Assistant.Tools.Builtin;
-using KDesktop.Core.Assistant.Packages;
+using KDesktop.Core.Assistant;
 using KDesktop.Core.Assistant.Pipe;
 
 namespace KDesktop.Assistant.Tests;
@@ -378,29 +378,16 @@ public sealed class TalkTests : IDisposable
     }
 
     [Fact]
-    public void ThePersonaComesFromThePackageInTheUsersLanguage()
+    public void ThePersonaIsTheModulesWithItsPhrases()
     {
-        var package = Path.Combine(_folder, "package");
-        Directory.CreateDirectory(Path.Combine(package, "persona"));
-        File.WriteAllText(Path.Combine(package, "persona", "en.json"), """{ "prompt": "You are a tiny lunar module.", "phrases": { "ok": ["Roger."] } }""");
-        var manifest = AssistantManifest.Parse(File.ReadAllText(Path.Combine(Contracts.LanderPackage, "assistant.json")));
-
-        // No Spanish one: English.
-        var persona = AssistantPersona.Read(package, manifest, "es");
-        Assert.Equal("Lander", persona.Name);
-        Assert.Equal("You are a tiny lunar module.", persona.Prompt);
-        Assert.Equal("Roger.", persona.Phrase("ok"));
-        // A phrase it does not have is the module's.
-        Assert.Equal("No estaba haciendo nada.", persona.Phrase("nothingToCancel"));
-
-        File.WriteAllText(Path.Combine(package, "persona", "es.json"), File.ReadAllText(Path.Combine(Contracts.LanderPackage, "persona", "es.json")));
-        persona = AssistantPersona.Read(package, manifest, "es");
-        Assert.StartsWith("Eres un pequeño módulo lunar", persona.Prompt, StringComparison.Ordinal);
-        Assert.Equal("¿«A» o «B»?", persona.Phrase("which", null, "A", "B"));
-
-        // Nothing at all: the module's.
-        persona = AssistantPersona.Read(Path.Combine(_folder, "empty"), manifest, "es");
+        var persona = AssistantPersona.Module();
         Assert.Equal(Core.Localization.Loc.T("assistant.persona.default"), persona.Prompt);
+        // Its phrases are the module's.
+        Assert.Equal("No estaba haciendo nada.", persona.Phrase("nothingToCancel"));
+        // Some of its own (tests): they go first; a phrase it does not have is the module's.
+        var own = persona with { Phrases = new Dictionary<string, IReadOnlyList<string>> { ["ok"] = ["Roger."] } };
+        Assert.Equal("Roger.", own.Phrase("ok"));
+        Assert.Equal("No estaba haciendo nada.", own.Phrase("nothingToCancel"));
     }
 
     /// <summary>«Descarga el cerebro» frees the graphics card without asking the AI (which would load it); «carga…» loads it.</summary>

@@ -5,9 +5,9 @@ the volume, take screenshots, call Home Assistant, type text, read text off the 
 launched from a menu at the mouse, a search box, your voice, your phone, the network, or automatically when something
 happens on the PC.
 
-On top of that, the optional **assistant module** puts characters on your desktop that you can talk to. They think with a
-local AI model, carry out your commands with gestures you can see, and come with tools for files, the web, the screen,
-music, timers, notes and your own documents.
+On top of that, the optional **assistant module** lets you talk to K-Desktop in plain language, by voice or in writing:
+«empty the recycle bin, stop the music and open YouTube». It thinks with a local AI model, uses your commands, and comes
+with tools for files, the web, the screen, music, timers, notes and your own documents.
 
 ![K-Desktop's main window](../images/k-desktop-en.png)
 
@@ -16,9 +16,7 @@ music, timers, notes and your own documents.
 | | |
 |---|---|
 | **[K-Desktop](k-desktop/getting-started.md)** | Installing it, commands and their actions, QuickMenus, the launcher, events, macros, K-Board, voice, the phone and the settings |
-| **[Assistant module](assistant/index.md)** | Assistants on the desktop: installing them, their brain (the AI), their tools, memory and documents, and their voices |
-| **[Making assistants](sdk/index.md)** | For developers and artists: assistants without code (pictures and JSON) and with code (C# and the SDK), signing and publishing them |
-| **[SDK API reference](../api/KDesktop.Assistant.Sdk.yml)** | Every type of the assistant SDK |
+| **[Assistant module](assistant/index.md)** | The assistant: turning it on, its brain (the AI), its tools, memory and documents, and its voice |
 
 ## In a few words
 
@@ -27,6 +25,6 @@ music, timers, notes and your own documents.
 - **Events**: «when this happens, run these commands» (a time, a program opening, the PC idle, a USB drive…).
 - **Macros and K-Board**: record keyboard and mouse, remap keys and buttons per program.
 - **Voice**: your own wake word, recognition on your PC (no internet), dictation.
-- **Phone**: a web app and an Android app with your commands, a touchpad, a keyboard and the assistants' chat.
+- **Phone**: a web app and an Android app with your commands, a touchpad, a keyboard and the assistant's chat.
 - **Five languages**: English, Spanish, French, German and Italian.
 - **Private**: speech, voices and the AI run on your PC. See [Privacy](k-desktop/settings.md#privacy).

@@ -96,14 +96,6 @@ public class CommandVariablesTests
     }
 
     [Fact]
-    public void SayBringsItsAssistantOutAlsoInOldCommands()
-    {
-        Assert.True(new AssistantSayAction().BringOut);
-        var old = Assert.IsType<AssistantSayAction>(Json.Deserialize<CommandAction>("""{"type":"assistantSay","assistant":"lander","text":"hola"}"""));
-        Assert.True(old.BringOut);
-    }
-
-    [Fact]
     public void ExpandLeavesUnknownBracesAndEscapesOnlyPartsOfAnAddress()
     {
         var run = new CommandVariables();

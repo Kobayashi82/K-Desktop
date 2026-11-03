@@ -1,19 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
-  "metadata": [
-    {
-      "src": [
-        {
-          "src": "../src/KDesktop.Assistant.Sdk",
-          "files": ["KDesktop.Assistant.Sdk.csproj"]
-        }
-      ],
-      "dest": "api",
-      "namespaceLayout": "flattened",
-      "memberLayout": "samePage",
-      "enumSortOrder": "declaringOrder"
-    }
-  ],
   "build": {
     "content": [
       { "files": ["**/*.{md,yml}"], "exclude": ["_site/**", "obj/**", "README.md"] }
@@ -22,7 +8,7 @@
       { "files": ["images/**", "CNAME", ".nojekyll"] }
     ],
     "fileMetadata": {
-      "_lang": { "es/**": "es", "en/**": "en", "index.md": "en", "api/**": "en" }
+      "_lang": { "es/**": "es", "en/**": "en", "index.md": "en" }
     },
     "output": "_site",
     "template": ["default", "modern", "template"],

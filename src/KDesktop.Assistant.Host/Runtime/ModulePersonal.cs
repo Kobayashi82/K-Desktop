@@ -26,5 +26,5 @@ internal sealed class ModulePersonal
     public AssistantPersonal? Of(string? id) => _own;
 
     /// <summary>The language it speaks in: the process's.</summary>
-    public string LanguageOf(string? id) => Loc.Instance.Language;
+    public static string LanguageOf(string? id) => Loc.Instance.Language;
 }

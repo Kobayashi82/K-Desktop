@@ -3,9 +3,8 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using KDesktop.Assistant.Host.Runtime;
-using KDesktop.Assistant.Sdk;
-using KDesktop.Assistant.Tools;
 using KDesktop.Core.Assistant;
+using KDesktop.Assistant.Tools;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 
@@ -17,8 +16,6 @@ public class StateTests
 {
     private static string Exe { get; } = Path.GetFullPath(typeof(StateTests).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "KDesktopExe").Value!);
-
-    private static string TicFolder => TestCharacter.Folder;
 
     [Fact]
     public void WhatWinsIsTheQuestionThenSpeakingThenATool()
@@ -100,59 +97,6 @@ public class StateTests
         await runner.RunAsync("nothing", args, new ToolContext("tic"), "x", "ai", default);
         Assert.Empty(uses);
         try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
-    }
-
-    [Fact]
-    public async Task TicShowsItsTimerAndThatItHasNoBrain()
-    {
-        var data = Path.Combine(Path.GetTempPath(), "kdesktop-tests", "states-" + Guid.NewGuid().ToString("N")[..8]);
-        var ticData = Path.Combine(data, "Assistants", "Data", "tic");
-        var name = "KDesktop.Assistant.Test." + Guid.NewGuid().ToString("N")[..12];
-
-        Process? process = null;
-        var loaded = new TaskCompletionSource();
-        var states = new ConcurrentQueue<StatusMessage>();
-        await using var server = new AssistantPipeServer(name, new ClientPolicy(Exe, pid => pid == process?.Id), () => new WelcomeMessage("es", "dark", false));
-        var hello = new TaskCompletionSource();
-        server.Connected += _ => hello.TrySetResult();
-        server.Received += m =>
-        {
-            if (m is LoadedMessage) loaded.TrySetResult();
-            if (m is StatusMessage { Assistant: "tic" } status) states.Enqueue(status);
-        };
-        server.Start();
-
-        process = Process.Start(new ProcessStartInfo(Exe, ["--assistant", "--pipe", name, "--data", data, "--allow-elevated"]) { UseShellExecute = false })!;
-        try
-        {
-            await hello.Task.WaitAsync(TimeSpan.FromSeconds(20));
-            Assert.True(server.Send(new LoadMessage("tic", "1.0.0", TicFolder, ticData, LoadMessage.Startup)));
-            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(20));
-
-            // A rule with a tool: busy with the timer, then it says so, then at rest.
-            Assert.True(server.Send(new HeardMessage("pon un temporizador de 10 minutos", "panel", "tic")));
-            await Until(() => states.Any(s => s.State == "idle" && states.Any(b => b.State == "busy")));
-            Assert.Contains(states, s => s is { State: "busy", Activity: "timer", Tool: "set_timer" });
-            var order = states.Select(s => s.State).ToList();
-            Assert.True(order.IndexOf("busy") < order.IndexOf("speaking"), string.Join(", ", order));
-
-            // An order for the AI with no brain: it shows it right before saying so.
-            states.Clear();
-            Assert.True(server.Send(new HeardMessage("cuéntame un chiste de piratas", "panel", "tic")));
-            await Until(() => states.Any(s => s.State == "idle"));
-            order = [.. states.Select(s => s.State)];
-            Assert.Contains("noBrain", order);
-            Assert.True(order.IndexOf("noBrain") < order.IndexOf("speaking"), string.Join(", ", order));
-
-            Assert.True(server.Send(new ByeMessage("exit")));
-            using var exited = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            await process.WaitForExitAsync(exited.Token);
-        }
-        finally
-        {
-            if (!process.HasExited) process.Kill();
-            process.Dispose();
-        }
     }
 
     private static async Task Until(Func<bool> condition)

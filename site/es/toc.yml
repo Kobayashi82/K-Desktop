@@ -36,7 +36,7 @@
     href: k-desktop/settings.md
 - name: Módulo Asistente
   items:
-  - name: Asistentes
+  - name: El asistente
     href: assistant/index.md
   - name: Cerebro (la IA)
     href: assistant/brain.md
@@ -46,21 +46,3 @@
     href: assistant/memory-knowledge.md
   - name: Voz y conversación
     href: assistant/voice.md
-- name: Crear asistentes (SDK)
-  items:
-  - name: Introducción
-    href: sdk/index.md
-  - name: Sin código
-    href: sdk/no-code.md
-  - name: Con código
-    href: sdk/getting-started.md
-  - name: Lo que da el host
-    href: sdk/host.md
-  - name: Gestos
-    href: sdk/gestures.md
-  - name: Escaparate
-    href: sdk/showcase.md
-  - name: Firmar y publicar
-    href: sdk/publishing.md
-  - name: Referencia de la API (inglés)
-    href: ../api/KDesktop.Assistant.Sdk.yml

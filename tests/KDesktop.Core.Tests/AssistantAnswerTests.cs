@@ -97,18 +97,17 @@ public class AssistantAnswerTests
     }
 
     [Fact]
-    public void TheAnswerAndBringingOutAreSaved()
+    public void TheAnswerIsSaved()
     {
         var ask = Ask(AssistantAnswer.Paste);
-        ask.BringOut = false;
         var back = Assert.IsType<AssistantAskAction>(Json.Deserialize<CommandAction>(Json.Serialize<CommandAction>(ask)));
-        Assert.Equal((AssistantAnswer.Paste, false), (back.Answer, back.BringOut));
+        Assert.Equal(AssistantAnswer.Paste, back.Answer);
         Assert.True(back.GivesResult);
         Assert.Contains("«resume esto»", back.Summary, StringComparison.Ordinal);
 
-        // From before 5.0.370: said, and it comes out (like «Asistente: acción»).
-        var old = Assert.IsType<AssistantAskAction>(Json.Deserialize<CommandAction>("""{"type":"assistantAsk","assistant":"lander","text":"hola"}"""));
-        Assert.Equal((AssistantAnswer.Say, true), (old.Answer, old.BringOut));
+        // From before 5.0.370: said («bringOut», of when there were assistants on the desktop, is ignored).
+        var old = Assert.IsType<AssistantAskAction>(Json.Deserialize<CommandAction>("""{"type":"assistantAsk","assistant":"lander","text":"hola","bringOut":false}"""));
+        Assert.Equal(AssistantAnswer.Say, old.Answer);
         Assert.False(old.GivesResult);
     }
 }

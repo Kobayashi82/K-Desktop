@@ -34,22 +34,6 @@ public class AssistantTargetingTests
         Assert.Empty(words);
     }
 
-    [Fact]
-    public void TheOneAssistantOfBeforeIsStillOnTheDesktop()
-    {
-        var config = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "assistantEnabled": true, "assistantActive": "dot" } }""")!;
-        Assert.True(config.Upgrade());
-        Assert.Equal(["dot"], config.Settings.AssistantsOnDesktop);
-        Assert.Null(config.Settings.AssistantActive);
-
-        // Saved again: the old setting is gone and the list stays.
-        var saved = Json.Serialize(config);
-        Assert.DoesNotContain("assistantActive", saved);
-        var again = Json.Deserialize<AppConfig>(saved)!;
-        Assert.False(again.Upgrade());
-        Assert.Equal(["dot"], again.Settings.AssistantsOnDesktop);
-    }
-
     /// <summary>5.0.113: the word «for the assistant» is nobody's, and the one key to talk goes to the last one talked to.</summary>
     [Fact]
     public void WhatWasForAnyAssistantGoes()

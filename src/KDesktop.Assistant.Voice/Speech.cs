@@ -71,7 +71,7 @@ public sealed class Speech : IDisposable
     public ParadeeEngine Paradee { get; } = new();
 
     /// <summary>The engine that will really speak: the one chosen if it can speak the language now, else none.</summary>
-    public SpeechEngineKind Resolve(string language, VoiceSettings settings) =>
+    public static SpeechEngineKind Resolve(string language, VoiceSettings settings) =>
         CanSpeak(settings.Engine, language, settings) ? settings.Engine : SpeechEngineKind.Off;
 
     /// <summary>That voice can speak the language now (downloaded and of the language).</summary>

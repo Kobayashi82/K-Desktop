@@ -1,5 +1,4 @@
 using KDesktop.Assistant.Host.World;
-using KDesktop.Assistant.Sdk;
 
 namespace KDesktop.Assistant.Tests;
 

@@ -5,9 +5,9 @@ ventanas, cambiar el volumen, hacer capturas, llamar a Home Assistant, escribir 
 mismos comandos se lanzan desde un menú junto al ratón, una caja de búsqueda, la voz, el móvil, la red o solos, cuando pasa
 algo en el PC.
 
-Además, el **módulo Asistente** (opcional) pone en el escritorio personajes a los que se les habla. Piensan con un modelo
-de IA local, ejecutan tus comandos con gestos que se ven y tienen herramientas para archivos, internet, la pantalla, la
-música, temporizadores, notas y tus propios documentos.
+Además, el **módulo Asistente** (opcional) te deja hablarle a K-Desktop con naturalidad, de viva voz o por escrito:
+«vacía la papelera, para la música y abre YouTube». Piensa con un modelo de IA local, usa tus comandos y tiene
+herramientas para archivos, internet, la pantalla, la música, temporizadores, notas y tus propios documentos.
 
 ![La ventana principal de K-Desktop](../images/k-desktop-es.png)
 
@@ -16,9 +16,7 @@ música, temporizadores, notas y tus propios documentos.
 | | |
 |---|---|
 | **[K-Desktop](k-desktop/getting-started.md)** | Instalarlo, los comandos y sus acciones, QuickMenus, el lanzador, eventos, macros, K-Board, la voz, el móvil y las opciones |
-| **[Módulo Asistente](assistant/index.md)** | Los asistentes del escritorio: instalarlos, su cerebro (la IA), sus herramientas, la memoria y los documentos, y sus voces |
-| **[Crear asistentes](sdk/index.md)** | Para programadores y artistas: asistentes sin código (imágenes y JSON) y con código (C# y el SDK), firmarlos y publicarlos |
-| **[Referencia de la API del SDK](../api/KDesktop.Assistant.Sdk.yml)** | Todos los tipos del SDK de asistentes (en inglés) |
+| **[Módulo Asistente](assistant/index.md)** | El asistente: activarlo, su cerebro (la IA), sus herramientas, la memoria y los documentos, y su voz |
 
 ## En pocas palabras
 
@@ -28,6 +26,6 @@ música, temporizadores, notas y tus propios documentos.
 - **Eventos**: «cuando pase esto, ejecuta estos comandos» (una hora, abrir un programa, el PC sin usar, un USB…).
 - **Macros y K-Board**: graba teclado y ratón, y cambia lo que hacen teclas y botones en cada programa.
 - **Voz**: tu propia palabra de activación y reconocimiento en tu PC (sin internet), y dictado.
-- **Móvil**: una aplicación web y otra de Android con tus comandos, un touchpad, un teclado y el chat de los asistentes.
+- **Móvil**: una aplicación web y otra de Android con tus comandos, un touchpad, un teclado y el chat del asistente.
 - **Cinco idiomas**: español, inglés, francés, alemán e italiano.
 - **Privado**: el reconocimiento de voz, las voces y la IA van en tu PC. Ver [Privacidad](k-desktop/settings.md#privacidad).

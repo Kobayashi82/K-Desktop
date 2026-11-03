@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Atajos de teclado y ratón, QuickMenus, macros, eventos, control por voz y mando desde el móvil para Windows,<br>
-  con asistentes de escritorio opcionales que funcionan con IA local.</b>
+  con un asistente opcional que funciona con IA local.</b>
 </p>
 
 <p align="center">
@@ -30,9 +30,9 @@ colocar ventanas, cambiar el volumen, hacer capturas, llamar a Home Assistant, e
 pantalla… Los mismos comandos se lanzan desde un menú en el ratón, una caja de búsqueda, la voz, el móvil, la red o
 solos cuando pasa algo en el equipo.
 
-Además, el **módulo Asistente** (opcional) pone en el escritorio personajes a los que se les habla. Piensan con un
-modelo de IA local, usan tus comandos con gestos que se ven y tienen herramientas para archivos, la web, la pantalla,
-la música, temporizadores, notas y tus propios documentos.
+Además, el **módulo Asistente** (opcional) te deja hablarle a K-Desktop con naturalidad, de viva voz o por escrito:
+«vacía la papelera, para la música y abre YouTube». Piensa con un modelo de IA local, usa tus comandos y tiene
+herramientas para archivos, la web, la pantalla, la música, temporizadores, notas y tus propios documentos.
 
 K-Desktop 5 es la reescritura completa de K-Desktop 4 (VB.NET / WinForms) en **C# / WPF / .NET 10**. Los comandos,
 QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa aparte, en `importer/`.
@@ -181,8 +181,8 @@ QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa apa
 | Abrir la reunión (Teams, Meet, Zoom) |
 | Enviar correo |
 
-Con el módulo Asistente encendido hay cuatro más: **preguntar** a un asistente, hacer que **diga** algo, **cargar o
-liberar su cerebro** y lanzar uno de sus **extras** (como el modo manual del Lander).
+Con el módulo Asistente encendido hay algunas más: **preguntar** al asistente (y pegar, copiar o guardar su respuesta),
+hacer que **diga** algo, **cargar o liberar su cerebro**, abrir su **chat** y **usar una de sus herramientas** sin la IA.
 
 ## Privacidad
 
@@ -228,65 +228,54 @@ datos se guardan en `%APPDATA%\K-Desktop 5`.
 > El módulo Asistente es opcional. Mientras está apagado, K-Desktop no carga nada de él y funciona exactamente como
 > siempre.
 
-Un asistente es un personaje que vive sobre tus ventanas. Anda o vuela por ellas, reacciona a lo que pasa en el PC y
-se le habla («Lander, minimiza el Chrome», «Kobii, ¿qué tiempo hará mañana?»). Cuando ejecuta uno de tus comandos,
-cada paso se ve: el Lander vuela hasta el botón de minimizar, dispara y la ventana se minimiza justo en el impacto. Los
-asistentes se instalan como paquetes `.kai`, cada uno corre en su propio proceso sin permisos de administrador y
-K-Desktop nunca carga su código.
+El asistente es el propio K-Desktop: le hablas o le escribes con naturalidad («vacía la papelera, para la música y
+abre YouTube», «¿qué tengo mañana?») y lo hace, con tus comandos y sus herramientas. No tiene personaje en el
+escritorio: lo que está haciendo sale en el OSD y en *Panel → Asistente*, donde están su chat, lo que ha hecho (con
+deshacer) y su registro. Va en un proceso aparte, sin permisos de administrador. Desactivar el módulo desde ese panel
+(o desde *Opciones → Asistente*) lo para entero.
 
-| Asistente | Qué es |
-|---|---|
-| **[Lander](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Lander)** | Un pequeño módulo lunar que vuela entre tus ventanas, aterriza en ellas, las remolca con un gancho y tiene su propio juego |
-| **[Kobii](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Kobii)** | Una criaturita que anda, trepa por tus ventanas, juega, come, duerme y se deja acariciar, cepillar o chocar los cinco |
-| **[Kumo](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Kumo)** | Una nube blandita que flota, envuelve las ventanas para llevarlas, llueve, hace arcoíris y baila con tu música |
-| **[Pip](samples/CharacterAssistant)** | Un ejemplo sin código: solo imágenes y un JSON |
-| **K-Desktop** | El asistente incluido, sin personaje, para tener respuestas sin nadie en el escritorio |
+**Cerebro.** Piensa con un modelo local. K-Desktop ejecuta modelos GGUF con `llama-server` por su cuenta: los arranca
+cuando hacen falta, mantiene uno o varios cargados según la memoria de la gráfica, descarga modelos de Hugging Face y
+libera la gráfica cuando empieza un juego a pantalla completa. También funcionan Ollama, llama-swap y cualquier
+servidor compatible con OpenAI. Se le puede pedir que «lo piense bien» para las preguntas difíciles.
 
-**Cerebro.** Los asistentes piensan con un modelo local. K-Desktop ejecuta modelos GGUF con `llama-server` por su
-cuenta: los arranca cuando hacen falta, mantiene uno o varios cargados según la memoria de la gráfica, descarga
-modelos de Hugging Face y libera la gráfica al empezar un juego a pantalla completa. También valen Ollama, llama-swap
-y cualquier servidor compatible con OpenAI. Cada asistente puede pensar con un modelo distinto y se le puede pedir que
-«lo piense bien» en las preguntas difíciles.
-
-**Qué saben hacer.** Ejecutar tus comandos y controlar programas y ventanas; buscar, abrir, leer, mover y borrar
-archivos; buscar y leer en internet (con un navegador interno para las páginas que se pintan con scripts); mirar la
-pantalla (visión u OCR de Windows); decir y controlar lo que suena; poner temporizadores, tomar notas y recordar cosas
-de ti; hacer cuentas, fechas y conversiones de unidades y divisas; decir el tiempo; contar cómo está el PC; cerrar un
+**Qué puede hacer.** Ejecutar tus comandos y controlar programas y ventanas; buscar, abrir, leer, mover y borrar
+archivos; buscar y leer en la web (con un navegador propio para las páginas que se dibujan con scripts); mirar la
+pantalla (visión u OCR de Windows); decir y controlar lo que suena; poner temporizadores; tomar notas y recordar cosas
+de ti; hacer cuentas, fechas, conversiones de unidades y divisas; mirar el tiempo; decir cómo está el PC; cerrar un
 programa colgado; avisarte cuando pase algo («avísame cuando acabe la descarga»), y traducir, corregir o resumir el
 texto que tengas seleccionado.
 
-**Tus propias herramientas.** Un `.json` en `%APPDATA%\K-Desktop 5\Assistant\Tools\` añade una herramienta sin
-compilar: una petición a cualquier API (Home Assistant, un bot de Telegram), uno de tus comandos con frases propias, una
-rutina de varios pasos o un script (`.ps1`, `.bat`, `.py`, `.js`). Los **servidores MCP** se añaden o se importan de
-Claude Desktop o mcpo, y K-Desktop también puede compartir sus herramientas como servidor MCP. Los secretos se guardan
-cifrados y el modelo nunca los ve. Cada herramienta tiene su interruptor y su propio ajuste de cuándo pregunta antes.
+**Tus propias herramientas.** Un archivo `.json` en `%APPDATA%\K-Desktop 5\Assistant\Tools\` añade una
+herramienta sin compilar: una petición a cualquier API (Home Assistant, un bot de Telegram), uno de tus comandos con sus
+propias frases, una rutina de varios pasos o un script (`.ps1`, `.bat`, `.py`, `.js`); hay ejemplos en
+[`samples/Tools`](samples/Tools). Los **servidores MCP** se añaden o se importan de Claude Desktop o mcpo, y K-Desktop
+también puede compartir sus herramientas como servidor MCP. Los secretos se guardan cifrados y el modelo nunca los ve.
+Cada herramienta tiene su interruptor y su ajuste de cuándo preguntar antes.
 
-**Lo que sabe.** Elige carpetas o archivos con tus documentos (apuntes, manuales, contratos, facturas…). Se leen en el
-PC (texto, Markdown, código, Word, PowerPoint, páginas web, PDF y, con OCR, imágenes y PDF escaneados), se mantienen al
+**Lo que sabe.** Elige carpetas o archivos con tus documentos (notas, manuales, contratos, facturas…). Se leen en el PC
+(texto, Markdown, código, Word, PowerPoint, páginas web, PDF y, con OCR, imágenes y PDF escaneados), se mantienen al
 día cuando cambian y se buscan por palabras y por significado. Las respuestas dicen de qué documento y página salen.
 
-**Voz.** Cada asistente tiene su palabra de activación, su tecla para hablarle, su idioma, su personalidad y su voz.
-Las respuestas se dicen frase a frase mientras la IA escribe, con **Kokoro** o **Piper** (voces naturales que
-funcionan en el procesador) o con las voces de Windows, y con efectos de voz (robot, radio, 8 bits…) que se pueden
-editar. Las respuestas largas se resumen en voz alta y se enseñan enteras en una hoja junto al asistente. También se le
-pueden soltar archivos encima y elegir qué hacer con ellos.
+**Voz.** Se le llama con su palabra de activación o su tecla para hablarle (con la voz de K-Desktop apagada, tampoco
+escucha) y contesta en voz alta frase a frase mientras la IA escribe. Su voz se elige en *Opciones → Asistente → Voz*:
+el idioma en que habla, la voz (**Paradee**, muy ligera y solo en inglés, la de por defecto; **Kokoro** o **Piper**,
+voces naturales que funcionan en el procesador; o ninguna), la voz de ese modelo, la velocidad y el volumen. Las voces
+se descargan una vez y funcionan sin internet; si la elegida no está descargada, no habla (solo el texto). Las
+respuestas largas se resumen en voz alta y se enseñan enteras en una hoja de lectura.
 
-### Instalar un asistente
+**Su prompt.** *Opciones → Asistente → Editar prompt…* abre las instrucciones que recibe su IA, para cambiar cómo es y
+cómo habla. *Restablecer* vuelve a poner el de K-Desktop.
 
-1. *Opciones → Módulo Asistente → General →* **Activar el módulo Asistente**.
-2. Abre un paquete `.kai` con un doble clic, o usa *Asistentes → Añadir asistente* o el *Catálogo*. La ficha del
-   paquete enseña qué es, qué sabe hacer y quién lo firmó, y ofrece grabar su nombre como palabra de activación y crear
-   comandos para sus atajos.
-3. Pulsa **Instalar**. Desde su página en *Opciones → Módulo Asistente → Asistentes* lo pones en el escritorio o lo
-   escondes, cambias su palabra y su tecla, el modelo con el que piensa, su personalidad y su voz, y ves sus
-   animaciones en la pestaña **Probar**.
+### Activarlo
 
-Una versión nueva instalada encima de la anterior se cambia en caliente y conserva los datos del asistente
-(`%APPDATA%\K-Desktop 5\Assistants\Data\<id>`, que entran en las copias de seguridad).
+1. *Opciones → Asistente →* **Activar el módulo Asistente**.
+2. La primera vez, K-Desktop pregunta si descarga su voz (Paradee, unos pocos MB). Si dices que no, no se descarga
+   nada: contesta por escrito hasta que descargues una voz en *Opciones → Asistente → Voz*.
+3. *Opciones → Asistente → Cerebro* elige el modelo con el que piensa (o descarga uno).
+4. Dale una palabra de activación o una tecla para hablarle en *Opciones → Asistente*, y háblale.
 
-Para crear tu propio asistente, mira [Crear asistentes](https://kobayashi82.github.io/K-Desktop/es/sdk/index.html)
-o empieza con la plantilla de `dotnet new` en [`templates/kdassistant`](templates/kdassistant). Las herramientas
-JSON se explican en [Herramientas](https://kobayashi82.github.io/K-Desktop/es/assistant/tools.html).
+Las herramientas JSON se explican en [Herramientas](https://kobayashi82.github.io/K-Desktop/es/assistant/tools.html).
 
 ## Línea de comandos
 
@@ -310,7 +299,7 @@ Requiere el [SDK de .NET 10](https://dotnet.microsoft.com/download).
 dotnet build KDesktop.slnx                       # Debug
 dotnet build KDesktop.slnx -c Release            # Release + portable en artifacts\portable\KDesktop.exe
 dotnet test tests\KDesktop.Core.Tests            # pruebas del núcleo
-dotnet test tests\KDesktop.Assistant.Tests       # pruebas del módulo Asistente (arrancan el proceso real)
+dotnet test tests\KDesktop.Assistant.Tests       # pruebas del módulo Asistente (algunas arrancan el proceso real)
 ```
 
 La compilación en Release genera además el ejecutable portátil: un solo `.exe` ReadyToRun con idiomas, sonidos e
@@ -321,25 +310,18 @@ app de Android (`tools\android\build-apk.ps1`). La compilación no da ningún av
 ## Estructura del proyecto
 
 ```
-src/KDesktop.Core             núcleo sin interfaz: modelo, almacenamiento, hooks, motor de acciones, eventos, voz, servidor web y UDP; los esquemas de los paquetes de asistentes (Assistant/Packages/Schemas)
+src/KDesktop.Core             núcleo sin interfaz: modelo, almacenamiento, hooks, motor de acciones, eventos, voz, servidor web y UDP; los esquemas de las herramientas del usuario (Assistant/Schemas)
 src/KDesktop                  aplicación WPF: ventana principal, QuickMenu, lanzador, OSD, bandeja, temas
-src/KDesktop.Assistant.Sdk    SDK de los asistentes (IAssistant y lo que les da el host) y empaquetado en .kai
-src/KDesktop.Assistant.Host   el proceso de los asistentes (KDesktop.exe --assistant): capa de dibujo, mundo, sonido, escenario
-src/KDesktop.Assistant.Brain  la IA de los asistentes: servidores de modelos, enrutado de las órdenes, memoria, banco de pruebas
+src/KDesktop.Assistant.Host   el proceso del asistente (KDesktop.exe --assistant): la tubería con K-Desktop, el sonido, lo que ven las herramientas
+src/KDesktop.Assistant.Brain  la IA del asistente: servidores de modelos, enrutado de las órdenes, memoria, banco de pruebas
 src/KDesktop.Assistant.Tools  herramientas incluidas, herramientas JSON, cliente y servidor MCP, documentos, permisos
-src/KDesktop.Assistant.Voice  su voz: Kokoro y Piper en el procesador, voces de Windows, efectos de voz
-samples/CharacterAssistant    Pip, el asistente de ejemplo sin código
-samples/Tools                 herramientas JSON de ejemplo para los asistentes
-templates/kdassistant         plantilla de dotnet new para un asistente nuevo
+src/KDesktop.Assistant.Voice  su voz: Paradee, Kokoro y Piper en el procesador
+samples/Tools                 herramientas JSON de ejemplo para el asistente
 android/                      app de Android (WebView de la app web del PC; micrófono, voz, widget, botones… nativos)
-tests/                        pruebas del núcleo, del módulo Asistente y Dot, el asistente de las pruebas
+tests/                        pruebas del núcleo y del módulo Asistente
 site/                         la web de la documentación (DocFX), publicada en GitHub Pages con site/publish.ps1
-tools/                        scripts de publicación, KaiSign, icono, APK, imágenes de Pip
-catalog.json                  el catálogo oficial de asistentes que lee K-Desktop
+tools/                        scripts de publicación, icono, APK
 ```
-
-Los asistentes están en su propio repositorio,
-[K-Desktop-Assistants](https://github.com/Kobayashi82/K-Desktop-Assistants).
 
 ## Licencias de terceros
 

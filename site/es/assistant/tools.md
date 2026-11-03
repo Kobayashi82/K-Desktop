@@ -126,7 +126,6 @@ mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar
   "say": { "ok": "Luz del salón: {{estado}}.", "error": "La base no responde." },
   "risk": "safe",                            // safe · askOnce · askAlways
   "readsOnly": false,
-  "gesture": "waitForWindow",                // opcional: waitForWindow · tray · clock · typing
   "timeout": 15,
   "request": {
     "method": "POST",
@@ -148,8 +147,6 @@ mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar
 - **`readsOnly`**: solo consulta algo (una temperatura, un estado); el modelo contesta con lo que devuelve.
 - **`risk`**: `safe` no pregunta nunca; `askOnce` pregunta hasta que dices «Sí, y no vuelvas a preguntar»; `askAlways`
   pregunta siempre.
-- **`gesture`** (opcional): lo que hace el personaje mientras tanto —esperar la ventana que abre, ir a la bandeja, dejar una
-  marca junto al reloj, teclear en la ventana de delante—. Solo es adorno: la herramienta no lo espera.
 
 ### Huecos
 

@@ -51,33 +51,30 @@ public class VoiceTests
     }
 
     [Fact]
-    public async Task BeepsAlwaysSpeakTheSameWay()
+    public async Task WithoutItsModelTheVoiceDoesNotSpeak()
     {
-        var a = Beeps.Say("Hola, ¿qué tal?");
-        var b = Beeps.Say("Hola, ¿qué tal?");
-        Assert.NotEmpty(a);
-        Assert.Equal(a, b);
-        Assert.InRange(a.Length / (double)Beeps.SampleRate, 0.3, 4);
-        Assert.All(a, s => Assert.InRange(s, -1f, 1f));
-
         using var speech = new Speech();
-        var spoken = await speech.SayAsync("Hola, soy el Lander.", "es", new VoiceSettings(SpeechEngineKind.Beeps), CancellationToken.None);
-        Assert.Equal(SpeechEngineKind.Beeps, spoken!.Engine);
-        Assert.Null(await speech.SayAsync("Hola.", "es", new VoiceSettings(SpeechEngineKind.Off), CancellationToken.None));
+        // The tests' data folder has no models: whatever is chosen, nothing speaks (only the text), and nothing else is tried.
+        Assert.Equal(SpeechEngineKind.Off, Speech.Resolve("en", new VoiceSettings(SpeechEngineKind.Paradee)));
+        Assert.Equal(SpeechEngineKind.Off, Speech.Resolve("es", new VoiceSettings(SpeechEngineKind.Kokoro)));
+        Assert.Equal(SpeechEngineKind.Off, Speech.Resolve("es", new VoiceSettings(SpeechEngineKind.Piper, PiperVoice: "es_ES-davefx-medium")));
+        Assert.Equal(SpeechEngineKind.Off, Speech.Resolve("en", new VoiceSettings(SpeechEngineKind.Off)));
+        // Paradee only speaks English, downloaded or not.
+        Assert.False(Speech.CanSpeak(SpeechEngineKind.Paradee, "es", new VoiceSettings()));
+        Assert.Null(await speech.SayAsync("Hola.", "es", new VoiceSettings(SpeechEngineKind.Kokoro), CancellationToken.None));
+        Assert.Null(await speech.SayAsync("Hello.", "en", new VoiceSettings(SpeechEngineKind.Off), CancellationToken.None));
     }
 
     [Fact]
-    public void WithoutTheNaturalVoiceAutomaticFallsBack()
+    public void TheDefaultVoiceIsParadeeWithAfHeart()
     {
-        using var speech = new Speech();
-        // The tests' data folder has no Kokoro: Windows' voices if this PC has one for the language, else beeps.
-        var expected = speech.HasWindows("es") ? SpeechEngineKind.Windows : SpeechEngineKind.Beeps;
-        Assert.Equal(expected, speech.Resolve("es", new VoiceSettings(SpeechEngineKind.Auto)));
-        Assert.Equal(expected, speech.Resolve("es", new VoiceSettings(SpeechEngineKind.Kokoro)));
-        // Nor Piper.
-        Assert.Equal(expected, speech.Resolve("es", new VoiceSettings(SpeechEngineKind.Piper, PiperVoice: "es_ES-davefx-medium")));
-        var german = speech.HasWindows("de") ? SpeechEngineKind.Windows : SpeechEngineKind.Beeps;
-        Assert.Equal(german, speech.Resolve("de", new VoiceSettings(SpeechEngineKind.Piper)));
+        var settings = new VoiceSettings();
+        Assert.Equal(SpeechEngineKind.Paradee, settings.Engine);
+        Assert.Equal("af_heart", ParadeeModels.VoiceOrDefault(settings.ParadeeVoice));
+        Assert.Equal(SpeechEngineKind.Paradee, VoiceSettings.ParseEngine("paradee"));
+        Assert.Null(VoiceSettings.ParseEngine("windows"));
+        Assert.Null(VoiceSettings.ParseEngine("beeps"));
+        Assert.Null(VoiceSettings.ParseEngine("auto"));
     }
 
     [Fact]
@@ -202,99 +199,6 @@ public class VoiceTests
         {
             Directory.Delete(folder, true);
         }
-    }
-
-    [Fact]
-    public void AProfileMadeInCodeWithWholeNumbersIsRead()
-    {
-        // «Nuevo al azar» makes it in code: «1» there is an int, not a double (it broke before 5.0.280).
-        var json = new System.Text.Json.Nodes.JsonObject
-        {
-            ["name"] = "Al azar",
-            ["engine"] = new System.Text.Json.Nodes.JsonObject { ["type"] = "kokoro", ["voice"] = "default", ["speed"] = 1, ["volume"] = 1 },
-        };
-        var profile = VoiceProfile.Parse(json, string.Empty);
-        Assert.Equal(1.0, profile.Speed);
-        Assert.Equal(1.0, profile.Volume);
-    }
-
-    [Fact]
-    public void TheSixProfilesAndTheirMoodsBuild()
-    {
-        Assert.Equal(["natural", "robot", "martian", "mission", "eightbit", "beeps"], VoiceProfile.BuiltIn.Select(p => p.Id));
-        var example = VoiceProfile.Load(Path.Combine(Contracts.LanderPackage, "voice", "lander.json"), "lander");
-        Assert.NotNull(example);
-        var noise = new Random(1);
-        var input = Enumerable.Range(0, 24000).Select(i => (float)(Math.Sin(i * 0.05) * 0.3 + (noise.NextDouble() - 0.5) * 0.05)).ToArray();
-        foreach (var profile in VoiceProfile.BuiltIn.Append(example!))
-            foreach (var moods in new[] { Array.Empty<string>(), ["error"], ["far", "happy"] })
-            {
-                var chain = Voice.Effects.VoiceChain.Build(profile, moods, 24000, speed: null, seed: 3);
-                var output = new List<float>();
-                for (var at = 0; at < input.Length; at += 1920) output.AddRange(chain.Process(input[at..Math.Min(input.Length, at + 1920)]));
-                output.AddRange(chain.Finish());
-                Assert.All(output, s => Assert.True(float.IsFinite(s) && Math.Abs(s) <= 1, $"{profile.Id}: {s}"));
-                Assert.True(output.Count >= input.Length * 0.9, $"{profile.Id} {string.Join('+', moods)}: {output.Count}");
-            }
-    }
-
-    [Fact]
-    public void ProfilesAtRandomAlwaysFitTheSchemaAndBuild()
-    {
-        // Stage 9.4: «Aleatorio» and «Nuevo al azar» never make what the schema refuses or the effects cannot play.
-        for (var seed = 0; seed < 200; seed++)
-        {
-            var chain = VoiceEffectCatalog.Random(new Random(seed));
-            Assert.InRange(chain.Count, 2, 4);
-            var profile = VoiceProfile.Default with { Id = "x", Name = "Prueba", Chain = chain };
-            Assert.Empty(VoiceProfiles.Check(profile));
-            Assert.False(Voice.Effects.VoiceChain.Build(profile, [], 24000, null, seed).IsEmpty);
-        }
-        // Every effect as the editor adds it, too.
-        foreach (var fx in VoiceEffectCatalog.Names)
-            Assert.Empty(VoiceProfiles.Check(VoiceProfile.Default with { Id = "x", Chain = [VoiceEffectCatalog.New(fx)] }));
-    }
-
-    [Fact]
-    public void TheUsersProfilesAreKeptFoundExportedAndImported()
-    {
-        var folder = VoiceProfiles.Folder;
-        if (Directory.Exists(folder)) Directory.Delete(folder, true);
-        // A new one gets its id from its name; never one of K-Desktop's.
-        var id = VoiceProfiles.Save(VoiceProfile.Default with { Id = string.Empty, Name = "Mi Róbot", Chain = [VoiceEffectCatalog.New("ring")] });
-        Assert.Equal("mi-robot", id);
-        Assert.Equal("natural-2", VoiceProfiles.Save(VoiceProfile.Default with { Name = "Natural" }));
-        var found = VoiceProfiles.Find(id);
-        Assert.NotNull(found);
-        Assert.Equal("Mi Róbot", found!.Name);
-        Assert.Equal("ring", found.Chain[0]!["fx"]!.GetValue<string>());
-        Assert.Contains(VoiceProfiles.All, p => p.Id == id);
-
-        // Changed on disk: read again.
-        VoiceProfiles.Save(found with { Name = "Otro nombre" });
-        Assert.Equal("Otro nombre", VoiceProfiles.Find(id)!.Name);
-
-        // Exported and imported: a copy with a new id.
-        var copy = VoiceProfiles.Import(VoiceProfiles.Export(VoiceProfiles.Find(id)!), out var errors);
-        Assert.Empty(errors);
-        Assert.Equal("otro-nombre", copy);
-        Assert.Null(VoiceProfiles.Import("""{ "name": "Mal", "engine": { "type": "kokoro" }, "chain": [ { "fx": "pitch" } ] }""", out errors));
-        Assert.NotEmpty(errors);
-
-        VoiceProfiles.Delete(id);
-        Assert.Null(VoiceProfiles.Find(id));
-        VoiceProfiles.Delete("natural");
-        Assert.NotNull(VoiceProfiles.Find("natural"));
-        Directory.Delete(folder, true);
-    }
-
-    [Fact]
-    public void FasterIsShorter()
-    {
-        var input = Enumerable.Range(0, 24000).Select(i => (float)Math.Sin(i * 0.05) * 0.3f).ToArray();
-        var chain = Voice.Effects.VoiceChain.Build(VoiceProfile.Default, [], 24000, speed: 1.25, seed: 1);
-        var output = chain.Process(input).Length + chain.Finish().Length;
-        Assert.InRange(output, 24000 / 1.25 * 0.95, 24000 / 1.25 * 1.05);
     }
 
     [Fact]

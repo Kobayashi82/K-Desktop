@@ -4,7 +4,6 @@ using KDesktop.Assistant.Brain.Talk;
 using KDesktop.Assistant.Tools;
 using KDesktop.Assistant.Tools.Builtin;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 
 namespace KDesktop.Assistant.Tests;

@@ -1,114 +1,61 @@
-# Assistants
+# The assistant
 
-An assistant is a character that lives on top of your windows. It walks or flies around, reacts to what happens on the PC,
-and you can talk to it: «Lander, minimise Chrome», «Kobii, what's the weather tomorrow?». When it runs one of your commands
-every step can be seen: the Lander flies over and shoots the minimise button, and the window minimises right on impact.
+The assistant is K-Desktop itself: you talk or write to it in plain language and it does it, using your commands and its
+tools. «Empty the recycle bin, stop the music and open YouTube», «what do I have tomorrow?», «tell me when the download
+finishes».
 
-![Assistants on the desktop](../../images/en/desktop-assistants.png)
+It has no character on the desktop: what it is doing (listening, thinking, running a tool…) shows on the OSD and in
+*Panel → Assistant*. It runs in a process of its own, without administrator rights.
 
 > [!NOTE]
 > The assistant module is optional. While it is off, K-Desktop loads nothing of it and behaves exactly as without it.
 
-## The assistants
+## Turning it on
 
-| Assistant | What it is |
-|---|---|
-| **Lander** | A small lunar module that flies between your windows, lands on them, tows them with a grappling hook, and has its own game (manual mode, missions, races) |
-| **Kobii** | A little creature that walks, climbs your windows, plays, eats, sleeps and lets you pet, brush or high-five it |
-| **Kumo** | A soft cloud that floats about, wraps windows to carry them, rains, makes rainbows and dances to your music |
-| **K-Desktop** | The built-in assistant without a character, for when you want answers without anyone on the desktop |
+1. *Settings → Assistant →* **Turn on the assistant module**.
+2. The first time, K-Desktop asks whether to download its voice (by default Paradee, a few megabytes). If you say no,
+   nothing is downloaded: it answers in writing until you download a voice in [Voice](voice.md).
+3. In [Brain](brain.md), choose the model it thinks with (or download one).
+4. In *Settings → Assistant → How it is called*, give it a **wake word** and a **key to talk**.
 
-Several can be on the desktop at the same time; each one has its own wake word, key to talk, language, personality, voice
-and even its own AI model.
+## Settings → Assistant
 
-## Turning it on and installing one
+- **Turn on the assistant module**, and how it is doing.
+- **Where you are**: for the weather when no place is said.
+- **Ask before doing something**: never, only risky things (power, scripts…), or also the first time.
+- **How it is called**: its wake word and its key to talk. A recorded word belongs to one owner: K-Desktop's commands,
+  the assistant or nobody. With K-Desktop's voice turned off, the assistant does not listen either.
+- **Personality → Edit prompt…**: the instructions its AI gets, in a window of their own. *Reset* brings back
+  K-Desktop's; *Save* keeps yours.
 
-1. *Settings → Assistant → General →* **Turn on the assistant module**.
-2. *Settings → Assistant → Catalog*: each assistant with its clips, what it can do and **Install…**. You can also
-   open a `.kai` package with a double click, or use *Assistants → Add assistant*.
-3. The **install card** shows what it is, what it can do and who signed it, and offers to record its name as a wake word,
-   to create commands for its shortcuts and to download the AI model it suggests.
+Brain, voice, tools, memory, notes and documents have their own pages in the same group.
 
-   ![The install card](../../images/en/assistant-install.png)
-4. Press **Install**.
+## Panel → Assistant
 
-A new version installs over the old one and is swapped in live, keeping the assistant's data
-(`%APPDATA%\K-Desktop 5\Assistants\Data\<id>`, included in backups). Installed assistants tell you when there is a new
-version (*Settings → Updates*): it is always offered, never installed without asking.
-
-### Signed packages
-
-The card says who signed a package:
-
-| It shows | Meaning |
-|---|---|
-| **Verified · name** | Signed with a key K-Desktop knows (K-Desktop's own assistants) |
-| **Signed by «name»** | Signed with another key: the name is only what the package says, but updates must come with the same key |
-| **Not signed** | No signature: it installs, with the usual warning |
-| *(not installed)* | The signature does not match: something in the package changed after it was signed |
-
-If an update is signed by someone else than the version you have, the card warns in red.
-
-## Its card
-
-In *Settings → Assistant → Assistants*, each assistant has its page:
-
-![An assistant's settings](../../images/en/assistant-settings.png)
-
-- **Put on the desktop / Hide** (Activate / Deactivate for K-Desktop).
-- **Basics**: its wake word, its key to talk, the model it thinks with (and the one to think harder), and the settings
-  every assistant shares —**size**, **volume**, **liveliness** (how much it moves on its own), and whether it can be
-  **picked up** with the mouse— plus «Always use K-Desktop's bubble».
-- **Personality**: another language and personality for this assistant.
-- **Voice**: who speaks (Kokoro, Paradee, Piper, Windows…) with only that engine's settings, its profile, and its own speed and
-  volume.
-- **Try**: the assistant on a small pretend desktop of its own, doing each thing it can show (its animations, entrances
-  and exits, states, reactions, gestures, what it does to a window). Nothing of it touches your desktop.
-
-  ![Try](../../images/en/lander-try.png)
-
-- Below, in another row, its own pages (from its package): the Lander's game options, Kobii's colour…
-
-What is not changed stays **Global**: what is in *Settings → Assistant* for all of them.
-
-*Panel → Assistant* shows each assistant with what it is doing and its model in one line, and two tabs: **Conversation**
-(the chat, its **Activity** —what it did, with undo; *Everyone* shows everyone's— and the technical details) and **…'s
-panel** (scores, achievements, buttons), which shows also when it is not on the desktop.
-
-![The assistant panel](../../images/en/assistant-panel.png)
+- How it is doing, what it is doing now and its model, in one line.
+- **Settings**, **Free the brain** (only when something is in the graphics card) and **Turn off** (the whole module).
+- Its **chat**, written or spoken, with a *Stop* button.
+- Its **Activity**: what it did, with undo.
+- The technical details: its process, memory and processor, **Restart** and **View the log**.
 
 ## Talking to it
 
 | How | |
 |---|---|
-| **Its wake word** | «Lander, …». Recorded in its card; each assistant has its own |
-| **Its key to talk** | Hold it and speak (each assistant can have one) |
-| **Long click** | Hold the left button on it for half a second and speak |
-| **Writing** | Middle click on it, or *Write to …* in its right-click menu, opens a box; or the chat in *Panel → Assistant* |
+| **Its wake word** | Say it and then the order |
+| **Its key to talk** | Hold it and speak |
+| **Writing** | The chat in *Panel → Assistant*, the chat window, or the box that *Assistant: ask* without text opens |
 | **Phone** | The *Assistant* tab of the web app, written or spoken |
-| **Commands** | *Assistant: ask* sends it a text (or opens the box to write); the answer can be said, pasted over the selection, copied, shown on a sheet or kept in `{result}` |
-
-Its **right-click menu** has *Write to …*, its own actions (extras), its panel, its settings and *Hide*.
-
-**Dropping files** on it (from the Explorer) opens a small window: «What do I do with "file"?», with suggestions by type
-(summarise or read a document, describe an image or read its text, summarize an audio or turn it into text, see what is in a folder, open it…) or your own words.
+| **Telegram** | Written or with voice notes, answered in its own voice (see [Telegram](../k-desktop/telegram.md)) |
+| **Commands** | *Assistant: ask* sends it a text; the answer can be said, pasted over the selection, copied, shown on a sheet or kept in `{result}` |
 
 ## What happens when you ask
 
 1. **Fixed phrases** go first, without AI: «what time is it?», «set a timer for 10 minutes», «remember that…», «open
    youtube.com», «what's playing?», «weather tomorrow», «free the brain»… They answer in a moment.
-2. **Your commands**: if what you said names one of your commands clearly, it runs (with its gestures).
-3. Otherwise **the AI** answers, choosing among its [tools](tools.md) the ones that fit.
+2. **Your commands**: if what you said names one of your commands clearly, it runs.
+3. Otherwise **the AI** answers, choosing among its [tools](tools.md) the ones that fit. Several things in one order are
+   done one after another.
 
 Risky things (closing programs, deleting files, shutting down) ask first with a small window, by voice too («yes» / «no» /
-«yes, and don't ask again»). *Settings → Assistant → General → Ask before doing something* sets it: never, only
-risky things, or the first time.
-
-## Gestures and speed
-
-*Settings → Assistant → General*:
-
-- **Manoeuvres**: *Showy*, *Normal* or *Fast* (under half a second).
-- **Animate up to N actions** of a command (the rest run without gestures, except window ones).
-- **Also show the commands you run yourself**: commands launched by hotkey, menu or voice are also shown as gestures, as
-  decoration.
+«yes, and don't ask again»), as set in *Ask before doing something*.

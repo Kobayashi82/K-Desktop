@@ -5,8 +5,8 @@ using Json.Schema;
 
 namespace KDesktop.Assistant.Tests;
 
-/// <summary>The contract files: pipe examples (Contracts\Pipe), the example package (Contracts\LanderPackage), the
-/// package schemas (KDesktop.Core, Assistant\Packages\Schemas), the JSON tool samples and the protocol doc.</summary>
+/// <summary>The contract files: pipe examples (Contracts\Pipe), the schemas of the user's tools and MCP servers
+/// (KDesktop.Core, Assistant\Schemas), the JSON tool samples and the protocol doc.</summary>
 internal static class Contracts
 {
     /// <summary>The root of the repository.</summary>
@@ -15,9 +15,7 @@ internal static class Contracts
 
     public static string Examples => Path.Combine(Root, "tests", "KDesktop.Assistant.Tests", "Contracts", "Pipe");
 
-    public static string LanderPackage => Path.Combine(Root, "tests", "KDesktop.Assistant.Tests", "Contracts", "LanderPackage");
-
-    public static string SchemasDir => Path.Combine(Root, "src", "KDesktop.Core", "Assistant", "Packages", "Schemas");
+    public static string SchemasDir => Path.Combine(Root, "src", "KDesktop.Core", "Assistant", "Schemas");
 
     public static string ToolSamples => Path.Combine(Root, "samples", "Tools");
 

@@ -1,5 +1,5 @@
 using KDesktop.Core.Assistant.Brain;
-using KDesktop.Core.Assistant.Packages;
+using KDesktop.Core.Assistant;
 using KDesktop.Core.Model;
 
 namespace KDesktop.Core.Tests;
@@ -121,21 +121,4 @@ public class BrainSourcesTests
         Assert.Equal(@"D:\llm\Qwen3.5-9B-GGUF\mmproj-F16.gguf", download[1].Path);
         Assert.Equal("d", download[1].Sha256);
     }
-
-    [Fact]
-    public void AnAssistantSuggestsOneModelOrSeveral()
-    {
-        var one = AssistantManifest.Parse(Manifest("\"unsloth/Qwen3.5-9B-GGUF:Q4_K_M\""));
-        Assert.Equal(["unsloth/Qwen3.5-9B-GGUF:Q4_K_M"], one.Model!.Models.Select(m => m.ToString()));
-        var several = AssistantManifest.Parse(Manifest("[\"unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf\", \"unsloth/Qwen3.5-4B-GGUF:Q4_K_M\"]"));
-        Assert.Equal(["unsloth/Qwen3.5-9B-GGUF", "unsloth/Qwen3.5-4B-GGUF"], several.Model!.Models.Select(m => m.Repo));
-    }
-
-    private static string Manifest(string suggested) => $$"""
-        {
-          "id": "test", "name": "Test", "version": "1.0.0", "sdk": "1.4", "author": "K",
-          "entry": "lib/Test.dll!Test.Assistant", "traits": { "travel": "fly" },
-          "model": { "suggested": {{suggested}} }
-        }
-        """;
 }

@@ -89,16 +89,12 @@ public sealed class SightTests
         var tool = new LookAtScreenTool(screen, vision, reader);
 
         // «¿Qué pone en el error?»: the OCR, not the model.
-        var shown = new List<(int Captures, int Reads, ToolGesture Gesture)>();
-        var context = new ToolContext("lander", "¿qué pone en el error?") { Show = g => shown.Add((screen.Captures, reader.Reads, g)) };
+        var context = new ToolContext("lander", "¿qué pone en el error?");
         var read = await tool.RunAsync(Args(new { question = "qué pone en el error" }), context, default);
         Assert.Contains("MSVCP140.dll", read.Text, StringComparison.Ordinal);
         Assert.Null(vision.Asked);
         Assert.Equal(1, reader.Reads);
         Assert.True(screen.Use.HasFlag(ScreenUse.Read));
-
-        // Its figure scans what it read once the picture is taken (so it is not in it), before reading it.
-        Assert.Equal((1, 0, ToolGesture.Scan(new ScreenRect(100, 50, 640, 480))), Assert.Single(shown));
 
         // The model says so itself.
         await tool.RunAsync(Args(new { question = "the error", read_text = true }), new ToolContext("lander"), default);

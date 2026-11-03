@@ -56,12 +56,12 @@ internal sealed class ModuleTalk : ITalkOutput
     }
 
     /// <summary>A watch told on the phone too (B11): its text, from the assistant that set it.</summary>
-    private async Task PhoneAsync(ModuleCommands commands, Tools.Builtin.WatchItem item, string? detail)
+    private static async Task PhoneAsync(ModuleCommands commands, Tools.Builtin.WatchItem item, string? detail)
     {
         try
         {
             string text;
-            using (Loc.Instance.Use(_personal.LanguageOf(item.Assistant))) text = Tools.Builtin.WatchStore.Happened(item, detail);
+            using (Loc.Instance.Use(ModulePersonal.LanguageOf(item.Assistant))) text = Tools.Builtin.WatchStore.Happened(item, detail);
             if (text.Length > 0) text = char.ToUpper(text[0], Loc.Instance.Culture) + text[1..];
             var sent = await commands.SendToPhoneAsync(new SendPhoneMessage(string.Empty, item.Assistant, string.Empty, text), CancellationToken.None).ConfigureAwait(false);
             if (sent is not { Ok: true }) Log.Warn($"Asistente: el aviso no llegó al móvil ({sent?.Reason ?? "sin respuesta"})");
@@ -112,7 +112,7 @@ internal sealed class ModuleTalk : ITalkOutput
         // Asked from the phone: its answer sounds there (or there too) until it is over.
         if (heard.Reply is null) Voice.Route(heard.Assistant, heard.Speak);
         // In its own language (its answer, its phrases, what it did), whatever the others speak in.
-        using (Loc.Instance.Use(_personal.LanguageOf(heard.Assistant))) _ = Service.HandleAsync(heard);
+        using (Loc.Instance.Use(ModulePersonal.LanguageOf(heard.Assistant))) _ = Service.HandleAsync(heard);
     }
 
     public void OnCancel(CancelMessage cancel)
@@ -143,7 +143,7 @@ internal sealed class ModuleTalk : ITalkOutput
         {
             if (!Paused)
             {
-                using (Loc.Instance.Use(_personal.LanguageOf(listening.Assistant))) Service.Prepare(listening.Assistant);
+                using (Loc.Instance.Use(ModulePersonal.LanguageOf(listening.Assistant))) Service.Prepare(listening.Assistant);
                 Voice.Warm(listening.Assistant);
             }
             _listening[key] = true;
@@ -166,7 +166,7 @@ internal sealed class ModuleTalk : ITalkOutput
     {
         try
         {
-            using var _ = Loc.Instance.Use(_personal.LanguageOf(assistant));
+            using var _ = Loc.Instance.Use(ModulePersonal.LanguageOf(assistant));
             var text = say();
             // «programa de prueba se ha cerrado.»: the name the user said goes first.
             if (text.Length > 0) text = char.ToUpper(text[0], Loc.Instance.Culture) + text[1..];
@@ -191,7 +191,7 @@ internal sealed class ModuleTalk : ITalkOutput
     public void OnSay(SayMessage say)
     {
         if (Paused) return;
-        using (Loc.Instance.Use(_personal.LanguageOf(say.Assistant))) _ = SayOnItsOwnAsync(say);
+        using (Loc.Instance.Use(ModulePersonal.LanguageOf(say.Assistant))) _ = SayOnItsOwnAsync(say);
     }
 
     private async Task SayOnItsOwnAsync(SayMessage say)

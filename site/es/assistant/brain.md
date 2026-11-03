@@ -54,10 +54,7 @@ modelos tiene. Sus modelos salen en la misma lista.
 | **Visión** | Los modelos que ven imágenes se cargan con su parte de visión (ocupa un poco más) |
 | **Liberar la gráfica al jugar** | Con un juego a pantalla completa, el modelo sale de la gráfica. Una película no cuenta. Se vuelve a cargar al hablarle |
 
-Cada asistente puede pensar con **su propio modelo** (*su ficha → Básico → Piensa con*, y otro propio para pensar más: *Global*, *El mismo modelo* o uno de la lista, con
-su casilla para razonar o no, y cuánto razona). El
-paquete de un asistente puede sugerir un modelo: la ficha de instalación y su pestaña *Básico* ofrecen descargarlo (nunca
-marcado de entrada), solo si cabe y no lo tienes.
+El asistente piensa con el modelo que elijas aquí (y con el de *Para pensar más*, más abajo).
 
 ## Liberar la gráfica
 

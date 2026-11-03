@@ -37,7 +37,7 @@ veces y un poco de habla normal para que aprenda lo que *no* es la palabra.
   dice qué tal va.
 - *Responder más rápido*: si el detector no tiene dudas, contesta sin comprobarlo con Parakeet.
 - No sale nada (ni «Escuchando…», ni el sonido, ni baja la música) hasta que comprueba que de verdad era la palabra.
-- Dicha a mitad de frase («le estaba enseñando a mi hermano el Lander») entiende que hablas *de* él, no *con* él, y no
+- Dicha a mitad de frase («le estaba enseñando a mi hermano K-Desktop») entiende que hablas *de* él, no *con* él, y no
   hace nada.
 
 ## Mientras hablas

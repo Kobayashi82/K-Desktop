@@ -31,7 +31,7 @@ internal sealed class AssistantSession : IDisposable
         Commands = new ModuleCommands(Link);
         Tools = new ModuleTools(Link, Commands, new ModuleSight(), new ModelVision(Brain), new ModelWriter(Brain),
             new ModuleBrowser(Path.Combine(AppPaths.DataDir, "Assistant", "Browser")));
-        Runtime.LanguageOf = Personal.LanguageOf;
+        Runtime.LanguageOf = ModulePersonal.LanguageOf;
         Voice = new ModuleVoice(Runtime, Personal) { Send = message => Link.Send(message) };
         Talk = new ModuleTalk(Link, Engine, Runtime, Brain, Tools, Commands, Voice, Personal);
         Bench = new ModuleBench(Link, Brain, Tools, Talk.Chooser, Commands);
@@ -80,7 +80,7 @@ internal sealed class AssistantSession : IDisposable
     {
         Engine.Started += OnEngineStarted;
         Engine.Stopping += Runtime.Dispose;
-        Engine.Tick = Runtime.Tick;
+        Engine.Tick = AssistantRuntime.Tick;
         Engine.Schedule = AssistantRuntime.NextTick;
         Engine.Start();
 

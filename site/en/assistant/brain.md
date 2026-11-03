@@ -53,10 +53,7 @@ Their models show up in the same list.
 | **Vision** | Models that can see images load with their vision part (it takes a little more) |
 | **Free the graphics card for games** | With a game on the whole screen, the model leaves the graphics card. A film does not count. It loads again when you talk to it |
 
-Each assistant can think with **its own model** (*its card → Basics → Thinks with*, and its own one to think harder: *Global*, *The same model* or one of the list, with
-its box to reason or not, and how long it reasons).
-An assistant's package may suggest a model: the install card and its *Basics* tab offer to download it (never ticked by
-default), only if it fits and you do not have it.
+The assistant thinks with the model chosen here (and with the one of *To think harder*, below).
 
 ## Freeing the graphics card
 

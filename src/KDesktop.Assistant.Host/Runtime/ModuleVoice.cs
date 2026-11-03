@@ -58,7 +58,7 @@ internal sealed class ModuleVoice : IDisposable
     public VoiceSettings SettingsFor(string assistant) => _settings;
 
     /// <summary>The language <paramref name="assistant"/> speaks in (empty: the general one).</summary>
-    private string LanguageOf(string assistant) => _personal.LanguageOf(assistant.Length > 0 ? assistant : null);
+    private static string LanguageOf(string assistant) => ModulePersonal.LanguageOf(assistant.Length > 0 ? assistant : null);
 
     /// <summary>Options → Assistant → Voice (<c>config</c> section <c>voice</c>).</summary>
     public void Configure(JsonObject? voice)
@@ -311,7 +311,7 @@ internal sealed class ModuleVoice : IDisposable
             Turn = turn;
             if (remote) Log.Info($"Asistente: «{Who}» contesta en el móvil{(local ? " y en el PC" : "")}");
             // Piper says a lone «Recibido.» badly: it goes with the next sentence.
-            Splitter.JoinShort = owner.Speech.Resolve(owner.LanguageOf(assistant), owner.SettingsFor(assistant)) == SpeechEngineKind.Piper;
+            Splitter.JoinShort = Speech.Resolve(LanguageOf(assistant), owner.SettingsFor(assistant)) == SpeechEngineKind.Piper;
             var token = _stop.Token;
             Done = Task.WhenAll(Task.Run(() => MakeAsync(token)), Task.Run(() => PlayAsync(token))).ContinueWith(_ =>
             {
@@ -351,7 +351,7 @@ internal sealed class ModuleVoice : IDisposable
         /// </summary>
         private async Task MakeAsync(CancellationToken token)
         {
-            var language = _owner.LanguageOf(_assistant);
+            var language = LanguageOf(_assistant);
             try
             {
                 await foreach (var sentence in _sentences.Reader.ReadAllAsync(token).ConfigureAwait(false))

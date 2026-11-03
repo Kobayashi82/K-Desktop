@@ -126,7 +126,6 @@ you a Telegram message, run one of your commands with phrases of its own, chain 
   "say": { "ok": "Living room light: {{state}}.", "error": "The hub is not answering." },
   "risk": "safe",                            // safe · askOnce · askAlways
   "readsOnly": false,
-  "gesture": "waitForWindow",                // optional: waitForWindow · tray · clock · typing
   "timeout": 15,
   "request": {
     "method": "POST",
@@ -146,8 +145,6 @@ you a Telegram message, run one of your commands with phrases of its own, chain 
 - **`say`**: what the assistant says when it is done. Without it, the model says it in its own words.
 - **`readsOnly`**: it only looks something up (a temperature, a state); the model answers with what it returns.
 - **`risk`**: `safe` never asks; `askOnce` asks until you say «Yes, and don't ask again»; `askAlways` always asks.
-- **`gesture`** (optional): what the character does meanwhile —wait for the window it opens, go to the tray, leave a mark by
-  the clock, type in the window in front—. Only decoration: the tool does not wait for it.
 
 ### Placeholders
 

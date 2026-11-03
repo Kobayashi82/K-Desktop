@@ -26,18 +26,10 @@ internal sealed class FakeUi : IUiServices
     public void RunOnUi(Action action) => action();
     public void RequestExit() { }
 
-    /// <summary>The extras «Asistente: acción» asked for (assistant, extra).</summary>
-    public List<(string Assistant, string Extra)> Extras { get; } = [];
-
-    public void RunAssistantExtra(string assistant, string extra, bool bringOut)
-    {
-        lock (Extras) Extras.Add((assistant, extra));
-    }
-
     /// <summary>The orders «Asistente: preguntar» gave (assistant, text).</summary>
     public List<(string Assistant, string Text)> Asked { get; } = [];
 
-    public void AskAssistant(string assistant, string text, bool bringOut = false)
+    public void AskAssistant(string assistant, string text)
     {
         lock (Asked) Asked.Add((assistant, text));
     }
@@ -45,7 +37,7 @@ internal sealed class FakeUi : IUiServices
     /// <summary>What «Asistente: preguntar» with an answer gets back (assistant, text → null: not done).</summary>
     public Func<string, string, Assistant.Pipe.RepliedMessage?> Reply { get; set; } = (_, _) => null;
 
-    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, bool bringOut, CancellationToken token)
+    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, CancellationToken token)
     {
         lock (Asked) Asked.Add((assistant, text));
         return Task.FromResult(Reply(assistant, text));
@@ -83,7 +75,7 @@ internal sealed class FakeUi : IUiServices
     /// <summary>What «Asistente: decir» said (assistant, text).</summary>
     public List<(string Assistant, string Text)> Said { get; } = [];
 
-    public void AssistantSay(string assistant, string text, bool catchEye, bool bringOut)
+    public void AssistantSay(string assistant, string text)
     {
         lock (Said) Said.Add((assistant, text));
     }

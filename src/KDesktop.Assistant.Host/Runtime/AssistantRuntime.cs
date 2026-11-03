@@ -19,7 +19,7 @@ internal sealed class AssistantRuntime(EngineLoop engine, KDesktopLink? link) : 
     public HostAudio Audio { get; } = new();
 
     /// <summary>One engine tick: nothing of its own to do (the modules post their work); returns the seconds it may sleep.</summary>
-    public double Tick(double now) => 60;
+    public static double Tick(double now) => 60;
 
     /// <summary>When the engine should come back (the interval asked, as is).</summary>
     public static double NextTick(double now, double interval) => interval;

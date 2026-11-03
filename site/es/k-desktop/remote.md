@@ -62,8 +62,8 @@ soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla compl
 Lo que escribes en el móvil se contesta solo por escrito; lo que le dices con el micro, hablando. El botón del altavoz, junto al micro, hace que **no hable nunca** (también cuando le hablas).
 
 Una orden dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En
-el PC* o *En los dos*. El PC manda la voz frase a frase según está lista; con *En este móvil* el personaje del PC mueve la
-boca sin sonido. **Seguir escuchando** vuelve a abrir el micro al acabar de contestar. Bajo cada respuesta, lo que hizo sale
+el PC* o *En los dos*. El PC manda la voz frase a frase según está lista; con *En este móvil* el PC se queda
+en silencio. **Seguir escuchando** vuelve a abrir el micro al acabar de contestar. Bajo cada respuesta, lo que hizo sale
 en pastillas («✓ Abrió Spotify»).
 
 ### El PC de arriba
@@ -208,7 +208,7 @@ Un programa puede mandar la orden en JSON y recibe la respuesta en JSON:
 {"cmd": "list"}
 {"ok": true, "commands": ["Abrir Chrome", "Apagar"]}
 
-{"cmd": "ask", "assistant": "lander", "arg": "¿qué tiempo hace?"}
+{"cmd": "ask", "assistant": "kdesktop", "arg": "¿qué tiempo hace?"}
 {"ok": false, "error": "off", "message": "desactivado en las opciones del control remoto"}
 ```
 

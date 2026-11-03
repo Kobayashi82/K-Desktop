@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Keyboard and mouse shortcuts, QuickMenus, macros, events, voice control and a phone remote for Windows,<br>
-  with optional desktop assistants powered by local AI.</b>
+  with an optional assistant powered by local AI.</b>
 </p>
 
 <p align="center">
@@ -30,9 +30,9 @@ change the volume, take screenshots, call Home Assistant, type text, read text o
 be launched from a menu at the mouse, a search box, your voice, your phone, the network, or automatically when
 something happens on the PC.
 
-On top of that, the optional **Assistant module** puts characters on your desktop that you can talk to. They run on a
-local AI model, use your commands with visible gestures, and come with tools for files, the web, the screen, music,
-timers, notes and your own documents.
+On top of that, the optional **Assistant module** lets you talk to K-Desktop in plain language, by voice or in
+writing: "empty the recycle bin, stop the music and open YouTube". It runs on a local AI model, uses your commands, and
+comes with tools for files, the web, the screen, music, timers, notes and your own documents.
 
 K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF / .NET 10**. The commands, QuickMenus and
 icons of K-Desktop 4 are brought over once with a small program of their own, in `importer/`.
@@ -187,8 +187,8 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 | Send mail |
 | Send via Telegram |
 
-With the Assistant module on there are four more: **ask** an assistant, make it **say** something, **load or free its
-brain**, and run one of its own **extras** (such as the Lander's manual mode).
+With the Assistant module on there are a few more: **ask** the assistant (and paste, copy or keep its answer), make
+it **say** something, **load or free its brain**, open its **chat**, and **use one of its tools** without the AI.
 
 ## Privacy
 
@@ -231,26 +231,18 @@ is stored in `%APPDATA%\K-Desktop 5`.
 > [!NOTE]
 > The Assistant module is optional. While it is off, K-Desktop loads nothing from it and behaves exactly as before.
 
-An assistant is a character that lives on top of your windows. It walks or flies around, reacts to what happens on
-the PC, and you can talk to it ("Lander, minimise Chrome", "Kobii, what's the weather tomorrow?"). When it runs one
-of your commands, every step can be seen: the Lander flies over and shoots the minimise button, and the window
-minimises right on impact. Assistants are installed as `.kai` packages, each one runs in its own process without
-administrator rights, and K-Desktop never loads their code.
+The assistant is K-Desktop itself: you talk or write to it in plain language ("empty the recycle bin, stop the music
+and open YouTube", "what do I have tomorrow?") and it does it, using your commands and its tools. It has no character
+on the desktop: what it is doing shows on the OSD and in *Panel → Assistant*, where its chat, what it did (with undo)
+and its log are. It runs in its own process, without administrator rights. Turning the module off from that panel (or
+from *Settings → Assistant*) stops all of it.
 
-| Assistant | What it is |
-|---|---|
-| **[Lander](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Lander)** | A small lunar module that flies between your windows, lands on them, tows them with a grappling hook, and has its own game |
-| **[Kobii](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Kobii)** | A little creature that walks, climbs your windows, plays, eats, sleeps and lets you pet, brush or high-five it |
-| **[Kumo](https://github.com/Kobayashi82/K-Desktop-Assistants/tree/main/Kumo)** | A soft cloud that floats about, wraps windows to carry them, rains, makes rainbows and dances to your music |
-| **[Pip](samples/CharacterAssistant)** | A no-code example: just images and a JSON file |
-| **K-Desktop** | The built-in assistant without a character, for when you want answers without anyone on the desktop |
+**Brain.** It thinks with a local model. K-Desktop runs GGUF models with `llama-server` itself: it starts them on
+demand, keeps one or several loaded depending on GPU memory, downloads models from Hugging Face, and frees the GPU when
+a full-screen game starts. Ollama, llama-swap and any OpenAI-compatible server work too. It can be asked to "think it
+through" for harder questions.
 
-**Brain.** Assistants think with a local model. K-Desktop runs GGUF models with `llama-server` itself: it starts
-them on demand, keeps one or several loaded depending on GPU memory, downloads models from Hugging Face, and frees the
-GPU when a full-screen game starts. Ollama, llama-swap and any OpenAI-compatible server work too. Each assistant can
-think with a different model, and can be asked to "think it through" for harder questions.
-
-**What they can do.** Run your commands and control programs and windows, find, open, read, move and delete files,
+**What it can do.** Run your commands and control programs and windows, find, open, read, move and delete files,
 search and read the web (with a built-in browser for pages drawn by scripts), look at the screen (vision or Windows
 OCR), tell and control what is playing, set timers, take notes and remember things about you, do maths, dates, unit
 and currency conversions, check the weather, report the PC's status, end a frozen program, warn you when something
@@ -258,36 +250,34 @@ happens ("tell me when the download finishes"), and translate, correct or summar
 
 **Your own tools.** A `.json` file in `%APPDATA%\K-Desktop 5\Assistant\Tools\` adds a tool without compiling: a
 request to any API (Home Assistant, a Telegram bot), one of your commands with its own phrases, a routine of several
-steps, or a script (`.ps1`, `.bat`, `.py`, `.js`). **MCP servers** can be added or imported from Claude Desktop or
-mcpo, and K-Desktop can also share its own tools as an MCP server. Secrets are stored encrypted and the model never sees
-them. Every tool has its own switch and its own setting for when to ask first.
+steps, or a script (`.ps1`, `.bat`, `.py`, `.js`); there are examples in [`samples/Tools`](samples/Tools). **MCP
+servers** can be added or imported from Claude Desktop or mcpo, and K-Desktop can also share its own tools as an MCP
+server. Secrets are stored encrypted and the model never sees them. Every tool has its own switch and its own setting
+for when to ask first.
 
 **What it knows.** Pick folders or files with your documents (notes, manuals, contracts, invoices…). They are read on
 the PC (text, Markdown, code, Word, PowerPoint, web pages, PDF and, with OCR, images and scanned PDFs), kept up to date
 as they change, and searched by words and by meaning. Answers say which document and page they come from.
 
-**Voice.** Each assistant has its own wake word, talk key, language, personality and voice. Answers are spoken
-sentence by sentence while the AI writes, with **Kokoro** or **Piper** (natural voices that run on the processor) or
-the Windows voices, plus voice effects (robot, radio, 8-bit…) that can be edited. Long answers are summarised out loud
-and shown in full on a reading sheet next to the assistant. You can also drop files on an assistant and choose what to
-do with them.
+**Voice.** It is called by its wake word or its talk key (with K-Desktop's voice off, it does not listen either), and
+answers aloud sentence by sentence while the AI writes. Its voice is chosen in *Settings → Assistant → Voice*: the
+language it speaks in, the voice (**Paradee**, very light and English only, the default; **Kokoro** or **Piper**,
+natural voices that run on the processor; or none), the voice of that model, the speed and the volume. Voices are
+downloaded once and work offline; if the chosen one is not downloaded, it does not speak (only the text). Long answers
+are summarised out loud and shown in full on a reading sheet.
 
-### Installing an assistant
+**Its prompt.** *Settings → Assistant → Edit prompt…* opens the instructions its AI gets, to change how it is and how it
+talks. *Restore* puts K-Desktop's back.
 
-1. *Settings → Assistant module → General →* **Turn on the Assistant module**.
-2. Open a `.kai` package with a double click, or use *Assistants → Add assistant* or the *Catalog*. The package card
-   shows what it is, what it can do and who signed it, and offers to record its name as a wake word and to create
-   commands for its shortcuts.
-3. Press **Install**. From its page in *Settings → Assistant module → Assistants* you can put it on the desktop or hide
-   it, change its wake word and key, the model it thinks with, its personality and its voice, and watch its
-   animations in the **Try** tab.
+### Turning it on
 
-A new version installed over the old one is swapped in live, keeping the assistant's data
-(`%APPDATA%\K-Desktop 5\Assistants\Data\<id>`, included in backups).
+1. *Settings → Assistant →* **Turn on the Assistant module**.
+2. The first time, K-Desktop asks whether to download its voice (Paradee, a few MB). If you say no, nothing is
+   downloaded: it answers in writing until you download a voice in *Settings → Assistant → Voice*.
+3. *Settings → Assistant → Brain* chooses the model it thinks with (or downloads one).
+4. Give it a wake word or a talk key in *Settings → Assistant*, and talk to it.
 
-To create your own assistant, see [Making assistants](https://kobayashi82.github.io/K-Desktop/en/sdk/index.html)
-or start from the `dotnet new` template in [`templates/kdassistant`](templates/kdassistant). JSON tools are described
-in [Tools](https://kobayashi82.github.io/K-Desktop/en/assistant/tools.html).
+JSON tools are described in [Tools](https://kobayashi82.github.io/K-Desktop/en/assistant/tools.html).
 
 ## Command line
 
@@ -311,7 +301,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet build KDesktop.slnx                       # Debug
 dotnet build KDesktop.slnx -c Release            # Release + portable in artifacts\portable\KDesktop.exe
 dotnet test tests\KDesktop.Core.Tests            # core tests
-dotnet test tests\KDesktop.Assistant.Tests       # Assistant module tests (start the real process)
+dotnet test tests\KDesktop.Assistant.Tests       # Assistant module tests (some start the real process)
 ```
 
 A Release build also produces the portable executable: a single ReadyToRun `.exe` with languages, sounds and icons
@@ -321,25 +311,18 @@ app (`tools\android\build-apk.ps1`). The build has no warnings, with the .NET an
 ## Project structure
 
 ```
-src/KDesktop.Core             core without UI: model, storage, hooks, action engine, events, voice, web and UDP server; the assistant package schemas (Assistant/Packages/Schemas)
+src/KDesktop.Core             core without UI: model, storage, hooks, action engine, events, voice, web and UDP server; the schemas of the user's tools (Assistant/Schemas)
 src/KDesktop                  WPF application: main window, QuickMenu, launcher, OSD, tray, themes
-src/KDesktop.Assistant.Sdk    assistant SDK (IAssistant and what the host provides) and .kai packaging
-src/KDesktop.Assistant.Host   the assistants' process (KDesktop.exe --assistant): drawing layer, world, sound, stage
-src/KDesktop.Assistant.Brain  the assistants' AI: model servers, order routing, memory, test bench
+src/KDesktop.Assistant.Host   the assistant's process (KDesktop.exe --assistant): the pipe with K-Desktop, sound, what the tools see
+src/KDesktop.Assistant.Brain  the assistant's AI: model servers, order routing, memory, test bench
 src/KDesktop.Assistant.Tools  built-in tools, JSON tools, MCP client and server, document knowledge, permissions
-src/KDesktop.Assistant.Voice  speech: Kokoro and Piper on the processor, Windows voices, voice effects
-samples/CharacterAssistant    Pip, the no-code sample assistant
-samples/Tools                 sample JSON tools for the assistants
-templates/kdassistant         dotnet new template for a new assistant
+src/KDesktop.Assistant.Voice  speech: Paradee, Kokoro and Piper on the processor
+samples/Tools                 sample JSON tools for the assistant
 android/                      Android app (WebView of the PC's web app; native microphone, voice, widget, tiles…)
-tests/                        core tests, Assistant module tests and Dot, the test assistant
+tests/                        core tests and Assistant module tests
 site/                         documentation website (DocFX), published to GitHub Pages with site/publish.ps1
-tools/                        release scripts, KaiSign, icon, APK, Pip's pictures
-catalog.json                  the official assistant catalog read by K-Desktop
+tools/                        release scripts, icon, APK
 ```
-
-The assistants live in their own repository,
-[K-Desktop-Assistants](https://github.com/Kobayashi82/K-Desktop-Assistants).
 
 ## Third-party licences
 

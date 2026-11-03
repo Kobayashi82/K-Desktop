@@ -165,7 +165,7 @@ public partial class App
 
     /// <summary>Runs something for the assistant off the pipe's thread and sends its <c>end</c>.</summary>
     /// <param name="shared">The program that asked through the MCP server (its name goes in the history), or null.</param>
-    private void RunForAssistant(AssistantSupervisor supervisor, string assistant, string? shared, string runId,
+    private static void RunForAssistant(AssistantSupervisor supervisor, string assistant, string? shared, string runId,
         Func<string, Task<EndMessage>> run) =>
         _ = Task.Run(async () =>
         {
