@@ -43,7 +43,6 @@ public partial class AssistantChatWindow : FluentWindow
     public void Talk(string id)
     {
         Assistant = id;
-        _app.Config.Settings.AssistantChatWindowAssistant = id;
         Refresh();
     }
 
@@ -78,7 +77,6 @@ public partial class AssistantChatWindow : FluentWindow
             System.Windows.Automation.AutomationProperties.SetName(item, choice.Name);
             item.Click += (_, _) =>
             {
-                if (!_app.IsOnDesktop(id)) _app.ShowAssistant(id);
                 Talk(id);
                 Chat.FocusInput();
             };

@@ -1,9 +1,8 @@
-using KDesktop.Assistant.Sdk;
 
 namespace KDesktop.Assistant.Host.Audio;
 
 /// <summary>A loaded sound: float samples (−1…1), interleaved when stereo, at their own rate.</summary>
-internal sealed class HostSound : ISound
+internal sealed class HostSound
 {
     public HostSound(float[] samples, int sampleRate, int channels)
     {
@@ -355,8 +354,8 @@ internal sealed class SpeechLine(int sampleRate)
     }
 }
 
-/// <summary>A sound that repeats until disposed (<see cref="ILoop"/>). Gain changes glide over one block.</summary>
-internal sealed class HostLoop(Mixer mixer, HostSound sound) : ILoop
+/// <summary>A sound that repeats until disposed. Gain changes glide over one block.</summary>
+internal sealed class HostLoop(Mixer mixer, HostSound sound) : IDisposable
 {
     private double _position;
     private float _applied;

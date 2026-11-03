@@ -1,6 +1,6 @@
 using System.Text;
 using KDesktop.Assistant.Brain.Models;
-using KDesktop.Core.Assistant.Packages;
+using KDesktop.Core.Assistant;
 using KDesktop.Core.Localization;
 
 namespace KDesktop.Assistant.Brain.Talk;

@@ -8,9 +8,8 @@ using KDesktop.Core.Voice;
 namespace KDesktop.Views.Pages;
 
 /// <summary>
-/// Options → Assistant → General (stage 1.8): turn the module on and see how it is doing, and what goes for all of them.
-/// Who is on the desktop is chosen in Options → Assistants (several at once since stage 1.11); each one is called by its
-/// own word or its own key (5.0.113: there is no word or key «for the assistant»).
+/// Options → Assistant (stage 1.8): turn the module on and see how it is doing, where the user is, whether it asks before
+/// doing something; how it is called (its word, its key) and its prompt («Editar prompt», in a window of its own).
 /// </summary>
 public partial class AssistantGeneralSection : UserControl
 {
@@ -33,33 +32,24 @@ public partial class AssistantGeneralSection : UserControl
         var (text, brush) = AssistantLook.Summary(_app);
         StateText.Text = text;
         StateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brush);
-        PanelButton.Visibility = _app.Assistant is null ? Visibility.Collapsed : Visibility.Visible;
-        FillManoeuvres();
+        var on = _app.Assistant is not null;
+        PanelButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        CallView.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        PromptCard.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        PromptHint.Text = Loc.T(_app.AssistantPersonalOf(AssistantTargeting.KDesktop).Prompt is null ? "assistantPrompt.hintDefault" : "assistantPrompt.hintOwn");
+        FillAskBefore();
     }
 
-    /// <summary>An option of a combo with its value (manoeuvres, long commands).</summary>
+    /// <summary>An option of a combo with its value.</summary>
     private sealed record Choice<T>(T Value, string Name)
     {
         public override string ToString() => Name;
     }
 
-    /// <summary>The choices for «more than N actions: only the window ones».</summary>
-    private static readonly int[] AnimateLimits = [3, 5, 8];
-
-    /// <summary>The speed of the manoeuvres and the rule for long commands (stage 6.7).</summary>
-    private void FillManoeuvres()
+    private void FillAskBefore()
     {
         _filling = true;
         var s = _app.Config.Settings;
-        List<Choice<string>> speeds =
-        [
-            new("showy", Loc.T("assistantOptions.manoeuvresShowy")),
-            new("normal", Loc.T("assistantOptions.manoeuvresNormal")),
-            new("fast", Loc.T("assistantOptions.manoeuvresFast")),
-        ];
-        ManoeuvresBox.ItemsSource = speeds;
-        ManoeuvresBox.SelectedItem = speeds.FirstOrDefault(o => o.Value == s.AssistantManoeuvres) ?? speeds[1];
-
         List<Choice<string>> asks =
         [
             new(AskPolicy.Never, Loc.T("assistantOptions.askNever")),
@@ -68,18 +58,7 @@ public partial class AssistantGeneralSection : UserControl
         ];
         AskBeforeBox.ItemsSource = asks;
         AskBeforeBox.SelectedItem = asks.FirstOrDefault(o => o.Value == s.AssistantAskBefore) ?? asks[1];
-
-        List<Choice<int>> limits = [new(0, Loc.T("assistantOptions.animateAll")), .. AnimateLimits.Select(n => new Choice<int>(n, Loc.T("assistantOptions.animateMore", n)))];
-        if (limits.All(o => o.Value != s.AssistantAnimateMax)) limits.Add(new(s.AssistantAnimateMax, Loc.T("assistantOptions.animateMore", s.AssistantAnimateMax)));
-        AnimateBox.ItemsSource = limits;
-        AnimateBox.SelectedItem = limits.First(o => o.Value == s.AssistantAnimateMax);
-
         _filling = false;
-    }
-
-    private void OnManoeuvresChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!_filling && ManoeuvresBox.SelectedItem is Choice<string> choice) _app.Config.Settings.AssistantManoeuvres = choice.Value;
     }
 
     private void OnAskBeforeChanged(object sender, SelectionChangedEventArgs e)
@@ -87,10 +66,7 @@ public partial class AssistantGeneralSection : UserControl
         if (!_filling && AskBeforeBox.SelectedItem is Choice<string> choice) _app.Config.Settings.AssistantAskBefore = choice.Value;
     }
 
-    private void OnAnimateChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!_filling && AnimateBox.SelectedItem is Choice<int> choice) _app.Config.Settings.AssistantAnimateMax = choice.Value;
-    }
+    private void OnEditPrompt(object sender, RoutedEventArgs e) => Dialogs.PromptDialog.Open(Window.GetWindow(this));
 
     private void OnOpenPanel(object sender, RoutedEventArgs e) =>
         (Window.GetWindow(this) as MainWindow)?.Navigate("assistant");

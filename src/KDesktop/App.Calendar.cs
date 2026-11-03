@@ -79,7 +79,7 @@ public partial class App
             var id = Calendar.Settings.ReminderAssistant ?? Core.Assistant.AssistantTargeting.KDesktop;
             if (_assistant is not null && IsAssistant(id) && IsOnDesktop(id))
             {
-                SayToAssistant(id, Loc.T("calendar.reminder.say", text), true);
+                SayToAssistant(id, Loc.T("calendar.reminder.say", text));
                 return;
             }
             style = ReminderStyle.Osd;

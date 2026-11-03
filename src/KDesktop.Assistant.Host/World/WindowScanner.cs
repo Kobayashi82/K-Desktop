@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using KDesktop.Assistant.Sdk;
 using static KDesktop.Assistant.Host.Interop.Native;
 
 namespace KDesktop.Assistant.Host.World;

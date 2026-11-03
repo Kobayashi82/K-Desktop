@@ -110,7 +110,6 @@ public sealed class ScheduleTool(ICommandBridge bridge, ToolRegistry registry) :
                    + $"{(known.Count + commands.Count - unknown.Count > 0 ? string.Join(", ", known.Concat(commands.Except(unknown))) : "nothing that asks")}."
                    + (unknown.Count > 0 ? $" These are not commands of the user and will not be done: {string.Join(", ", unknown)}. Tell the user." : "");
         var reply = Loc.T("tool.schedule.reply", human, order) + (unknown.Count > 0 ? " " + Loc.T("tool.schedule.unknown", string.Join(", ", unknown)) : string.Empty);
-        context.Show?.Invoke(ToolGesture.Mark(ToolSpot.Clock, entryTime.ToString("t", Loc.Instance.Culture)));
         return new ToolResult(text)
         {
             Done = Loc.T("tool.schedule.done", human, order),

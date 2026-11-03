@@ -3,7 +3,6 @@ using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 using KDesktop.Core.Voice;
@@ -43,12 +42,11 @@ public sealed partial class ChatItem(string role, string turn, DateTime at) : Ob
 }
 
 /// <summary>
-/// The inputs of the assistants (stage 3.6): the chat of Panel → Assistant, the box to write to one (its menu, a middle
-/// click on it, «Asistente: preguntar» without text) and «Asistente: preguntar». All of them send the same
-/// <c>heard</c> as the voice; the answer comes back as <c>chat</c> lines, kept here per assistant (K-Desktop's under its
-/// id: in the process it is the one without one) and in <c>Assistant\chats.json</c>, so they are there after a restart. Without a figure to say it (K-Desktop, 5.0.112, or
-/// an assistant that is not on the desktop), an answer to something not written in the panel's chat comes as K-Desktop's
-/// OSD. With nobody active there is no assistant: nothing is sent. Everything here runs on the UI thread.
+/// The inputs of the assistant (stage 3.6): the chat of Panel → Assistant, the box to write to it (a hotkey, «Asistente:
+/// preguntar» without text) and «Asistente: preguntar». All of them send the same <c>heard</c> as the voice; the answer
+/// comes back as <c>chat</c> lines, kept here (under its id: in the process it is the one without one) and in
+/// <c>Assistant\chats.json</c>, so they are there after a restart. An answer to something not written in the panel's chat
+/// comes as K-Desktop's OSD too. With the module off nothing is sent. Everything here runs on the UI thread.
 /// </summary>
 public partial class App
 {
@@ -147,27 +145,27 @@ public partial class App
     }
 
     /// <summary>
-    /// An answer no figure says (K-Desktop's, or one's that is not on the desktop): K-Desktop shows it, unless it was asked
-    /// in the panel's chat, where it is already seen. As long as it takes to read it.
+    /// An answer: K-Desktop shows it on the OSD, unless it was asked in the panel's chat, where it is already seen. As long
+    /// as it takes to read it.
     /// </summary>
     private void ShowUnseenAnswer(string id, string text)
     {
-        if (text.Length == 0 || (IsOnDesktop(id) && !AssistantTargeting.IsSystem(id))) return;
+        if (text.Length == 0) return;
         // In the panel's chat it is already seen; asked from the phone, the phone shows it.
         if (_chatSources.GetValueOrDefault(id) is "panel" or "phone" or ReplySource) return;
         var seconds = Math.Clamp(2 + text.Length * 0.06, 4, 15);
         Ui.ShowOsd($"{AssistantName(id)}: {text}", Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(seconds));
     }
 
-    /// <summary>Whether an assistant is working on an answer now (K-Desktop's state is the process's own).</summary>
+    /// <summary>Whether the assistant is working on an answer now.</summary>
     public bool IsAssistantThinking(string? id) =>
-        id is not null && (AssistantTargeting.IsSystem(id) ? AssistantStatus : AssistantStateOf(id)) is { State: "thinking" or "thinkingHard" or "loadingBrain" or "noBrain" or "speaking" or "busy" or "awaitingConfirmation" };
+        id is not null && AssistantStatus is { State: "thinking" or "thinkingHard" or "loadingBrain" or "noBrain" or "speaking" or "busy" or "awaitingConfirmation" };
 
     /// <summary>
     /// Sends an order to an assistant (null: nobody is active), as if said to it: <paramref name="source"/> <c>panel</c>,
     /// <c>bubble</c>, <c>command</c>, <c>voice</c>… False (and an OSD) when nobody can answer now.
     /// </summary>
-    /// <param name="files">Files given with it (stage 14.1: dropped on the assistant); <paramref name="act"/>: what to do with them without the AI.</param>
+    /// <param name="files">Files given with it (from the phone, Telegram…); <paramref name="act"/>: what to do with them without the AI.</param>
     /// <param name="permit">An order an assistant programmed (source <c>scheduled</c>): what was approved for it then.</param>
     /// <param name="reply">«Asistente: preguntar» with an answer (D1): answered quietly, and it comes back as <c>replied</c> with this id.</param>
     /// <param name="origin">An order from another channel (telegram, phase 4.1): who wrote it and what they may use.</param>
@@ -187,11 +185,9 @@ public partial class App
             Ui.ShowOsd(Loc.T("assistantChat.nobody"), Core.Engine.OsdKind.Warning);
             return false;
         }
-        // The process starting (K-Desktop just started, the module just switched on, it fell and comes back) or the
-        // assistant still coming out: the order waits for it instead of being lost («Asistente: preguntar» at startup).
-        if (_assistant.State is AssistantProcessState.Starting or AssistantProcessState.Restarting
-            || (_assistant.IsRunning && AssistantConnectedAt is { } connected && DateTime.Now - connected < PendingOrderTime
-                && !AssistantTargeting.IsSystem(id) && IsOnDesktop(id) && !IsAssistantLoaded(id)))
+        // The process starting (K-Desktop just started, the module just switched on, it fell and comes back): the order
+        // waits for it instead of being lost («Asistente: preguntar» at startup).
+        if (_assistant.State is AssistantProcessState.Starting or AssistantProcessState.Restarting)
         {
             _pendingOrders.RemoveAll(o => DateTime.UtcNow - o.At > PendingOrderTime);
             _pendingOrders.Add(new PendingOrder(id, text, source, DateTime.UtcNow, files, act, permit, reply, Origin: origin));
@@ -210,26 +206,21 @@ public partial class App
             Ui.ShowOsd(Loc.T("assistantChat.notRunning"), Core.Engine.OsdKind.Warning);
             return false;
         }
-        if (IsOnDesktop(id)) AssistantTalkedTo(id);
         // Answered quietly: neither its sheet nor the OSD show it (what the command does with it does).
         _chatSources[id] = reply is null ? source : ReplySource;
         Log.Info($"Asistente: orden por {source} para «{id}»");
         return true;
     }
 
-    /// <summary>How long an order waits for its assistant (the process starts in ~1 s; an assistant comes out in a few).</summary>
+    /// <summary>How long an order waits for the process (it starts in ~1 s).</summary>
     private static readonly TimeSpan PendingOrderTime = TimeSpan.FromSeconds(30);
 
-    /// <param name="Say">Not an order: «Asistente: decir» (D4), catching the eye first or not.</param>
     private sealed record PendingOrder(string Id, string Text, string Source, DateTime At, IReadOnlyList<string>? Files = null, string? Act = null,
-        ScheduledPermit? Permit = null, string? Reply = null, bool? Say = null, HeardOrigin? Origin = null);
+        ScheduledPermit? Permit = null, string? Reply = null, HeardOrigin? Origin = null);
 
     private readonly List<PendingOrder> _pendingOrders = [];
 
-    /// <summary>
-    /// The orders that waited for <paramref name="id"/> go now, in order: K-Desktop's when the process connects, an
-    /// assistant's when it says it is loaded (<paramref name="ok"/> false: it did not come, they are dropped).
-    /// </summary>
+    /// <summary>The orders that waited for the process go now, in order (<paramref name="ok"/> false: they are dropped).</summary>
     private void SendPendingOrders(string id, bool ok = true)
     {
         var waiting = _pendingOrders.Where(o => o.Id == id).ToList();
@@ -239,13 +230,8 @@ public partial class App
         {
             if (!ok || DateTime.UtcNow - order.At > PendingOrderTime)
             {
-                Log.Info($"Asistente: la orden por {order.Source} para «{id}» no se manda ({(ok ? "llegó tarde" : "no ha salido")})");
+                Log.Info($"Asistente: la orden por {order.Source} para «{id}» no se manda ({(ok ? "llegó tarde" : "no está")})");
                 if (order.Reply is { } dropped) EndReply(dropped, null);
-                continue;
-            }
-            if (order.Say is { } catchEye)
-            {
-                SayToAssistant(id, order.Text, catchEye);
                 continue;
             }
             if (!SendToAssistant(id, order.Text, order.Source, order.Files, order.Act, order.Permit, order.Reply, order.Origin) && order.Reply is { } failed) EndReply(failed, null);
@@ -255,7 +241,6 @@ public partial class App
     /// <summary>Stops what an assistant is answering (the chat's stop button).</summary>
     public void StopAssistant(string id)
     {
-        CancelChoreographies(ProcessIdOf(id) ?? string.Empty);
         _assistant?.Send(new CancelMessage("panel", ProcessIdOf(id)));
     }
 
@@ -267,28 +252,21 @@ public partial class App
         AssistantChatChanged?.Invoke(id);
     }
 
-    /// <summary>
-    /// «Asistente: preguntar»: the order to its assistant; without text, the box to write it. Not while it is hidden,
-    /// unless <paramref name="bringOut"/>: it comes out, and the order waits for it.
-    /// </summary>
-    private void AskAssistantFromCommand(string id, string text, bool bringOut)
+    /// <summary>«Asistente: preguntar»: the order to the assistant; without text, the box to write it.</summary>
+    private void AskAssistantFromCommand(string id, string text)
     {
-        if (!CanCommandAssistant(id, bringOut)) return;
-        if (text.Trim().Length == 0) ShowAssistantWriteBox(id, null, order => { if (!BringingOut(id, order, "bubble")) SendToAssistant(id, order, "bubble"); });
-        else if (!BringingOut(id, text, "command")) SendToAssistant(id, text, "command");
+        if (!CanCommandAssistant(id)) return;
+        if (text.Trim().Length == 0) ShowAssistantWriteBox(id, null, order => SendToAssistant(id, order, "bubble"));
+        else SendToAssistant(id, text, "command");
     }
 
     /// <summary>
-    /// Whether an action of a command may go to its assistant (5.0.113): the module on, an assistant named that exists and
-    /// is on the desktop (or, with <paramref name="bringOut"/>, may come out). Otherwise it is not run, and the OSD says why.
+    /// Whether an action of a command may go to the assistant: the module on. Otherwise it is not run, and the OSD says why.
+    /// (Actions from before 5.0.113 without an assistant, and those of the assistants there were, go to K-Desktop's.)
     /// </summary>
-    private bool CanCommandAssistant(string id, bool bringOut = false)
+    private bool CanCommandAssistant(string id)
     {
-        var why = _assistant is null ? Loc.T("assistantExtra.moduleOff")
-            : id.Length == 0 ? Loc.T("assistantAction.noAssistant")
-            : !IsAssistant(id) ? Loc.T("assistantExtra.notInstalled", id)
-            : !IsOnDesktop(id) && !bringOut ? Loc.T(AssistantTargeting.IsSystem(id) ? "assistantState.systemInactive" : "assistantState.notOnDesktop", AssistantName(id))
-            : null;
+        var why = _assistant is null ? Loc.T("assistantExtra.moduleOff") : null;
         if (why is null) return true;
         Log.Info($"Asistente: acción para «{id}» que no se ejecuta: {why}");
         Ui.ShowOsd(why, Core.Engine.OsdKind.Warning);
@@ -299,32 +277,31 @@ public partial class App
     private const int SayChars = 100_000;
 
     /// <summary>
-    /// «Asistente: decir»: its assistant says it, in its bubble and its chat (K-Desktop with the OSD: the chat line that
-    /// comes back shows it), going towards the mouse first if <paramref name="catchEye"/>; a long one (D4, the selection),
-    /// read whole with its reading sheet. Not while it is hidden, unless <paramref name="bringOut"/>: it comes out first.
+    /// «Asistente: decir»: the assistant says it, with its voice and in its chat (the OSD shows it: the chat line that comes
+    /// back); a long one (D4, the selection), read whole with its reading sheet.
     /// </summary>
-    private void SayFromCommand(string id, string text, bool catchEye, bool bringOut)
+    private void SayFromCommand(string id, string text)
     {
         text = text.Trim();
-        if (text.Length == 0 || !CanCommandAssistant(id, bringOut)) return;
+        if (text.Length == 0 || !CanCommandAssistant(id)) return;
         if (text.Length > SayChars)
         {
             Log.Info($"Asistente: «decir» con {text.Length} letras: se dicen las {SayChars} primeras");
             text = text[..SayChars];
         }
-        if (!BringingOut(id, text, "command", say: catchEye)) SayToAssistant(id, text, catchEye);
+        SayToAssistant(id, text);
     }
 
-    private void SayToAssistant(string id, string text, bool catchEye)
+    private void SayToAssistant(string id, string text)
     {
         _chatSources[id] = "command";
-        if (!_assistant!.IsRunning || !_assistant.Send(new SayMessage(text, ProcessIdOf(id), CatchEye: catchEye)))
+        if (!_assistant!.IsRunning || !_assistant.Send(new SayMessage(text, ProcessIdOf(id))))
             Ui.ShowOsd(text, Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(Math.Clamp(2 + text.Length * 0.06, 4, 15)));
     }
 
     /// <summary>
-    /// The box to write to an assistant, above <paramref name="at"/> (screen pixels, where the character is) or at the
-    /// bottom of the monitor with the mouse.
+    /// The box to write to the assistant, above <paramref name="at"/> (screen pixels) or at the bottom of the monitor with the
+    /// mouse.
     /// </summary>
     /// <param name="send">What is done with what is written (null: sent to it as usual); <paramref name="closed"/>, when it closes.</param>
     internal void ShowAssistantWriteBox(string id, UiNative.POINT? at, Action<string>? send = null, Action? closed = null)
@@ -339,62 +316,5 @@ public partial class App
         };
         _writeWindow = window;
         window.Show();
-    }
-
-    /// <summary><c>write</c>: a middle click on an assistant opens the box above it.</summary>
-    private void OnAssistantWrite(WriteMessage write)
-    {
-        if (!IsOnDesktop(write.Assistant)) return;
-        ShowAssistantWriteBox(write.Assistant, new UiNative.POINT { X = write.X, Y = write.Y });
-    }
-
-    private AssistantDropWindow? _dropWindow;
-
-    /// <summary>How long the microphone waits for what to do with dropped files.</summary>
-    private static readonly TimeSpan DropListen = TimeSpan.FromSeconds(8);
-
-    /// <summary>
-    /// <c>dropped</c>: files dropped on an assistant (stage 13.8). It has caught them; K-Desktop asks what to do with them
-    /// (stage 14.1): buttons by the kind of file, the box to write it and, with the voice models, the microphone a few
-    /// seconds. The choice goes to it as an order with the files.
-    /// </summary>
-    private void OnAssistantDropped(DroppedMessage dropped)
-    {
-        if (!IsOnDesktop(dropped.Assistant) || dropped.Files.Count == 0) return;
-        Log.Info($"Asistente: «{dropped.Assistant}» ha recibido {dropped.Files.Count} archivo(s): {string.Join(", ", dropped.Files.Select(System.IO.Path.GetFileName))}");
-        var id = dropped.Assistant;
-        var files = dropped.Files;
-        _dropWindow?.Leave();
-        var canSend = AssistantTools?.Tools.Any(t => t.Enabled && SendsThings(t.Name)) == true;
-        var window = new AssistantDropWindow(AssistantName(id), AssistantLook.IconOf(id), files, new UiNative.POINT { X = dropped.X, Y = dropped.Y }, canSend,
-            (text, act) => SendToAssistant(id, text, "bubble", files, act));
-        window.Closed += (_, _) =>
-        {
-            if (_dropWindow == window) _dropWindow = null;
-        };
-        _dropWindow = window;
-        window.Show();
-        ListenForDrop(window, id);
-    }
-
-    /// <summary>A tool that sends things somewhere (Telegram, mail…): «Enviar» is offered for dropped files.</summary>
-    private static bool SendsThings(string tool) => SendWords.Any(w => tool.Contains(w, StringComparison.OrdinalIgnoreCase));
-
-    private static readonly string[] SendWords = ["send", "telegram", "mail", "whatsapp", "share", "upload"];
-
-    /// <summary>While «¿Qué hago con…?» is open, what is said (without the wake word) is the answer.</summary>
-    private async void ListenForDrop(AssistantDropWindow window, string id)
-    {
-        if (!Voice.Ready) return;
-        window.ShowListening();
-        var to = new VoiceAddressee(AssistantName(id), (text, _) =>
-        {
-            Log.Info($"Asistente: «{text}» para los archivos de «{id}» (por voz)");
-            _chatSources[id] = "voice";
-            Dispatcher.Invoke(() => window.Choose(text));
-            return true;
-        });
-        try { await Voice.ListenForAsync(to, DropListen, window.Over.Token); }
-        catch (ObjectDisposedException) { }
     }
 }

@@ -99,7 +99,6 @@ public sealed class LookAtScreenTool(IScreen? screen, IVision? vision, IScreenRe
             return ToolResult.Fail("The screen could not be captured.");
         var where = picture.Window is { Length: > 0 } title ? ToolText.Clean(title) : Loc.T("tool.look_at_screen.monitor");
         // Its figure scans what it looked at, after the capture (so it is not in it) and without being waited for.
-        if (picture.Area is { Width: > 0, Height: > 0 } area) context.Show?.Invoke(ToolGesture.Scan(area));
 
         if (read && reader is not null && picture.Pixels is { } pixels)
         {

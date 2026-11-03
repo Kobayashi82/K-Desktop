@@ -225,19 +225,17 @@ public partial class MainWindow : FluentWindow
     private void OnAssistantStatus(object sender, RoutedEventArgs e) => Navigate("assistant");
 
     /// <summary>
-    /// Files dropped on the window: assistant packages open their card, and exported commands, macros, profiles, events or
-    /// menus (.kdx) are imported; anything else is not ours.
+    /// Files dropped on the window: exported commands, macros, profiles, events or menus (.kdx) are imported; anything else
+    /// is not ours.
     /// </summary>
     private async void OnFilesDropped(IReadOnlyList<string> files)
     {
-        var packages = files.Where(f => f.EndsWith(Core.Assistant.Packages.AssistantPackages.Extension, StringComparison.OrdinalIgnoreCase)).ToList();
         var items = files.Where(f => f.EndsWith(Core.Storage.ItemTransfer.Extension, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (packages.Count == 0 && items.Count == 0)
+        if (items.Count == 0)
         {
-            App.Current.Ui.ShowNotice(Loc.T("assistant.dropOnlyPackages"), Core.Engine.OsdKind.Info);
+            App.Current.Ui.ShowNotice(Loc.T("main.dropOnlyItems"), Core.Engine.OsdKind.Info);
             return;
         }
-        foreach (var package in packages) App.Current.OpenAssistantPackage(package);
         foreach (var item in items) await ItemTransferUi.ImportAsync(item);
     }
 
@@ -290,7 +288,7 @@ public partial class MainWindow : FluentWindow
             OpenSettings(key["settings/".Length..]);
             return;
         }
-        // "assistant/dot": Panel → Assistant showing that one (several may be on the desktop).
+        // "assistant/kdesktop": Panel → Assistant (from when there were several).
         if (key.StartsWith("assistant/", StringComparison.Ordinal))
         {
             Navigate("assistant");
@@ -460,34 +458,6 @@ public partial class MainWindow : FluentWindow
                 IsOpen = true,
                 IsClosable = true,
             }, install);
-        }
-
-        // New versions of assistants (stage 9.5): one is opened with its card; several, in Options → Updates.
-        if (app.PendingAssistantUpdates is { Count: > 0 } assistants)
-        {
-            var one = assistants.Count == 1 ? assistants[0] : null;
-            var see = new Wpf.Ui.Controls.Button
-            {
-                Content = Loc.T(one is null ? "assistantUpdates.see" : "assistantUpdates.update"),
-                Icon = new SymbolIcon(SymbolRegular.ArrowDownload24),
-                Appearance = ControlAppearance.Primary,
-                IsEnabled = one is null || !app.IsDownloadingAssistantUpdate(one.Id),
-            };
-            see.Click += (_, _) =>
-            {
-                if (one is not null) _ = app.OpenAssistantUpdateAsync(one.Id);
-                else Navigate("settings/updates");
-            };
-            AddBanner(new InfoBar
-            {
-                Title = one is not null ? Loc.T("assistantUpdates.bannerOne", one.Name, one.Latest!) : Loc.T("assistantUpdates.bannerMany", assistants.Count),
-                Message = one is not null
-                    ? one.Changes?.In(Loc.Instance.Language) is { Length: > 0 } changes ? changes : Loc.T("assistantUpdates.bannerMessage")
-                    : string.Join(", ", assistants.Select(a => $"{a.Name} {a.Latest}")),
-                Severity = InfoBarSeverity.Informational,
-                IsOpen = true,
-                IsClosable = true,
-            }, see);
         }
     }
 }

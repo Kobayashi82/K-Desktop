@@ -4,7 +4,6 @@ using KDesktop.Assistant.Tools;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
 using KDesktop.Core.Assistant.Brain;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Localization;
 using KDesktop.Core.Voice;
 

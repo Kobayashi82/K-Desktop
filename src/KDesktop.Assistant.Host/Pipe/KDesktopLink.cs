@@ -113,8 +113,8 @@ internal sealed class KDesktopLink : IAsyncDisposable
         }
     }
 
-    private static string SdkVersion =>
-        typeof(Sdk.IAssistant).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}" : "1.0";
+    /// <summary>What <c>hello</c> says of the SDK: there is none since the simplification (fixed, so the pipe is the same).</summary>
+    private const string SdkVersion = "1.0";
 
     private void OnWelcome(WelcomeMessage welcome)
     {

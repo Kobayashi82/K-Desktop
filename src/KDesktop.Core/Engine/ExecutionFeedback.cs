@@ -105,16 +105,15 @@ internal sealed class FeedbackUiServices(IUiServices inner) : IUiServices
     public void ShowQuickMenu(string menuId, ForegroundWindow previousForeground) => inner.ShowQuickMenu(menuId, previousForeground);
     public void BlankMonitors(IReadOnlyCollection<string> devices) => inner.BlankMonitors(devices);
     public void ShowMainWindow() => inner.ShowMainWindow();
-    public void RunAssistantExtra(string assistant, string extra, bool bringOut) => inner.RunAssistantExtra(assistant, extra, bringOut);
-    public void AskAssistant(string assistant, string text, bool bringOut = false) => inner.AskAssistant(assistant, text, bringOut);
-    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, bool bringOut, CancellationToken token) =>
-        inner.AskAssistantForAsync(assistant, text, bringOut, token);
+    public void AskAssistant(string assistant, string text) => inner.AskAssistant(assistant, text);
+    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, CancellationToken token) =>
+        inner.AskAssistantForAsync(assistant, text, token);
 
     public Task<Assistant.Pipe.ToolTestMessage?> UseAssistantToolAsync(string tool, string arguments, string command, bool unattended, CancellationToken token) =>
         inner.UseAssistantToolAsync(tool, arguments, command, unattended, token);
     public void ShowAnswerSheet(string assistant, string markdown) => inner.ShowAnswerSheet(assistant, markdown);
     public void AskAssistantScheduled(EventAsk ask) => inner.AskAssistantScheduled(ask);
-    public void AssistantSay(string assistant, string text, bool catchEye, bool bringOut) => inner.AssistantSay(assistant, text, catchEye, bringOut);
+    public void AssistantSay(string assistant, string text) => inner.AssistantSay(assistant, text);
     public void AssistantBrain(Model.AssistantBrainOp op) => inner.AssistantBrain(op);
     public void Dictate(Model.SwitchMode mode) => inner.Dictate(mode);
     public void AssistantChat(string assistant, Model.AssistantChatMode mode) => inner.AssistantChat(assistant, mode);

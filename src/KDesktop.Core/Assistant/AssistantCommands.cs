@@ -131,15 +131,13 @@ public static class AssistantCommands
     /// </summary>
     /// <param name="who">Who asked, for the history («Lander»; «K-Desktop» without a body).</param>
     /// <param name="ask">Asks the user for this command and risk: <c>yes</c>, <c>always</c>, <c>no</c> or <c>timeout</c>.</param>
-    /// <param name="choreography">With <see cref="RunMessage.Choreography"/>: the assistant's turn before each step (stage
-    /// 6.3); cancelling it ends the run <c>cancelled</c>.</param>
     public static async Task<EndMessage> RunAsync(CommandEngine engine, RunMessage request, string who, Func<Command, ToolRisk, Task<string>> ask,
-        AssistantChoreography? choreography = null, Func<Command, bool>? allowed = null, RemoteLimits? remote = null)
+        Func<Command, bool>? allowed = null, RemoteLimits? remote = null)
     {
         if (engine.IsPaused) return new EndMessage(request.Run, "failed", [Loc.T("pause.refused")]);
         if (engine.Config.FindCommand(request.Command) is not { Enabled: true } command || !Available(engine.Config).Contains(command))
             return new EndMessage(request.Run, "failed", [Loc.T("assistantCommand.notFound")]);
-        return await RunCommandAsync(engine, command, request.Run, who, ask, choreography, allowed, SourceOf(request.Shared), remote).ConfigureAwait(false);
+        return await RunCommandAsync(engine, command, request.Run, who, ask, allowed, SourceOf(request.Shared), remote).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -154,7 +152,7 @@ public static class AssistantCommands
     /// <param name="remote">An order from another channel (telegram, phase 4.2): which commands that person may run, and
     /// whether whatever is not safe asks the owner (someone else, or text of third parties), whatever the user's policy.</param>
     public static async Task<EndMessage> RunCommandAsync(CommandEngine engine, Command command, string run, string who, Func<Command, ToolRisk, Task<string>> ask,
-        AssistantChoreography? choreography = null, Func<Command, bool>? allowed = null, TriggerSource source = TriggerSource.Assistant, RemoteLimits? remote = null)
+        Func<Command, bool>? allowed = null, TriggerSource source = TriggerSource.Assistant, RemoteLimits? remote = null)
     {
         if (remote is not null && !remote.Allows(command))
         {
@@ -183,9 +181,7 @@ public static class AssistantCommands
         Task running;
         using (feedback.Begin())
         using (ExecutionHistory.Describe(who))
-            running = choreography is null
-                ? engine.RunAsync(command, source)
-                : engine.RunChoreographedAsync(command, source, choreography, choreography.Cancelled);
+            running = engine.RunAsync(command, source);
         try
         {
             // A power action lets go (its countdown has started): the assistant answers now, the rest goes on by itself.
@@ -202,7 +198,6 @@ public static class AssistantCommands
         {
             return new EndMessage(run, "cancelled", feedback.Messages);
         }
-        if (choreography?.Cancelled.IsCancellationRequested == true) return new EndMessage(run, "cancelled", feedback.Messages);
         return new EndMessage(run, feedback.HasError ? "failed" : "ok", feedback.Messages);
     }
 

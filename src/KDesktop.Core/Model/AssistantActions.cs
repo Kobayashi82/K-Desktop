@@ -5,68 +5,14 @@ using KDesktop.Core.Localization;
 namespace KDesktop.Core.Model;
 
 /// <summary>
-/// «Asistente: acción»: one of the extras an assistant declares in its manifest («Lander: modo manual»), or putting it
-/// on the desktop or hiding it. K-Desktop only sends an extra (message <c>extra</c>); the assistant does it. One that is
-/// not on the desktop comes out first, or (without <see cref="BringOut"/>) the action is not done.
+/// «Asistente: acción», from when there were several assistants with extras of their own: only read, so an old config or
+/// export still loads. It does nothing, and <see cref="AppConfig"/> takes it out of the commands when it loads.
 /// </summary>
-public partial class AssistantExtraAction : CommandAction
+public sealed class AssistantExtraAction : CommandAction
 {
-    /// <summary>The <see cref="Extra"/> that puts the assistant on the desktop (no manifest's extra starts with «@»).</summary>
-    public const string ShowExtra = "@show";
-
-    /// <summary>The <see cref="Extra"/> that hides it.</summary>
-    public const string HideExtra = "@hide";
-
-    /// <summary>The assistant's id («lander»).</summary>
-    [ObservableProperty] private string _assistant = string.Empty;
-
-    /// <summary>The extra's id in its manifest («lander.manual»), or <see cref="ShowExtra"/> / <see cref="HideExtra"/>.</summary>
-    [ObservableProperty] private string _extra = string.Empty;
-
-    /// <summary>An extra for an assistant that is not on the desktop: it comes out to do it (otherwise, nothing is done).</summary>
-    [ObservableProperty] private bool _bringOut = true;
-
-    /// <summary>Putting it on the desktop or hiding it (not one of its extras).</summary>
-    [JsonIgnore] public bool IsShowOrHide => Extra is ShowExtra or HideExtra;
-
-    /// <summary>Display-only: «Lander: Modo manual» (resolved from the installed manifest), null when it is not installed.</summary>
-    [ObservableProperty]
-    [property: JsonIgnore] private string? _extraName;
-
-    /// <summary>Both ids in one value («lander/lander.manual»), for the editor's list.</summary>
-    [JsonIgnore]
-    public string Target
-    {
-        get => Extra.Length == 0 ? string.Empty : $"{Assistant}/{Extra}";
-        set
-        {
-            var parts = (value ?? string.Empty).Split('/', 2);
-            Assistant = parts.Length == 2 ? parts[0] : string.Empty;
-            Extra = parts.Length == 2 ? parts[1] : string.Empty;
-        }
-    }
-
-    partial void OnAssistantChanged(string value) => OnPropertyChanged(nameof(Target));
-
-    partial void OnExtraChanged(string value)
-    {
-        // A list without it (another assistant chosen) writes null for a moment.
-        if (value is null)
-        {
-            Extra = string.Empty;
-            return;
-        }
-        OnPropertyChanged(nameof(Target));
-        OnPropertyChanged(nameof(IsShowOrHide));
-    }
-
     public override ActionKind Kind => ActionKind.AssistantExtra;
 
-    public override string Summary =>
-        ExtraName ?? (Extra.Length == 0 ? Loc.T("summary.noExtra")
-            : Loc.T("summary.extraMissing", Assistant, IsShowOrHide ? Loc.T(Extra == ShowExtra ? "assistantExtra.show" : "assistantExtra.hide") : Extra));
-
-    public override bool IsTransient(string? property) => property is nameof(ExtraName) or nameof(Target) or nameof(IsShowOrHide) || base.IsTransient(property);
+    public override string Summary => Loc.T("summary.extraGone");
 }
 
 /// <summary>What «Asistente: preguntar» does with the answer (D1, 5.0.370).</summary>
@@ -88,7 +34,7 @@ public enum AssistantAnswer
 }
 
 /// <summary>
-/// «Asistente: preguntar»: an order for an assistant, as if it had been said to it («¿qué tenía apuntado?»), with the
+/// «Asistente: preguntar»: an order for the assistant, as if it had been said to it («¿qué tenía apuntado?»), with the
 /// same path as the voice and the chat (message <c>heard</c>, source <c>command</c>). Without text, the box to write it
 /// opens (so a hotkey can open it). Except <see cref="AssistantAnswer.Say"/>, the command waits for the answer, quietly
 /// (it neither speaks nor shows its bubble), and gives it to the next actions.
@@ -102,9 +48,6 @@ public partial class AssistantAskAction : CommandAction
     [ObservableProperty] private string _text = string.Empty;
 
     [ObservableProperty] private AssistantAnswer _answer;
-
-    /// <summary>One that is not on the desktop comes out to answer (otherwise, nothing is done).</summary>
-    [ObservableProperty] private bool _bringOut = true;
 
     public override ActionKind Kind => ActionKind.AssistantAsk;
 
@@ -140,9 +83,8 @@ public partial class AssistantBrainAction : CommandAction
 }
 
 /// <summary>
-/// «Asistente: decir»: an assistant says something (message <c>say</c>), in its bubble and in the chat, without the AI:
-/// an event («the copy finished»), a reminder in a command, or what is selected ({seleccion}, D4) read whole. Without a
-/// body (nobody on the desktop), K-Desktop's OSD.
+/// «Asistente: decir»: the assistant says something (message <c>say</c>), with its voice and in the chat, without the AI:
+/// an event («the copy finished»), a reminder in a command, or what is selected ({seleccion}, D4) read whole.
 /// </summary>
 public partial class AssistantSayAction : CommandAction
 {
@@ -150,12 +92,6 @@ public partial class AssistantSayAction : CommandAction
     [ObservableProperty] private string _assistant = global::KDesktop.Core.Assistant.AssistantTargeting.KDesktop;
 
     [ObservableProperty] private string _text = string.Empty;
-
-    /// <summary>Before saying it, it catches the eye (goes towards the mouse); otherwise it says it where it is.</summary>
-    [ObservableProperty] private bool _catchEye;
-
-    /// <summary>One that is not on the desktop comes out to say it (otherwise, nothing is done).</summary>
-    [ObservableProperty] private bool _bringOut = true;
 
     public override ActionKind Kind => ActionKind.AssistantSay;
 

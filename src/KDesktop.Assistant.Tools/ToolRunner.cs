@@ -1,5 +1,4 @@
 using System.Text.Json;
-using KDesktop.Assistant.Sdk;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
 using KDesktop.Core.Assistant.Pipe;
@@ -97,18 +96,6 @@ public sealed class ToolRunner
     /// busy with. Every call that asks or starts ends with <see cref="ToolPhase.Over"/>.
     /// </summary>
     public event Action<ToolUse>? Using;
-
-    /// <summary>
-    /// A tool asks its character for a gesture (stage 13.5, <see cref="ToolContext.Show"/>), on the thread that runs it:
-    /// whoever listens must not hold it up.
-    /// </summary>
-    public event Action<ToolShown>? Showing;
-
-    private void Show(ToolContext context, ITool tool, ToolGesture gesture)
-    {
-        try { Showing?.Invoke(new ToolShown(context.Assistant, tool.Name, gesture)); }
-        catch (Exception ex) { Log.Warn($"Asistente: no se ha podido enseñar el gesto de {tool.Name}: {ex.Message}"); }
-    }
 
     private void Use(ToolContext context, ITool tool, ToolPhase phase)
     {
@@ -215,7 +202,7 @@ public sealed class ToolRunner
         }
 
         Use(context, tool, ToolPhase.Running);
-        var running = context with { Show = gesture => Show(context, tool, gesture) };
+        var running = context;
         ToolResult result;
         try
         {

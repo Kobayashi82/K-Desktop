@@ -2456,14 +2456,6 @@
                             <ui:TextBox Text="{Binding UpdateUrl, UpdateSourceTrigger=LostFocus}" PlaceholderText="{x:Static m:AppSettings.DefaultUpdateUrl}" />
                         </DockPanel>
                     </Grid>
-                    <!-- The installed assistants: their new versions are only offered (stage 9.5); rows made in code -->
-                    <StackPanel x:Name="AssistantUpdatesBlock" Visibility="Collapsed">
-                        <Border Height="1" SnapsToDevicePixels="True" Margin="0,14,0,12" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr assistantUpdates.title}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantUpdates.hint}" />
-                        <TextBlock x:Name="AssistantUpdatesHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                        <StackPanel x:Name="AssistantUpdatesRows" />
-                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -2477,12 +2469,8 @@
 
             <!-- Assistant -->
             <local:AssistantGeneralSection Tag="assistant" />
-            <local:AssistantListSection x:Name="AssistantsSection" Tag="assistants" />
-            <local:AssistantCatalogSection Tag="catalog" />
             <local:AssistantBrainSection Tag="brain" />
-            <local:AssistantVoiceSection Tag="speech" Part="speech" />
-            <local:AssistantVoiceSection Tag="speech/voices" Part="speech/voices" />
-            <local:VoiceProfilesSection Tag="speech/profiles" />
+            <local:AssistantVoiceSection Tag="speech" />
             <local:AssistantMemorySection Tag="memory" />
             <local:AssistantNotesSection Tag="notes" />
             <local:AssistantKnowledgeSection Tag="knowledge" />

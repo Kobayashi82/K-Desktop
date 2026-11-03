@@ -284,7 +284,6 @@ public sealed class SetTimerTool(TimerStore timers) : ITool
         var otherDay = dueLocal.Date != now.Date;
         var human = ScheduleTool.Human(DateOnly.FromDateTime(dueLocal.DateTime), TimeOnly.FromDateTime(dueLocal.DateTime), null);
         // A beacon by the clock with the time it rings.
-        context.Show?.Invoke(ToolGesture.Mark(ToolSpot.Clock, item.Due.ToLocalTime().ToString("t", Loc.Instance.Culture)));
         return Task.FromResult(new ToolResult($"Timer set for {dueLocal:yyyy-MM-dd HH:mm} ({ToolText.Left(item.Due - now)} from now){(reason.Length > 0 ? ": " + reason : "")}.")
         {
             Done = otherDay
@@ -326,7 +325,6 @@ public sealed class CancelTimerTool(TimerStore timers) : ITool
         if (timers.RemoveMatching(arguments.GetString("reason")) is not { } removed)
             return Task.FromResult(ToolResult.Fail("There is no such timer pending.") with { Reply = Loc.T("tool.cancel_timer.none") });
         var clock = ToolText.Clock(removed.Due);
-        context.Show?.Invoke(ToolGesture.PointAt(ToolSpot.Clock));
         return Task.FromResult(new ToolResult($"Removed the timer of {removed.Due.ToLocalTime():HH:mm}{(removed.Text.Length > 0 ? ": " + removed.Text : "")}.")
         {
             Done = removed.Text.Length > 0 ? Loc.T("tool.cancel_timer.doneFor", clock, removed.Text) : Loc.T("tool.cancel_timer.done", clock),

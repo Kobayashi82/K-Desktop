@@ -62,9 +62,7 @@ public partial class App
         if (!manual && s.UpdateMode == UpdateMode.Off) return;
         _checkedThisRun = true;
         s.UpdateLastCheck = DateTime.Now;
-        var assistants = CheckAssistantUpdatesAsync(manual);
         var info = await Updates.CheckAsync(AppSettings.ManifestUrl(s.UpdateUrl));
-        await assistants;
         if (info is null) return;
 
         if (s.UpdateMode == UpdateMode.Auto && UpdateService.CanInstall && !manual)

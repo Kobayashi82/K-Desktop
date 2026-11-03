@@ -9,7 +9,6 @@ using KDesktop.Assistant.Tools.Declarative;
 using KDesktop.Assistant.Tools.Mcp;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 

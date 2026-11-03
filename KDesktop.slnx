@@ -4,23 +4,14 @@
     <Project Path="src/KDesktop.Assistant.Host/KDesktop.Assistant.Host.csproj" />
     <Project Path="src/KDesktop.Assistant.Tools/KDesktop.Assistant.Tools.csproj" />
     <Project Path="src/KDesktop.Assistant.Voice/KDesktop.Assistant.Voice.csproj" />
-    <Project Path="src/KDesktop.Assistant.Sdk/KDesktop.Assistant.Sdk.csproj">
-      <Platform Project="x64" />
-    </Project>
     <Project Path="src/KDesktop.Core/KDesktop.Core.csproj" />
     <Project Path="src/KDesktop/KDesktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/DotAssistant/DotAssistant.csproj" />
     <Project Path="tests/KDesktop.Assistant.Tests/KDesktop.Assistant.Tests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/KDesktop.Core.Tests/KDesktop.Core.Tests.csproj">
-      <Platform Project="x64" />
-    </Project>
-  </Folder>
-  <Folder Name="/tools/">
-    <Project Path="tools/KaiSign/KaiSign.csproj">
       <Platform Project="x64" />
     </Project>
   </Folder>

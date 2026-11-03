@@ -71,7 +71,7 @@ public partial class App
             var id = Mail.Settings.NoticeAssistant ?? Core.Assistant.AssistantTargeting.KDesktop;
             if (_assistant is not null && IsAssistant(id) && IsOnDesktop(id))
             {
-                SayToAssistant(id, Loc.T("mail.notice.say", m.From.Shown, subject), true);
+                SayToAssistant(id, Loc.T("mail.notice.say", m.From.Shown, subject));
                 return;
             }
             style = Core.Calendar.ReminderStyle.Osd;

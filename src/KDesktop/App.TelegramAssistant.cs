@@ -54,14 +54,13 @@ public partial class App
         var why = await Dispatcher.InvokeAsync(() =>
         {
             if (_assistant is null) return "telegram.talk.off";
-            id = TelegramTalk.AssistantFor(telegram.Settings, m.From.Id) is { } chosen && IsAssistant(chosen) ? chosen : PickAssistant() ?? AssistantTargeting.KDesktop;
+            id = AssistantTargeting.KDesktop;
             _telegramTurns[turn.Origin.Key] = turn;
             _telegramLatest[m.ChatId] = turn.Origin.Key;
             _replies[reply] = answered;
             AssistantDid += Collect;
             IReadOnlyList<string>? files = file is null ? null : [file];
-            if (!BringingOut(id, text, HeardMessage.SourceTelegram, reply, files: files, origin: turn.Origin)
-                && !SendToAssistant(id, text, HeardMessage.SourceTelegram, files, reply: reply, origin: turn.Origin))
+            if (!SendToAssistant(id, text, HeardMessage.SourceTelegram, files, reply: reply, origin: turn.Origin))
             {
                 EndReply(reply, null);
                 return "telegram.talk.notRunning";

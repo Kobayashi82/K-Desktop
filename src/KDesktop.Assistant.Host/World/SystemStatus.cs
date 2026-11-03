@@ -1,4 +1,3 @@
-using KDesktop.Assistant.Sdk;
 using Microsoft.Win32;
 using static KDesktop.Assistant.Host.Interop.Native;
 

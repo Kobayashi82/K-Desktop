@@ -66,11 +66,6 @@ public partial class SettingsPage : UserControl
         void OnDevices() => Dispatcher.BeginInvoke(LoadDevices);
         void OnVoiceModels() => Dispatcher.BeginInvoke(UpdateVoiceModels);
         void OnUpdates() => Dispatcher.BeginInvoke(UpdateUpdates);
-        void OnAssistantUpdates()
-        {
-            UpdateUpdates();
-            UpdateAssistantUpdates();
-        }
         LoadVoice();
         LoadMedia();
         LoadLauncher();
@@ -82,10 +77,8 @@ public partial class SettingsPage : UserControl
             LoadDevices();
             UpdateVoiceModels();
             UpdateUpdates();
-            UpdateAssistantUpdates();
             FillAndroid();
             _app.Updates.Changed += OnUpdates;
-            _app.AssistantUpdatesChanged += OnAssistantUpdates;
             _app.Udp.StateChanged += OnUdpState;
             _app.Config.Settings.PropertyChanged += OnSetting;
             UpdateUdpScopeHint();
@@ -101,7 +94,6 @@ public partial class SettingsPage : UserControl
         Unloaded += (_, _) =>
         {
             _app.Updates.Changed -= OnUpdates;
-            _app.AssistantUpdatesChanged -= OnAssistantUpdates;
             _app.Udp.StateChanged -= OnUdpState;
             _app.Config.Settings.PropertyChanged -= OnSetting;
             _app.Web.StateChanged -= OnWebState;
@@ -118,30 +110,26 @@ public partial class SettingsPage : UserControl
     private static readonly IEasingFunction EaseOut = new CubicEase { EasingMode = EasingMode.EaseOut };
 
     /// <summary>
-    /// Opens a section by its key ("web", "remote"…), e.g. from the status icons. «assistants/&lt;id&gt;» opens that
-    /// assistant's own settings, «assistants/&lt;id&gt;/personal», «/voice», «/try» or «/general»
-    /// that page of them.
+    /// Opens a section by its key ("web", "remote"…), e.g. from the status icons. The keys of before the simplification
+    /// («assistants/…», «catalog», «speech/voices»…) open the section that has that now.
     /// </summary>
     public void ShowSection(string key)
     {
-        if (key.StartsWith("assistants/", StringComparison.Ordinal) && key.Split('/') is [_, { Length: > 0 } id, "personal" or "voice" or "try" or "general"] parts)
-        {
-            ShowSection("assistants/" + id);
-            AssistantsSection.ShowPage(parts[2]);
-            return;
-        }
         if (SearchBox.Text.Length > 0) SearchBox.Text = string.Empty;
-        // Until 5.0.111 K-Desktop's own was a section of its own; since 5.0.112 it is an assistant.
-        if (key == "bodiless") key = "assistants/" + Core.Assistant.AssistantTargeting.KDesktop;
-        if (Find(key) is not { } item)
-        {
-            // An assistant that is not installed: the list.
-            if (!key.StartsWith("assistants/", StringComparison.Ordinal) || Find("assistants") is not { } list) return;
-            item = list;
-        }
+        key = CurrentKey(key);
+        if (Find(key) is not { } item) return;
         Reveal(item);
         Select(item);
     }
+
+    /// <summary>A key of Options as it is now («assistants/kdesktop» was the assistant's own settings: «assistant» now).</summary>
+    internal static string CurrentKey(string key) => key switch
+    {
+        "bodiless" or "assistants" or "catalog" => "assistant",
+        _ when key.StartsWith("assistants/", StringComparison.Ordinal) => "assistant",
+        _ when key.StartsWith("speech/", StringComparison.Ordinal) => "speech",
+        _ => key,
+    };
 
     /// <summary>Shows only that section's cards (each card's Tag names its section).</summary>
     private void ShowCard(string key, bool animate)
@@ -278,7 +266,6 @@ public partial class SettingsPage : UserControl
         [
             new(WakeOwners.Commands, Loc.T("settings.wakeOwnerKDesktop")),
             new(Core.Assistant.AssistantTargeting.KDesktop, Loc.T("settings.wakeOwnerKDesktopAssistant")),
-            .. Core.Assistant.Packages.AssistantPackages.Installed().Select(a => new WakeOwnerOption(a.Id, a.Manifest.Name)),
             new(null, Loc.T("settings.wakeOwnerNone")),
         ];
         WakeList.ItemsSource = _app.Voice.WakeWords.Words.Select(w =>
@@ -695,7 +682,7 @@ public partial class SettingsPage : UserControl
         var checkedAt = u.State == UpdateState.Checking ? null : u.LastCheck ?? _app.Config.Settings.UpdateLastCheck;
         UpdateLastCheckText.Text = checkedAt is { } at ? Loc.T("updates.lastCheck", at.ToString("g", Loc.Instance.Culture)) : string.Empty;
         UpdateLastCheckText.Visibility = checkedAt is null ? Visibility.Collapsed : Visibility.Visible;
-        UpdateCheckButton.IsEnabled = u.State is not (UpdateState.Checking or UpdateState.Downloading) && !_app.CheckingAssistantUpdates;
+        UpdateCheckButton.IsEnabled = u.State is not (UpdateState.Checking or UpdateState.Downloading);
 
         var info = u.Available;
         UpdatePanel.Visibility = info is not null && u.State is UpdateState.Available or UpdateState.Downloading or UpdateState.Ready
@@ -1101,7 +1088,7 @@ public partial class SettingsPage : UserControl
     // ── captures, recordings and the lupa's border ───────────────────────
 
     /// <summary>The colours of the border's drop-down: K-Desktop's gold first, then the palette of the assistants' colours.</summary>
-    public static IReadOnlyList<string> BorderColors { get; } = [Magnifier.DefaultBorderColor, .. Assistant.ColorSetting.Presets.Where(c => c != Magnifier.DefaultBorderColor)];
+    public static IReadOnlyList<string> BorderColors { get; } = [Magnifier.DefaultBorderColor, .. ColorPresets.All.Where(c => c != Magnifier.DefaultBorderColor)];
 
     public static readonly DependencyProperty ZoomBorderBrushProperty =
         DependencyProperty.Register(nameof(ZoomBorderBrush), typeof(Brush), typeof(SettingsPage), new PropertyMetadata(Brushes.Goldenrod));
@@ -1328,7 +1315,6 @@ public partial class SettingsPage : UserControl
             _app.ShowMainWindow(w => w.Navigate("commands"));
             _app.Ui.ShowNotice(Loc.T("settings.imported"), OsdKind.Success);
             _app.Achievements.Unlock("import");
-            if (archive is not null) await _app.OfferMissingAssistantsAsync(archive.Assistants);
         }
         catch (Exception ex)
         {

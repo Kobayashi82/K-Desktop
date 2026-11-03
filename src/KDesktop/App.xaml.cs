@@ -8,7 +8,6 @@ using System.Windows.Threading;
 using H.NotifyIcon;
 using KDesktop.Core;
 using KDesktop.Core.Achievements;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Engine;
 using KDesktop.Core.Input;
 using KDesktop.Core.Localization;
@@ -133,7 +132,7 @@ public partial class App : Application
         });
         Favicons.Prefetch(Config.Commands.SelectMany(c => c.Actions));
 
-        Ui = new UiServices(Dispatcher, () => Config.Settings, () => ShowMainWindow(), () => _ = ExitAsync(Config.Settings.ExitSound)) { AssistantExtra = RunExtraFromCommand, AssistantAsk = AskAssistantFromCommand, AssistantAskFor = AskForAnswerFromCommand, AnswerSheet = ShowAnswerSheetFromCommand, AssistantAskScheduled = AskScheduledFromEvent, AssistantSayer = SayFromCommand, AssistantBrainer = BrainFromCommand, AssistantChatter = ChatWindowFromCommand, AssistantToolUser = UseToolFromCommandAsync, Dictator = mode => _ = Voice.DictateAsync(mode) };
+        Ui = new UiServices(Dispatcher, () => Config.Settings, () => ShowMainWindow(), () => _ = ExitAsync(Config.Settings.ExitSound)) { AssistantAsk = AskAssistantFromCommand, AssistantAskFor = AskForAnswerFromCommand, AnswerSheet = ShowAnswerSheetFromCommand, AssistantAskScheduled = AskScheduledFromEvent, AssistantSayer = SayFromCommand, AssistantBrainer = BrainFromCommand, AssistantChatter = ChatWindowFromCommand, AssistantToolUser = UseToolFromCommandAsync, Dictator = mode => _ = Voice.DictateAsync(mode) };
         Engine = new CommandEngine(Store, Ui, new ExecutionHistory(ExecutionHistory.DefaultFile));
         Events = new Core.Engine.Events.EventService(Engine, Ui, () => Config);
         CreateCalendar();
@@ -169,11 +168,7 @@ public partial class App : Application
         };
         WakeListener = new Core.Voice.WakeWordListener(Voice, () => Config.Settings);
         WakeListener.StateChanged += () => Dispatcher.BeginInvoke(() => _main?.UpdateStatus());
-        Voice.WakeHeard += word =>
-        {
-            Achievements.Increment(Stat.WakeWords);
-            Dispatcher.BeginInvoke(() => OnAssistantWakeWord(word.Id));
-        };
+        Voice.WakeHeard += _ => Achievements.Increment(Stat.WakeWords);
         Voice.OrderRun += order =>
         {
             Achievements.Increment(Stat.VoiceOrders);
@@ -218,7 +213,6 @@ public partial class App : Application
         InfoPanels = new Panels.PanelManager(() => Config, panel => ShowMainWindow(w => w.OpenPanel(panel.Id))) { Unlock = Achievements.Unlock };
         Engine.Executed += Achievements.CommandExecuted;
         Engine.ActionStarting += (action, _) => Achievements.ActionExecuted(action);
-        Engine.ActionStarting += AdornAction;
         Engine.Cancelled += () => Achievements.Unlock("cancel");
         Engine.EventFired += (_, end, source) =>
         {
@@ -288,7 +282,6 @@ public partial class App : Application
             ApplySettings();
             Achievements.CheckConfig(Config);
             Config.RefreshReferenceNames(); // renamed macros, menus or commands
-            SendAssistantExtraKeys(); // the hotkeys of the commands that run assistants' extras
             Favicons.Prefetch(Config.Commands.SelectMany(c => c.Actions)); // new or edited web actions
             Web?.NotifyCatalogChanged();
         };
@@ -394,7 +387,7 @@ public partial class App : Application
         }, DispatcherPriority.ApplicationIdle);
     }
 
-    /// <summary>Command-line requests: --menu "Name", --run "Name", --show, --install-assistant "file", --import "file", --exit.</summary>
+    /// <summary>Command-line requests: --menu "Name", --run "Name", --show, --import "file", --exit.</summary>
     public void HandleArguments(IReadOnlyList<string> args)
     {
         if (Program.ValueOf(args, "--menu") is { } menu) QuickMenus.Show(menu, ForegroundWindow.Capture());
@@ -415,7 +408,6 @@ public partial class App : Application
         if (args.Contains("--show", StringComparer.OrdinalIgnoreCase)) ShowMainWindow();
         if (args.Contains("--welcome", StringComparer.OrdinalIgnoreCase)) ShowWelcome();
         if (Program.ValueOf(args, "--page") is { } page) ShowMainWindow(w => w.Navigate(page.ToLowerInvariant()));
-        if (Program.ValueOf(args, PackageAssociation.Argument) is { } package) OpenAssistantPackage(package);
         if (Program.ValueOf(args, "--import") is { } exported) _ = Views.ItemTransferUi.ImportAsync(exported);
         if (Program.ValueOf(args, "--video-test") is { } seconds) _ = VideoTestAsync(args, seconds);
         if (Program.ValueOf(args, "--annotate-test") is { } picture) _ = AnnotateTestAsync(picture, args.Contains("demo", StringComparer.OrdinalIgnoreCase));
@@ -845,7 +837,6 @@ public partial class App : Application
         _hookRefresh.Stop();
         _backupTimer.Stop();
         StopAssistant();
-        SaveAssistantPanels();
         Events?.Dispose();
         Calendar?.Dispose();
         Mail?.Dispose();

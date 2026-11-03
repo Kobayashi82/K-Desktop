@@ -5,7 +5,7 @@ using KDesktop.Core.Assistant;
 
 namespace KDesktop.Assistant.Tools.Declarative;
 
-/// <summary>A JSON tool as written in its file (Assistant/Packages/Schemas/tool.schema.json, guide in site/en/assistant/tools.md).</summary>
+/// <summary>A JSON tool as written in its file (Assistant/Schemas/tool.schema.json, guide in site/en/assistant/tools.md).</summary>
 public sealed class JsonToolDefinition
 {
     public string Name { get; set; } = string.Empty;
@@ -29,7 +29,7 @@ public sealed class JsonToolDefinition
 
     public JsonSay? Say { get; set; }
 
-    /// <summary>What its character shows while it works (stage 13.5): one of <see cref="ToolGesture.Names"/>, or null.</summary>
+    /// <summary>What its character showed while it worked (from when there were assistants with a body): read and ignored.</summary>
     public string? Gesture { get; set; }
 
     public bool Enabled { get; set; } = true;

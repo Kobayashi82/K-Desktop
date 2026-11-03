@@ -4,8 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:KDesktop.Localization"
              xmlns:v="clr-namespace:KDesktop.Views">
-    <!-- Options → Assistants → one assistant → «General» (5.0.113): how it is called (its word, its key to talk) and the
-         model it thinks with. K-Desktop's own page, for every assistant and for K-Desktop. -->
+    <!-- Options → Assistant: how the assistant is called (its word, its key to talk). -->
     <StackPanel>
         <!-- How you call it -->
         <Border Style="{StaticResource Card}">
@@ -44,123 +43,5 @@
             </StackPanel>
         </Border>
 
-        <!-- On the desktop: the settings every assistant has the same way (stage 13.13), those its manifest takes -->
-        <Border x:Name="CommonCard" Style="{StaticResource Card}" Visibility="Collapsed">
-            <StackPanel>
-                <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,4" Text="{l:Tr assistantCommon.title}" />
-
-                <Grid x:Name="SizeRow" Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantCommon.size}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantCommon.sizeHint}" />
-                    </StackPanel>
-                    <Grid Grid.Column="1" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <Slider x:Name="SizeSlider" Minimum="50" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="25"
-                                VerticalAlignment="Center" ValueChanged="OnCommonSlid" AutomationProperties.Name="{l:Tr assistantCommon.size}" />
-                        <TextBlock x:Name="SizeText" Grid.Column="1" MinWidth="48" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                </Grid>
-
-                <Grid x:Name="VolumeRow" Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantCommon.volume}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantCommon.volumeHint}" />
-                    </StackPanel>
-                    <Grid Grid.Column="1" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="25"
-                                VerticalAlignment="Center" ValueChanged="OnCommonSlid" AutomationProperties.Name="{l:Tr assistantCommon.volume}" />
-                        <TextBlock x:Name="VolumeText" Grid.Column="1" MinWidth="48" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                </Grid>
-
-                <Grid x:Name="LivelinessRow" Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantCommon.liveliness}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantCommon.livelinessHint}" />
-                    </StackPanel>
-                    <Grid Grid.Column="1" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <Slider x:Name="LivelinessSlider" Minimum="0" Maximum="200" TickFrequency="10" IsSnapToTickEnabled="True" SmallChange="10" LargeChange="50"
-                                VerticalAlignment="Center" ValueChanged="OnCommonSlid" AutomationProperties.Name="{l:Tr assistantCommon.liveliness}" />
-                        <TextBlock x:Name="LivelinessText" Grid.Column="1" MinWidth="48" Margin="12,0,0,0" TextAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                </Grid>
-
-                <Grid x:Name="DraggingRow" Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantCommon.dragging}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantCommon.draggingHint}" />
-                    </StackPanel>
-                    <ui:ToggleSwitch x:Name="DraggingSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="OnCommonChanged" Unchecked="OnCommonChanged"
-                                     AutomationProperties.Name="{l:Tr assistantCommon.dragging}" />
-                </Grid>
-
-                <Grid x:Name="BubbleRow" Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantCommon.kdesktopBubble}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantCommon.kdesktopBubbleHint}" />
-                    </StackPanel>
-                    <ui:ToggleSwitch x:Name="BubbleSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="OnCommonChanged" Unchecked="OnCommonChanged"
-                                     AutomationProperties.Name="{l:Tr assistantCommon.kdesktopBubble}" />
-                </Grid>
-            </StackPanel>
-        </Border>
-
-        <!-- The model it thinks with -->
-        <Border x:Name="BrainCard" Style="{StaticResource Card}">
-            <StackPanel>
-                <Grid Style="{StaticResource SettingRow}" Margin="0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr assistantOptions.model}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantGeneral.modelHint}" />
-                    </StackPanel>
-                    <ComboBox x:Name="ModelBox" Grid.Column="1" MinWidth="260" MaxWidth="420" VerticalAlignment="Center" DisplayMemberPath="Name"
-                              SelectionChanged="OnModelChanged" AutomationProperties.Name="{l:Tr assistantOptions.model}" />
-                </Grid>
-                <!-- The model it suggests, when it is not here: offered, never downloaded without asking -->
-                <StackPanel x:Name="SuggestedRow" Margin="0,12,0,0" Orientation="Horizontal" Visibility="Collapsed">
-                    <ui:SymbolIcon Symbol="Sparkle24" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource Kd.AccentText}" />
-                    <TextBlock x:Name="SuggestedText" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" TextWrapping="Wrap" />
-                    <ui:Button x:Name="DownloadButton" VerticalAlignment="Center" Padding="10,3" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Content="{l:Tr assistantOptions.modelDownload}" Click="OnDownloadModel" />
-                </StackPanel>
-                <!-- The model it thinks harder with (stage 13.10): not when thinking harder is off for everyone -->
-                <Grid x:Name="ThinkRow" Style="{StaticResource SettingRow}" Margin="0,14,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr brainOptions.think}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantGeneral.thinkHint}" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <ComboBox x:Name="ThinkBox" MinWidth="260" MaxWidth="420" DisplayMemberPath="Name"
-                                  SelectionChanged="OnThinkChanged" AutomationProperties.Name="{l:Tr brainOptions.think}" />
-                        <!-- 5.0.289: its own model may answer as it is; its usual one always reasons -->
-                        <CheckBox x:Name="ThinkReasonCheck" Margin="0,8,0,0" Content="{l:Tr brainOptions.thinkReason}" ToolTip="{l:Tr brainOptions.thinkReasonHint}"
-                                  Checked="OnThinkReason" Unchecked="OnThinkReason" />
-                        <!-- 5.0.290: how much it reasons then (global: that of Options → Brain) -->
-                        <StackPanel x:Name="ThinkTokensRow" Margin="0,10,0,0">
-                            <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4" Text="{l:Tr brainOptions.thinkTokens}" />
-                            <ComboBox x:Name="ThinkTokensBox" MinWidth="260" MaxWidth="420" DisplayMemberPath="Name"
-                                      SelectionChanged="OnThinkTokensChanged" AutomationProperties.Name="{l:Tr brainOptions.thinkTokens}" />
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-                <StackPanel x:Name="ThinkSuggestedRow" Margin="0,12,0,0" Orientation="Horizontal" Visibility="Collapsed">
-                    <ui:SymbolIcon Symbol="Sparkle24" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource Kd.AccentText}" />
-                    <TextBlock x:Name="ThinkSuggestedText" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" TextWrapping="Wrap" />
-                    <ui:Button x:Name="ThinkDownloadButton" VerticalAlignment="Center" Padding="10,3" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Content="{l:Tr assistantOptions.modelDownload}" Click="OnDownloadThinkModel"
-                               AutomationProperties.Name="{l:Tr assistantGeneral.thinkDownload}" />
-                </StackPanel>
-            </StackPanel>
-        </Border>
     </StackPanel>
 </UserControl>

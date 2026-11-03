@@ -109,12 +109,6 @@ public sealed record ToolContext(string? Assistant, string? Heard = null, bool D
     string? Caller = null)
 {
     /// <summary>
-    /// Asks its character for a gesture while the tool works (stage 13.5): set by the <see cref="ToolRunner"/>; it never waits
-    /// nor throws. Null outside the runner (tests, the bench).
-    /// </summary>
-    public Action<ToolGesture>? Show { get; init; }
-
-    /// <summary>
     /// A program the user let use everything without asking (Options → Compartir): only what is set to «Preguntar siempre»,
     /// what always asks and a script not seen before ask.
     /// </summary>

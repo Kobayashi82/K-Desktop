@@ -39,8 +39,7 @@ public partial class App
     internal void ShowChatWindow(string? id = null)
     {
         if (_exiting) return;
-        id ??= _chatWindow?.Assistant ?? Config.Settings.AssistantChatWindowAssistant;
-        if (id is null || !IsAssistant(id)) id = PickAssistant() ?? AssistantTargeting.KDesktop;
+        id = AssistantTargeting.KDesktop;
         if (_chatWindow is null)
         {
             var window = new AssistantChatWindow(id);

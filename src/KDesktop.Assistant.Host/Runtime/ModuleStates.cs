@@ -1,6 +1,6 @@
+using KDesktop.Core.Assistant;
 using KDesktop.Assistant.Host.Engine;
 using KDesktop.Assistant.Host.Pipe;
-using KDesktop.Assistant.Sdk;
 using KDesktop.Assistant.Tools;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
@@ -10,8 +10,8 @@ namespace KDesktop.Assistant.Host.Runtime;
 /// <summary>
 /// What each assistant shows it is doing (stage 13.4), put together from what tells it: the conversation (listening,
 /// thinking, thinking hard, no brain, speaking, rest), its tools (asking for permission, running: busy with what), its
-/// model loading, and a dictation K-Desktop is doing for it. Its character gets the state with its detail (on the engine
-/// thread) and K-Desktop its <c>status</c>, only when they change. Any thread.
+/// model loading, and a dictation K-Desktop is doing for it. K-Desktop gets its <c>status</c> (the OSD and the chat show
+/// it), only when it changes. Any thread.
 /// </summary>
 /// <remarks>
 /// Which wins: a tool waiting for permission, then speaking, then a tool running, then the model loading while it
@@ -20,21 +20,11 @@ namespace KDesktop.Assistant.Host.Runtime;
 internal sealed class ModuleStates
 {
     private readonly KDesktopLink _link;
-    private readonly EngineLoop _engine;
-    private readonly AssistantRuntime _runtime;
-    private readonly Func<string?, string> _languageOf;
     private readonly Lock _gate = new();
     private readonly Dictionary<string, Of> _all = new(StringComparer.Ordinal);
     private bool _brainLoading;
 
-    /// <param name="languageOf">The language an assistant speaks in (the words of its detail).</param>
-    public ModuleStates(KDesktopLink link, EngineLoop engine, AssistantRuntime runtime, Func<string?, string> languageOf)
-    {
-        _link = link;
-        _engine = engine;
-        _runtime = runtime;
-        _languageOf = languageOf;
-    }
+    public ModuleStates(KDesktopLink link) => _link = link;
 
     /// <summary>What the conversation says it is doing (<c>thinking</c>, <c>speaking</c>…, see <see cref="KDesktop.Assistant.Brain.Talk.ITalkOutput.State"/>).</summary>
     public void Talk(string? assistant, string state) => Change(assistant, of => of.Talk = state);
@@ -93,11 +83,6 @@ internal sealed class ModuleStates
         var assistant = key.Length == 0 ? null : key;
         _link.Send(new StatusMessage(NameOf(state), Assistant: assistant,
             Activity: activity == AssistantActivity.None ? null : ToolActivities.Id(activity), Tool: tool));
-        if (assistant is null) return;
-        string? text;
-        using (Loc.Instance.Use(_languageOf(assistant))) text = ToolActivities.Text(activity, tool);
-        var detail = activity == AssistantActivity.None ? StateDetail.None : new StateDetail(activity, tool, text);
-        _engine.Post(() => _runtime.SetState(assistant, state, detail));
     }
 
     internal static (AssistantState, AssistantActivity, string?) Compose(Of of, bool brainLoading)

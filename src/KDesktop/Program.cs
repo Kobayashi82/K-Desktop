@@ -27,7 +27,7 @@ public static class Program
     public const string StartupArgument = "--startup";
     private static string MutexName => @"Local\KDesktop5.Instance" + AppPaths.InstanceSuffix;
 
-    private static readonly string[] ForwardedArguments = ["--menu", "--run", "--event", "--launcher", "--clipboard", "--show", "--welcome", "--exit", "--page", "--install-assistant", "--import"];
+    private static readonly string[] ForwardedArguments = ["--menu", "--run", "--event", "--launcher", "--clipboard", "--show", "--welcome", "--exit", "--page", "--import"];
 
     [STAThread]
     public static int Main(string[] args)
@@ -47,9 +47,7 @@ public static class Program
 
         // The assistant process: a mode of its own, with nothing of the normal instance (and the other way round).
         // (Plain strings here: naming a type of KDesktop.Assistant.Host in Main would load that assembly every time.)
-        if (args.Any(a => a.Equals("--assistant", StringComparison.OrdinalIgnoreCase) || a.Equals("--assistant-dev", StringComparison.OrdinalIgnoreCase) ||
-                          a.Equals("--assistant-showcase", StringComparison.OrdinalIgnoreCase)))
-            return RunAssistant(args);
+        if (args.Any(a => a.Equals("--assistant", StringComparison.OrdinalIgnoreCase))) return RunAssistant(args);
 
         // Another program using the assistants' tools (an MCP server over stdio): only a bridge to the assistant process,
         // never elevated nor a second instance.

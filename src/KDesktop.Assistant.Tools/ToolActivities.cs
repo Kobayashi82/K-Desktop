@@ -1,4 +1,4 @@
-using KDesktop.Assistant.Sdk;
+using KDesktop.Core.Assistant;
 using KDesktop.Assistant.Tools.Declarative;
 using KDesktop.Core.Localization;
 

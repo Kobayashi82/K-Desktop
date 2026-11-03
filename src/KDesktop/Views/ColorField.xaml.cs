@@ -44,7 +44,7 @@ public sealed partial class ColorField : UserControl
     public ColorField()
     {
         InitializeComponent();
-        Colors.ItemsSource = Assistant.ColorSetting.Presets;
+        Colors.ItemsSource = ColorPresets.All;
         Swatch.Loaded += (_, _) => Show();
     }
 
@@ -97,4 +97,15 @@ public sealed partial class ColorField : UserControl
         Color = null;
         Swatch.IsChecked = false;
     }
+}
+
+/// <summary>The colours offered by a colour field: K-Desktop's icon palette (top and bottom of each), then greys.</summary>
+public static class ColorPresets
+{
+    public static IReadOnlyList<string> All { get; } =
+    [
+        .. Services.KdIcons.Palette.Select(p => $"#{p.Top.R:X2}{p.Top.G:X2}{p.Top.B:X2}"),
+        .. Services.KdIcons.Palette.Select(p => $"#{p.Bottom.R:X2}{p.Bottom.G:X2}{p.Bottom.B:X2}"),
+        "#FFFFFF", "#D0D0D0", "#808080", "#404040", "#000000",
+    ];
 }

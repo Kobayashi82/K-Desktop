@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Model;
 
 namespace KDesktop.Core.Storage;
@@ -14,18 +13,13 @@ namespace KDesktop.Core.Storage;
 public static class DataArchive
 {
     /// <summary>Folders of the data dir that go into the archive.</summary>
-    private static readonly string[] Folders = ["Icons", "Sounds", "Languages", "Voice", "Assistants/Data", "Assistants/Settings", "Assistant", "Calendar", "Accounts", "Mail"];
+    private static readonly string[] Folders = ["Icons", "Sounds", "Languages", "Voice", "Assistant", "Calendar", "Accounts", "Mail"];
 
     /// <summary>What is in those folders but not worth keeping: it is made again by itself (the assistants' browser, the index of the documents).</summary>
     private static readonly string[] Remade = ["Assistant/Browser/", "Assistant/Knowledge/", "Calendar/Cache/", "Mail/Cache/"];
 
     private static readonly string[] Files = ["config.json", "stats.json"];
 
-    /// <summary>The assistants installed when the archive was made (only a list).</summary>
-    private const string AssistantsList = "assistants.json";
-
-    /// <summary>An assistant that was installed when the archive was made, and where to get it again.</summary>
-    public sealed record ArchivedAssistant(string Id, string Name, string Version, string? Updates);
 
     /// <summary>Writes the archive. Save the configuration and the statistics first.</summary>
     public static void Export(string zipPath)
@@ -49,13 +43,6 @@ public static class DataArchive
                     if (!Remade.Any(r => name.StartsWith(r, StringComparison.OrdinalIgnoreCase))) zip.CreateEntryFromFile(file, name, CompressionLevel.Optimal);
                 }
             }
-            var assistants = AssistantPackages.Installed()
-                .Select(a => new ArchivedAssistant(a.Id, a.Manifest.Name, a.Version, a.Manifest.Updates)).ToList();
-            if (assistants.Count > 0)
-            {
-                using var writer = new StreamWriter(zip.CreateEntry(AssistantsList, CompressionLevel.Optimal).Open());
-                writer.Write(Json.Serialize(assistants));
-            }
         }
         File.Move(tmp, zipPath, overwrite: true);
     }
@@ -67,9 +54,6 @@ public static class DataArchive
 
         /// <summary>Contents of stats.json (achievements and statistics), null when the archive has none.</summary>
         public string? StatsJson { get; init; }
-
-        /// <summary>The assistants that were installed (empty in older archives).</summary>
-        public IReadOnlyList<ArchivedAssistant> Assistants { get; init; } = [];
 
         public required string ZipPath { get; init; }
     }
@@ -84,7 +68,6 @@ public static class DataArchive
         {
             Config = config,
             StatsJson = zip.GetEntry("stats.json") is { } stats ? ReadText(stats) : null,
-            Assistants = zip.GetEntry(AssistantsList) is { } list ? ReadAssistants(list) : [],
             ZipPath = zipPath,
         };
     }
@@ -103,13 +86,6 @@ public static class DataArchive
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             entry.ExtractToFile(target, overwrite: true);
         }
-    }
-
-    /// <summary>Only informative: a broken list is never a reason to turn the archive down.</summary>
-    private static List<ArchivedAssistant> ReadAssistants(ZipArchiveEntry entry)
-    {
-        try { return Json.Deserialize<List<ArchivedAssistant>>(ReadText(entry)) ?? []; }
-        catch (System.Text.Json.JsonException) { return []; }
     }
 
     private static string ReadText(ZipArchiveEntry entry)

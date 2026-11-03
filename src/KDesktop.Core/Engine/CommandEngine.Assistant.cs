@@ -24,7 +24,7 @@ public sealed partial class CommandEngine
             _ui.ShowOsd(Loc.T("osd.clipboardNoSelection"), OsdKind.Warning, look: OsdLook.Of("Megaphone24"));
             return;
         }
-        _ui.AssistantSay(a.Assistant, text, a.CatchEye, a.BringOut);
+        _ui.AssistantSay(a.Assistant, text);
     }
 
     /// <summary>
@@ -37,7 +37,7 @@ public sealed partial class CommandEngine
         var text = TextVariables.Expand(a.Text);
         if (a.Answer == AssistantAnswer.Say)
         {
-            _ui.AskAssistant(a.Assistant, text, a.BringOut);
+            _ui.AskAssistant(a.Assistant, text);
             return;
         }
 
@@ -47,7 +47,7 @@ public sealed partial class CommandEngine
         limit.CancelAfter(AnswerWait);
         try
         {
-            reply = await _ui.AskAssistantForAsync(a.Assistant, text, a.BringOut, limit.Token).ConfigureAwait(false);
+            reply = await _ui.AskAssistantForAsync(a.Assistant, text, limit.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cts.IsCancellationRequested)
         {

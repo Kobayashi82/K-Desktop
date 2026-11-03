@@ -74,7 +74,6 @@ public static class ActionCatalog
         new(ActionKind.CommandControl, "kdesktop", "Flash24", () => new CommandControlAction()),
         new(ActionKind.OpenQuickMenu, "kdesktop", "TextBulletListTree24", () => new OpenQuickMenuAction()),
 
-        new(ActionKind.AssistantExtra, "assistant", "Bot24", () => new AssistantExtraAction()),
         new(ActionKind.AssistantAsk, "assistant", "ChatBubblesQuestion24", () => new AssistantAskAction()),
         new(ActionKind.AssistantSay, "assistant", "Megaphone24", () => new AssistantSayAction()),
         new(ActionKind.AssistantBrain, "assistant", "BrainCircuit24", () => new AssistantBrainAction()),

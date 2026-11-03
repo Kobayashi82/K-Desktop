@@ -14,7 +14,6 @@
     <v:LocKeyConverter x:Key="LocKey" />
     <v:SettingsTextConverter x:Key="SettingsText" />
     <v:PickedItemConverter x:Key="PickedItem" />
-    <v:AssistantActionsConverter x:Key="AssistantActions" />
     <!-- The icon of a pick box, gone while nothing is picked -->
     <Style x:Key="PickedIcon" TargetType="Image">
         <Style.Triggers>
@@ -1917,105 +1916,20 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ── Asistente: acción ───────────────────────────────────────────── -->
+    <!-- ── Asistente: acción (from when there were assistants with extras: it does nothing) ── -->
     <DataTemplate DataType="{x:Type m:AssistantExtraAction}">
-        <StackPanel>
-            <Grid Style="{StaticResource EdRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAskWho}" />
-                    <ComboBox ItemsSource="{Binding Source={x:Static v:Lookups.AssistantList}}" SelectedValuePath="Id"
-                              SelectedValue="{Binding Assistant}" AutomationProperties.Name="{l:Tr editor.assistantAskWho}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate DataType="{x:Type v:AssistantChoice}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantExtra}" />
-                    <ComboBox x:Name="ExtraBox" ItemsSource="{Binding Assistant, Converter={StaticResource AssistantActions}}" SelectedValuePath="Id"
-                              SelectedValue="{Binding Extra}" IsTextSearchEnabled="True" TextSearch.TextPath="Name" MaxDropDownHeight="420"
-                              AutomationProperties.Name="{l:Tr editor.assistantExtra}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate DataType="{x:Type v:ExtraChoice}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-            </Grid>
-            <TextBlock x:Name="Description" Margin="0,0,0,8" TextWrapping="Wrap" Visibility="Collapsed"
-                       Text="{Binding SelectedItem.Description, ElementName=ExtraBox}" />
-            <TextBlock x:Name="Missing" Margin="0,0,0,8" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{DynamicResource Kd.Warning}"
-                       Text="{Binding Summary}" />
-            <CheckBox x:Name="BringOutCheck" Style="{StaticResource EdCheck}" Content="{l:Tr editor.assistantBringOut}" IsChecked="{Binding BringOut}"
-                      ToolTip="{l:Tr editor.assistantBringOutHint}" />
-        </StackPanel>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding SelectedItem.HasDescription, ElementName=ExtraBox}" Value="True">
-                <Setter TargetName="Description" Property="Visibility" Value="Visible" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding ExtraName}" Value="{x:Null}">
-                <Setter TargetName="Missing" Property="Visibility" Value="Visible" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Extra}" Value="">
-                <Setter TargetName="Missing" Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding IsShowOrHide}" Value="True">
-                <Setter TargetName="BringOutCheck" Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
+        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{Binding Summary}" />
     </DataTemplate>
 
     <!-- ── Asistente: preguntar ────────────────────────────────────────── -->
     <DataTemplate DataType="{x:Type m:AssistantAskAction}">
         <StackPanel>
-            <Grid Style="{StaticResource EdRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAskWho}" />
-                    <ComboBox ItemsSource="{Binding Source={x:Static v:Lookups.AssistantList}}" SelectedValuePath="Id"
-                              SelectedValue="{Binding Assistant}" AutomationProperties.Name="{l:Tr editor.assistantAskWho}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate DataType="{x:Type v:AssistantChoice}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAnswer}" />
-                    <ComboBox ItemsSource="{x:Static v:Lookups.AssistantAnswers}" DisplayMemberPath="Name" SelectedValuePath="Value"
-                              SelectedValue="{Binding Answer}" AutomationProperties.Name="{l:Tr editor.assistantAnswer}" />
-                </StackPanel>
-            </Grid>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAnswer}" />
+            <ComboBox Margin="0,0,0,12" ItemsSource="{x:Static v:Lookups.AssistantAnswers}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                      SelectedValue="{Binding Answer}" AutomationProperties.Name="{l:Tr editor.assistantAnswer}" />
             <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAskText}" />
             <ui:TextBox Margin="0,0,0,8" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" v:VariableHints.IsEnabled="True" PlaceholderText="{l:Tr editor.assistantAskTextHint}"
                         AutomationProperties.Name="{l:Tr editor.assistantAskText}" MaxLength="500" />
-            <CheckBox Style="{StaticResource EdCheck}" Content="{l:Tr editor.assistantBringOut}" IsChecked="{Binding BringOut}"
-                      ToolTip="{l:Tr editor.assistantBringOutHint}" />
             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr editor.assistantAskHint}" />
             <TextBlock x:Name="AnswerHint" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{l:Tr editor.assistantAnswerHint}" />
         </StackPanel>
@@ -2029,25 +1943,9 @@
     <!-- ── Asistente: decir ────────────────────────────────────────────── -->
     <DataTemplate DataType="{x:Type m:AssistantSayAction}">
         <StackPanel>
-            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantAskWho}" />
-            <ComboBox Margin="0,0,0,12" ItemsSource="{Binding Source={x:Static v:Lookups.AssistantList}}" SelectedValuePath="Id"
-                      SelectedValue="{Binding Assistant}" AutomationProperties.Name="{l:Tr editor.assistantAskWho}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type v:AssistantChoice}">
-                        <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
-                                   RenderOptions.BitmapScalingMode="HighQuality" />
-                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
             <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantSayText}" />
             <ui:TextBox Margin="0,0,0,8" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" v:VariableHints.IsEnabled="True" PlaceholderText="{l:Tr editor.assistantSayTextHint}"
                         AutomationProperties.Name="{l:Tr editor.assistantSayText}" MaxLength="500" />
-            <CheckBox Style="{StaticResource EdCheck}" Content="{l:Tr editor.assistantSayCatchEye}" IsChecked="{Binding CatchEye}" />
-            <CheckBox Style="{StaticResource EdCheck}" Content="{l:Tr editor.assistantBringOut}" IsChecked="{Binding BringOut}"
-                      ToolTip="{l:Tr editor.assistantBringOutHint}" />
             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr editor.assistantSayHint}" />
         </StackPanel>
     </DataTemplate>
@@ -2065,40 +1963,11 @@
     <!-- ── Asistente: chat ─────────────────────────────────────────────── -->
     <DataTemplate DataType="{x:Type m:AssistantChatAction}">
         <StackPanel>
-            <Grid Style="{StaticResource EdRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.mode}" />
-                    <ComboBox ItemsSource="{x:Static v:Lookups.AssistantChatModes}" DisplayMemberPath="Name" SelectedValuePath="Value"
-                              SelectedValue="{Binding Mode}" AutomationProperties.Name="{l:Tr editor.mode}" />
-                </StackPanel>
-                <StackPanel x:Name="WhoPanel" Grid.Column="2">
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.assistantChatWho}" />
-                    <ComboBox ItemsSource="{Binding Source={x:Static v:Lookups.AssistantChatList}}" SelectedValuePath="Id"
-                              SelectedValue="{Binding Assistant}" AutomationProperties.Name="{l:Tr editor.assistantChatWho}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate DataType="{x:Type v:AssistantChoice}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-            </Grid>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.mode}" />
+            <ComboBox Margin="0,0,0,8" ItemsSource="{x:Static v:Lookups.AssistantChatModes}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                      SelectedValue="{Binding Mode}" AutomationProperties.Name="{l:Tr editor.mode}" />
             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr editor.assistantChatHint}" />
         </StackPanel>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Mode}" Value="Close">
-                <Setter TargetName="WhoPanel" Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
     </DataTemplate>
 
     <!-- ── Asistente: usar una herramienta ─────────────────────────────── -->

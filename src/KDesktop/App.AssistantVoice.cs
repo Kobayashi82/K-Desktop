@@ -1,6 +1,5 @@
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 using KDesktop.Core.Voice;
@@ -30,7 +29,7 @@ public partial class App
             s.KDesktopWakeWords = WakeOwners.Migrated(words, s.AssistantWakeWords);
             Log.Info($"Voz: palabras de K-Desktop: {string.Join(", ", Voice.WakeWords.Words.Where(w => s.KDesktopWakeWords.Contains(w.Id)).Select(w => $"«{w.Name}»"))}");
         }
-        Voice.WakeWords.Asleep = WakeOwners.Asleep(words, s.AssistantWakeWords, s.KDesktopWakeWords, s.AssistantEnabled, s.AssistantsOnDesktop);
+        Voice.WakeWords.Asleep = WakeOwners.Asleep(words, s.AssistantWakeWords, s.KDesktopWakeWords, s.AssistantEnabled, AssistantsOnDesktop);
     }
 
     /// <summary>Whose a recorded word is: <see cref="WakeOwners.Commands"/>, an assistant's id, «*» (any assistant) or null (nobody).</summary>
@@ -113,7 +112,6 @@ public partial class App
     private void TalkToAssistant(Func<bool> held, string who)
     {
         if (_assistant is null || !IsOnDesktop(who)) return;
-        AssistantTalkedTo(who);
         _ = Voice.ListenAsync(held, AddresseeFor(who));
     }
 
@@ -201,71 +199,5 @@ public partial class App
             }
             if (understood) break;
         }
-    }
-
-    private volatile bool _talkHeld;
-    private string? _talking;
-
-    /// <summary><c>talk</c>: a long click on an assistant records the user for it while the button is held (UI thread).</summary>
-    private void OnAssistantTalk(TalkMessage talk)
-    {
-        if (!talk.Active)
-        {
-            if (_talking == talk.Assistant) _talkHeld = false;
-            return;
-        }
-        if (!IsOnDesktop(talk.Assistant)) return;
-        _talking = talk.Assistant;
-        _talkHeld = true;
-        AssistantTalkedTo(talk.Assistant);
-        Log.Info($"Asistente: clic mantenido sobre «{talk.Assistant}»: se le escucha");
-        _ = Voice.ListenAsync(() => _talkHeld, AddresseeFor(talk.Assistant));
-    }
-
-    /// <summary>
-    /// After installing an assistant (its card): it is called by the word it suggests. One already recorded with that name
-    /// and free is given to it; otherwise the user records it now.
-    /// </summary>
-    public void OfferAssistantWakeWord(string id, System.Windows.Window? owner)
-    {
-        if (AssistantPackages.Find(id) is not { } installed) return;
-        var name = installed.Manifest.WakeWord is { Length: > 0 } suggested ? suggested : installed.Manifest.Name;
-        if (HasWakeWord(id, name)) return;
-        if (FreeWakeWordNamed(name) is { } existing)
-        {
-            SetAssistantWakeWord(id, existing.Id);
-            Ui.ShowOsd(Loc.T("assistantCard.wakeGiven", existing.Name, installed.Manifest.Name), Core.Engine.OsdKind.Success);
-            return;
-        }
-        if (!VoiceModels.AllInstalled || Voice.Models.IsDownloading)
-        {
-            Ui.ShowOsd(Loc.T("wake.needModels"), Core.Engine.OsdKind.Info);
-            return;
-        }
-        if (Views.Dialogs.WakeWordDialog.Record(owner, suggestedName: name) is { } word) SetAssistantWakeWord(id, word.Id);
-    }
-
-    /// <summary>
-    /// Whether that assistant is called by voice already: its own word, or one with its name that is already in use (by
-    /// another owner). Another one would be the same word twice.
-    /// </summary>
-    public bool HasWakeWord(string id, string name)
-    {
-        var words = Config.Settings.AssistantWakeWords;
-        if (words.ContainsKey(id)) return true;
-        var taken = TakenWakeWords();
-        return Voice.WakeWords.Words.Any(w => taken.Contains(w.Id) && string.Equals(w.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>The words someone has (an assistant or K-Desktop).</summary>
-    private HashSet<string> TakenWakeWords() =>
-        [.. Config.Settings.AssistantWakeWords.Values.Concat(Config.Settings.KDesktopWakeWords ?? [])];
-
-    /// <summary>A recorded word with this name that nobody has yet (5.0.109: not K-Desktop's either).</summary>
-    public WakeWord? FreeWakeWordNamed(string name)
-    {
-        var taken = TakenWakeWords();
-        return Voice.WakeWords.Words.FirstOrDefault(w => !taken.Contains(w.Id) && w.Variants.Count > 0
-            && string.Equals(w.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 }

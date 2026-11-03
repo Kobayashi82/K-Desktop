@@ -3,7 +3,6 @@ using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using KDesktop.Assistant.Host.World;
-using KDesktop.Assistant.Sdk;
 using KDesktop.Assistant.Tools.Builtin;
 using KDesktop.Core;
 using KDesktop.Core.Platform;
@@ -17,7 +16,7 @@ namespace KDesktop.Assistant.Host.Runtime;
 /// (stage 10.1), at full size; and the address of the page open in the browser in front, read with UI Automation from
 /// its address bar. Nothing is kept.
 /// </summary>
-internal sealed class ModuleSight(IWindowServices windows) : IScreen
+internal sealed class ModuleSight : IScreen
 {
     /// <summary>The longest side of the picture the model gets (Qwen's projector reads text well at this size).</summary>
     private const int MaxSide = 1600;
@@ -70,7 +69,7 @@ internal sealed class ModuleSight(IWindowServices windows) : IScreen
     {
         // At full size when its text is read (the OCR wants every pixel), else only as big as the model gets it.
         var size = use.HasFlag(ScreenUse.Read) ? int.MaxValue : MaxSide;
-        if (UserWindow() is not { } window || windows.Thumbnail(window.Handle, size) is not BitmapSource picture) return null;
+        if (UserWindow() is not { } window || WindowThumbnail.Of(window.Handle, size) is not BitmapSource picture) return null;
         var pixels = use.HasFlag(ScreenUse.Read) ? Inside(Pixels(picture), (nint)window.Handle) : null;
         return Picture(picture, use, $"the window «{window.Title}» of {window.Process}", window.Title, pixels) with { Area = WindowLayout.VisibleBounds((nint)window.Handle) };
     }

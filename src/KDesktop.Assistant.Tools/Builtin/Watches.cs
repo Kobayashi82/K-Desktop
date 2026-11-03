@@ -610,7 +610,6 @@ public sealed class NotifyWhenTool(WatchStore watches) : ITool
         }
         if (watches.Add(item) is { } error) return ToolResult.Fail(error);
         // A beacon on the window it keeps an eye on.
-        if (watched != 0) context.Show?.Invoke(ToolGesture.Mark(ToolSpot.Window, window: watched));
         var told = WatchStore.Told(item);
         return new ToolResult($"Watching: the user will be told {kind switch
         {

@@ -3,9 +3,8 @@ using KDesktop.Assistant.Brain;
 using KDesktop.Assistant.Brain.Talk;
 using KDesktop.Assistant.Host.Engine;
 using KDesktop.Assistant.Host.Pipe;
-using KDesktop.Assistant.Sdk;
+using KDesktop.Core.Assistant;
 using KDesktop.Core;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Assistant.Voice;
 using KDesktop.Core.Localization;
@@ -24,36 +23,22 @@ internal sealed class ModuleTalk : ITalkOutput
     private readonly KDesktopLink _link;
     private readonly EngineLoop _engine;
     private readonly AssistantRuntime _runtime;
-    /// <summary>The package folder of each assistant K-Desktop loaded (its persona is read from there).</summary>
-    private readonly ConcurrentDictionary<string, string> _folders = new(StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<string, (string Language, AssistantPersona Persona)> _personas = new(StringComparer.Ordinal);
-
     private readonly ModuleTools _tools;
     private readonly ModulePersonal _personal;
-    private readonly ModuleReactions _reactions;
 
     public ModuleTalk(KDesktopLink link, EngineLoop engine, AssistantRuntime runtime, BrainService brain, ModuleTools tools, ModuleCommands commands, ModuleVoice voice,
-        ModulePersonal personal, ModuleReactions reactions)
+        ModulePersonal personal)
     {
         _link = link;
         _engine = engine;
         _runtime = runtime;
         _tools = tools;
         _personal = personal;
-        _reactions = reactions;
-        // What its tools do in an order is what it reacts to when the answer is ready (stage 13.3).
-        tools.Runner.Ran += reactions.Add;
         // What it is doing, with what (stage 13.4): its tools while they ask or run, its model while it loads.
-        States = new ModuleStates(link, engine, runtime, personal.LanguageOf);
+        States = new ModuleStates(link);
         tools.Runner.Using += States.Tool;
         brain.LoadingChanged += States.BrainLoading;
-        // Its personality or its language changed: its persona is read again for the next order.
-        personal.Changed += ids =>
-        {
-            foreach (var id in ids) _personas.TryRemove(id, out _);
-        };
         Voice = voice;
-        Voice.ProfileOf = ProfileOf;
         Meaning = new ModuleMeaning(link);
         tools.Meaning.Inner = Meaning;
         Chooser = new ToolChooser(Meaning);
@@ -96,9 +81,6 @@ internal sealed class ModuleTalk : ITalkOutput
 
     public TalkService Service { get; }
 
-    /// <summary>Its gestures: before saying something on its own it catches the user's eye (stage 13.6). Null in tests.</summary>
-    public ModuleChoreography? Choreography { get; set; }
-
     /// <summary>What each one shows it is doing (stage 13.4).</summary>
     public ModuleStates States { get; }
 
@@ -127,7 +109,6 @@ internal sealed class ModuleTalk : ITalkOutput
             if (heard.Reply is { } reply) _link.Send(new RepliedMessage(reply, false, Assistant: heard.Assistant));
             return;
         }
-        _reactions.Begin(heard.Assistant, heard.Text);
         // Asked from the phone: its answer sounds there (or there too) until it is over.
         if (heard.Reply is null) Voice.Route(heard.Assistant, heard.Speak);
         // In its own language (its answer, its phrases, what it did), whatever the others speak in.
@@ -138,7 +119,6 @@ internal sealed class ModuleTalk : ITalkOutput
     {
         Service.Cancel(cancel.Assistant);
         Voice.Stop(cancel.Assistant);
-        if (cancel.Assistant is { } id) _engine.Post(() => _runtime.StopSpeech(id));
     }
 
     /// <summary>Who K-Desktop is listening to now (its word, its key, a long click on it).</summary>
@@ -196,14 +176,8 @@ internal sealed class ModuleTalk : ITalkOutput
             while (Service.IsAnswering(assistant) && waited.Elapsed < AnnounceWait) await Task.Delay(500).ConfigureAwait(false);
             if (Paused || Service.IsAnswering(assistant))
             {
-                var title = assistant is { } id && AssistantPackages.Find(id) is { } installed ? installed.Manifest.Name : Loc.T(titleKey);
-                _link.Send(new NotifyMessage(title, text, assistant));
+                _link.Send(new NotifyMessage(Loc.T(titleKey), text, assistant));
                 return;
-            }
-            if (assistant is not null)
-            {
-                await CatchEyeAsync(assistant, activity == "timer" ? AnnounceReason.Timer : AnnounceReason.Watch).ConfigureAwait(false);
-                _reactions.React(assistant, Reaction.Success, ReactionSource.Notice, activity);
             }
             await Service.SayAsync(assistant, text).ConfigureAwait(false);
         }
@@ -230,25 +204,12 @@ internal sealed class ModuleTalk : ITalkOutput
                 await Service.ReadAloudAsync(say.Assistant, say.Text).ConfigureAwait(false);
                 return;
             }
-            if (say.CatchEye && say.Assistant is { } id && !Service.IsAnswering(id)) await CatchEyeAsync(id, AnnounceReason.Message).ConfigureAwait(false);
             await Service.SayAsync(say.Assistant, say.Text).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             Log.Warn($"Asistente: no se ha podido decir «{say.Text}»: {ex.Message}");
         }
-    }
-
-    /// <summary>Before saying something on its own, the gesture that catches the user's eye (stage 13.6); never too long.</summary>
-    private Task CatchEyeAsync(string assistant, AnnounceReason reason) =>
-        Choreography?.AnnounceAsync(assistant, reason) ?? Task.CompletedTask;
-
-    /// <summary>An assistant came onto the desktop from <paramref name="folder"/> (a new version may bring another persona).</summary>
-    public void Loaded(string id, string folder)
-    {
-        _folders[id] = folder;
-        _personas.TryRemove(id, out _);
-        _profiles.TryRemove(id, out _);
     }
 
     /// <summary>An assistant left the desktop: what was talked with it is forgotten, and it stops talking.</summary>
@@ -259,84 +220,19 @@ internal sealed class ModuleTalk : ITalkOutput
         States.Forget(id);
     }
 
-    private readonly ConcurrentDictionary<string, VoiceProfile?> _profiles = new(StringComparer.Ordinal);
-
-    /// <summary>The voice profile its package brings (its manifest's <c>voice</c>), read once per load; null: none.</summary>
-    private VoiceProfile? ProfileOf(string id) => _profiles.GetOrAdd(id, _ =>
-    {
-        var folder = _folders.GetValueOrDefault(id) ?? AssistantPackages.Find(id)?.Folder;
-        if (folder is null) return null;
-        try
-        {
-            var manifest = AssistantManifest.Parse(File.ReadAllText(Path.Combine(folder, AssistantManifest.FileName)));
-            return manifest.Voice is { Length: > 0 } path ? VoiceProfile.Load(Path.Combine(folder, path), id) : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ManifestException)
-        {
-            return null;
-        }
-    });
-
-    /// <summary>
-    /// Its persona in the language it speaks in (read once per language), or the module's; with the personality the user
-    /// wrote for it, that one instead of its package's (its fixed phrases stay).
-    /// </summary>
+    /// <summary>The module's persona, or the personality written for it.</summary>
     private AssistantPersona PersonaOf(string? id)
     {
-        if (id is null)
-        {
-            // K-Desktop without an assistant: the module's, or the personality written for it.
-            var module = AssistantPersona.Module();
-            return _personal.Of(null)?.Prompt is { } mine ? module with { Prompt = mine.Trim() } : module;
-        }
-        var language = _personal.LanguageOf(id);
-        if (_personas.TryGetValue(id, out var known) && known.Language == language) return known.Persona;
-        var persona = ReadPersona(id, language);
-        if (_personal.Of(id)?.Prompt is { } own) persona = persona with { Prompt = own.Trim() };
-        _personas[id] = (language, persona);
-        return persona;
+        var module = AssistantPersona.Module();
+        return _personal.Of(null)?.Prompt is { } mine ? module with { Prompt = mine.Trim() } : module;
     }
 
-    private AssistantPersona ReadPersona(string id, string language)
-    {
-        var folder = _folders.GetValueOrDefault(id) ?? AssistantPackages.Find(id)?.Folder;
-        if (folder is null) return AssistantPersona.Module();
-        try
-        {
-            var manifest = AssistantManifest.Parse(File.ReadAllText(Path.Combine(folder, AssistantManifest.FileName)));
-            return AssistantPersona.Read(folder, manifest, language);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ManifestException)
-        {
-            Log.Warn($"Asistente: no se ha podido leer el manifiesto de «{id}»: {ex.Message}");
-            return AssistantPersona.Module();
-        }
-    }
-
-    /// <summary>
-    /// A line for K-Desktop's chat. An assistant's go through the engine, in order: a long answer (stage 14.2) takes where the
-    /// assistant is, for the reading sheet next to it.
-    /// </summary>
-    public void Chat(ChatLineMessage line)
-    {
-        if (line.Assistant is not { } id)
-        {
-            _link.Send(line);
-            return;
-        }
-        _engine.Post(() =>
-        {
-            if (line.Written is not null && _runtime.AnchorOf(id) is { } at)
-                line = line with { X = (int)Math.Round(at.X), Y = (int)Math.Round(at.Y) };
-            _link.Send(line);
-        });
-    }
+    /// <summary>A line for K-Desktop's chat.</summary>
+    public void Chat(ChatLineMessage line) => _link.Send(line);
 
     public void State(string? assistant, string state)
     {
         if (state == "thinking") Voice.Warm(assistant);
-        // The answer is ready (or the order is over): how it went.
-        if (state is "speaking" or "idle") _reactions.End(assistant);
         // The order from the phone is over: what it says later (a timer, a notice) sounds on the PC again.
         if (state == "idle") Voice.Route(assistant, null);
         States.Talk(assistant, state);
@@ -345,56 +241,19 @@ internal sealed class ModuleTalk : ITalkOutput
     public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken) =>
         SpeakTurnAsync(assistant, Guid.NewGuid().ToString("N")[..12], text, cancellationToken);
 
-    public void SpeakAhead(string? assistant, string turn, string textSoFar)
-    {
-        Voice.Ahead(assistant, turn, textSoFar);
-        // One that draws its own text shows the answer as it grows (stage 13.7).
-        if (assistant is not null) _engine.Post(() => _runtime.SpeechAhead(assistant, turn, textSoFar));
-    }
+    public void SpeakAhead(string? assistant, string turn, string textSoFar) => Voice.Ahead(assistant, turn, textSoFar);
 
     public void Preface(string? assistant, string turn, string phrase) => Voice.Preface(assistant, turn, phrase);
 
     public void Replied(RepliedMessage reply) => _link.Send(reply);
 
-    /// <summary>
-    /// The bubble with the text (for as long as it takes to read it) and its voice (what was not said ahead). Over when its
-    /// voice is (the bubble stays on its own until it has been read: an answer that asks listens for the reply right away,
-    /// not 15 s later); without a voice, when the bubble is; or when it is cancelled. Without an assistant only the voice
-    /// (K-Desktop shows the text).
-    /// </summary>
-    public Task SpeakTurnAsync(string? assistant, string turn, string text, CancellationToken cancellationToken)
-    {
-        if (text.Length == 0) return Task.CompletedTask;
-        if (assistant is null) return Voice.SayAsync(null, turn, text, cancellationToken);
-        var (speaking, said) = Communicate(assistant, turn, text, text, cancellationToken);
-        return speaking.IsCompleted ? said : Task.WhenAny(speaking, said);
-    }
+    /// <summary>Its voice saying it (K-Desktop shows the text): over when the voice is, or when it is cancelled.</summary>
+    public Task SpeakTurnAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) =>
+        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(assistant, turn, text, cancellationToken);
 
-    /// <summary>
-    /// A long text (D4): the bubble with its start (it stays a minute at most) and its voice reading all of it; over when
-    /// the voice is (without one, when the bubble is).
-    /// </summary>
-    public Task SayWholeAsync(string? assistant, string turn, string shown, string text, CancellationToken cancellationToken)
-    {
-        if (text.Length == 0) return Task.CompletedTask;
-        if (assistant is null) return Voice.SayAsync(null, turn, text, cancellationToken);
-        var (speaking, said) = Communicate(assistant, turn, shown, text, cancellationToken);
-        return speaking.IsCompleted ? said : speaking;
-    }
-
-    /// <summary>Its voice saying <paramref name="spoken"/> and, on the engine, the bubble with <paramref name="shown"/> while it does.</summary>
-    private (Task Speaking, Task Said) Communicate(string assistant, string turn, string shown, string spoken, CancellationToken cancellationToken)
-    {
-        var speaking = Voice.SayAsync(assistant, turn, spoken, cancellationToken);
-        var said = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _engine.Post(async () =>
-        {
-            try { await _runtime.CommunicateAsync(assistant, shown, ReadingTime(shown), cancellationToken, speaking); }
-            catch (Exception ex) { Log.Warn($"Asistente: «{assistant}» no ha podido decirlo: {ex.Message}"); }
-            finally { said.TrySetResult(); }
-        });
-        return (speaking, said.Task);
-    }
+    /// <summary>A long text (D4): its voice reading all of it (K-Desktop shows it).</summary>
+    public Task SayWholeAsync(string? assistant, string turn, string shown, string text, CancellationToken cancellationToken) =>
+        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(assistant, turn, text, cancellationToken);
 
     public Task ReadAloudAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) =>
         Voice.SayAsync(assistant, turn, text, cancellationToken);
@@ -403,6 +262,4 @@ internal sealed class ModuleTalk : ITalkOutput
 
     public void Dictate(string? assistant) => _link.Send(new DictateMessage(assistant));
 
-    /// <summary>How long a bubble stays at least: enough to read it (while its voice speaks, longer).</summary>
-    public static TimeSpan ReadingTime(string text) => TimeSpan.FromSeconds(Math.Clamp(1.5 + text.Length * 0.065, 2.5, 15));
 }

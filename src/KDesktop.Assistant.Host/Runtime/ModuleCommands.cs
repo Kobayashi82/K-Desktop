@@ -49,40 +49,36 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
     public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
     {
         // One on the desktop shows each step (stage 6.3); without a body there is nothing to show.
-        var gestures = assistant is { Length: > 0 } who && HasBody?.Invoke(who) == true && Choreography is not null;
+        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            if (gestures) Choreography!.Begin(id, assistant!, cancellationToken);
             return new RunMessage(assistant ?? string.Empty, id, command, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken)
     {
-        var gestures = assistant is { Length: > 0 } who && HasBody?.Invoke(who) == true && Choreography is not null;
+        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            if (gestures) Choreography!.Begin(id, assistant!, cancellationToken);
             return new ActMessage(assistant ?? string.Empty, id, op, app, value, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin: Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken)
     {
-        var gestures = assistant is { Length: > 0 } who && HasBody?.Invoke(who) == true && Choreography is not null;
+        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            if (gestures) Choreography!.Begin(id, assistant!, cancellationToken);
             return new SystemMessage(assistant ?? string.Empty, id, group, op, value, text, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
     public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken)
     {
-        var gestures = assistant is { Length: > 0 } who && HasBody?.Invoke(who) == true && Choreography is not null;
+        const bool gestures = false;
         return AskAsync(_runs, id =>
         {
-            if (gestures) Choreography!.Begin(id, assistant!, cancellationToken);
             return new ActMessage(assistant ?? string.Empty, id, AssistantActs.Arrange, string.Empty, monitor, gestures, ScheduledOrder.Current?.Key, McpShare.Caller, apps, layout, Origin);
         }, Waiting, cancellationToken);
     }
@@ -92,12 +88,6 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
 
     /// <summary>How long a run is waited for: from another channel the owner may confirm it by Telegram, minutes later.</summary>
     private static TimeSpan Waiting => TurnOrigin.Current is { AskSeconds: > 0 } origin ? RunWait + TimeSpan.FromSeconds(origin.AskSeconds) : RunWait;
-
-    /// <summary>The steps of the runs with gestures (stage 6.3).</summary>
-    public ModuleChoreography? Choreography { get; set; }
-
-    /// <summary>Whether an assistant is on the desktop (any thread).</summary>
-    public Func<string, bool>? HasBody { get; set; }
 
     public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) =>
         AskAsync(_runs, id => new MediaMessage(order, value, id), RunWait, cancellationToken);
@@ -226,7 +216,6 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
 
     public void OnEnd(EndMessage end)
     {
-        Choreography?.End(end.Run);
         if (_runs.TryRemove(end.Run, out var waiting)) waiting.TrySetResult(end);
     }
 

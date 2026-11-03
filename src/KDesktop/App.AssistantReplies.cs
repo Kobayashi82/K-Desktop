@@ -21,16 +21,16 @@ public partial class App
     /// The order, answered quietly, and its answer; null when it is not done (the OSD says why), the box to write it was
     /// closed or the process went. Cancelling stops the assistant.
     /// </summary>
-    private async Task<RepliedMessage?> AskForAnswerFromCommand(string id, string text, bool bringOut, CancellationToken token)
+    private async Task<RepliedMessage?> AskForAnswerFromCommand(string id, string text, CancellationToken token)
     {
-        if (!CanCommandAssistant(id, bringOut)) return null;
+        if (!CanCommandAssistant(id)) return null;
         var reply = Guid.NewGuid().ToString("N")[..12];
         var answered = new TaskCompletionSource<RepliedMessage?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _replies[reply] = answered;
         IDisposable? thinking = null;
         void Send(string order)
         {
-            if (!BringingOut(id, order, "command", reply) && !SendToAssistant(id, order, "command", reply: reply))
+            if (!SendToAssistant(id, order, "command", reply: reply))
             {
                 EndReply(reply, null);
                 return;
@@ -55,25 +55,6 @@ public partial class App
             _replies.Remove(reply);
             thinking?.Dispose();
         }
-    }
-
-    /// <summary>
-    /// An order (or, with <paramref name="say"/>, something to say) from a command for one that is still coming out (hidden and brought out now, or not loaded yet): it waits
-    /// for it, and goes as soon as it is loaded. False: it is there (or it has no body), send it now.
-    /// </summary>
-    private bool BringingOut(string id, string text, string source, string? reply = null, bool? say = null, IReadOnlyList<string>? files = null,
-        HeardOrigin? origin = null)
-    {
-        if (AssistantTargeting.IsSystem(id))
-        {
-            if (!IsOnDesktop(id)) ShowAssistant(id);
-            return false;
-        }
-        if (IsOnDesktop(id) && IsAssistantLoaded(id)) return false;
-        _pendingOrders.Add(new PendingOrder(id, text, source, DateTime.UtcNow, files, Reply: reply, Say: say, Origin: origin));
-        Log.Info($"Asistente: orden por {source} para «{id}» en espera de que salga");
-        if (!IsOnDesktop(id)) ShowAssistant(id);
-        return true;
     }
 
     /// <summary><c>replied</c>: the answer the command is waiting for.</summary>

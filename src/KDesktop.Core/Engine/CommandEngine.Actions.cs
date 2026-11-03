@@ -57,7 +57,7 @@ public sealed partial class CommandEngine
         VideoRecordAction a => VideoRecordAsync(a, ctx),
         MagnifierAction a => Run(() => Magnify(a)),
         DictateAction a => Run(() => _ui.Dictate(a.Mode)),
-        AssistantExtraAction a => Run(() => _ui.RunAssistantExtra(a.Assistant, a.Extra, a.BringOut)),
+        AssistantExtraAction => Task.CompletedTask,
         AssistantAskAction a => AssistantAskAsync(a, ctx),
         AssistantSayAction a => Run(() => AssistantSay(a)),
         AssistantBrainAction a => Run(() => _ui.AssistantBrain(a.Op)),

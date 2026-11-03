@@ -7,7 +7,6 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Localization;
 using SymbolIcon = Wpf.Ui.Controls.SymbolIcon;
 using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
@@ -15,8 +14,8 @@ using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 namespace KDesktop.Views.Pages;
 
 /// <summary>
-/// The tree of Options (5.0.100): groups that fold —several open at once, remembered—, their sections, and the
-/// installed assistants inside «Asistentes»; a search over titles, hints and the text of each page (Ctrl+F). The
+/// The tree of Options (5.0.100): groups that fold —several open at once, remembered—, their sections and the pages
+/// inside some of them; a search over titles, hints and the text of each page (Ctrl+F). The
 /// section shown is <see cref="NavItem.IsCurrent"/>; the tree's own selection is only where the keyboard is.
 /// </summary>
 public partial class SettingsPage
@@ -72,8 +71,6 @@ public partial class SettingsPage
         [
             new("assistant", "Bot24", "settings.nav.assistant"),
             new("brain", "BrainCircuit24", "settings.nav.brain"),
-            new("catalog", "AppsAddIn24", "settings.nav.catalog"),
-            new("assistants", "PeopleCommunity24", "settings.nav.assistants"),
             new("speech", "PersonVoice24", "settings.nav.assistantVoice"),
             new("tools", "Wrench24", "settings.nav.tools"),
             new("memory", "BookInformation24", "settings.nav.memory"),
@@ -87,9 +84,7 @@ public partial class SettingsPage
 
     private readonly List<NavItem> _groups = [];
     private NavItem? _current;
-    private NavItem? _assistantsItem;
     private NavItem? _toolsItem;
-    private NavItem? _speechItem;
     private NavItem? _accountsItem;
 
     /// <summary>
@@ -145,12 +140,10 @@ public partial class SettingsPage
                 foreach (var section in group.Sections)
                 {
                     var item = new NavItem(NavKind.Section, section.Key) { Style = (Style)FindResource("NavItem") };
-                    item.Header = SectionHeader(item, section.Icon, section.Text, folds: section.Key is "assistants" or "tools" or "speech" or "accounts");
+                    item.Header = SectionHeader(item, section.Icon, section.Text, folds: section.Key is "tools" or "accounts");
                     SpeakAs(item, section.Text);
                     groupItem.Items.Add(item);
-                    if (section.Key == "assistants") _assistantsItem = item;
                     if (section.Key == "tools") _toolsItem = item;
-                    if (section.Key == "speech") _speechItem = item;
                     if (section.Key == "accounts") _accountsItem = item;
                 }
                 groupItem.Expanded += OnNavExpanded;
@@ -158,16 +151,10 @@ public partial class SettingsPage
                 _groups.Add(groupItem);
                 NavTree.Items.Add(groupItem);
             }
-            _assistantsItem!.Expanded += OnNavExpanded;
-            _assistantsItem.Collapsed += OnNavExpanded;
-            FillAssistants();
             FillTools();
-            FillSpeech();
             FillAccounts();
             _toolsItem!.Expanded += OnNavExpanded;
             _toolsItem.Collapsed += OnNavExpanded;
-            _speechItem!.Expanded += OnNavExpanded;
-            _speechItem.Collapsed += OnNavExpanded;
             _accountsItem!.Expanded += OnNavExpanded;
             _accountsItem.Collapsed += OnNavExpanded;
             foreach (var folder in _toolFolders.Values)
@@ -178,17 +165,13 @@ public partial class SettingsPage
             ApplyAvailability();
 
             // As it was left: the groups open (none the first time) and the section shown, even inside a folded group.
-            var start = Find(LastSection ?? _app.Config.Settings.SettingsSection ?? "appearance") is { } last && IsShown(last) ? last : Find("appearance")!;
+            var start = Find(CurrentKey(LastSection ?? _app.Config.Settings.SettingsSection ?? "appearance")) is { } last && IsShown(last) ? last : Find("appearance")!;
             foreach (var group in _groups) group.IsExpanded = open?.Contains(group.Key) == true;
-            _assistantsItem.IsExpanded = open?.Contains("assistants") == true;
             _toolsItem.IsExpanded = open?.Contains("tools") == true;
-            _speechItem.IsExpanded = open?.Contains("speech") == true;
             _accountsItem.IsExpanded = open?.Contains("accounts") == true;
             foreach (var (key, folder) in _toolFolders) folder.IsExpanded = open?.Contains(key) == true;
             foreach (var group in _groups) UpdateChevron(group, animate: false);
-            UpdateChevron(_assistantsItem, animate: false);
             UpdateChevron(_toolsItem, animate: false);
-            UpdateChevron(_speechItem, animate: false);
             UpdateChevron(_accountsItem, animate: false);
             foreach (var folder in _toolFolders.Values) UpdateChevron(folder, animate: false);
             Select(start);
@@ -198,7 +181,6 @@ public partial class SettingsPage
             _building = false;
         }
 
-        AssistantsSection.Shown += OnAssistantsShown;
         Loc.Instance.Changed += () => _searchIndex = null;
         _app.Config.Settings.PropertyChanged += (_, e) =>
         {
@@ -218,11 +200,7 @@ public partial class SettingsPage
         };
     }
 
-    private void OnAssistantsChanged() => Dispatcher.BeginInvoke(() =>
-    {
-        FillAssistants();
-        ApplyAvailability();
-    });
+    private void OnAssistantsChanged() => Dispatcher.BeginInvoke(ApplyAvailability);
 
     // ── rows ─────────────────────────────────────────────────────────────
 
@@ -336,30 +314,6 @@ public partial class SettingsPage
         return row;
     }
 
-    /// <summary>The assistants inside «Asistentes», K-Desktop first (each opens its own settings).</summary>
-    private void FillAssistants()
-    {
-        var assistants = AssistantPackages.Installed().Select(a => (Id: a.Id, Name: a.Manifest.Name, Icon: AssistantLook.Icon(a)))
-            .Prepend((Id: Core.Assistant.AssistantTargeting.KDesktop, Name: "K-Desktop", Icon: AssistantLook.SystemIcon)).ToList();
-        var keys = assistants.Select(a => "assistants/" + a.Id).ToList();
-        if (_assistantsItem!.Children.Select(c => c.Key).SequenceEqual(keys)) return;
-        var current = _current?.Key;
-        _assistantsItem.Items.Clear();
-        foreach (var assistant in assistants)
-        {
-            var item = new NavItem(NavKind.Sub, "assistants/" + assistant.Id)
-            {
-                Style = (Style)FindResource("NavItem"),
-                Header = SubHeader(assistant.Icon, assistant.Name),
-                SearchText = Fold(assistant.Name + " " + assistant.Id),
-            };
-            AutomationProperties.SetName(item, assistant.Name);
-            _assistantsItem.Items.Add(item);
-            if (item.Key == current) MarkCurrent(item);
-        }
-        if (_current is { Kind: NavKind.Sub } gone && gone.Key.StartsWith("assistants/", StringComparison.Ordinal) && !keys.Contains(gone.Key)) MarkCurrent(_assistantsItem);
-    }
-
     /// <summary>The pages inside «Herramientas».</summary>
     private void FillTools()
     {
@@ -409,23 +363,6 @@ public partial class SettingsPage
         telegram.Header = SubHeader("Send24", Loc.T("settings.nav.accountsTelegram"));
         AutomationProperties.SetName(telegram, Loc.T("settings.nav.accountsTelegram"));
         _accountsItem.Items.Add(telegram);
-    }
-
-    /// <summary>
-    /// The pages inside «Voz»: the voices of each engine and their downloads (5.0.279) and the voice profiles (stage 9.4: the
-    /// list, and the editor of one in the same page).
-    /// </summary>
-    private void FillSpeech()
-    {
-        void Add(string key, string icon, string text, string search)
-        {
-            var item = new NavItem(NavKind.Sub, key) { Style = (Style)FindResource("NavItem"), SearchText = Fold(Loc.T(text) + " " + search) };
-            item.Header = SubHeader(icon, Loc.T(text));
-            AutomationProperties.SetName(item, Loc.T(text));
-            _speechItem!.Items.Add(item);
-        }
-        Add("speech/voices", "MicSparkle24", "settings.nav.voices", Loc.T("settings.nav.voices.hint") + " Paradee Kokoro Piper Windows " + Loc.T("assistantVoice.piperFolders"));
-        Add("speech/profiles", "SlideMicrophone24", "settings.nav.voiceProfiles", Loc.T("settings.nav.voiceProfiles.hint") + " " + Loc.T("voiceProfiles.intro"));
     }
 
     private void FillToolFolders()
@@ -559,9 +496,7 @@ public partial class SettingsPage
                 section.Visibility = group.Key != "assistant" || on || section.Key == "assistant" ? Visibility.Visible : Visibility.Collapsed;
             ((TextBlock)((Border)group.CountChip!).Child).Text = group.Children.Count(s => s.Visibility == Visibility.Visible).ToString(CultureInfo.CurrentCulture);
         }
-        _assistantsItem!.Chevron!.Visibility = _assistantsItem.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _toolsItem!.Chevron!.Visibility = Visibility.Visible;
-        _speechItem!.Chevron!.Visibility = Visibility.Visible;
     }
 
     // ── choosing ─────────────────────────────────────────────────────────
@@ -613,12 +548,12 @@ public partial class SettingsPage
         if (item.Kind != NavKind.Group) Open(item);
     }
 
-    /// <summary>Shows a section's page (or an assistant's settings).</summary>
+    /// <summary>Shows a section's page.</summary>
     private void Open(NavItem item)
     {
         var same = _current == item;
         MarkCurrent(item);
-        if (same && item.Kind == NavKind.Section && item.Key != "assistants") return;
+        if (same && item.Kind == NavKind.Section) return;
         // One subject, file or MCP server («Herramientas → Servidores MCP → ft42»): its page, showing that one.
         if (ToolFolders.FirstOrDefault(f => item.Key.StartsWith(f.Key + "/", StringComparison.Ordinal)) is { } folder)
         {
@@ -633,14 +568,7 @@ public partial class SettingsPage
             return;
         }
         // A page of its own inside a section («Herramientas → Secretos»).
-        if (item.Kind == NavKind.Sub && !item.Key.StartsWith("assistants/", StringComparison.Ordinal))
-        {
-            ShowCard(item.Key, animate: !same);
-            return;
-        }
-        ShowCard(item.Kind == NavKind.Sub ? "assistants" : item.Key, animate: !same);
-        if (item.Kind == NavKind.Sub) AssistantsSection.ShowSettings(item.Key["assistants/".Length..]);
-        else if (item.Key == "assistants") AssistantsSection.ShowList();
+        ShowCard(item.Key, animate: !same);
     }
 
     private void MarkCurrent(NavItem item)
@@ -651,18 +579,6 @@ public partial class SettingsPage
         LastSection = item.Key;
         // Trying the magnifier stays in its section.
         if (item.Key != "zoom") StopZoomTest();
-    }
-
-    /// <summary>«Ajustes» of a row, or back to the list, inside «Asistentes»: the tree follows.</summary>
-    private void OnAssistantsShown(string? id)
-    {
-        if ((id is null ? _assistantsItem : Find("assistants/" + id)) is not { } item || item == _current) return;
-        if (_current?.Key.StartsWith("assistants", StringComparison.Ordinal) != true) return;
-        if (item.Kind == NavKind.Sub) Reveal(item);
-        MarkCurrent(item);
-        _byMouse = true;
-        item.IsSelected = true;
-        _byMouse = false;
     }
 
     // ── folding ──────────────────────────────────────────────────────────
@@ -711,9 +627,7 @@ public partial class SettingsPage
         UpdateChevron(item, animate: !_building);
         if (_building || _searching) return;
         var open = _groups.Where(g => g.IsExpanded).Select(g => g.Key).ToList();
-        if (_assistantsItem!.IsExpanded) open.Add("assistants");
         if (_toolsItem!.IsExpanded) open.Add("tools");
-        if (_speechItem!.IsExpanded) open.Add("speech");
         if (_accountsItem!.IsExpanded) open.Add("accounts");
         open.AddRange(_toolFolders.Where(f => f.Value.IsExpanded).Select(f => f.Key));
         _app.Config.Settings.SettingsNavOpen = open;
@@ -851,9 +765,7 @@ public partial class SettingsPage
         if (!_searching)
         {
             _openBeforeSearch = [.. _groups.Where(g => g.IsExpanded).Select(g => g.Key)];
-            if (_assistantsItem!.IsExpanded) _openBeforeSearch.Add("assistants");
             if (_toolsItem!.IsExpanded) _openBeforeSearch.Add("tools");
-            if (_speechItem!.IsExpanded) _openBeforeSearch.Add("speech");
             if (_accountsItem!.IsExpanded) _openBeforeSearch.Add("accounts");
             _openBeforeSearch.UnionWith(_toolFolders.Where(f => f.Value.IsExpanded).Select(f => f.Key));
             _searching = true;
@@ -906,9 +818,7 @@ public partial class SettingsPage
             foreach (var item in Everything(group)) item.Visibility = Visibility.Visible;
             group.IsExpanded = _openBeforeSearch?.Contains(group.Key) == true;
         }
-        _assistantsItem!.IsExpanded = _openBeforeSearch?.Contains("assistants") == true;
         _toolsItem!.IsExpanded = _openBeforeSearch?.Contains("tools") == true;
-        _speechItem!.IsExpanded = _openBeforeSearch?.Contains("speech") == true;
         _accountsItem!.IsExpanded = _openBeforeSearch?.Contains("accounts") == true;
         foreach (var (key, folder) in _toolFolders) folder.IsExpanded = _openBeforeSearch?.Contains(key) == true;
         ApplyAvailability();

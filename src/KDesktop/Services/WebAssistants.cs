@@ -1,5 +1,4 @@
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Remote.Web;
 using KDesktop.Core.Voice;
 using KDesktop.Views;
@@ -122,7 +121,7 @@ internal sealed class WebAssistants : IWebAssistants
 
     private WebIcon? IconOf(string id)
     {
-        var key = AssistantTargeting.IsSystem(id) ? "system" : AssistantPackages.Find(id)?.Folder ?? string.Empty;
+        const string key = "system";
         if (_icons.TryGetValue(id, out var cached) && cached.Key == key) return cached.Icon;
         var icon = WebHost.Png(AssistantLook.IconOf(id));
         _icons[id] = (key, icon);

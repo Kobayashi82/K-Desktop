@@ -1,20 +1,20 @@
 using System.Text.Json.Nodes;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Assistant.Voice;
 using KDesktop.Core.Localization;
 using KDesktop.Core.Voice;
+using KDesktop.Views;
 
 namespace KDesktop;
 
 /// <summary>
-/// How the assistants speak, from K-Desktop's side (stage 5.4; Kokoro since 5.0.94, Piper since 5.0.110): the settings of
-/// Options → Assistant → Voice (the <c>voice</c> section of <c>config</c>), the downloads of Kokoro (the model, the voices
-/// chosen and, for English, French, Italian and Portuguese, espeak-ng) and of Piper (each voice chosen, and espeak-ng) for
-/// the language the assistants speak in (the process only reads them) and «Probar». The process says which voice really
-/// speaks with <c>voiceState</c>.
+/// How the assistant speaks, from K-Desktop's side (stage 5.4; Kokoro since 5.0.94, Piper since 5.0.110, Paradee since
+/// 5.0.479): the settings of Options → Assistant → Voz (the <c>voice</c> section of <c>config</c>), the downloads of
+/// Paradee, Kokoro (the model, the voice chosen and, for English, French, Italian and Portuguese, espeak-ng) and Piper
+/// (the voice chosen, and espeak-ng) for the language it speaks in (the process only reads them) and «Probar». The process
+/// says which voice really speaks with <c>voiceState</c> (<c>off</c> when the one chosen cannot).
 /// </summary>
 public partial class App
 {
@@ -31,7 +31,7 @@ public partial class App
     /// <summary>Raised (UI thread) when <see cref="AssistantVoice"/> changes or a download of a voice moves.</summary>
     public event Action? AssistantVoiceChanged;
 
-    /// <summary>The download of the Piper voices in use (the general one and the assistants' own) and, the first time, espeak-ng.</summary>
+    /// <summary>The download of the Piper voice chosen and, the first time, espeak-ng.</summary>
     public ModelDownloader PiperDownload
     {
         get
@@ -94,20 +94,19 @@ public partial class App
         get
         {
             if (_kokoroDownload is not null) return _kokoroDownload;
-            // The general voice and the own ones of the assistants (another language, another voice).
-            _kokoroDownload = new ModelDownloader(KokoroFiles, "la voz de los asistentes");
+            _kokoroDownload = new ModelDownloader(KokoroFiles, "la voz del asistente");
             _kokoroDownload.Changed += () => VoiceDownloadChanged(_kokoroDownload, () => KokoroMissing);
             return _kokoroDownload;
         }
     }
 
-    /// <summary>The language of Kokoro: the one the assistants speak in.</summary>
+    /// <summary>The language of Kokoro: the one the assistant speaks in.</summary>
     public string KokoroLanguage => AssistantLanguage;
 
     /// <summary>The voice or mix of Kokoro chosen (of the language; else its first one).</summary>
     public string KokoroVoice => KokoroModels.VoiceOrDefault(KokoroLanguage, Config.Settings.AssistantVoiceKokoro);
 
-    /// <summary>The Piper voice chosen, of the language the assistants speak in (else its default one).</summary>
+    /// <summary>The Piper voice chosen, of the language the assistant speaks in (else its default one).</summary>
     public string PiperVoice => PiperModels.VoiceOrDefault(AssistantLanguage, Config.Settings.AssistantVoicePiper);
 
     private JsonObject AssistantVoiceConfig()
@@ -118,22 +117,13 @@ public partial class App
         return new JsonObject
         {
             ["engine"] = s.AssistantVoiceEngine,
-            ["profile"] = s.AssistantVoiceProfile,
             ["kokoroVoice"] = KokoroVoice,
             ["piperVoice"] = PiperVoice,
             ["paradeeVoice"] = ParadeeVoice,
-            ["kokoroOn"] = s.AssistantKokoroOn,
-            ["piperOn"] = s.AssistantPiperOn,
-            ["paradeeOn"] = s.AssistantParadeeOn,
-            ["windowsOn"] = s.AssistantWindowsVoiceOn,
             ["piperFolders"] = new JsonArray([.. s.AssistantPiperFolders.Select(f => (JsonNode?)f)]),
             ["kokoroFolders"] = new JsonArray([.. s.AssistantKokoroFolders.Select(f => (JsonNode?)f)]),
-            ["windowsVoice"] = s.AssistantVoiceWindows,
             ["speed"] = Math.Clamp(s.AssistantVoiceSpeed, 0.5, 2),
             ["volume"] = Math.Clamp(s.AssistantVoiceVolume, 0, 100) / 100.0,
-            ["pan"] = s.AssistantVoicePan,
-            ["night"] = s.AssistantVoiceNight,
-            ["fullscreen"] = s.AssistantVoiceFullscreen,
         };
     }
 
@@ -150,44 +140,14 @@ public partial class App
     /// <summary>Asks the process about its voice (<c>state</c>, <c>unload</c>).</summary>
     public void AskAssistantVoice(string op) => _assistant?.Send(new VoiceMessage(op));
 
-    /// <summary>
-    /// «Probar»: <paramref name="who"/> says it (null: the last one talked to, or K-Desktop with nobody active), in
-    /// <paramref name="mood"/> (null: plain). K-Desktop, or one that is not on the desktop, has no bubble: the OSD shows it.
-    /// </summary>
-    public void TestAssistantVoice(string text, string? mood = null, string? who = null)
+    /// <summary>«Probar» (Options → Assistant → Voz): the assistant says it with its voice as it is set; the OSD shows it.</summary>
+    public void TestAssistantVoice(string text)
     {
         if (_assistant is not { IsRunning: true } supervisor || text.Trim().Length == 0) return;
         text = text.Trim();
-        var id = who is { Length: > 0 } ? who : PickAssistant() ?? AssistantTargeting.KDesktop;
         Voice.OwnVoices.Said("test", text, DateTime.Now);
-        supervisor.Send(new VoiceMessage("test", text, ProcessIdOf(id), mood));
-        if (AssistantTargeting.IsSystem(id) || !IsOnDesktop(id))
-            Ui.ShowOsd($"{AssistantName(id)}: {text}", Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(Math.Clamp(2 + text.Length * 0.06, 4, 15)));
-    }
-
-    /// <summary>
-    /// Options → Voz → Voces (5.0.280): the test sentence said by <paramref name="engine"/> (<c>kokoro</c>, <c>piper</c>,
-    /// <c>windows</c>) with the voice chosen there and the general language, plain, by nobody.
-    /// </summary>
-    public void TestAssistantVoiceEngine(string engine)
-    {
-        if (_assistant is not { IsRunning: true } supervisor) return;
-        // Paradee only speaks English: it is heard in English.
-        var text = TestSentence(engine == "paradee" ? ParadeeModels.Language : AssistantLanguage, AssistantName(AssistantTargeting.KDesktop));
-        Voice.OwnVoices.Said("test", text, DateTime.Now);
-        supervisor.Send(new VoiceMessage("test", text, Engine: engine));
-    }
-
-    /// <summary>
-    /// The editor of voice profiles (stage 9.4): <paramref name="text"/> said with <paramref name="profile"/> as it is now (not
-    /// kept yet), in <paramref name="mood"/>, by the voice alone (no bubble, no OSD: it sounds again with every change).
-    /// </summary>
-    public bool TestVoiceProfile(string text, VoiceProfile profile, string? mood = null)
-    {
-        if (_assistant is not { IsRunning: true } supervisor || text.Trim().Length == 0) return false;
-        text = text.Trim();
-        Voice.OwnVoices.Said("test", text, DateTime.Now);
-        return supervisor.Send(new VoiceMessage("test", text, null, mood, profile.ToJson()));
+        supervisor.Send(new VoiceMessage("test", text));
+        Ui.ShowOsd($"{AssistantName(AssistantTargeting.KDesktop)}: {text}", Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(Math.Clamp(2 + text.Length * 0.06, 4, 15)));
     }
 
     /// <summary>The test sentence in the language it is said in (it may not be K-Desktop's).</summary>
@@ -231,10 +191,8 @@ public partial class App
         if (PiperModels.AnyInstalled && PiperMissing && !PiperDownload.IsDownloading) PiperDownload.Start();
     }
 
-    /// <summary>The Piper voices in use: the general one and those of the installed assistants.</summary>
-    public IReadOnlyCollection<string> PiperVoicesInUse() =>
-        [.. new[] { PiperVoice }.Concat(Config.Settings.AssistantPersonal.Keys.Where(HasOwner).Select(PiperVoiceOf))
-            .Select(PiperModels.KeyOf).Distinct(StringComparer.Ordinal)];
+    /// <summary>The Piper voice in use (its key).</summary>
+    public IReadOnlyCollection<string> PiperVoicesInUse() => [PiperModels.KeyOf(PiperVoice)];
 
     /// <summary>
     /// Removes the Piper voices (with <paramref name="onlyUnused"/>, those no one uses), and espeak-ng if nothing needs it
@@ -248,6 +206,53 @@ public partial class App
         var keep = onlyUnused ? PiperVoicesInUse() : null;
         await Task.Run(() => PiperModels.Delete(keep));
         AskAssistantVoice("state");
+        AssistantVoiceChanged?.Invoke();
+    }
+
+    /// <summary>The download of the voice chosen (null: «Ninguno»).</summary>
+    private ModelDownloader? VoiceDownload => Config.Settings.AssistantVoiceEngine switch
+    {
+        "paradee" => ParadeeDownload,
+        "kokoro" => KokoroDownload,
+        "piper" => PiperDownload,
+        _ => null,
+    };
+
+    /// <summary>What the voice chosen still needs on disk (bytes; 0: nothing, or it does not speak the language).</summary>
+    private long VoiceMissing() => Config.Settings.AssistantVoiceEngine switch
+    {
+        "paradee" when ParadeeModels.Supports(AssistantLanguage) => ParadeeModels.Missing(),
+        "kokoro" when KokoroModels.Supports(AssistantLanguage) => KokoroModels.Missing(KokoroLanguage, KokoroVoice),
+        "piper" when PiperModels.Supports(AssistantLanguage) => PiperMissing ? PiperModels.Missing(PiperVoice) : 0,
+        _ => 0,
+    };
+
+    /// <summary>
+    /// The first time the module is on and its voice is not on disk: asks whether to download it now (Paradee is a few
+    /// megabytes). Asked once; with «No» nothing is downloaded (Options → Assistant → Voz has «Descargar»).
+    /// </summary>
+    private async Task OfferVoiceDownloadAsync()
+    {
+        var s = Config.Settings;
+        if (s.AssistantVoiceOffered || _assistant is null || VoiceDownload is not { IsDownloading: false } download) return;
+        var missing = VoiceMissing();
+        if (missing == 0) return;
+        s.AssistantVoiceOffered = true;
+        var engine = Loc.T("assistantVoice.engine" + char.ToUpperInvariant(s.AssistantVoiceEngine[0]) + s.AssistantVoiceEngine[1..]);
+        var box = new Wpf.Ui.Controls.MessageBox
+        {
+            Title = "K-Desktop",
+            Content = Loc.T("assistantVoice.offer", engine, (missing / 1048576.0).ToString("0", Loc.Instance.Culture)),
+            PrimaryButtonText = Loc.T("assistantVoice.offerYes"),
+            CloseButtonText = Loc.T("assistantVoice.offerNo"),
+        };
+        if (await box.ShowCenteredAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary)
+        {
+            Log.Info("Asistente: no se descarga la voz (el usuario no ha querido)");
+            return;
+        }
+        Log.Info($"Asistente: se descarga la voz ({s.AssistantVoiceEngine})");
+        download.Start();
         AssistantVoiceChanged?.Invoke();
     }
 

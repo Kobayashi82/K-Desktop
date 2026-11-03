@@ -744,10 +744,9 @@ public sealed record ToolTestMessage(string Name, bool Ok, string Text, int Ms, 
 
 // ── K-Desktop's commands (phase 4) ───────────────────────────────────────
 
-/// <summary>«Asistente: decir»: the assistant says this (bubble and chat), without the AI. Null assistant: the module without a body.</summary>
-/// <param name="Aloud">Only aloud (stage 14.2, «Léemela» of the reading sheet): its voice, no bubble, chat line or history.</param>
-/// <param name="CatchEye">It catches the user's eye first (goes towards the mouse); otherwise it says it where it is.</param>
-public sealed record SayMessage(string Text, string? Assistant = null, bool Aloud = false, bool CatchEye = true) : PipeMessage
+/// <summary>«Asistente: decir»: the assistant says this (its voice and the chat), without the AI. Null assistant: K-Desktop's.</summary>
+/// <param name="Aloud">Only aloud (stage 14.2, «Léemela» of the reading sheet): its voice, no chat line or history.</param>
+public sealed record SayMessage(string Text, string? Assistant = null, bool Aloud = false) : PipeMessage
 {
     public override string Type => "say";
 }
@@ -1286,29 +1285,22 @@ public sealed record MediaMessage(string Order, int? Value = null, string? Run =
 // ── the voice (stage 5.4) ────────────────────────────────────────────────
 
 /// <summary>
-/// Options → Assistant → Voice: <c>state</c> (how the voice is: answered with <see cref="VoiceStateMessage"/>) or
-/// <c>test</c> (say <paramref name="Text"/> with the voice as it is set: the assistant gives it its bubble too), <c>stop</c>
-/// (the test stops) or <c>unload</c> (Kokoro, Piper and espeak-ng leave the memory: K-Desktop is about to delete them).
+/// Options → Assistant → Voz: <c>state</c> (how the voice is: answered with <see cref="VoiceStateMessage"/>), <c>test</c>
+/// (say <paramref name="Text"/> with the voice as it is set), <c>stop</c> (the test stops) or <c>unload</c> (Kokoro, Piper,
+/// Paradee and espeak-ng leave the memory: K-Desktop is about to delete them).
 /// </summary>
-/// <param name="Assistant">Who says the test; null: nobody on the desktop, only the voice.</param>
-/// <param name="Mood">The test said in that mood (<c>happy</c>, <c>error</c>, <c>far</c>; stage 5.6); null: as it is now.</param>
-/// <param name="Profile">The test said with this profile (the schema's JSON; one being edited, stage 9.4); null: the speaker's.</param>
-/// <param name="Engine">The test said by this engine (<c>kokoro</c>, <c>piper</c>, <c>windows</c>) with the general voices and
-/// language, plain, by nobody (Options → Voz → Voces, 5.0.280); null: as the speaker speaks.</param>
-/// <param name="Turn"><c>render</c> (telegram, phase 5.2): <paramref name="Text"/> in <paramref name="Assistant"/>'s voice, sent back
-/// as <see cref="SpeechAudioMessage"/> and <see cref="SpeechEndMessage"/> with this turn, without sounding (a voice note).</param>
-public sealed record VoiceMessage(string Op, string? Text = null, string? Assistant = null, string? Mood = null, System.Text.Json.Nodes.JsonObject? Profile = null,
-    string? Engine = null, string? Turn = null) : PipeMessage
+/// <param name="Assistant">Who it is for (the assistant's turns are K-Desktop's: null).</param>
+/// <param name="Turn"><c>render</c> (telegram, phase 5.2): <paramref name="Text"/> in the assistant's voice, sent back as
+/// <see cref="SpeechAudioMessage"/> and <see cref="SpeechEndMessage"/> with this turn, without sounding (a voice note).</param>
+public sealed record VoiceMessage(string Op, string? Text = null, string? Assistant = null, string? Turn = null) : PipeMessage
 {
     public override string Type => "voice";
 }
 
-/// <summary>How the voice is: the engine that really speaks (<c>kokoro</c>, <c>piper</c>, <c>windows</c>, <c>beeps</c>, <c>off</c>) and Windows' voices for the language.</summary>
+/// <summary>How the voice is: the engine that really speaks now (<c>paradee</c>, <c>kokoro</c>, <c>piper</c>, or <c>off</c> when it cannot).</summary>
 /// <param name="KokoroLoaded">Kokoro's model is in memory now.</param>
-/// <param name="WindowsVoicesOf">Windows' voices of every language (for an assistant that speaks in its own, 5.0.105).</param>
 /// <param name="PiperLoaded">The key of the Piper voice in memory now, or null (5.0.110).</param>
-public sealed record VoiceStateMessage(string Engine, IReadOnlyList<string> WindowsVoices, bool KokoroLoaded = false,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? WindowsVoicesOf = null, string? PiperLoaded = null) : PipeMessage
+public sealed record VoiceStateMessage(string Engine, bool KokoroLoaded = false, string? PiperLoaded = null) : PipeMessage
 {
     public override string Type => "voiceState";
 }

@@ -13,14 +13,6 @@ public sealed record Option<T>(T Value, string Key)
     public override string ToString() => Name;
 }
 
-/// <summary>What «Asistente: acción» can do with one assistant: come out, hide, or one of its extras (by id).</summary>
-public sealed record ExtraChoice(string Id, string Name, string Description, System.Windows.Media.ImageSource? Icon)
-{
-    public bool HasDescription => Description.Length > 0;
-
-    public override string ToString() => Name;
-}
-
 /// <summary>An installed assistant in the editor of «Asistente: preguntar» (empty id: the default one).</summary>
 public sealed record AssistantChoice(string Id, string Name, System.Windows.Media.ImageSource? Icon)
 {
@@ -243,26 +235,10 @@ public static class Lookups
     /// <summary>«Enviar al móvil»: the names of the paired phones and browsers, read when the editor opens.</summary>
     public static IReadOnlyList<string> PhoneDevicesNow => [.. KDesktop.Core.Remote.Web.PhoneInbox.Current.Targets().Select(d => d.Name).Distinct()];
 
-    /// <summary>The extras of the installed assistants («Lander: Modo manual»), read when an editor opens.</summary>
-    public static IReadOnlyList<ExtraChoice> AssistantActionsOf(string assistant) =>
-    [
-        new(AssistantExtraAction.ShowExtra, Loc.T("assistantExtra.show"), string.Empty, Services.IconProvider.Kd("Eye24", "green")),
-        new(AssistantExtraAction.HideExtra, Loc.T("assistantExtra.hide"), string.Empty, Services.IconProvider.Kd("EyeOff24", "gray")),
-        .. Core.Assistant.Packages.AssistantPackages.Find(assistant) is { } installed
-            ? installed.Manifest.Extras.Select(e => new ExtraChoice(e.Id, e.Name.In(Loc.Instance.Language), AssistantLook.Text(e.Description),
-                Services.IconProvider.ForExtra(assistant, e.Id)))
-            : [],
-    ];
-
-
-    /// <summary>K-Desktop and the installed assistants (an action always names its assistant, 5.0.113).</summary>
+    /// <summary>The assistant: K-Desktop's.</summary>
     public static IReadOnlyList<AssistantChoice> AssistantList =>
-        [new(Core.Assistant.AssistantTargeting.KDesktop, "K-Desktop", AssistantLook.SystemIcon),
-         .. Core.Assistant.Packages.AssistantPackages.Installed().Select(a => new AssistantChoice(a.Id, a.Manifest.Name, AssistantLook.Icon(a)))];
+        [new(Core.Assistant.AssistantTargeting.KDesktop, "K-Desktop", AssistantLook.SystemIcon)];
 
-    /// <summary>«Asistente: chat»: the last one the window had («»), or one of them.</summary>
-    public static IReadOnlyList<AssistantChoice> AssistantChatList =>
-        [new(string.Empty, Loc.T("editor.assistantChatLast"), null), .. AssistantList];
 
     public static IReadOnlyList<int> MenuSizes { get; } = [0, 1, 2, 3, 4, 5];
 

@@ -124,8 +124,7 @@ public static partial class IconProvider
         VideoRecordAction => Kd("Video24", "red"),
         MagnifierAction => Kd("ZoomIn24", "indigo"),
         DictateAction => Kd("MicSparkle24", "teal"),
-        AssistantExtraAction { IsShowOrHide: true } x => ForAssistant(x.Assistant) ?? Kd("Bot24", "gray"),
-        AssistantExtraAction x => ForExtra(x.Assistant, x.Extra),
+        AssistantExtraAction => Kd("Bot24", "gray"),
         AssistantAskAction x => ForAssistant(x.Assistant) ?? Kd("ChatBubblesQuestion24", "indigo"),
         AssistantSayAction x => ForAssistant(x.Assistant) ?? Kd("Megaphone24", "indigo"),
         AssistantBrainAction => Kd("BrainCircuit24", "purple"),
@@ -141,20 +140,6 @@ public static partial class IconProvider
     /// </summary>
     private static ImageSource? ForAssistant(string assistant) =>
         Cache.GetOrAdd($"extra:{assistant}", _ => Views.AssistantLook.IconOf(assistant));
-
-    /// <summary>
-    /// The icon of an assistant's extra: its own («kd:XboxController», with or without a colour, or an image of the
-    /// package), else the assistant's, else a robot (grey when the assistant is not installed). Cached until
-    /// <see cref="ForgetAssistantIcons"/>.
-    /// </summary>
-    public static ImageSource? ForExtra(string assistant, string extra) => Cache.GetOrAdd($"extra:{assistant}/{extra}", _ =>
-    {
-        if (Core.Assistant.Packages.AssistantPackages.Find(assistant) is not { } installed) return Kd("Bot24", "gray");
-        var icon = installed.Manifest.Extras.FirstOrDefault(e => e.Id == extra)?.Icon;
-        if (Views.AssistantLook.Symbol(icon) is { } symbol)
-            return Kd(symbol.ToString(), KdIconSpec.TryParse(icon, out var spec) && icon!.Split(':').Length > 2 ? spec.Color : "indigo");
-        return (icon is null ? null : Views.AssistantLook.Image(installed, icon, Size)) ?? Views.AssistantLook.Icon(installed) ?? Kd("Bot24", "indigo");
-    });
 
     /// <summary>Assistants were installed or removed: the icons of their extras are looked up again.</summary>
     public static void ForgetAssistantIcons()

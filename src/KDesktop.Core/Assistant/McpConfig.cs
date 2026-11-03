@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using KDesktop.Core.Assistant.Packages;
 
 namespace KDesktop.Core.Assistant;
 
@@ -91,7 +90,7 @@ public static partial class McpConfig
     /// <summary>Its servers, in the order written; <paramref name="errors"/> says what is wrong (empty: all fine).</summary>
     public static IReadOnlyList<McpServerEntry> Parse(string json, out IReadOnlyList<string> errors)
     {
-        errors = PackageSchemas.Validate("mcp", json);
+        errors = ToolSchemas.Validate("mcp", json);
         if (errors.Count > 0) return [];
         var root = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         return root?["mcpServers"] is JsonObject servers

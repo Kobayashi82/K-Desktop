@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Localization;
 using Microsoft.Win32;
 using Wpf.Ui.Controls;
@@ -191,7 +190,7 @@ public partial class McpServerWindow : FluentWindow
         if (TimeoutBox.Value is { } timeout && Math.Abs(timeout - 60) > 0.5) raw["timeout"] = Math.Round(timeout);
         if (IdleBox.Value is { } idle && Math.Abs(idle - 5) > 0.5) raw["idleMinutes"] = Math.Round(idle);
 
-        var errors = PackageSchemas.Validate("mcp", new JsonObject { ["mcpServers"] = new JsonObject { [id] = raw.DeepClone() } }.ToJsonString());
+        var errors = ToolSchemas.Validate("mcp", new JsonObject { ["mcpServers"] = new JsonObject { [id] = raw.DeepClone() } }.ToJsonString());
         if (errors.Count > 0) { Fail(errors[0]); return; }
         Result = new McpServerEntry(id, raw);
         DialogResult = true;

@@ -1,6 +1,5 @@
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 
@@ -33,22 +32,22 @@ public partial class App
                 return true;
             case RunMessage run:
                 if (RefusedRemote(supervisor, run.Origin, run.Run)) return true;
-                RunForAssistant(supervisor, run.Assistant, run.Shared ?? RemoteWho(run.Origin, run.Assistant), run.Run, run.Choreography,
-                    (who, choreography) => AssistantCommands.RunAsync(Engine, run, who, (command, risk) => AskCommandAsync(run.Run, run.Assistant, command, risk, remember: true, run.Origin), choreography,
+                RunForAssistant(supervisor, run.Assistant, run.Shared ?? RemoteWho(run.Origin, run.Assistant), run.Run,
+                    who => AssistantCommands.RunAsync(Engine, run, who, (command, risk) => AskCommandAsync(run.Run, run.Assistant, command, risk, remember: true, run.Origin),
                         CommandPermit(run.Scheduled, act: false), RemoteOf(run.Origin, userCommands: true)));
                 return true;
             case ActMessage act:
                 // A command made for the occasion (stage 8.1): nothing to trust for next time.
                 if (RefusedRemote(supervisor, act.Origin, act.Run)) return true;
-                RunForAssistant(supervisor, act.Assistant, act.Shared ?? RemoteWho(act.Origin, act.Assistant), act.Run, act.Choreography,
-                    (who, choreography) => AssistantActs.ActAsync(Engine, act, who, (command, risk) => AskCommandAsync(act.Run, act.Assistant, command, risk, remember: false, act.Origin), choreography,
+                RunForAssistant(supervisor, act.Assistant, act.Shared ?? RemoteWho(act.Origin, act.Assistant), act.Run,
+                    who => AssistantActs.ActAsync(Engine, act, who, (command, risk) => AskCommandAsync(act.Run, act.Assistant, command, risk, remember: false, act.Origin),
                         CommandPermit(act.Scheduled, act: true), RemoteOf(act.Origin, userCommands: false)));
                 return true;
             case SystemMessage system:
                 // One action of the catalogue for one group of tools (B9), made for the occasion: nothing to trust for next time.
                 if (RefusedRemote(supervisor, system.Origin, system.Run)) return true;
-                RunForAssistant(supervisor, system.Assistant, system.Shared ?? RemoteWho(system.Origin, system.Assistant), system.Run, system.Choreography,
-                    (who, choreography) => AssistantSystem.RunAsync(Engine, system, who, (command, risk) => AskCommandAsync(system.Run, system.Assistant, command, risk, remember: false, system.Origin), choreography,
+                RunForAssistant(supervisor, system.Assistant, system.Shared ?? RemoteWho(system.Origin, system.Assistant), system.Run,
+                    who => AssistantSystem.RunAsync(Engine, system, who, (command, risk) => AskCommandAsync(system.Run, system.Assistant, command, risk, remember: false, system.Origin),
                         CommandPermit(system.Scheduled, act: true), RemoteOf(system.Origin, userCommands: false)));
                 return true;
             case TelegramMessage telegram:
@@ -95,10 +94,6 @@ public partial class App
                 // One after another, off the pipe's thread (a window that hangs only holds these back).
                 lock (_windowGate)
                     _windowChain = _windowChain.ContinueWith(_ => supervisor.Send(new WindowDoneMessage(window.Id, AssistantWindows.Apply(window))), TaskScheduler.Default);
-                return true;
-            case GoMessage or DoneMessage or SkipMessage:
-                var runId = message switch { GoMessage g => g.Run, DoneMessage d => d.Run, SkipMessage s => s.Run, _ => "" };
-                if (_choreographies.TryGetValue(runId, out var running)) running.Choreography.OnAnswer(message);
                 return true;
             case DescribeMessage describe:
                 supervisor.Send(AssistantCommands.Describe(Config, describe));
@@ -168,33 +163,21 @@ public partial class App
         return false;
     }
 
-    /// <summary>
-    /// Runs something for an assistant off the pipe's thread and sends its <c>end</c>; with choreography (stage 6.3) the
-    /// assistant has its turn before each step, over the pipe.
-    /// </summary>
+    /// <summary>Runs something for the assistant off the pipe's thread and sends its <c>end</c>.</summary>
     /// <param name="shared">The program that asked through the MCP server (its name goes in the history), or null.</param>
-    private void RunForAssistant(AssistantSupervisor supervisor, string assistant, string? shared, string runId, bool choreographed,
-        Func<string, AssistantChoreography?, Task<EndMessage>> run) =>
+    private void RunForAssistant(AssistantSupervisor supervisor, string assistant, string? shared, string runId,
+        Func<string, Task<EndMessage>> run) =>
         _ = Task.Run(async () =>
         {
             var who = shared ?? AssistantName(assistant);
-            var settings = Config.Settings;
-            using var choreography = choreographed
-                ? new AssistantChoreography(runId, m => supervisor.Send(m)) { Speed = settings.AssistantManoeuvres, AnimateMax = Math.Max(0, settings.AssistantAnimateMax) }
-                : null;
-            if (choreography is not null) _choreographies[runId] = (assistant, choreography);
             try
             {
-                supervisor.Send(await run(who, choreography).ConfigureAwait(false));
+                supervisor.Send(await run(who).ConfigureAwait(false));
             }
             catch (Exception ex)
             {
                 Log.Error("Asistente: no se ha podido ejecutar lo que pedía", ex);
                 supervisor.Send(new EndMessage(runId, "failed", [ex.Message]));
-            }
-            finally
-            {
-                if (choreography is not null) _choreographies.TryRemove(runId, out _);
             }
         });
 
@@ -205,22 +188,6 @@ public partial class App
     private Task _windowChain = Task.CompletedTask;
 
     private readonly object _windowGate = new();
-
-    /// <summary>The choreographed runs going on (run id → whose and its choreography).</summary>
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Assistant, AssistantChoreography Choreography)> _choreographies = new(StringComparer.Ordinal);
-
-    /// <summary>The process stopped: the commands it was running with gestures go on without them.</summary>
-    private void AbandonChoreographies()
-    {
-        foreach (var (_, running) in _choreographies) running.Choreography.Abandon();
-    }
-
-    /// <summary>The user stopped an assistant: the commands it was running with gestures stop too.</summary>
-    private void CancelChoreographies(string? assistant)
-    {
-        foreach (var (_, running) in _choreographies)
-            if (assistant is null || running.Assistant == assistant) running.Choreography.Cancel();
-    }
 
     /// <summary>
     /// Before an assistant runs a command that is not trusted, or does something that always asks: the same window as

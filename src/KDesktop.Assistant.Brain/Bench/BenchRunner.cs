@@ -7,7 +7,6 @@ using KDesktop.Assistant.Tools;
 using KDesktop.Assistant.Tools.Builtin;
 using KDesktop.Core.Assistant;
 using KDesktop.Core.Assistant.Bench;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Voice;
 

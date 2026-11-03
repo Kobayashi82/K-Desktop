@@ -2,7 +2,6 @@ using System.Text.Json;
 using KDesktop.Assistant.Tools.Builtin;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Localization;
 
 namespace KDesktop.Assistant.Tools.Declarative;
@@ -145,7 +144,7 @@ public sealed class JsonTools : IDisposable
             return new JsonToolFile(path, null, null, false, [ex.Message]);
         }
 
-        var errors = PackageSchemas.Validate("tool", text);
+        var errors = ToolSchemas.Validate("tool", text);
         if (errors.Count > 0) return new JsonToolFile(path, null, null, false, errors, [.. McpConfig.SecretsIn(text).Distinct(StringComparer.OrdinalIgnoreCase)]);
         JsonToolDefinition definition;
         try { definition = JsonSerializer.Deserialize<JsonToolDefinition>(text, JsonToolDefinition.Options)!; }

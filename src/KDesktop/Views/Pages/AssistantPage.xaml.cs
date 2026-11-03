@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Packages;
 using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Localization;
 using KDesktop.Core.Platform;
@@ -13,11 +12,9 @@ using KDesktop.Core.Platform;
 namespace KDesktop.Views.Pages;
 
 /// <summary>
-/// Panel → Assistant (stage 1.8, §13.2): the assistants in a column, as the lists of the other pages (5.0.112: K-Desktop
-/// first, those on the desktop marked), and the one chosen (<c>--page assistant/&lt;id&gt;</c>): its card with putting it
-/// there or hiding it, what it is doing and its model in one line, and two tabs (5.0.289): the conversation with it, what
-/// it did (or everyone) and the technical details (memory, processor, restart, log); and its own cards (its panel.json,
-/// stage 1.9), kept from the last time it published them.
+/// Panel → Assistant (stage 1.8, §13.2): K-Desktop's assistant — its card with how it is doing, what it is doing and its
+/// model in one line, its options, freeing the brain and turning the module off — the conversation with it, what it did
+/// and the technical details (memory, processor, restart, log).
 /// </summary>
 public partial class AssistantPage : UserControl
 {
@@ -27,11 +24,7 @@ public partial class AssistantPage : UserControl
     private readonly App _app = App.Current;
     private readonly DispatcherTimer _usage = new() { Interval = TimeSpan.FromSeconds(2) };
     private (int Pid, TimeSpan Cpu, DateTime At)? _lastCpu;
-    /// <summary>The assistant whose card is shown (the one chosen in the list).</summary>
-    private string? _shown;
-    /// <summary>What the list shows (ids, names and where each one is): it is made again only when that changes.</summary>
-    private string? _listShown;
-    private bool _filling;
+    private readonly string _shown = AssistantTargeting.KDesktop;
 
     public AssistantPage()
     {
@@ -60,37 +53,19 @@ public partial class AssistantPage : UserControl
         OnPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (!on) return;
 
-        // The list, and whose card is shown: the one chosen, else the first one on the desktop, else K-Desktop.
-        var rows = AssistantLook.Rows(_app);
-        if (_shown is null || rows.All(r => r.Id != _shown)) _shown = (rows.FirstOrDefault(r => r.IsOnDesktop) ?? rows[0]).Id;
-        FillList(rows);
-        var row = rows.First(r => r.Id == _shown);
-        HeroName.Text = row.Name;
-        HeroByline.Text = row.Byline;
-        HeroIcon.Source = row.Icon;
-        HeroFallback.Visibility = row.NoIcon ? Visibility.Visible : Visibility.Collapsed;
-        var (state, brush) = AssistantLook.Summary(_app, row.Id);
+        var name = App.AssistantName(_shown);
+        HeroName.Text = name;
+        HeroByline.Text = AssistantLook.CallText(_app);
+        HeroIcon.Source = AssistantLook.SystemIcon;
+        HeroFallback.Visibility = HeroIcon.Source is null ? Visibility.Visible : Visibility.Collapsed;
+        var (state, brush) = AssistantLook.Summary(_app);
         HeroState.Text = state;
         HeroDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brush);
-        HideButton.Content = row.HideText;
-        PutButton.Content = row.PutText;
-        HideButton.Visibility = row.IsOnDesktop ? Visibility.Visible : Visibility.Collapsed;
-        PutButton.Visibility = row.IsOnDesktop ? Visibility.Collapsed : Visibility.Visible;
-        // Its own panel, on a tab of its own; the conversation is the same tab for all of them.
-        var hasPanel = OwnPanel.Show(row.Installed);
-        Tabs.Visibility = hasPanel ? Visibility.Visible : Visibility.Collapsed;
-        OwnTabText.Text = Loc.T("assistantPanel.ownTab", row.Name);
-        System.Windows.Automation.AutomationProperties.SetName(OwnTab, OwnTabText.Text);
-        if (!hasPanel) TalkTab.IsChecked = true;
-        ShowTab();
-        Chat.Show(row.Id, row.Name, row.IsOnDesktop);
-        Activity.Show(row.Id, row.Name);
-        var active = rows.Count(r => r.IsOnDesktop);
-        CountText.Text = active.ToString(Loc.Instance.Culture);
-        CountChip.Visibility = active > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Chat.Show(_shown, name, true);
+        Activity.Show(_shown, name);
 
         // What the assistant says of itself (its own status, or the process's), only while it is there: one short line.
-        var status = row.IsOnDesktop ? (_shown is null ? null : _app.AssistantStateOf(_shown)) ?? _app.AssistantStatus : null;
+        var status = _app.AssistantStatus;
         NowRow.Visibility = status is null ? Visibility.Collapsed : Visibility.Visible;
         if (status is not null)
         {
@@ -141,41 +116,10 @@ public partial class AssistantPage : UserControl
         return title == key ? tool : title;
     }
 
-    private void OnTab(object sender, RoutedEventArgs e) => ShowTab();
-
-    /// <summary>The conversation, or its own panel.</summary>
-    private void ShowTab()
-    {
-        if (!IsInitialized || OwnTab is null || TalkPanel is null) return;
-        var own = OwnTab.IsChecked == true && Tabs.Visibility == Visibility.Visible;
-        OwnPanel.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
-        TalkPanel.Visibility = own ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    /// <summary>Shows this assistant's card and panel (<c>--page assistant/&lt;id&gt;</c>, its menu → Panel).</summary>
+    /// <summary>Shows the assistant's page (<c>--page assistant/&lt;id&gt;</c>, from before: there is one).</summary>
     public void Show(string id)
     {
-        _shown = id;
         if (IsLoaded) Refresh();
-    }
-
-    /// <summary>The assistants in the list, with the one shown chosen; made again only when something in it changed.</summary>
-    private void FillList(List<AssistantRow> rows)
-    {
-        var key = string.Join("|", rows.Select(r => $"{r.Id}:{r.Name}:{r.StateText}")) + ">" + _shown;
-        if (key == _listShown) return;
-        _listShown = key;
-        _filling = true;
-        AssistantList.ItemsSource = rows;
-        AssistantList.SelectedItem = rows.FirstOrDefault(r => r.Id == _shown);
-        _filling = false;
-    }
-
-    private void OnAssistantSelected(object sender, SelectionChangedEventArgs e)
-    {
-        if (_filling || AssistantList.SelectedItem is not AssistantRow row || row.Id == _shown) return;
-        _shown = row.Id;
-        Dispatcher.BeginInvoke(Refresh);
     }
 
     private void OnTechExpanded(object sender, RoutedEventArgs e) => UpdateUsage();
@@ -232,22 +176,8 @@ public partial class AssistantPage : UserControl
 
     private void OnTurnOn(object sender, RoutedEventArgs e) => _app.Config.Settings.AssistantEnabled = true;
 
-    private void OnHide(object sender, RoutedEventArgs e)
-    {
-        if (_shown is { } id) _app.HideAssistant(id);
-    }
-
-    private void OnPut(object sender, RoutedEventArgs e)
-    {
-        if (_shown is { } id) _app.ShowAssistant(id);
-    }
-
-    private void OnAssistantSettings(object sender, RoutedEventArgs e)
-    {
-        if (_shown is { } id) (Window.GetWindow(this) as MainWindow)?.Navigate("settings/assistants/" + id);
-    }
-
-    private void OnChoose(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.Navigate("settings/assistants");
+    /// <summary>Turns the module off (the whole of it: its process, its brain and its voice go).</summary>
+    private void OnTurnOff(object sender, RoutedEventArgs e) => _app.Config.Settings.AssistantEnabled = false;
 
     private void OnBrainChanged() => Dispatcher.BeginInvoke(() => FreeBrainButton.IsEnabled = _app.AssistantBrainInMemory);
 
