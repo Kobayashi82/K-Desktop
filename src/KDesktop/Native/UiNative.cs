@@ -237,6 +237,7 @@ internal static class UiNative
     /// </summary>
     private static bool FrontFills(RECT monitor)
     {
+        var target = MonitorFromRect(ref monitor, 2 /* MONITOR_DEFAULTTONEAREST */);
         for (var w = GetTopWindow(IntPtr.Zero); w != IntPtr.Zero; w = GetWindow(w, 2 /* GW_HWNDNEXT */))
         {
             if (!IsWindowVisible(w) || IsIconic(w)) continue;
@@ -244,8 +245,10 @@ internal static class UiNative
             if ((ex & (WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) != 0) continue;
             if (DwmGetWindowAttribute(w, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0) continue;
             if (!GetWindowRect(w, out var r) || r.Right - r.Left <= 0 || r.Bottom - r.Top <= 0) continue;
-            // Not on this monitor: it says nothing about it.
-            if (r.Left >= monitor.Right || r.Right <= monitor.Left || r.Top >= monitor.Bottom || r.Bottom <= monitor.Top) continue;
+            // Not on this monitor: it says nothing about it. By the monitor Windows puts it on (where most of it is), not by
+            // touching it: a window maximised on the next monitor sticks out a few invisible pixels of border into this one,
+            // and it was taken for the one in front (the film full screen there never hid the panel).
+            if (MonitorFromWindow(w, 2 /* MONITOR_DEFAULTTONEAREST */) != target) continue;
             GetWindowThreadProcessId(w, out var pid);
             if (pid == Environment.ProcessId) continue;
             var cls = ClassName(w);
@@ -256,6 +259,9 @@ internal static class UiNative
         }
         return false;
     }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromRect(ref RECT rect, uint flags);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetTopWindow(IntPtr hwnd);
