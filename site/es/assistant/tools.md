@@ -108,6 +108,9 @@ mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar
 
 - Están en `%APPDATA%\K-Desktop 5\Assistant\Tools\`, un `.json` por herramienta (*Herramientas → Personalizadas → Abrir
   carpeta*, o **Nueva** a partir de una plantilla). Se recargan un momento después de guardar, añadir o quitar una.
+- Las de una **carpeta** dentro de `Tools` (por ejemplo `Tools\AIMP\`) salen juntas en *Personalizadas* como una sola fila
+  con el nombre de la carpeta; dentro, sus herramientas para encender, apagar o probar, como las de un servidor MCP. El
+  script de una herramienta se busca junto a su `.json`.
 - Esquema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Schemas/tool.schema.json).
   Con `"$schema"` apuntando a él, tu editor te enseña los errores mientras escribes. Un archivo con errores no se carga y
   K-Desktop te dice por qué.
@@ -116,6 +119,7 @@ mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar
 ```jsonc
 {
   "name": "luz_salon",                       // minúsculas, números y _ (mcp_ está reservado)
+  "title": "Luz del salón",                  // su nombre en Opciones (opcional)
   "type": "http",                            // http · kdesktop · routine · script
   "description": "Turns the living room light on or off.",   // para el modelo
   "examples": ["enciende la luz del salón", "apaga el salón"],

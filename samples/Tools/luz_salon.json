@@ -1,6 +1,7 @@
 {
   "$schema": "../../src/KDesktop.Core/Assistant/Schemas/tool.schema.json",
   "name": "luz_salon",
+  "title": "Luz del salón",
   "type": "http",
   "description": "Turns the living room light on or off (Home Assistant).",
   "examples": ["enciende la luz del salón", "apaga el salón", "luz del salón", "turn on the living room light"],

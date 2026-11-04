@@ -414,7 +414,10 @@ public partial class SettingsPage
         for (var i = 0; i < items.Count; i++) items[i].Header = InnerHeader(AssistantToolsSection.SubjectIcon(rows[i].Id), "Kd.AccentText", rows[i].Name, off: false);
     }
 
-    /// <summary>The user's files inside «Tus herramientas», by their tool's name (the files in the folder until the process says).</summary>
+    /// <summary>
+    /// The user's files inside «Tus herramientas», by their tool's name, and one row per folder of them (a group, 5.0.490);
+    /// the files in the folder until the process says.
+    /// </summary>
     private void FillToolFiles()
     {
         var folder = _toolFolders["tools/files"];
@@ -422,20 +425,29 @@ public partial class SettingsPage
         if (state is null && folder.Items.Count > 0) return;
         var tools = (state?.Tools ?? []).Where(t => t.Group == "json").ToList();
         var files = state?.Files ?? (System.IO.Directory.Exists(App.ToolsFolder)
-            ? System.IO.Directory.GetFiles(App.ToolsFolder, "*.json").Select(f => new Core.Assistant.Pipe.ToolFileInfo(f, true, [], [])).ToList()
+            ? System.IO.Directory.GetFiles(App.ToolsFolder, "*.json")
+                .Concat(System.IO.Directory.GetDirectories(App.ToolsFolder).SelectMany(d => System.IO.Directory.GetFiles(d, "*.json")))
+                .Select(f => new Core.Assistant.Pipe.ToolFileInfo(f, true, [], [])).ToList()
             : []);
-        var shown = files.Select(f => (File: f, Name: AssistantToolsSection.FileTitle(f, tools)))
-            .OrderBy(f => f.Name, AssistantToolsSection.Alphabetical).ToList();
-        var items = FillInner(folder, shown.Select(f => new InnerRow(System.IO.Path.GetFileName(f.File.File), f.Name,
-            System.IO.Path.GetFileName(f.File.File) + " " + Loc.T("settings.nav.toolFiles"))).ToList());
-        for (var i = 0; i < items.Count; i++)
+        var single = files.Where(f => AssistantToolsSection.GroupOf(f.File) is null).Select(f =>
         {
-            var (file, name) = shown[i];
-            var tool = tools.FirstOrDefault(t => string.Equals(t.Source, file.File, StringComparison.OrdinalIgnoreCase));
-            var broken = file.Errors.Count > 0;
-            items[i].Header = InnerHeader(broken ? SymbolRegular.ErrorCircle24 : AssistantToolsSection.TypeIcon(file.Type), broken ? "Kd.Danger" : "Kd.AccentText",
-                name, off: !broken && (!file.Enabled || tool is { Enabled: false }));
-        }
+            var broken = f.Errors.Count > 0;
+            var name = System.IO.Path.GetFileName(f.File);
+            return (Row: new InnerRow(name, AssistantToolsSection.FileTitle(f, tools), name + " " + Loc.T("settings.nav.toolFiles")),
+                Icon: broken ? SymbolRegular.ErrorCircle24 : AssistantToolsSection.TypeIcon(f.Type), Brush: broken ? "Kd.Danger" : "Kd.AccentText",
+                Off: AssistantToolsSection.IsOff(f, tools));
+        });
+        var groups = files.Where(f => AssistantToolsSection.GroupOf(f.File) is not null).GroupBy(f => AssistantToolsSection.GroupOf(f.File)!, StringComparer.OrdinalIgnoreCase).Select(g =>
+        {
+            var broken = g.Any(f => f.Errors.Count > 0);
+            var search = string.Join(" ", g.Select(f => AssistantToolsSection.FileTitle(f, tools) + " " + System.IO.Path.GetFileName(f.File)));
+            return (Row: new InnerRow(g.Key, g.Key, search + " " + Loc.T("settings.nav.toolFiles")),
+                Icon: broken ? SymbolRegular.ErrorCircle24 : SymbolRegular.Folder24, Brush: broken ? "Kd.Danger" : "Kd.AccentText",
+                Off: !broken && g.All(f => AssistantToolsSection.IsOff(f, tools)));
+        });
+        var shown = single.Concat(groups).OrderBy(s => s.Row.Name, AssistantToolsSection.Alphabetical).ToList();
+        var items = FillInner(folder, [.. shown.Select(s => s.Row)]);
+        for (var i = 0; i < items.Count; i++) items[i].Header = InnerHeader(shown[i].Icon, shown[i].Brush, shown[i].Row.Name, off: shown[i].Off);
     }
 
     /// <summary>One row per MCP server inside «Servidores MCP», with a dot of how it is (in use, stopped, failing, off).</summary>
@@ -500,7 +512,9 @@ public partial class SettingsPage
 
     // ── choosing ─────────────────────────────────────────────────────────
 
-    private NavItem? Find(string key) => _groups.SelectMany(Everything).FirstOrDefault(i => i.Key == key);
+    // Exact, else in any case: --page comes in lowercase, a folder of tools («AIMP») may not.
+    private NavItem? Find(string key) => _groups.SelectMany(Everything).FirstOrDefault(i => i.Key == key)
+        ?? _groups.SelectMany(Everything).FirstOrDefault(i => string.Equals(i.Key, key, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The rows inside a row, at every level (a server inside «Servidores MCP» inside «Herramientas»).</summary>
     private static IEnumerable<NavItem> Everything(NavItem item) => item.Children.SelectMany(c => Everything(c).Prepend(c));

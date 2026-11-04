@@ -13,7 +13,8 @@ namespace KDesktop.Assistant.Tools.Declarative;
 public sealed record JsonToolFile(string File, string? Name, string? Type, bool Enabled, IReadOnlyList<string> Errors, IReadOnlyList<string>? Secrets = null);
 
 /// <summary>
-/// The JSON tools (stage 9.1): every <c>*.json</c> of <c>&lt;data&gt;\Assistant\Tools</c> is a tool, checked against
+/// The JSON tools (stage 9.1): every <c>*.json</c> of <c>&lt;data&gt;\Assistant\Tools</c> is a tool —also those of a folder
+/// in it, which go together as a group in Options («AIMP» with its tools; 5.0.490)—, checked against
 /// the schema (tool.schema.json) and put in the registry as the group <see cref="Group"/>. Saving, adding or removing a
 /// file there (or a script) loads them all again a moment later; a file that breaks is told about (<see cref="Broken"/>).
 /// </summary>
@@ -87,7 +88,7 @@ public sealed class JsonTools : IDisposable
         _timer = new Timer(_ => Reload(quiet: false));
         _watcher = new FileSystemWatcher(Folder)
         {
-            IncludeSubdirectories = false,
+            IncludeSubdirectories = true,
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
         };
         _watcher.Changed += OnChanged;
@@ -99,8 +100,9 @@ public sealed class JsonTools : IDisposable
 
     private void OnChanged(object sender, FileSystemEventArgs e)
     {
-        if (!Watched.Contains(Path.GetExtension(e.FullPath), StringComparer.OrdinalIgnoreCase)
-            && !(e is RenamedEventArgs renamed && Watched.Contains(Path.GetExtension(renamed.OldFullPath), StringComparer.OrdinalIgnoreCase))) return;
+        // A group's folder added, renamed or removed comes without an extension.
+        static bool Counts(string path) => Path.GetExtension(path) is { Length: 0 } || Watched.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+        if (!Counts(e.FullPath) && !(e is RenamedEventArgs renamed && Counts(renamed.OldFullPath))) return;
         _timer?.Change(Settle, Timeout.InfiniteTimeSpan);
     }
 
@@ -114,7 +116,7 @@ public sealed class JsonTools : IDisposable
             var tools = new List<JsonTool>();
             files = [];
             string[] paths;
-            try { paths = Directory.Exists(Folder) ? Directory.GetFiles(Folder, "*.json") : []; }
+            try { paths = Directory.Exists(Folder) ? Paths(Folder) : []; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Log.Warn($"Asistente: no se puede leer {Folder}: {ex.Message}");
@@ -135,6 +137,10 @@ public sealed class JsonTools : IDisposable
         Loaded?.Invoke();
     }
 
+    /// <summary>The files of the folder and of each folder in it (one level: a group).</summary>
+    public static string[] Paths(string folder) =>
+        [.. Directory.GetFiles(folder, "*.json").Concat(Directory.GetDirectories(folder).SelectMany(d => Directory.GetFiles(d, "*.json")))];
+
     private JsonToolFile Load(string path, List<JsonTool> tools)
     {
         string text;
@@ -153,7 +159,7 @@ public sealed class JsonTools : IDisposable
         var problems = new List<string>();
         var name = definition.Name;
         if (_registry.GroupOf(name) is { } group && group != Group) problems.Add(Loc.T("tools.json.taken", name));
-        else if (tools.FirstOrDefault(t => t.Name == name) is { } twin) problems.Add(Loc.T("tools.json.duplicate", name, Path.GetFileName(twin.File)));
+        else if (tools.FirstOrDefault(t => t.Name == name) is { } twin) problems.Add(Loc.T("tools.json.duplicate", name, Path.GetRelativePath(Folder, twin.File)));
         foreach (var required in definition.Required ?? [])
             if (definition.Parameters?.ContainsKey(required) != true) problems.Add(Loc.T("tools.json.noParameter", required));
         if (definition.Type == "routine" && definition.Steps!.Any(s => s.Tool == name)) problems.Add(Loc.T("tools.json.selfStep"));

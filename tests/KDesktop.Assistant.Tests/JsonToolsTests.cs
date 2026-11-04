@@ -199,6 +199,28 @@ public sealed class JsonToolsTests : IDisposable
         Assert.Empty(Requests());
     }
 
+    /// <summary>A folder inside Tools is a group (5.0.490): its tools load, and a script is looked for next to its file.</summary>
+    [Fact]
+    public async Task AToolInAFolderLoadsWithItsScriptNextToIt()
+    {
+        var group = Path.Combine(ToolsFolder, "Casa");
+        Directory.CreateDirectory(group);
+        File.WriteAllText(Path.Combine(group, "temperatura.json"), $$$"""
+            { "name": "temperatura", "type": "http", "description": "Reads the sensor.", "readsOnly": true,
+              "request": { "url": "{{{_address}}}api/states/sensor.salon_temperatura", "pick": "state" } }
+            """);
+        File.WriteAllText(Path.Combine(group, "ping.json"), """
+            { "name": "ping_casa", "type": "script", "description": "Pings.", "script": { "file": "ping.ps1" } }
+            """);
+        File.WriteAllText(Path.Combine(group, "ping.ps1"), "'pong'");
+        var (runner, json, registry) = Make();
+
+        Assert.Equal(2, json.Files.Count(f => Path.GetDirectoryName(f.File) == group && f.Errors.Count == 0));
+        Assert.Equal(Path.Combine(group, "ping.ps1"), ((ScriptJsonTool)registry.Find("ping_casa")!).ScriptPath);
+        var result = (await runner.RunAsync("temperatura", Args("{}"), Lander, "temperatura", "ai", default)).Result!;
+        Assert.Equal("21.5", result.Text);
+    }
+
     /// <summary>«pick» with «{…}»: only those fields of each item of a list (a long answer fits for the model).</summary>
     [Fact]
     public async Task APickWithFieldsKeepsOnlyThoseOfEachItem()

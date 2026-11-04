@@ -359,21 +359,56 @@ public partial class AssistantToolsSection : UserControl
         buttons.Children.Add(Wide(SymbolRegular.FolderOpen24, Loc.T("toolsOptions.openFolder"), _ => App.OpenToolsFolder()));
         card.Add(buttons);
         if (files.Count == 0) card.Add(Caption(Loc.T(State is null && Running ? "memoryOptions.loading" : "toolsOptions.noFiles")));
-        // One row per file that opens its own page (5.0.134), in alphabetical order.
-        var rows = files.OrderBy(f => FileTitle(f, tools), Alphabetical).Select(file =>
-        {
-            var tool = ToolOfFile(file, tools);
-            var chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
-            chips.Children.Add(Chip(Path.GetFileName(file.File) + (file.Type is { } type ? " · " + Loc.T("toolsOptions.type." + type) : string.Empty)));
-            if (file.Errors.Count > 0) chips.Children.Add(StatusChip(Loc.T("toolsOptions.fileBroken"), "Kd.Danger"));
-            else if (!file.Enabled) chips.Children.Add(StatusChip(Loc.T("toolsOptions.fileOff"), "TextFillColorTertiaryBrush"));
-            else if (tool is { Enabled: false }) chips.Children.Add(StatusChip(Loc.T("toolsOptions.toolOff"), "TextFillColorTertiaryBrush"));
-            var about = tool?.Example is { Length: > 0 } example ? Loc.T("toolsOptions.example", example) : tool is null ? null : OneLine(tool.Description);
-            return (UIElement)OpenableRow(file.Errors.Count > 0 ? SymbolRegular.ErrorCircle24 : TypeIcon(file.Type), FileTitle(file, tools), about, chips,
-                "tools/files/" + Path.GetFileName(file.File), danger: file.Errors.Count > 0, dim: file.Errors.Count == 0 && (!file.Enabled || tool is { Enabled: false }));
-        }).ToList();
+        // One row per file that opens its own page (5.0.134), and one per folder with its tools (5.0.490), in alphabetical order.
+        var single = files.Where(f => GroupOf(f.File) is null).Select(file => (Title: FileTitle(file, tools), Row: (UIElement)FileListRow(file, tools)));
+        var groups = files.Where(f => GroupOf(f.File) is not null).GroupBy(f => GroupOf(f.File)!, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Title: g.Key, Row: (UIElement)GroupListRow(g.Key, [.. g], tools)));
+        var rows = single.Concat(groups).OrderBy(r => r.Title, Alphabetical).Select(r => r.Row).ToList();
         if (rows.Count > 0) card.Add(Rows(rows));
         Body.Children.Add(card.Border);
+    }
+
+    /// <summary>
+    /// The folder a file is in inside the tools' folder (its group: «AIMP»), or null for a file on its own (5.0.490).
+    /// </summary>
+    internal static string? GroupOf(string file)
+    {
+        var folder = Path.GetDirectoryName(file);
+        if (folder is null) return null;
+        var relative = Path.GetRelativePath(App.ToolsFolder, folder);
+        return relative == "." || relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative) ? null : relative;
+    }
+
+    /// <summary>Whether the tool of a file is switched off (in its file or in Options).</summary>
+    internal static bool IsOff(ToolFileInfo file, IEnumerable<ToolInfo> tools) =>
+        file.Errors.Count == 0 && (!file.Enabled || ToolOfFile(file, tools) is { Enabled: false });
+
+    /// <summary>A group in the list, as a server: its name, how many tools, which ones; a click opens its page.</summary>
+    private FrameworkElement GroupListRow(string group, List<ToolFileInfo> files, List<ToolInfo> tools)
+    {
+        var chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        chips.Children.Add(Chip(Loc.T("toolsOptions.serverTools", files.Count)));
+        var broken = files.Count(f => f.Errors.Count > 0);
+        var offCount = files.Count(f => IsOff(f, tools));
+        var off = broken == 0 && offCount == files.Count;
+        if (broken > 0) chips.Children.Add(StatusChip(Loc.T("toolsOptions.groupBroken", broken), "Kd.Danger"));
+        if (offCount > 0) chips.Children.Add(StatusChip(Loc.T("toolsOptions.groupOff", offCount), "TextFillColorTertiaryBrush"));
+        var about = string.Join(" · ", files.Select(f => FileTitle(f, tools)).Order(Alphabetical));
+        return OpenableRow(broken > 0 ? SymbolRegular.ErrorCircle24 : SymbolRegular.Folder24, group, about, chips, "tools/files/" + group, danger: broken > 0, dim: off);
+    }
+
+    /// <summary>A file on its own in the list: its tool's name, a phrase that asks for it, its file and how it is.</summary>
+    private FrameworkElement FileListRow(ToolFileInfo file, List<ToolInfo> tools)
+    {
+        var tool = ToolOfFile(file, tools);
+        var chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        chips.Children.Add(Chip(Path.GetFileName(file.File) + (file.Type is { } type ? " · " + Loc.T("toolsOptions.type." + type) : string.Empty)));
+        if (file.Errors.Count > 0) chips.Children.Add(StatusChip(Loc.T("toolsOptions.fileBroken"), "Kd.Danger"));
+        else if (!file.Enabled) chips.Children.Add(StatusChip(Loc.T("toolsOptions.fileOff"), "TextFillColorTertiaryBrush"));
+        else if (tool is { Enabled: false }) chips.Children.Add(StatusChip(Loc.T("toolsOptions.toolOff"), "TextFillColorTertiaryBrush"));
+        var about = tool?.Example is { Length: > 0 } example ? Loc.T("toolsOptions.example", example) : tool is null ? null : OneLine(tool.Description);
+        return OpenableRow(file.Errors.Count > 0 ? SymbolRegular.ErrorCircle24 : TypeIcon(file.Type), FileTitle(file, tools), about, chips,
+            "tools/files/" + Path.GetFileName(file.File), danger: file.Errors.Count > 0, dim: IsOff(file, tools));
     }
 
     /// <summary>What they are, with «Cómo se escriben» linking to the guide (like the link of «Control remoto»).</summary>
@@ -394,8 +429,13 @@ public partial class AssistantToolsSection : UserControl
     /// <summary>One of the user's files: its tool, or what is wrong with it.</summary>
     private void FillFile()
     {
+        if (ItemId is { } id && !id.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+        {
+            FillGroup(id);
+            return;
+        }
         var tools = ToolsOf("json").ToList();
-        var file = (State?.Files ?? []).FirstOrDefault(f => string.Equals(Path.GetFileName(f.File), ItemId, StringComparison.OrdinalIgnoreCase));
+        var file = (State?.Files ?? []).FirstOrDefault(f => GroupOf(f.File) is null && string.Equals(Path.GetFileName(f.File), ItemId, StringComparison.OrdinalIgnoreCase));
         if (file is null)
         {
             var gone = Card(ItemId ?? string.Empty, Loc.T(State is null ? (Running ? "memoryOptions.loading" : "toolsOptions.noToolsOff") : "toolsOptions.fileGone"));
@@ -410,6 +450,37 @@ public partial class AssistantToolsSection : UserControl
         card.Add(buttons);
         card.Add(Rows([ToolOfFile(file, tools) is { } tool && file.Errors.Count == 0 ? ToolRow(tool, file: file) : BrokenFileRow(file)]));
         Body.Children.Add(card.Border);
+    }
+
+    /// <summary>A folder of tools (5.0.490): its name and its folder, then its tools as a server's, to switch on or off and try.</summary>
+    private void FillGroup(string group)
+    {
+        var tools = ToolsOf("json").ToList();
+        var files = (State?.Files ?? []).Where(f => string.Equals(GroupOf(f.File), group, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(f => FileTitle(f, tools), Alphabetical).ToList();
+        if (files.Count == 0)
+        {
+            var gone = Card(group, Loc.T(State is null ? (Running ? "memoryOptions.loading" : "toolsOptions.noToolsOff") : "toolsOptions.groupGone"));
+            if (State is not null) gone.Add(Wide(SymbolRegular.ArrowLeft24, Loc.T("toolsOptions.backToFiles"), _ => Go("tools/files")));
+            Body.Children.Add(gone.Border);
+            return;
+        }
+        var head = Card(group, null, SymbolRegular.Folder24);
+        var chips = new WrapPanel { Margin = new Thickness(0, -6, 0, 8) };
+        chips.Children.Add(Chip(Loc.T("toolsOptions.serverTools", files.Count)));
+        var broken = files.Count(f => f.Errors.Count > 0);
+        if (broken > 0) chips.Children.Add(StatusChip(Loc.T("toolsOptions.groupBroken", broken), "Kd.Danger"));
+        head.Add(chips);
+        var buttons = new WrapPanel();
+        buttons.Children.Add(Wide(SymbolRegular.FolderOpen24, Loc.T("toolsOptions.openFolder"), _ => App.OpenToolsFolder(Path.Combine(App.ToolsFolder, group))));
+        head.Add(buttons);
+        Body.Children.Add(head.Border);
+
+        var working = files.Select(f => ToolOfFile(f, tools)).OfType<ToolInfo>().ToList();
+        var list = Card(Loc.T("toolsOptions.serverToolsTitle", files.Count), Loc.T("toolsOptions.serverToolsIntro"));
+        if (working.Count > 1) list.Add(Bulk(working));
+        list.Add(Rows(files.Select(f => ToolOfFile(f, tools) is { } tool && f.Errors.Count == 0 ? ToolRow(tool, file: f) : BrokenFileRow(f))));
+        Body.Children.Add(list.Border);
     }
 
     private static ToolInfo? ToolOfFile(ToolFileInfo file, IEnumerable<ToolInfo> tools) =>

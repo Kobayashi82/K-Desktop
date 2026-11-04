@@ -13,6 +13,7 @@
       "pattern": "^(?!mcp_)[a-z][a-z0-9_]{1,47}$",
       "description": "Its name for the model: lowercase letters, numbers and _ (OpenAI-compatible servers do not take dots). mcp_ is reserved"
     },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Its name for you in Options, in your language: «Silenciar AIMP». Without it, the name made readable" },
     "type": { "enum": ["http", "kdesktop", "routine", "script"] },
     "description": { "type": "string", "minLength": 1, "maxLength": 400, "description": "For the model: what it does and when to use it, in one or two sentences" },
     "examples": {

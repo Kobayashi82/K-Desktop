@@ -288,10 +288,11 @@ public partial class App
     // ── JSON tool files ──────────────────────────────────────────────────
 
     /// <summary>Opens the folder of the JSON tools (made if it is not there), as the normal user.</summary>
-    public static void OpenToolsFolder()
+    /// <param name="folder">One of its folders (a group of tools), or the folder itself.</param>
+    public static void OpenToolsFolder(string? folder = null)
     {
-        Directory.CreateDirectory(ToolsFolder);
-        ProcessLauncher.Launch(new LaunchSpec(ToolsFolder), asAdmin: false);
+        Directory.CreateDirectory(folder ?? ToolsFolder);
+        ProcessLauncher.Launch(new LaunchSpec(folder ?? ToolsFolder), asAdmin: false);
     }
 
     /// <summary>Opens a tool's file with the program the user has for it.</summary>

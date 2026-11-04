@@ -31,6 +31,7 @@ public partial class AssistantToolsSection
     internal static string TitleOf(ToolInfo tool)
     {
         if (tool.Group == "builtin" && Loc.T("tool." + tool.Name + ".title") is var own && own != "tool." + tool.Name + ".title") return own;
+        if (tool.Title is { Length: > 0 } title) return title;
         var name = tool.Name;
         // «mcp_jokes_get_joke»: the server is said apart.
         if (tool.Group.StartsWith("mcp:", StringComparison.Ordinal) && name.StartsWith("mcp_" + tool.Group[4..] + "_", StringComparison.OrdinalIgnoreCase))

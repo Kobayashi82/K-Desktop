@@ -322,7 +322,9 @@ public sealed class RoutineJsonTool(JsonToolDefinition definition, string file, 
 public sealed class ScriptJsonTool(JsonToolDefinition definition, string file, JsonToolEnvironment environment) : JsonTool(definition, file, environment)
 {
     /// <summary>Where the script is.</summary>
-    public string ScriptPath => Path.GetFullPath(Path.IsPathRooted(Definition.Script!.File) ? Definition.Script.File : Path.Combine(Environment.Folder, Definition.Script.File));
+    /// <summary>Its script: a path of its own, or next to its file (in its group's folder too).</summary>
+    public string ScriptPath => Path.GetFullPath(Path.IsPathRooted(Definition.Script!.File) ? Definition.Script.File
+        : Path.Combine(Path.GetDirectoryName(File) ?? Environment.Folder, Definition.Script.File));
 
     public override string? Fingerprint
     {

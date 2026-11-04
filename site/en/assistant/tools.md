@@ -108,6 +108,9 @@ you a Telegram message, run one of your commands with phrases of its own, chain 
 
 - They are in `%APPDATA%\K-Desktop 5\Assistant\Tools\`, one `.json` per tool (*Tools → Custom → Open folder*, or **New**
   from a template). They reload a moment after you save, add or remove one.
+- The ones in a **folder** inside `Tools` (for example `Tools\AIMP\`) show together in *Custom* as a single row with the
+  folder's name; inside, its tools to switch on, off or try, like an MCP server's. A tool's script is looked for next to
+  its `.json`.
 - Schema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Schemas/tool.schema.json).
   With `"$schema"` pointing to it your editor shows the mistakes as you type. A file with errors is not loaded and
   K-Desktop tells you why.
@@ -116,6 +119,7 @@ you a Telegram message, run one of your commands with phrases of its own, chain 
 ```jsonc
 {
   "name": "living_room_light",               // lower case, numbers and _ (mcp_ is reserved)
+  "title": "Living room light",             // its name in Settings (optional)
   "type": "http",                            // http · kdesktop · routine · script
   "description": "Turns the living room light on or off.",   // for the model
   "examples": ["turn on the living room light", "living room off"],

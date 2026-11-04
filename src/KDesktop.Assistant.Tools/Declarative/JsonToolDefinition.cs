@@ -10,6 +10,9 @@ public sealed class JsonToolDefinition
 {
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Its name for people in Options (5.0.490), in the user's language; never sent to the model.</summary>
+    public string? Title { get; set; }
+
     /// <summary><c>http</c>, <c>kdesktop</c>, <c>routine</c> or <c>script</c>.</summary>
     public string Type { get; set; } = string.Empty;
 
