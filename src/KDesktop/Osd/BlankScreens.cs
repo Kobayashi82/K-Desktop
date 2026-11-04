@@ -16,6 +16,13 @@ namespace KDesktop.Osd;
 public static class BlankScreens
 {
     private static readonly List<Window> Open = [];
+    private static readonly HashSet<string> Covered = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Some monitors were covered or uncovered (the panels on them hide meanwhile, as with a film; 5.0.488).</summary>
+    public static event Action? Changed;
+
+    /// <summary>Whether that monitor (its GDI name) is covered in black now.</summary>
+    public static bool Covers(string device) => Covered.Contains(device);
 
     /// <summary>Covers those monitors, or uncovers them all when some are covered.</summary>
     public static void Toggle(IReadOnlyCollection<string> devices)
@@ -58,14 +65,19 @@ public static class BlankScreens
             window.MouseDown += (_, _) => CloseAll();
             window.Closed += (_, _) => Open.Remove(window);
             Open.Add(window);
+            Covered.Add(device);
             window.Show();
         }
+        Changed?.Invoke();
     }
 
     public static void CloseAll()
     {
         foreach (var window in Open.ToList()) window.Close();
         Open.Clear();
+        if (Covered.Count == 0) return;
+        Covered.Clear();
+        Changed?.Invoke();
     }
 
     private const int GWL_EXSTYLE = -20;

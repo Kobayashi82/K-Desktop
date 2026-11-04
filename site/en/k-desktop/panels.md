@@ -44,7 +44,7 @@ Every change shows on the panel at once.
 - **Lock the position**: dragging it doesn't move it.
 - **Let the clicks through** (locked): the clicks go to what is under it, as if it were not there. Its menu no longer opens,
   so you change it from here.
-- **Always on top**: over every window and the taskbar, even the ones that come up later. It hides by itself while a game or a video fills its screen.
+- **Always on top**: over every window and the taskbar, even the ones that come up later. It hides by itself while a game or a video fills its screen. Any panel also hides while *Turn the screens off* leaves its screen black.
 - **Move it to the corner**: back to the top right of the main monitor, in case it got lost.
 
 ## Its menu

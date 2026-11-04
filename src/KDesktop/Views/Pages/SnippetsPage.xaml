@@ -72,12 +72,17 @@
                                     </Border>
                                 </v:InlineBadgePanel>
                             </StackPanel>
-                            <ui:ToggleSwitch Grid.Column="2" Margin="6,0,6,0" VerticalAlignment="Center" IsChecked="{Binding Enabled}"
+                            <ui:ToggleSwitch x:Name="RowSwitch" Grid.Column="2" Margin="6,0,6,0" VerticalAlignment="Center" IsChecked="{Binding Enabled}"
                                              ToolTip="{l:Tr snippets.on}" AutomationProperties.Name="{l:Tr snippets.on}" />
                         </Grid>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding Enabled}" Value="False">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                            </DataTrigger>
+                            <!-- «Escribir al teclear» off: every text looks off, and its own switch waits -->
+                            <DataTrigger Binding="{Binding DataContext.SnippetsEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                                <Setter TargetName="RowSwitch" Property="IsEnabled" Value="False" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding MoreAppsText}" Value="">
                                 <Setter TargetName="MoreApps" Property="Visibility" Value="Collapsed" />
@@ -126,7 +131,8 @@
                                 <TextBlock x:Name="HowText" Margin="2,6,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Margin="16,22,0,0" Orientation="Horizontal" VerticalAlignment="Top">
-                                <ui:ToggleSwitch IsChecked="{Binding Enabled}" Content="{l:Tr snippets.on}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                                <ui:ToggleSwitch IsChecked="{Binding Enabled}" Content="{l:Tr snippets.on}" Margin="0,0,16,0" VerticalAlignment="Center"
+                                                 IsEnabled="{Binding DataContext.SnippetsEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                 <ui:Button Style="{StaticResource SquareButton}" Icon="{ui:SymbolIcon Copy24, FontSize=18}" ToolTip="{l:Tr common.duplicate}"
                                            AutomationProperties.Name="{l:Tr common.duplicate}" Click="OnDuplicate" Margin="0,0,8,0" />
                                 <ui:Button Style="{StaticResource SquareButton}" ToolTip="{l:Tr snippets.delete}"

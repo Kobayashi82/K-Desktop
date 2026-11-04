@@ -13,7 +13,8 @@ editas.
 ## Opciones
 
 - **Escribir al teclear**: apaga o enciende todos los textos a la vez. Cada texto tiene además su interruptor
-  **Activado**, en la lista y en su ficha.
+  **Activado**, en la lista y en su ficha; con *Escribir al teclear* apagado, todos salen atenuados y su interruptor no se
+  puede tocar.
 - **Prefijo**: va delante de cada abreviatura (`;` de serie) para que no salte al escribir normal. Puedes cambiarlo o
   dejarlo vacío; sin prefijo, una abreviatura solo salta como palabra entera (`ok` no salta dentro de `book`).
 

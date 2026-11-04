@@ -10,6 +10,7 @@ using KDesktop.Core.Localization;
 using KDesktop.Core.Model;
 using KDesktop.Core.Platform;
 using KDesktop.Native;
+using KDesktop.Osd;
 
 namespace KDesktop.Panels;
 
@@ -69,6 +70,7 @@ internal sealed class InfoPanelWindow : Window
         SourceInitialized += OnSourceInitialized;
         ContentRendered += (_, _) => Place();
         Panel.PropertyChanged += OnPanelChanged;
+        BlankScreens.Changed += CheckCovered;
         Build();
     }
 
@@ -208,10 +210,15 @@ internal sealed class InfoPanelWindow : Window
         if (wrong) SetWindowPos(_hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
-    /// <summary>A «Siempre encima» one hides while something fills its monitor (a game, a film); checked at each refresh.</summary>
+    /// <summary>
+    /// A «Siempre encima» one hides while something fills its monitor (a game, a film); checked at each refresh. Any of
+    /// them hides while «Apagar pantallas» covers its monitor in black (5.0.488).
+    /// </summary>
     private void CheckCovered()
     {
-        var covered = Panel.Topmost && _hwnd != IntPtr.Zero && UiNative.FullscreenOn(UiNative.MonitorOf(_hwnd).Monitor);
+        if (_hwnd == IntPtr.Zero) return;
+        var monitor = UiNative.MonitorOf(_hwnd);
+        var covered = BlankScreens.Covers(monitor.Device) || (Panel.Topmost && UiNative.FullscreenOn(monitor.Monitor));
         if (covered == _covered) return;
         _covered = covered;
         Visibility = covered ? Visibility.Hidden : Visibility.Visible;
@@ -496,6 +503,7 @@ internal sealed class InfoPanelWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         Panel.PropertyChanged -= OnPanelChanged;
+        BlankScreens.Changed -= CheckCovered;
         base.OnClosed(e);
     }
 }

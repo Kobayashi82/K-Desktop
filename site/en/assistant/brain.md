@@ -21,7 +21,7 @@ The page tells you where what you say goes:
 
 ## Models on this PC
 
-1. **Where the models of this PC are → llama-server → Add llama-server…**: the `llama-server.exe` that opens the models.
+1. **This PC → llama-server → Add llama-server…**: the `llama-server.exe` that opens the models.
    If it has a `models` folder next to it, it is looked in too. With several, each model opens with the one in its folder
    or closest to it; otherwise with the usual one (*Make it the usual one*).
 2. **Folders with models**: the `.gguf` files inside them are listed. One of them is *where the ones you download go*

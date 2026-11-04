@@ -45,7 +45,7 @@ Cada cambio se ve en el panel al momento.
 - **Dejar pasar los clics** (bloqueado): los clics van a lo que hay debajo, como si no estuviera. Su menú ya no se abre, así
   que se cambia desde aquí.
 - **Siempre encima**: encima de todas las ventanas y de la barra de tareas, también de las que suban después. Se esconde solo si un juego o un vídeo ocupa su
-  pantalla.
+  pantalla. Cualquier panel se esconde también mientras *Apagar las pantallas* deja la suya en negro.
 - **Llevarlo a la esquina**: vuelve arriba a la derecha del monitor principal, por si se ha perdido.
 
 ## Su menú

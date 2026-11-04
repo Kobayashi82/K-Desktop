@@ -2,7 +2,6 @@
   "_language": "English",
 
   "nav.commands": "Commands",
-  "nav.quickmenus": "QuickMenus",
   "nav.quickmenu": "QuickMenu",
   "nav.settings": "Settings",
   "nav.about": "About",
@@ -4014,7 +4013,7 @@
   "brainOptions.oneAtATimeHint": "Loading one unloads the others. When off, several stay while they fit.",
   "brainOptions.vision": "Vision",
   "brainOptions.visionHint": "Models that can see images load with their vision part (it takes a little more).",
-  "brainModels.title": "Where the models of this PC are",
+  "brainModels.title": "This PC",
   "brainModels.intro": "Each model opens with the llama-server in its folder or closest to it; if there is none nearby, with the first one in the list.",
   "brainModels.servers": "llama-server",
   "brainModels.serversHint": "The program that opens the models. If it has a «models» folder next to it, it is looked in too.",

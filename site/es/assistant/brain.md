@@ -22,7 +22,7 @@ La página te dice adónde va lo que dices:
 
 ## Modelos de este PC
 
-1. **Dónde están los modelos de este PC → llama-server → Añadir llama-server…**: el `llama-server.exe` que abre los
+1. **Este PC → llama-server → Añadir llama-server…**: el `llama-server.exe` que abre los
    modelos. Si tiene una carpeta `models` al lado, también se busca ahí. Con varios, cada modelo se abre con el de su
    carpeta o el más cercano; si no, con el normal (*Hacerlo el normal*).
 2. **Carpetas con modelos**: se buscan los archivos `.gguf` que haya dentro. Una de ellas es donde van *los que descargas*

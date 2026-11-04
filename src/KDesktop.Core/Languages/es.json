@@ -2,7 +2,6 @@
   "_language": "Español",
 
   "nav.commands": "Comandos",
-  "nav.quickmenus": "QuickMenus",
   "nav.quickmenu": "QuickMenu",
   "nav.settings": "Opciones",
   "nav.about": "Acerca de",
@@ -4014,7 +4013,7 @@
   "brainOptions.oneAtATimeHint": "Al cargar uno, se descargan los demás. Apagado, se quedan varios mientras quepan.",
   "brainOptions.vision": "Visión",
   "brainOptions.visionHint": "Los modelos que pueden ver imágenes se cargan con su parte de visión (ocupa algo más).",
-  "brainModels.title": "Dónde están los modelos de este PC",
+  "brainModels.title": "Este PC",
   "brainModels.intro": "Cada modelo se abre con el llama-server que esté en su carpeta o más cerca de ella; si no hay ninguno cerca, con el primero de la lista.",
   "brainModels.servers": "llama-server",
   "brainModels.serversHint": "El programa que abre los modelos. Si tiene una carpeta «models» al lado, también se busca en ella.",
