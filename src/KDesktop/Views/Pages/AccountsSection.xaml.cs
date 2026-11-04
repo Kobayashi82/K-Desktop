@@ -78,7 +78,7 @@ public partial class AccountsSection : UserControl
 
     private void BuildList()
     {
-        var card = CalendarUi.Card(Root, Loc.T("accounts.title"), Loc.T("accounts.intro"));
+        var card = CalendarUi.Card(Root, "accounts.title", Loc.T("accounts.title"), Loc.T("accounts.intro"));
         var all = Accounts.Accounts;
         var bot = App.Current.Telegram;
         var telegram = App.Current.TelegramAccount;
@@ -114,7 +114,7 @@ public partial class AccountsSection : UserControl
 
     private void BuildConnect()
     {
-        var card = CalendarUi.Card(Root, Loc.T("accounts.connectTitle"), Loc.T("accounts.connectIntro"));
+        var card = CalendarUi.Card(Root, "accounts.connectTitle", Loc.T("accounts.connectTitle"), Loc.T("accounts.connectIntro"));
         if (_connecting is not null)
         {
             card.Children.Add(CalendarUi.Status(Loc.T("accounts.waiting"), "Kd.AccentText"));
@@ -146,7 +146,7 @@ public partial class AccountsSection : UserControl
 
     private void BuildApps()
     {
-        var card = CalendarUi.Card(Root, Loc.T("accounts.apps"), Loc.T("accounts.appsIntro"));
+        var card = CalendarUi.Card(Root, "accounts.apps", Loc.T("accounts.apps"), Loc.T("accounts.appsIntro"));
         card.Children.Add(CalendarUi.Label(Loc.T("accounts.googleClientId")));
         var googleId = new UiTextBox { Text = Accounts.GoogleClientId, PlaceholderText = "1234567890-abc….apps.googleusercontent.com", Margin = new Thickness(0, 0, 0, 8), ClearButtonEnabled = false };
         card.Children.Add(googleId);

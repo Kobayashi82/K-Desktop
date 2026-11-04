@@ -4,6 +4,7 @@ using System.Windows.Media;
 using KDesktop.Core.Localization;
 using SymbolIcon = Wpf.Ui.Controls.SymbolIcon;
 using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
+using CardExpander = Wpf.Ui.Controls.CardExpander;
 using UiButton = Wpf.Ui.Controls.Button;
 
 namespace KDesktop.Views.Pages;
@@ -11,19 +12,47 @@ namespace KDesktop.Views.Pages;
 /// <summary>Small pieces the calendar's, the accounts' and the mail's options are built with (the look of the other cards).</summary>
 internal static class CalendarUi
 {
-    /// <summary>A card with a title and, optionally, a caption under it; its content goes in the returned panel.</summary>
-    public static StackPanel Card(Panel parent, string title, string? intro = null)
+    /// <summary>
+    /// A panel that folds, as the rest of Options (5.0.487): its title and, optionally, a caption under it; its content goes
+    /// in the returned panel. <paramref name="key"/> (its title's key) remembers it folded.
+    /// </summary>
+    public static StackPanel Card(Panel parent, string key, string title, string? intro = null)
     {
         var content = new StackPanel();
-        var border = new Border { Child = content };
-        border.SetResourceReference(FrameworkElement.StyleProperty, "Card");
-        var heading = new TextBlock { Text = title };
-        heading.SetResourceReference(FrameworkElement.StyleProperty, "CardTitle");
-        content.Children.Add(heading);
+        var heading = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold };
+        heading.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+        var expander = new CardExpander { Header = heading, Content = content, Margin = new Thickness(0, 0, 0, 12) };
+        if (Icons.TryGetValue(key, out var icon)) expander.Icon = new SymbolIcon { Symbol = icon };
+        System.Windows.Automation.AutomationProperties.SetName(expander, title);
+        OptionsFold.SetKey(expander, key);
         if (intro is not null) content.Children.Add(Caption(intro, new Thickness(0, 0, 0, 10)));
-        parent.Children.Add(border);
+        parent.Children.Add(expander);
         return content;
     }
+
+    /// <summary>The icon of each panel, by its title's key.</summary>
+    private static readonly Dictionary<string, SymbolRegular> Icons = new(StringComparer.Ordinal)
+    {
+        ["accounts.title"] = SymbolRegular.PersonAccounts24,
+        ["accounts.connectTitle"] = SymbolRegular.PersonAdd24,
+        ["accounts.apps"] = SymbolRegular.Apps24,
+        ["mailOptions.title"] = SymbolRegular.Mail24,
+        ["mailOptions.important"] = SymbolRegular.Important24,
+        ["mailOptions.notices"] = SymbolRegular.Alert24,
+        ["mailOptions.assistant"] = SymbolRegular.Bot24,
+        ["nav.agenda"] = SymbolRegular.CalendarAgenda24,
+        ["calendars.title"] = SymbolRegular.CalendarLtr24,
+        ["calendars.reminders"] = SymbolRegular.Clock24,
+        ["telegram.talk.title"] = SymbolRegular.Chat24,
+        ["telegram.bot.title"] = SymbolRegular.Bot24,
+        ["telegram.account.title"] = SymbolRegular.Person24,
+        ["telegram.owner.title"] = SymbolRegular.PersonStar24,
+        ["telegram.notices.title"] = SymbolRegular.Alert24,
+        ["telegram.people.title"] = SymbolRegular.People24,
+        ["telegram.others.title"] = SymbolRegular.PersonQuestionMark24,
+        ["telegram.groups.title"] = SymbolRegular.PeopleTeam24,
+        ["telegram.blocked.title"] = SymbolRegular.PersonProhibited24,
+    };
 
     public static TextBlock Caption(string text, Thickness? margin = null)
     {

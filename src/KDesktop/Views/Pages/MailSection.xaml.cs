@@ -54,7 +54,7 @@ public partial class MailSection : UserControl
 
     private void BuildAccounts()
     {
-        var card = CalendarUi.Card(Root, Loc.T("mailOptions.title"), Loc.T("mailOptions.intro"));
+        var card = CalendarUi.Card(Root, "mailOptions.title", Loc.T("mailOptions.title"), Loc.T("mailOptions.intro"));
         foreach (var account in Mail.Accounts)
         {
             var grid = new Grid { Margin = new Thickness(0, 6, 0, 6) };
@@ -109,7 +109,7 @@ public partial class MailSection : UserControl
 
     private void BuildImportant()
     {
-        var card = CalendarUi.Card(Root, Loc.T("mailOptions.important"), Loc.T("mailOptions.importantIntro"));
+        var card = CalendarUi.Card(Root, "mailOptions.important", Loc.T("mailOptions.important"), Loc.T("mailOptions.importantIntro"));
         var rules = Mail.Settings.Important;
         card.Children.Add(CalendarUi.Label(Loc.T("mailOptions.senders")));
         var senders = new UiTextBox { Text = string.Join(", ", rules.Senders), PlaceholderText = Loc.T("mailOptions.sendersHint"), Margin = new Thickness(0, 0, 0, 8), ClearButtonEnabled = false };
@@ -130,7 +130,7 @@ public partial class MailSection : UserControl
     /// <summary>How a new mail is told, as the reminders of the calendar (Opciones › Calendario › Avisos); which ones, each account says.</summary>
     private void BuildNotices()
     {
-        var card = CalendarUi.Card(Root, Loc.T("mailOptions.notices"), Loc.T("mailOptions.noticesIntro"));
+        var card = CalendarUi.Card(Root, "mailOptions.notices", Loc.T("mailOptions.notices"), Loc.T("mailOptions.noticesIntro"));
         var styles = Enum.GetValues<Core.Calendar.ReminderStyle>().Select(s => new NamedChoice<Core.Calendar.ReminderStyle>(s, Loc.T("enum.mailNoticeStyle." + s))).ToList();
         var style = new ComboBox { ItemsSource = styles, DisplayMemberPath = "Name", SelectedValuePath = "Value", SelectedValue = Mail.Settings.NoticeStyle };
         style.SelectionChanged += (_, _) =>
@@ -147,7 +147,7 @@ public partial class MailSection : UserControl
 
     private void BuildAssistant()
     {
-        var card = CalendarUi.Card(Root, Loc.T("mailOptions.assistant"), Loc.T("mailOptions.assistantIntro"));
+        var card = CalendarUi.Card(Root, "mailOptions.assistant", Loc.T("mailOptions.assistant"), Loc.T("mailOptions.assistantIntro"));
         var send = new ToggleSwitch { IsChecked = Mail.Settings.AssistantMaySend };
         send.Click += (_, _) =>
         {

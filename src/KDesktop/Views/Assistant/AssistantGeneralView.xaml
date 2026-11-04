@@ -7,9 +7,11 @@
     <!-- Options → Assistant: how the assistant is called (its word, its key to talk). -->
     <StackPanel>
         <!-- How you call it -->
-        <Border Style="{StaticResource Card}">
+        <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon MicPulse24}" v:OptionsFold.Key="assistant.call" AutomationProperties.Name="{l:Tr assistantGeneral.callTitle}">
+            <ui:CardExpander.Header>
+                <TextBlock FontWeight="SemiBold" Text="{l:Tr assistantGeneral.callTitle}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </ui:CardExpander.Header>
             <StackPanel>
-                <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,2" Text="{l:Tr assistantGeneral.callTitle}" />
                 <TextBlock x:Name="CallIntro" Style="{StaticResource Caption}" TextWrapping="Wrap" />
 
                 <!-- Its words (it can have several): chips with ✕, as K-Board's apps; a word of the commands chosen here moves to it -->
@@ -70,7 +72,7 @@
                     </StackPanel>
                 </Grid>
             </StackPanel>
-        </Border>
+        </ui:CardExpander>
 
     </StackPanel>
 </UserControl>

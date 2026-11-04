@@ -1,14 +1,17 @@
 <UserControl x:Class="KDesktop.Views.Pages.AssistantVoiceSection"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:KDesktop.Views"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:KDesktop.Localization">
     <!-- Options → Assistant → Voz (DataContext: the settings, from the options page): the language it speaks in, the engine
          (none, Paradee, Kokoro or Piper), its model (downloaded or deleted here), its voice, the test, the speed and the volume.
          With an engine that cannot speak now it does not speak: only the text. -->
-    <Border Style="{StaticResource Card}">
+    <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon PersonVoice24}" v:OptionsFold.Key="speech.main" AutomationProperties.Name="{l:Tr assistantVoice.title}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr assistantVoice.title}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr assistantVoice.title}" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Text="{l:Tr assistantVoice.intro}" />
 
             <!-- The language it speaks in, whatever you speak to it in: the engines and voices offered are of it -->
@@ -107,5 +110,5 @@
                 </Grid>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 </UserControl>

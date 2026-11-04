@@ -69,7 +69,7 @@ public partial class CalendarsSection : UserControl
     /// <summary>Whether the Agenda is in the list on the left (5.0.486; it still needs a calendar shown in it).</summary>
     private void BuildAgenda()
     {
-        var card = CalendarUi.Card(Root, Loc.T("nav.agenda"));
+        var card = CalendarUi.Card(Root, "nav.agenda", Loc.T("nav.agenda"));
         var show = new ToggleSwitch { IsChecked = App.Current.Config.Settings.ShowAgenda };
         System.Windows.Automation.AutomationProperties.SetName(show, Loc.T("calendars.showAgenda"));
         show.Click += (_, _) => App.Current.Config.Settings.ShowAgenda = show.IsChecked == true;
@@ -84,7 +84,7 @@ public partial class CalendarsSection : UserControl
     /// </summary>
     private void BuildCalendars()
     {
-        var card = CalendarUi.Card(Root, Loc.T("calendars.title"), Loc.T("calendars.intro"));
+        var card = CalendarUi.Card(Root, "calendars.title", Loc.T("calendars.title"), Loc.T("calendars.intro"));
         var writable = Calendar.Calendars.Where(c => !c.ReadOnly && Calendar.Source(c.SourceId)?.Capabilities.HasFlag(CalendarCapabilities.Write) == true).ToList();
         var defaultBox = new ComboBox { DisplayMemberPath = "Name", ItemsSource = writable };
         var current = Calendar.DefaultCalendar;
@@ -305,7 +305,7 @@ public partial class CalendarsSection : UserControl
 
     private void BuildReminders()
     {
-        var card = CalendarUi.Card(Root, Loc.T("calendars.reminders"), Loc.T("calendars.remindersIntro"));
+        var card = CalendarUi.Card(Root, "calendars.reminders", Loc.T("calendars.reminders"), Loc.T("calendars.remindersIntro"));
         var styles = Enum.GetValues<ReminderStyle>().Select(s => new NamedChoice<ReminderStyle>(s, Loc.T("enum.reminderStyle." + s))).ToList();
         var style = new ComboBox { ItemsSource = styles, DisplayMemberPath = "Name", SelectedValuePath = "Value", SelectedValue = Calendar.Settings.ReminderStyle };
         style.SelectionChanged += (_, _) =>

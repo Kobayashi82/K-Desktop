@@ -73,7 +73,7 @@ public partial class AccountsSection
     private void BuildTalk()
     {
         var telegram = Telegram;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.talk.title"), Loc.T("telegram.talk.intro"));
+        var card = CalendarUi.Card(Root, "telegram.talk.title", Loc.T("telegram.talk.title"), Loc.T("telegram.talk.intro"));
         // Text, its voice as a voice note, or both (telegram, phase 5.2).
         var answer = new ComboBox
         {
@@ -102,7 +102,7 @@ public partial class AccountsSection
     private void BuildBot()
     {
         var telegram = Telegram;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.bot.title"), Loc.T("telegram.bot.intro"));
+        var card = CalendarUi.Card(Root, "telegram.bot.title", Loc.T("telegram.bot.title"), Loc.T("telegram.bot.intro"));
         if (telegram.Bot is not { } bot)
         {
             card.Children.Add(CalendarUi.Caption(Loc.T("telegram.bot.none")));
@@ -127,7 +127,7 @@ public partial class AccountsSection
     private void BuildAccount()
     {
         var telegram = Telegram;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.account.title"), Loc.T("telegram.account.intro"));
+        var card = CalendarUi.Card(Root, "telegram.account.title", Loc.T("telegram.account.title"), Loc.T("telegram.account.intro"));
         if (telegram.Account is not { Id: > 0 } account)
         {
             card.Children.Add(CalendarUi.Caption(Loc.T("telegram.account.none")));
@@ -183,7 +183,7 @@ public partial class AccountsSection
     private void BuildOwner()
     {
         var telegram = Telegram;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.owner.title"), Loc.T(IsAccount ? "telegram.owner.introAccount" : "telegram.owner.intro"));
+        var card = CalendarUi.Card(Root, "telegram.owner.title", Loc.T("telegram.owner.title"), Loc.T(IsAccount ? "telegram.owner.introAccount" : "telegram.owner.intro"));
         if (telegram.Owner is { } owner)
         {
             var grid = new Grid { Margin = new Thickness(0, 6, 0, 6) };
@@ -273,7 +273,7 @@ public partial class AccountsSection
     private void BuildNotices()
     {
         var telegram = Telegram;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.notices.title"), Loc.T("telegram.notices.intro"));
+        var card = CalendarUi.Card(Root, "telegram.notices.title", Loc.T("telegram.notices.title"), Loc.T("telegram.notices.intro"));
         var mail = new ToggleSwitch { IsChecked = telegram.Settings.Notices.ImportantMail };
         mail.Click += (_, _) => telegram.Update(s => s.Notices.ImportantMail = mail.IsChecked == true);
         card.Children.Add(CalendarUi.Row(Loc.T("telegram.notices.mail"), Loc.T("telegram.notices.mailHint"), mail, 0));

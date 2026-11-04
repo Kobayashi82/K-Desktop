@@ -1,14 +1,17 @@
 <UserControl x:Class="KDesktop.Views.Pages.AssistantGeneralSection"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:KDesktop.Views"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:KDesktop.Localization"
              xmlns:a="clr-namespace:KDesktop.Views.Assistant">
     <!-- Options → Assistant (DataContext: the settings, from the options page): the module, how it is called and its prompt -->
     <StackPanel>
-    <Border Style="{StaticResource Card}">
+    <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon Bot24}" v:OptionsFold.Key="assistant.main" AutomationProperties.Name="{l:Tr assistantOptions.general}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr assistantOptions.general}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr assistantOptions.general}" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" Text="{l:Tr assistantOptions.intro}" />
 
             <Grid Style="{StaticResource SettingRow}">
@@ -59,21 +62,23 @@
                 </Grid>
             </Border>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- How it is called (its word, its key to talk); only with the module on -->
     <a:AssistantGeneralView x:Name="CallView" />
 
     <!-- Its personality: the prompt, edited in a window of its own -->
-    <Border x:Name="PromptCard" Style="{StaticResource Card}">
+    <ui:CardExpander x:Name="PromptCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon TextDescription24}" v:OptionsFold.Key="assistant.prompt" AutomationProperties.Name="{l:Tr assistantPrompt.card}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr assistantPrompt.card}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,2" Text="{l:Tr assistantPrompt.card}" />
                 <TextBlock x:Name="PromptHint" Style="{StaticResource Caption}" TextWrapping="Wrap" />
             </StackPanel>
             <ui:Button Grid.Column="1" VerticalAlignment="Center" Icon="{ui:SymbolIcon Edit24}" Content="{l:Tr assistantPrompt.edit}" Click="OnEditPrompt" />
         </Grid>
-    </Border>
+    </ui:CardExpander>
     </StackPanel>
 </UserControl>

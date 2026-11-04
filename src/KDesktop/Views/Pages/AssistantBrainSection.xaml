@@ -1,6 +1,7 @@
 <UserControl x:Class="KDesktop.Views.Pages.AssistantBrainSection"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:KDesktop.Views"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:KDesktop.Localization"
              xmlns:a="clr-namespace:KDesktop.Views.Assistant">
@@ -9,9 +10,11 @@
          the other servers. What it does happens in the assistant process (downloads are K-Desktop's); this only shows and
          asks. Rows are made in code (UI Automation sees them). -->
     <StackPanel>
-    <Border Style="{StaticResource Card}">
+    <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon BrainCircuit24}" v:OptionsFold.Key="brain.main" AutomationProperties.Name="{l:Tr brainOptions.title}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr brainOptions.title}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr brainOptions.title}" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Text="{l:Tr brainOptions.intro}" />
 
             <!-- The module is off: nothing to talk to -->
@@ -123,15 +126,17 @@
                 </Grid>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- Every model: those of this PC and those of each other server, each group in its panel -->
-    <Border x:Name="ModelsCard" Style="{StaticResource Card}">
+    <ui:CardExpander x:Name="ModelsCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon Library24}" v:OptionsFold.Key="brain.models" AutomationProperties.Name="{l:Tr brainModels.list}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr brainModels.list}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,2" Text="{l:Tr brainModels.list}" />
                     <TextBlock x:Name="ModelsCaption" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                 </StackPanel>
                 <ui:Button MinHeight="36" x:Name="AddModelButton" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Appearance="Primary" Content="{l:Tr brainModels.add}"
@@ -152,12 +157,14 @@
 
             <StackPanel x:Name="ModelGroups" Margin="0,6,0,0" />
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- Where the models of this PC are: the llama-servers that open them and the folders -->
-    <Border x:Name="LocalCard" Style="{StaticResource Card}">
+    <ui:CardExpander x:Name="LocalCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon Server24}" v:OptionsFold.Key="brain.local" AutomationProperties.Name="{l:Tr brainModels.title}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr brainModels.title}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr brainModels.title}" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Text="{l:Tr brainModels.intro}" />
 
             <Grid>
@@ -184,12 +191,14 @@
                 <StackPanel x:Name="FolderRows" />
             </Border>
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- Other servers -->
-    <Border x:Name="RemoteCard" Style="{StaticResource Card}">
+    <ui:CardExpander x:Name="RemoteCard" Margin="0,0,0,12" Icon="{ui:SymbolIcon Globe24}" v:OptionsFold.Key="brain.remote" AutomationProperties.Name="{l:Tr brainRemotes.title}">
+        <ui:CardExpander.Header>
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr brainRemotes.title}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        </ui:CardExpander.Header>
         <StackPanel>
-            <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr brainRemotes.title}" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" Text="{l:Tr brainRemotes.intro}" />
             <Border Style="{StaticResource ListPanel}" Margin="0,8,0,0">
                 <StackPanel x:Name="RemoteRows" />
@@ -210,7 +219,7 @@
             </Grid>
             <TextBlock x:Name="NewPlaceText" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
         </StackPanel>
-    </Border>
+    </ui:CardExpander>
 
     <!-- Test the model (stage 3.9) -->
     <a:BenchView />

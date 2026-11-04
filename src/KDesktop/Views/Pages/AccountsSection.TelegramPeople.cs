@@ -19,7 +19,7 @@ public partial class AccountsSection
 
     private void BuildPeople()
     {
-        var card = CalendarUi.Card(Root, Loc.T("telegram.people.title"), Loc.T(IsAccount ? "telegram.people.introAccount" : "telegram.people.intro"));
+        var card = CalendarUi.Card(Root, "telegram.people.title", Loc.T("telegram.people.title"), Loc.T(IsAccount ? "telegram.people.introAccount" : "telegram.people.intro"));
         if (IsAccount)
         {
             var add = CalendarUi.Button(Loc.T("telegram.add.title"), SymbolRegular.PersonAdd24, AddContact, primary: true);
@@ -102,7 +102,7 @@ public partial class AccountsSection
     /// <summary>«Todos los demás»: their level (above «Solo charla» only with «Entiendo el riesgo»), the notice, and the limits.</summary>
     private void BuildOthers()
     {
-        var card = CalendarUi.Card(Root, Loc.T("telegram.others.title"), Loc.T("telegram.others.intro"));
+        var card = CalendarUi.Card(Root, "telegram.others.title", Loc.T("telegram.others.title"), Loc.T("telegram.others.intro"));
         var others = Telegram.Settings.Others;
         var level = new ComboBox
         {
@@ -162,7 +162,7 @@ public partial class AccountsSection
 
     private void BuildGroups()
     {
-        var card = CalendarUi.Card(Root, Loc.T("telegram.groups.title"), Loc.T("telegram.groups.intro", Telegram.MeUsername.Length > 0 ? "@" + Telegram.MeUsername : Telegram.Account?.Name ?? string.Empty));
+        var card = CalendarUi.Card(Root, "telegram.groups.title", Loc.T("telegram.groups.title"), Loc.T("telegram.groups.intro", Telegram.MeUsername.Length > 0 ? "@" + Telegram.MeUsername : Telegram.Account?.Name ?? string.Empty));
         var groups = Telegram.Read(s => s.Groups.ToList());
         if (groups.Count == 0) card.Children.Add(CalendarUi.Caption(Loc.T("telegram.groups.none")));
         foreach (var group in groups)
@@ -186,7 +186,7 @@ public partial class AccountsSection
     {
         var blocked = Telegram.Read(s => s.Blocked.ToList());
         if (blocked.Count == 0) return;
-        var card = CalendarUi.Card(Root, Loc.T("telegram.blocked.title"), Loc.T("telegram.blocked.intro"));
+        var card = CalendarUi.Card(Root, "telegram.blocked.title", Loc.T("telegram.blocked.title"), Loc.T("telegram.blocked.intro"));
         foreach (var person in blocked)
         {
             var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
