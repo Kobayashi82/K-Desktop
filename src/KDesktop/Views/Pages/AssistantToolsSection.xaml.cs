@@ -189,9 +189,15 @@ public partial class AssistantToolsSection : UserControl
 
         var card = Card(Loc.T("toolsOptions.summary"), Loc.T("toolsOptions.summaryIntro"));
         var tiles = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 4, -4, 0) };
-        tiles.Children.Add(Tile(SymbolRegular.Toolbox24, Loc.T("settings.nav.toolBuiltin"), builtin.Count, Off(builtin), null, "tools/builtin"));
-        tiles.Children.Add(Tile(SymbolRegular.DocumentData24, Loc.T("settings.nav.toolFiles"), own.Count,
-            Off(own), broken > 0 ? Loc.T("toolsOptions.tileBroken", broken) : null, "tools/files", broken > 0));
+        // The three count alike (5.0.493): big, what they are in (subjects, folders and files on their own, servers); under it,
+        // how many tools; under that, how they are.
+        var files = state?.Files ?? [];
+        var entries = files.Count(f => GroupOf(f.File) is null) + files.Select(f => GroupOf(f.File)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        var ownOff = files.Count(f => IsOff(f, own));
+        tiles.Children.Add(Tile(SymbolRegular.Toolbox24, Loc.T("settings.nav.toolBuiltin"), SubjectsIn(builtin.Select(t => t.Name)).Count(),
+            Loc.T("toolsOptions.tileTools", builtin.Count), Off(builtin), "tools/builtin"));
+        tiles.Children.Add(Tile(SymbolRegular.DocumentData24, Loc.T("settings.nav.toolFiles"), entries, Loc.T("toolsOptions.tileTools", files.Count),
+            broken > 0 ? Loc.T("toolsOptions.tileBroken", broken) : ownOff > 0 ? Loc.T("toolsOptions.groupOff", ownOff) : Loc.T("toolsOptions.allOn"), "tools/files", broken > 0));
         tiles.Children.Add(Tile(SymbolRegular.PlugConnected24, Loc.T("settings.nav.toolServers"), servers.Count,
             Loc.T("toolsOptions.tileTools", mcp.Count), Loc.T("toolsOptions.tileRunning", running), "tools/servers"));
         tiles.Children.Add(Tile(SymbolRegular.Key24, Loc.T("settings.nav.toolSecrets"), secrets.Count,
