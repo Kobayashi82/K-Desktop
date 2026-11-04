@@ -9,6 +9,8 @@ tampoco escucha.
 
 ## Su voz
 
+![Opciones → Asistente → Voz](../../images/es/assistant-voice.png)
+
 Todo está en una sola página:
 
 | Ajuste | |
@@ -24,10 +26,10 @@ Todo está en una sola página:
 |---|---|
 | **Ninguna (solo el texto)** | No habla en voz alta |
 | **Paradee** (la de por defecto) | Un Kokoro pequeño: unos 8,5 MB, muy rápida, cuatro voces (`af_heart` la primera). **Solo inglés** |
-| **Kokoro** | La más natural. Inglés, español, francés, italiano y portugués (alemán todavía no). Unos 325 MB, más medio mega por voz |
-| **Piper** | Voces en todos los idiomas, de 20 a 115 MB cada una; las de calidad alta suenan mejor (las de calidad baja no se ofrecen) |
+| **Kokoro** | La más natural. Inglés y español. Unos 325 MB, más medio mega por voz |
+| **Piper** | Voces en inglés y en español, de 20 a 115 MB cada una; las de calidad alta suenan mejor (las de calidad baja no se ofrecen) |
 
-Para algunos idiomas Kokoro, y Paradee y Piper siempre, necesitan **espeak-ng** (licencia GPL, 9 MB), que se descarga
+En inglés Kokoro, y Paradee y Piper siempre, necesitan **espeak-ng** (licencia GPL, 9 MB), que se descarga
 con la voz.
 
 > [!NOTE]

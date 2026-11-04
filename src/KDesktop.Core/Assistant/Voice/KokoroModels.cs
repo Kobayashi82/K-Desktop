@@ -6,8 +6,8 @@ namespace KDesktop.Core.Assistant.Voice;
 /// <summary>
 /// The files of Kokoro (hexgrad's Kokoro 82M, Apache 2.0; ONNX export of onnx-community at a pinned commit): the natural
 /// voice the assistants speak with. One model for every language (<c>Models\kokoro\model.onnx</c>) and half a megabyte per
-/// voice (<c>Models\kokoro\voices\</c>). Spanish turns text into phonemes with rules of our own; English, French, Italian
-/// and Portuguese need espeak-ng (<see cref="EspeakFiles"/>, downloaded apart). German has no Kokoro voice. K-Desktop
+/// voice (<c>Models\kokoro\voices\</c>). Spanish turns text into phonemes with rules of our own; English
+/// needs espeak-ng (<see cref="EspeakFiles"/>, downloaded apart). K-Desktop
 /// downloads them (Options → Assistant → Voice); the assistant process only reads them. The list of files, sizes and hashes
 /// is <c>kokoro.json</c>, embedded. Since 5.0.282 the user's own folders count too (<see cref="UseFolders"/>): Kokoro's
 /// <c>.pt</c> (PyTorch's zip, the pack inside) or <c>.bin</c>, named as Kokoro names them (<c>af_ellen</c>: its language

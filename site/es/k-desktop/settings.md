@@ -46,14 +46,14 @@ allí.
 | **Desactivar en** | Programas donde los atajos de K-Desktop no hacen nada (juegos, escritorios remotos), con un atajo para añadir o quitar el de delante |
 | **Lupa** | Aumento, forma (lente rectangular, redonda o pantalla completa), tamaño y «Probar»; **aspecto**: borde (sin borde, fino, medio o grueso) y su color, colores (normales, invertidos o más contraste) y suavizar; **comportamiento**: seguir al texto mientras escribes, **Ctrl + rueda** cambia el aumento mientras está encendida, y apagarla sola tras un rato sin mover el ratón |
 | **Datos** | La carpeta de los datos (un enlace que la abre), exportar, importar y el registro; **copias automáticas** (cada cuántos días, cuántas guardar, carpeta con **Examinar** y **Abrir**, y **Hacer copia ahora**) y reiniciar logros y estadísticas |
-| **Actualizaciones** | La versión, **Buscar ahora**, qué hacer cuando hay una nueva, **cuándo comprobar** (al iniciar K-Desktop, cada 6 horas, una vez al día o una vez a la semana) y los **asistentes** instalados, cada uno con **Actualizar…**. Una versión nueva se avisa con una notificación; al pulsarla se abre esta página |
+| **Actualizaciones** | La versión, **Buscar ahora**, qué hacer cuando hay una nueva, **cuándo comprobar** (al iniciar K-Desktop, cada 6 horas, una vez al día o una vez a la semana). Una versión nueva se avisa con una notificación; al pulsarla se abre esta página |
 
-El **módulo Asistente** tiene su propio grupo: ver [Asistentes](../assistant/index.md).
+El **módulo Asistente** tiene su propio grupo: ver [El asistente](../assistant/index.md).
 
 ## Copias de seguridad
 
 - **Exportar** guarda todo lo tuyo en un `.zip`: opciones, comandos, QuickMenus, macros, perfiles de K-Board, logros y
-  estadísticas, palabras de activación, y tus propios iconos, sonidos e idiomas (y los datos de los asistentes).
+  estadísticas, palabras de activación, y tus propios iconos, sonidos e idiomas (y los datos del asistente).
 - **Copias automáticas**: la misma copia completa cada N días, guardando las últimas, en la carpeta que elijas (mejor en
   otro disco, OneDrive o un NAS). Además, las opciones se copian cada día.
 - **Importar** restaura una copia. Antes se guarda la configuración actual en la carpeta de copias.
@@ -62,7 +62,7 @@ El **módulo Asistente** tiene su propio grupo: ver [Asistentes](../assistant/in
 
 ## Idiomas
 
-Hay cinco incluidos: español, inglés, francés, alemán e italiano. Los idiomas de más son archivos JSON en
+Hay dos incluidos: español e inglés. Los idiomas de más son archivos JSON en
 `%APPDATA%\K-Desktop 5\Languages`. En *Traducir*, **Exportar plantilla** saca el idioma actual: traduce los textos,
 guarda el archivo ahí con el código del idioma (`nl.json`) y elígelo en *Idioma*. Un archivo con solo algunos textos
 (`es.json`) cambia solo esos.
@@ -75,11 +75,11 @@ Más de 100 logros con avisos animados, y estadísticas de lo que más usas.
 
 ## Privacidad
 
-El reconocimiento de voz, las palabras de activación, las voces y la IA de los asistentes van **en tu PC**. Nada de lo que
+El reconocimiento de voz, las palabras de activación, las voces y la IA del asistente van **en tu PC**. Nada de lo que
 dices o escribes se manda a ninguna parte. K-Desktop solo sale a internet para lo que le pides:
 
 - las peticiones web de tus comandos;
-- las herramientas de internet, del tiempo y de monedas de los asistentes, y las herramientas y servidores MCP que añadas
+- las herramientas de internet, del tiempo y de monedas del asistente, y las herramientas y servidores MCP que añadas
   tú;
 - buscar actualizaciones, y descargar voces o modelos.
 

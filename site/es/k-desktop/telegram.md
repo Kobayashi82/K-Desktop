@@ -2,7 +2,7 @@
 
 K-Desktop puede tener su propia identidad en Telegram: le escribes desde el móvil para lanzar comandos o hablar con el
 asistente, te avisa de cosas (correos importantes, lo que mandan tus comandos) y tú decides quién más puede escribirle y qué
-puede hacer cada uno. Funciona sin el módulo Asistente; con él, Telegram es una forma más de hablar con los asistentes.
+puede hacer cada uno. Funciona sin el módulo Asistente; con él, Telegram es una forma más de hablar con el asistente.
 
 Hay dos formas, y puedes tener las dos a la vez. Cada una tiene su página en *Opciones › Cuentas*, con su propio dueño, sus
 contactos y sus opciones:
@@ -54,8 +54,8 @@ escribe, no el del chat:
 Lo que pide confirmación te lo pregunta siempre **a ti**, nunca a quien lo pidió: en el PC si estás delante y, si no, por
 Telegram con *Sí* / *No*, que caducan a los 5 minutos sin hacer nada.
 
-- **Contactos**: cada uno con su nivel, **K-Desktop puede escribirle**, los comandos y herramientas elegidos, **Quién le
-  contesta** y **Cómo le contesta**. En la cuenta, **Añadir contacto** lo trae de sus contactos de Telegram o lo añade
+- **Contactos**: cada uno con su nivel, **K-Desktop puede escribirle**, los comandos y herramientas elegidos, **Cómo le
+  contesta**. En la cuenta, **Añadir contacto** lo trae de sus contactos de Telegram o lo añade
   **Con su número** (también a sus contactos de Telegram, para que pueda escribirle primero).
 - **Alguien nuevo** que escribe espera tu decisión: te avisa en el PC y por Telegram, con **Permitir**, **Ignorar** y
   **Bloquear**.
@@ -77,7 +77,6 @@ Contesta cómo fue («✓ Modo juego»). Las fotos, notas de voz y archivos que 
 
 Lo que se escribe sin `/` va al asistente (con el módulo Asistente encendido), con los límites de cada persona:
 
-- **Quién contesta**: el que está en pantalla o uno en concreto (y cada contacto puede tener el suyo).
 - **Cómo contesta**: *Como le escriben* (a una nota de voz, con voz; a un texto, con texto), *Con texto*, *Con su voz* (una
   nota de voz con la voz del asistente) o *Con texto y voz*.
 - Las **notas de voz** se pasan a texto en tu PC (con los modelos de voz de *Opciones › Voz*); **Decir lo que entendió**

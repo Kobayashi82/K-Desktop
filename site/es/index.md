@@ -27,5 +27,5 @@ herramientas para archivos, internet, la pantalla, la música, temporizadores, n
 - **Macros y K-Board**: graba teclado y ratón, y cambia lo que hacen teclas y botones en cada programa.
 - **Voz**: tu propia palabra de activación y reconocimiento en tu PC (sin internet), y dictado.
 - **Móvil**: una aplicación web y otra de Android con tus comandos, un touchpad, un teclado y el chat del asistente.
-- **Cinco idiomas**: español, inglés, francés, alemán e italiano.
+- **Dos idiomas**: español e inglés.
 - **Privado**: el reconocimiento de voz, las voces y la IA van en tu PC. Ver [Privacidad](k-desktop/settings.md#privacidad).

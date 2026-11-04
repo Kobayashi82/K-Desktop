@@ -4,7 +4,7 @@ using KDesktop.Core.Voice;
 namespace KDesktop.Core.Assistant.Voice;
 
 /// <summary>
-/// espeak-ng, which turns text into phonemes for Kokoro (English, French, Italian, Portuguese) and for every Piper voice.
+/// espeak-ng, which turns text into phonemes for Kokoro (English) and for every Piper voice.
 /// It is GPL and so is not part of K-Desktop: it is downloaded apart like a model (the Windows package of
 /// espeakng-loader 0.2.4 on PyPI, pinned by its hash) and unpacked into <c>Models\espeak-ng\</c>; the assistant process
 /// only loads it from there. Shared by both voices: it goes when neither of them is left on disk.

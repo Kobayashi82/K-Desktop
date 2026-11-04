@@ -4,7 +4,7 @@
 
 *Opciones → Aplicación web* enciende un pequeño servidor web en tu PC (el puerto 2502 por defecto). Desde un móvil en la
 misma red tienes tus comandos y menús, el volumen y la salida de audio, un touchpad y un teclado, órdenes de voz y el chat
-de los asistentes. Se puede instalar en el móvil como aplicación (PWA).
+del asistente. Se puede instalar en el móvil como aplicación (PWA).
 
 ![Emparejar un dispositivo](../../images/es/pair-qr.png)
 
@@ -20,7 +20,7 @@ Las pestañas de la aplicación (*Ajustes* se abre con el botón de arriba a la 
 | **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y deja el menú donde está, mantener abre la hoja del comando |
 | **Touchpad** | Mover el ratón, hacer clic, desplazar y escribir en el PC (solo con *Touchpad y teclado* encendido) |
 | **Multimedia** | Lo que suena en el PC (carátula, título, progreso y sus botones), el volumen, el **Volumen por aplicación** y la salida de audio |
-| **Asistente** | El chat con los asistentes, por escrito, hablando o con fotos y archivos (solo con el módulo Asistente encendido) |
+| **Asistente** | El chat con el asistente, por escrito, hablando o con fotos y archivos (solo con el módulo Asistente encendido) |
 | **Agenda** | Las citas de tus calendarios, como **Lista** o por **Mes**, y **Nueva cita** (solo con algún calendario a la vista en *Opciones → Calendario*) |
 
 A tener en cuenta:
@@ -54,7 +54,7 @@ Windows). Los botones de reproducir, anterior y siguiente van a lo que suena, no
 muestra como una notificación multimedia (también en la pantalla de bloqueo) y las teclas de volumen del móvil cambian el
 volumen del PC mientras está.
 
-### Los asistentes en el móvil
+### El asistente en el móvil
 
 Con el clip (en el móvil: **Cámara**, **Galería** o **Archivo**) se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
 soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla completa (con dos dedos se amplían).
@@ -75,7 +75,7 @@ PC (en la app de Android) y, con
 
 ## Lo que manda el PC
 
-La acción [Enviar al móvil](actions.md) y los asistentes («mándame esta dirección al móvil», «avísame en el móvil cuando
+La acción [Enviar al móvil](actions.md) y el asistente («mándame esta dirección al móvil», «avísame en el móvil cuando
 termine la descarga») mandan un texto, un enlace o un archivo pequeño (25 MB como mucho) a tus dispositivos emparejados:
 a todos, o al que nombres. Los navegadores del propio PC no cuentan. Llega al momento si tienes la aplicación abierta, y
 sale en **Recibido del PC** (el sobre de arriba), con botones para copiar, abrir el enlace o descargar el archivo. Si no está
@@ -97,7 +97,7 @@ conecta un móvil con una versión más antigua, la aplicación ofrece actualiza
 - **Accesos directos**: al mantener el icono de la app salen *Hablar*, *Touchpad* y *Encender el PC*.
 - **Widget** para la pantalla de inicio con tus comandos favoritos (se ejecutan sin abrir la app) y un botón para hablar, y
   **botones de los ajustes rápidos**: hablar, encender el PC y tu primer comando favorito.
-- Las respuestas de los asistentes suenan en el móvil también en segundo plano o con la pantalla apagada.
+- Las respuestas del asistente suenan en el móvil también en segundo plano o con la pantalla apagada.
 
 En sus *Ajustes*, **Avisos con la app cerrada** mantiene la conexión con el PC aunque cierres la app, y lo que manda el PC te
 llega como una notificación normal (con *Abrir* y *Copiar*); lo que suena en el PC también se mantiene al día en su
@@ -167,8 +167,8 @@ Assistant, un script, otro PC, netcat o una aplicación del móvil.
 | Un número o un nombre (o `run <nombre>`) | Ejecuta ese comando remoto (no importan las mayúsculas ni los acentos) |
 | `events` | Contesta con las llamadas que esperan tus eventos de *Llamada desde fuera* |
 | `event <nombre>` | Lanza los eventos con *Llamada desde fuera* y ese nombre |
-| `ask <asistente> <texto>` | Le hace una pregunta o le da una orden a un asistente activo |
-| `assistants` | Contesta con los asistentes activos |
+| `ask <texto>` | Le hace una pregunta o le da una orden al asistente |
+| `assistants` | Contesta si el asistente está activo |
 | `keys <teclas>` | Pulsa una combinación de teclas (`ctrl+c`, `alt+f4`, `enter`…) |
 | `type <texto>` | Escribe un texto |
 | `media play` / `next` / `previous` / `stop` | Teclas multimedia |
@@ -192,7 +192,7 @@ Opciones:
 | **Teclas y texto** | Permite `keys` y `type` (apagado por defecto) |
 | **Comandos ocultos** | Los comandos remotos ocultos también salen en `list` y se pueden ejecutar |
 | **Eventos** | Permite `events` y `event` |
-| **Asistentes** | Permite `ask` (apagado por defecto) |
+| **Asistente** | Permite `ask` (apagado por defecto) |
 
 Lo que no está permitido no recibe respuesta, y una dirección que falla la clave varias veces seguidas se ignora unos
 minutos.

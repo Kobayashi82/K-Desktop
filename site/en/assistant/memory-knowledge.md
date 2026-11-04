@@ -1,6 +1,6 @@
 # Memory, notes and documents
 
-The assistants keep three different things, each with its page in *Settings → Assistant*:
+The assistant keeps three different things, each with its page in *Settings → Assistant*:
 
 | | What it is | You say |
 |---|---|---|
@@ -8,7 +8,7 @@ The assistants keep three different things, each with its page in *Settings → 
 | **Notes** | What you ask them to **note down** for you | «note that I have to buy milk» |
 | **What it knows** | Your **documents**: folders and files they read so they can answer with what they say | «what does my contract say about the deposit?» |
 
-All of it stays on your PC, and all the assistants share it.
+All of it stays on your PC.
 
 ## Memory
 
@@ -38,7 +38,7 @@ as a note* (see [Long answers](voice.md#long-answers)).
 ![Settings → What it knows](../../images/en/knowledge.png)
 
 Add **folders** (*Add folder…*) or single **files** (*Add files…*) with your documents —notes, manuals, contracts,
-invoices…— and the assistants answer with what they say and tell you where it comes from. They are read once on this PC
+invoices…— and the assistant answers with what they say and tell you where it comes from. They are read once on this PC
 and kept an eye on: a new or changed file is read again by itself. Nothing leaves the computer.
 
 - **What is read**: text and Markdown, PDF, Word (`.docx`), PowerPoint (`.pptx`), web pages, subtitles and e-mails (`.eml`),

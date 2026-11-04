@@ -2,7 +2,7 @@
 
 K-Desktop keeps your appointments in one place: calendars of its own, your Google calendars and any `.ics` address
 (Outlook, holidays, sports…). It reminds you before each event, fires [events](events.md), has actions to create
-events and join meetings, and the assistants can check and change your agenda.
+events and join meetings, and the assistant can check and change your agenda.
 
 ## The Agenda
 
@@ -60,7 +60,7 @@ do not say another one.
 
 *10 minutes before a Work meeting: pause the music and open Teams.*
 
-## The assistants
+## The assistant
 
 With the [Assistant module](../assistant/index.md), the tools **Check the calendar**, **Add an event**, **Change an
 event** and **Delete an event**: «what do I have tomorrow?», «put the dentist on Friday at 5», «move the meeting to 11»,

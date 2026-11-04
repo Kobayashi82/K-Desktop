@@ -3,7 +3,7 @@
 ## Requirements
 
 - Windows 10 (1809 or later) or Windows 11, 64-bit.
-- For the assistants' AI (optional): a graphics card with enough memory for the model you choose (a 4B model with vision
+- For the assistant's AI (optional): a graphics card with enough memory for the model you choose (a 4B model with vision
   takes about 5 GB), or another AI server on your network.
 - For the phone remote: the PC and the phone on the same network. The Android app needs Android 5.0 or later.
 
@@ -13,13 +13,13 @@ Download **KDesktop.exe** from the [releases](https://github.com/Kobayashi82/K-D
 executable: put it wherever you like and open it. .NET does not need to be installed.
 
 - The first time, a **welcome** guides you through the basics: language and theme, starting with Windows, the launcher
-  key, voice (it downloads the speech models) and the assistants. Each step changes the setting at once, and you can
+  key, voice (it downloads the speech models) and the assistant. Each step changes the setting at once, and you can
   skip it. To see it again: *About → Show the welcome*.
 - The first time, K-Desktop registers itself to start with Windows (you can turn that off in *Settings → General*).
 - It runs **as administrator**, so its shortcuts also work over programs that run as administrator. Each action that opens
   something decides whether that program starts as administrator or as a normal user.
 - Your data lives in `%APPDATA%\K-Desktop 5`: settings, commands, menus, macros, history, backups, logs and the
-  assistants.
+  assistant.
 
 ## Your first five minutes
 

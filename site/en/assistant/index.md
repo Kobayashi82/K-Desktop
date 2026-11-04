@@ -16,14 +16,16 @@ It has no character on the desktop: what it is doing (listening, thinking, runni
 2. The first time, K-Desktop asks whether to download its voice (by default Paradee, a few megabytes). If you say no,
    nothing is downloaded: it answers in writing until you download a voice in [Voice](voice.md).
 3. In [Brain](brain.md), choose the model it thinks with (or download one).
-4. In *Settings → Assistant → How it is called*, give it a **wake word** and a **key to talk**.
+4. In *Settings → Assistant → How you talk to it*, give it a **wake word** and a **key to talk**.
 
 ## Settings → Assistant
+
+![Settings → Assistant](../../images/en/assistant-settings.png)
 
 - **Turn on the assistant module**, and how it is doing.
 - **Where you are**: for the weather when no place is said.
 - **Ask before doing something**: never, only risky things (power, scripts…), or also the first time.
-- **How it is called**: its wake word and its key to talk. A recorded word belongs to one owner: K-Desktop's commands,
+- **How you talk to it**: its wake word and its key to talk. A recorded word belongs to one owner: K-Desktop's commands,
   the assistant or nobody. With K-Desktop's voice turned off, the assistant does not listen either.
 - **Personality → Edit prompt…**: the instructions its AI gets, in a window of their own. *Reset* brings back
   K-Desktop's; *Save* keeps yours.
@@ -31,6 +33,8 @@ It has no character on the desktop: what it is doing (listening, thinking, runni
 Brain, voice, tools, memory, notes and documents have their own pages in the same group.
 
 ## Panel → Assistant
+
+![Panel → Assistant](../../images/en/assistant-panel.png)
 
 - How it is doing, what it is doing now and its model, in one line.
 - **Settings**, **Free the brain** (only when something is in the graphics card) and **Disable**: it neither listens

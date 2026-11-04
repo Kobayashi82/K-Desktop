@@ -30,8 +30,8 @@ public sealed record PiperVoice(string Key, string Language, string Region, stri
 
 /// <summary>
 /// The voices of Piper (rhasspy's VITS voices, the code MIT; each voice with the license of its recordings, in its
-/// <c>MODEL_CARD</c>): a second natural voice, faster than Kokoro and with voices in every language of K-Desktop (German
-/// too). Each voice is a model of its own (20–115 MB) with its <c>.onnx.json</c>, in <c>Models\piper\</c>; all of them
+/// <c>MODEL_CARD</c>): a second natural voice, faster than Kokoro and with voices in both languages of K-Desktop.
+/// Each voice is a model of its own (20–115 MB) with its <c>.onnx.json</c>, in <c>Models\piper\</c>; all of them
 /// turn text into phonemes with espeak-ng (<see cref="EspeakFiles"/>). K-Desktop downloads them (Options → Assistant →
 /// Voice); the assistant process only reads them. The catalog (pinned commit, sizes and hashes) is <c>piper.json</c>,
 /// embedded. A voice is chosen by its key, and one with several speakers as «key#speaker». Voices the user already has in

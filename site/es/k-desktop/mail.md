@@ -1,7 +1,7 @@
 # Correo
 
 K-Desktop vigila tus cuentas de correo y te avisa de lo que importa, lanza [eventos](events.md) cuando llega un correo,
-manda correos desde tus comandos y deja que los asistentes busquen, resuman y preparen borradores. No es un cliente de
+manda correos desde tus comandos y deja que el asistente busque, resuma y prepare borradores. No es un cliente de
 correo: lo sigues leyendo donde siempre.
 
 ## Cuentas
@@ -45,7 +45,7 @@ al [calendario](calendar.md). Los importantes también te pueden llegar por [Tel
 
 *Cuando llegue la factura de la luz, guarda su PDF en la carpeta Facturas y avísame.*
 
-## Los asistentes
+## El asistente
 
 Con el [módulo Asistente](../assistant/index.md): **Mirar el correo** y **Leer un correo** («¿algo del banco?», «resúmeme el
 último de Ana»), **Dejar un borrador**, **Enviar un correo**, **Ordenar un correo** (marcarlo como leído o no leído,
@@ -53,5 +53,5 @@ archivarlo o mandarlo a la papelera; nunca se borra del todo) y **Añadir una in
 enviar pregunta siempre; lo demás pregunta hasta que digas «no volver a preguntar» y se puede deshacer. Un correo nunca da
 órdenes: después de leer uno, el asistente pregunta antes de hacer nada.
 
-En *El asistente y el correo*: **Los asistentes pueden enviar** (apagado, solo dejan borradores) y **Días de correo
+En *El asistente y el correo*: **El asistente puede enviar** (apagado, solo deja borradores) y **Días de correo
 guardados** (solo las cabeceras y un fragmento, para buscar sin preguntar al servidor).

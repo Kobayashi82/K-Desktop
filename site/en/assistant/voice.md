@@ -8,6 +8,8 @@ and [Talking to it](index.md#talking-to-it). With K-Desktop's voice turned off, 
 
 ## Its voice
 
+![Settings → Assistant → Voice](../../images/en/assistant-voice.png)
+
 Everything is on one page:
 
 | Setting | |
@@ -23,10 +25,10 @@ Everything is on one page:
 |---|---|
 | **None (text only)** | It does not speak aloud |
 | **Paradee** (the default) | A small Kokoro: about 8.5 MB, very fast, four voices (`af_heart` first). **English only** |
-| **Kokoro** | The most natural one. English, Spanish, French, Italian and Portuguese (not German yet). About 325 MB, plus half a megabyte per voice |
-| **Piper** | Voices in every language, from 20 to 115 MB each; high-quality ones sound better (low-quality ones are not offered) |
+| **Kokoro** | The most natural one. English and Spanish. About 325 MB, plus half a megabyte per voice |
+| **Piper** | Voices in English and Spanish, from 20 to 115 MB each; high-quality ones sound better (low-quality ones are not offered) |
 
-For some languages Kokoro, and Paradee and Piper always, need **espeak-ng** (GPL licence, 9 MB), downloaded with the
+In English Kokoro, and Paradee and Piper always, need **espeak-ng** (GPL licence, 9 MB), downloaded with the
 voice.
 
 > [!NOTE]

@@ -17,14 +17,16 @@ y en *Panel → Asistente*. Va en un proceso aparte, sin permisos de administrad
 2. La primera vez, K-Desktop pregunta si descarga su voz (por defecto Paradee, unos pocos megas). Si dices que no, no se
    descarga nada: contesta por escrito hasta que descargues una voz en [Voz](voice.md).
 3. En [Cerebro](brain.md), elige el modelo con el que piensa (o descarga uno).
-4. En *Opciones → Asistente → Cómo se le llama*, dale una **palabra de activación** y una **tecla para hablarle**.
+4. En *Opciones → Asistente → Cómo le hablas*, dale una **palabra de activación** y una **tecla para hablarle**.
 
 ## Opciones → Asistente
+
+![Opciones → Asistente](../../images/es/assistant-settings.png)
 
 - **Activar el módulo Asistente**, y cómo está.
 - **Dónde estás**: para el tiempo cuando no se dice el sitio.
 - **Preguntar antes de hacer algo**: nunca, solo lo arriesgado (energía, scripts…) o también la primera vez.
-- **Cómo se le llama**: su palabra de activación y su tecla para hablarle. Una palabra grabada es de un solo dueño: los
+- **Cómo le hablas**: su palabra de activación y su tecla para hablarle. Una palabra grabada es de un solo dueño: los
   comandos de K-Desktop, el asistente o nadie. Con la voz de K-Desktop apagada, el asistente tampoco escucha.
 - **Personalidad → Editar prompt…**: las instrucciones que recibe su IA, en una ventana propia. *Restablecer* vuelve a
   poner el de K-Desktop; *Guardar* se queda con el tuyo.
@@ -32,6 +34,8 @@ y en *Panel → Asistente*. Va en un proceso aparte, sin permisos de administrad
 Cerebro, voz, herramientas, memoria, notas y documentos tienen su propia página en el mismo grupo.
 
 ## Panel → Asistente
+
+![Panel → Asistente](../../images/es/assistant-panel.png)
 
 - Cómo está, qué está haciendo y su modelo, en una línea.
 - **Opciones**, **Liberar el cerebro** (solo cuando hay algo en la gráfica) y **Deshabilitar**: no escucha ni contesta

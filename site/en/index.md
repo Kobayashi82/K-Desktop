@@ -26,5 +26,5 @@ with tools for files, the web, the screen, music, timers, notes and your own doc
 - **Macros and K-Board**: record keyboard and mouse, remap keys and buttons per program.
 - **Voice**: your own wake word, recognition on your PC (no internet), dictation.
 - **Phone**: a web app and an Android app with your commands, a touchpad, a keyboard and the assistant's chat.
-- **Five languages**: English, Spanish, French, German and Italian.
+- **Two languages**: English and Spanish.
 - **Private**: speech, voices and the AI run on your PC. See [Privacy](k-desktop/settings.md#privacy).

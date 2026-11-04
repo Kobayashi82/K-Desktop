@@ -1,6 +1,6 @@
 # Herramientas
 
-Las herramientas son lo que los asistentes pueden *hacer* cuando les pides algo: poner un temporizador, buscar un archivo,
+Las herramientas son lo que el asistente puede *hacer* cuando le pides algo: poner un temporizador, buscar un archivo,
 leer una web, cerrar un programa… En cada orden solo le llegan a la IA las pocas herramientas que vienen a cuento, así
 elige bien aunque haya cientos.
 
@@ -37,8 +37,8 @@ Algunos detalles:
 - **Mandar al móvil** manda un texto, un enlace o un archivo pequeño a tus dispositivos emparejados (todos, o el que nombres).
   Pregunta la primera vez, según *Preguntar antes de hacer algo*.
 - **El calendario, el correo y Telegram** tienen sus propias herramientas (mirar y cambiar la agenda, leer y mandar correos,
-  escribir y leer Telegram): ver [Calendario](../k-desktop/calendar.md#los-asistentes),
-  [Correo](../k-desktop/mail.md#los-asistentes) y [Telegram](../k-desktop/telegram.md#acciones-eventos-y-herramientas).
+  escribir y leer Telegram): ver [Calendario](../k-desktop/calendar.md#el-asistente),
+  [Correo](../k-desktop/mail.md#el-asistente) y [Telegram](../k-desktop/telegram.md#acciones-eventos-y-herramientas).
 - **Crear un evento**: «cuando abra Steam pon el modo juego», «si dejo el PC 10 minutos sin tocar, bloquéalo», «cada vez
   que conecte los cascos dime su batería», «cuando llegue un pdf a Descargas, avísame». Hace un
   [evento](../k-desktop/events.md) de cualquier tipo (una hora, un programa que se abre o pasa delante, el PC sin tocar,
@@ -63,7 +63,7 @@ Algunos detalles:
   si es una imagen, la mira como **Leer un archivo** (con un modelo que ve, o su texto con el reconocimiento de Windows).
   **Buscar en lo copiado antes** mira los textos del [historial del portapapeles](../k-desktop/clipboard.md) (nunca imágenes
   ni archivos), y con **Copiar un texto** puede dejarte otra vez uno de ellos. Se apaga en *Opciones → Portapapeles → Los
-  asistentes pueden leerlo*.
+  asistente puede leerlo*.
   **Copiar un texto** deja uno listo para pegar (deshacerlo devuelve lo que había, mientras no se cierre K-Desktop: lo copiado no se guarda en ningún archivo). Como lo copiado puede
   ser una contraseña, otro programa nunca lo lee (ni el historial) con «Compartir las herramientas» en «Solo lo que consulta», y con «Todo,
   preguntándote antes» te pregunta.
@@ -103,7 +103,7 @@ Algunos detalles:
 
 ## Tus herramientas (JSON)
 
-Una herramienta JSON le da a los asistentes algo nuevo que hacer sin compilar nada: encender una luz de Home Assistant,
+Una herramienta JSON le da al asistente algo nuevo que hacer sin compilar nada: encender una luz de Home Assistant,
 mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar varios pasos o lanzar un script.
 
 - Están en `%APPDATA%\K-Desktop 5\Assistant\Tools\`, un `.json` por herramienta (*Herramientas → Personalizadas → Abrir
@@ -190,15 +190,15 @@ VS Code u Open WebUI con mcpo. *Herramientas → Servidores MCP*:
 
 - **Importar…** lee el archivo de otro programa (el `config.json` de mcpo, el de Claude Desktop) y te deja elegir. **Pegar**
   coge el bloque JSON que has copiado de las instrucciones de un servidor. Las variables que parecen secretas (`*_TOKEN`,
-  `*_KEY`, `*_SECRET`, `*PASSWORD*`, `CHAT_ID`…) pasan a secretos cifrados. Los servidores de cosas que los asistentes ya
+  `*_KEY`, `*_SECRET`, `*PASSWORD*`, `CHAT_ID`…) pasan a secretos cifrados. Los servidores de cosas que el asistente ya
   hacen (archivos, pantalla, portapapeles, memoria, hora, internet) salen desmarcados, con el motivo.
 - **Añadir servidor**: un programa (`node`, `npx`, `uvx`, un `.exe`…, sus argumentos y su carpeta) o una dirección HTTP;
   sus variables o cabeceras, cada una normal o secreta; cuánto puede tardar una llamada y tras cuánto tiempo sin usarse se
   para.
 - Cada servidor tiene su página con su estado, **Arrancar y probar**, y sus herramientas para encender o apagar (los
-  asistentes eligen mejor entre menos).
+  asistente elige mejor entre menos).
 
-Los arranca el proceso de los asistentes, **como tu usuario normal**, solo cuando hace falta una de sus herramientas, y se
+Los arranca el proceso del asistente, **como tu usuario normal**, solo cuando hace falta una de sus herramientas, y se
 paran solos tras unos minutos sin usarse; *Herramientas → En marcha ahora* enseña cuáles están en marcha. Sus herramientas
 se recuerdan, así que elegir entre ellas nunca arranca un servidor. Por defecto preguntan la primera vez, salvo las que el
 servidor dice que solo leen. Lo que un servidor escribe en stderr va a `Logs\mcp-<servidor>.log`.
@@ -213,7 +213,7 @@ Necesita el módulo Asistente encendido.
 
 ## Compartir con otros programas
 
-Al revés: *Herramientas → Compartir* hace de los asistentes un servidor MCP para Claude Desktop, VS Code, Open WebUI o
+Al revés: *Herramientas → Compartir* hace del asistente un servidor MCP para Claude Desktop, VS Code, Open WebUI o
 cualquier programa con MCP. Enciende **Compartir las herramientas** y **Copiar la configuración**, y pégala en los ajustes
 MCP del programa (`claude_desktop_config.json`, el `mcp.json` de VS Code, el `config.json` de mcpo):
 
@@ -231,7 +231,7 @@ MCP del programa (`claude_desktop_config.json`, el `mcp.json` de VS Code, el `co
 
 - **Qué pueden usar**: *Solo lo que consulta* (la hora, cuentas, el tiempo, buscar archivos o en internet, leer la
   pantalla… nada que cambie nada), *Todo, preguntándote antes*: lo que cambia algo pregunta **en este PC** con la ventanita
-  de siempre, aunque hayas puesto que los asistentes no pregunten, o *Todo, sin preguntar*: solo pregunta lo que tengas en
+  de siempre, aunque hayas puesto que el asistente no pregunte, o *Todo, sin preguntar*: solo pregunta lo que tengas en
   *Siempre* (y un script nuevo, la primera vez).
 - Con **Pedir la clave** (de serie) solo entran los programas con la clave; **Cambiar la clave** deja fuera a los que
   tenían la anterior. Apagado, entra cualquier programa tuyo en este PC (nunca desde otro PC ni de otro usuario) y la

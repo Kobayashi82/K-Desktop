@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 namespace KDesktop.Assistant.Voice;
 
 /// <summary>
-/// Text to phonemes with espeak-ng: for Kokoro in the languages without rules of our own (English, French, Italian,
-/// Portuguese), as misaki does it (<see cref="ToPhonemes"/>), and for every Piper voice, as piper-phonemize does it
+/// Text to phonemes with espeak-ng: for Kokoro in the languages without rules of our own (English),
+/// as misaki does it (<see cref="ToPhonemes"/>), and for every Piper voice, as piper-phonemize does it
 /// (<see cref="Ipa"/>). espeak-ng is GPL: it is not part of K-Desktop; the user downloads it apart, like a model
 /// (<c>EspeakFiles.Folder</c>), and it is loaded from there only when it is needed. One process-wide library, used under
 /// a lock (it keeps global state).

@@ -1,12 +1,12 @@
 # Brain (the AI)
 
-The assistants understand you with an AI model. It runs **on your PC** with `llama-server` (from llama.cpp), or on
+The assistant understands you with an AI model. It runs **on your PC** with `llama-server` (from llama.cpp), or on
 another server you already have, such as Ollama, llama-swap or LM Studio. *Settings → Assistant → Brain*.
 
 ![Settings → Brain](../../images/en/brain.png)
 
 > [!NOTE]
-> Without any model the assistants still work: fixed phrases (the time, timers, notes, «remember that…»), your commands
+> Without any model the assistant still works: fixed phrases (the time, timers, notes, «remember that…»), your commands
 > and the rules for windows and programs need no AI. Choose **No AI (only rules and your commands)** to keep it that way.
 
 ## Where the answer is worked out

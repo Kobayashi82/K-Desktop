@@ -1,12 +1,12 @@
 # Cerebro (la IA)
 
-Los asistentes te entienden con un modelo de IA. Va **en tu PC** con `llama-server` (de llama.cpp), o en otro servidor que
+El asistente te entiende con un modelo de IA. Va **en tu PC** con `llama-server` (de llama.cpp), o en otro servidor que
 ya tengas, como Ollama, llama-swap o LM Studio. *Opciones → Asistente → Cerebro*.
 
 ![Opciones → Cerebro](../../images/es/brain.png)
 
 > [!NOTE]
-> Sin ningún modelo los asistentes siguen funcionando: las frases fijas (la hora, los temporizadores, las notas,
+> Sin ningún modelo el asistente sigue funcionando: las frases fijas (la hora, los temporizadores, las notas,
 > «recuerda que…»), tus comandos y las reglas de ventanas y programas no necesitan IA. Elige **Sin IA (solo reglas y tus
 > comandos)** para dejarlo así.
 

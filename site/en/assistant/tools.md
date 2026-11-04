@@ -1,6 +1,6 @@
 # Tools
 
-Tools are what the assistants can *do* when you ask them something: set a timer, find a file, read a web page, close a
+Tools are what the assistant can *do* when you ask it something: set a timer, find a file, read a web page, close a
 program… For each order only the few tools that fit reach the AI, so it chooses well even with hundreds of them.
 
 *Settings → Assistant → Tools* shows all of them —built-in, yours and each MCP server's— with a search box. Open
@@ -36,8 +36,8 @@ Some details:
 - **Send to the phone** sends a text, a link or a small file to your paired devices (all, or the one you name). It asks the
   first time, as *Ask before doing something* says.
 - **The calendar, the mail and Telegram** have their own tools (checking and changing the agenda, reading and sending mail,
-  writing and reading Telegram): see [Calendar](../k-desktop/calendar.md#the-assistants),
-  [Mail](../k-desktop/mail.md#the-assistants) and [Telegram](../k-desktop/telegram.md#actions-events-and-tools).
+  writing and reading Telegram): see [Calendar](../k-desktop/calendar.md#the-assistant),
+  [Mail](../k-desktop/mail.md#the-assistant) and [Telegram](../k-desktop/telegram.md#actions-events-and-tools).
 - **Create an event**: «when I open Steam turn on game mode», «if I leave the PC alone for 10 minutes, lock it», «every
   time I connect the headphones tell me their battery», «when a pdf arrives in Downloads, let me know». It makes an
   [event](../k-desktop/events.md) of any kind (a time, a program that opens or comes to the front, the PC left alone, locked
@@ -63,7 +63,7 @@ Some details:
   if it is a picture, it looks at it like **Read a file** (with a model that sees, or its text by Windows' recognition).
   **Search what was copied before** looks at the texts of the [clipboard history](../k-desktop/clipboard.md) (never pictures
   nor files), and with **Copy a text** it can give you one of them again. It is turned off in *Settings → Clipboard →
-  Assistants can read it*.
+  The assistant can read it*.
   **Copy a text** leaves one ready to paste (undoing it brings back what was there, while K-Desktop stays open: what is copied is never saved to a file). As what is copied may be a
   password, another program never reads it (nor the history) through «Share the tools» with «Only what looks things up», and with
   «Everything, asking you first» you are asked.
@@ -103,7 +103,7 @@ Some details:
 
 ## Your own tools (JSON)
 
-A JSON tool gives the assistants something new to do without compiling anything: switch on a Home Assistant light, send
+A JSON tool gives the assistant something new to do without compiling anything: switch on a Home Assistant light, send
 you a Telegram message, run one of your commands with phrases of its own, chain several steps or launch a script.
 
 - They are in `%APPDATA%\K-Desktop 5\Assistant\Tools\`, one `.json` per tool (*Tools → Custom → Open folder*, or **New**
@@ -188,11 +188,11 @@ WebUI with mcpo use. *Tools → MCP servers*:
 
 - **Import…** reads another program's file (mcpo's `config.json`, Claude Desktop's) and lets you choose. **Paste** takes the
   JSON block you copied from a server's instructions. Variables that look secret (`*_TOKEN`, `*_KEY`, `*_SECRET`,
-  `*PASSWORD*`, `CHAT_ID`…) become encrypted secrets. Servers for things the assistants already do (files, screen, clipboard,
+  `*PASSWORD*`, `CHAT_ID`…) become encrypted secrets. Servers for things the assistant already does (files, screen, clipboard,
   memory, time, the web) come unticked, with the reason.
 - **Add server**: a program (`node`, `npx`, `uvx`, an `.exe`…, its arguments and folder) or an HTTP address; its variables
   or headers, each normal or secret; the longest wait per call and after how long unused it stops.
-- Each server has its own page with its state, **Start and test**, and its tools to switch on or off (the assistants choose
+- Each server has its own page with its state, **Start and test**, and its tools to switch on or off (the assistant chooses
   better among fewer).
 
 They are started by the assistant process, **as your normal user**, only when one of their tools is needed, and stop on
@@ -210,7 +210,7 @@ module on.
 
 ## Sharing with other programs
 
-The other way round: *Tools → Share* turns the assistants into an MCP server for Claude Desktop, VS Code, Open WebUI or any
+The other way round: *Tools → Share* turns the assistant into an MCP server for Claude Desktop, VS Code, Open WebUI or any
 program with MCP. Switch on **Share the tools** and **Copy the configuration**, then paste it into the program's MCP
 settings (`claude_desktop_config.json`, VS Code's `mcp.json`, mcpo's `config.json`):
 
@@ -228,7 +228,7 @@ settings (`claude_desktop_config.json`, VS Code's `mcp.json`, mcpo's `config.jso
 
 - **What they can use**: *Only what looks things up* (the time, sums, the weather, finding files or searching the internet,
   reading the screen… nothing that changes anything), *Everything, asking you first*: what changes something asks **on
-  this PC** with the usual window, even if you set the assistants not to ask, or *Everything, without asking*: only what you
+  this PC** with the usual window, even if you set the assistant not to ask, or *Everything, without asking*: only what you
   set to *Always* asks (and a new script, the first time).
 - With **Ask for the key** (the default) only the programs with the key get in; **Change the key** leaves out those that
   had the old one. Off, any program of yours on this PC gets in (never from another PC or user) and the copied

@@ -1,6 +1,6 @@
 # Memoria, notas y documentos
 
-Los asistentes guardan tres cosas distintas, cada una con su página en *Opciones → Asistente*:
+El asistente guarda tres cosas distintas, cada una con su página en *Opciones → Asistente*:
 
 | | Qué es | Dices |
 |---|---|---|
@@ -8,7 +8,7 @@ Los asistentes guardan tres cosas distintas, cada una con su página en *Opcione
 | **Notas** | Lo que les pides que te **apunten** | «apunta que tengo que comprar leche» |
 | **Lo que sabe** | Tus **documentos**: carpetas y archivos que leen para contestarte con lo que dicen | «¿qué dice mi contrato sobre la fianza?» |
 
-Todo se queda en tu PC, y lo comparten todos los asistentes.
+Todo se queda en tu PC.
 
 ## Memoria
 
@@ -39,7 +39,7 @@ como nota* (ver [Respuestas largas](voice.md#respuestas-largas)).
 ![Opciones → Lo que sabe](../../images/es/knowledge.png)
 
 Añade **carpetas** (*Añadir carpeta…*) o **archivos** sueltos (*Añadir archivos…*) con tus documentos —apuntes, manuales,
-contratos, facturas…— y los asistentes te contestan con lo que dicen y te dicen de dónde sale. Se leen una vez en este PC y
+contratos, facturas…— y el asistente te contesta con lo que dicen y te dicen de dónde sale. Se leen una vez en este PC y
 se vigilan: un archivo nuevo o cambiado se vuelve a leer solo. Nada sale del ordenador.
 
 - **Qué se lee**: texto y Markdown, PDF, Word (`.docx`), PowerPoint (`.pptx`), páginas web, subtítulos y correos (`.eml`),
@@ -70,4 +70,4 @@ Cuando nada de tus documentos responde, el asistente lo dice en vez de inventár
 ## Archivos que le das
 
 Soltarle archivos a un asistente (o preguntarle por uno) es otra cosa: se leen solo para esa orden, sin añadirlos a *Lo que
-sabe*. Ver [Soltarle archivos](index.md#hablarle).
+sabe*. Ver [Soltarle archivos](index.md#cómo-hablarle).

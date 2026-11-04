@@ -1,7 +1,7 @@
 # Mail
 
 K-Desktop watches your mail accounts and tells you what matters, fires [events](events.md) when a mail arrives, sends
-mails from your commands, and lets the assistants search, sum up and draft. It is not a mail client: you keep reading
+mails from your commands, and lets the assistant search, sum up and draft. It is not a mail client: you keep reading
 your mail where you always do.
 
 ## Accounts
@@ -43,12 +43,12 @@ shows one. A mail with a calendar invitation always comes as a notification: cli
 
 *When the electricity bill arrives, save its PDF in the Bills folder and let me know.*
 
-## The assistants
+## The assistant
 
 With the [Assistant module](../assistant/index.md): **Check mail** and **Read a mail** («anything from the bank?», «sum up
 Ana's last mail»), **Leave a draft**, **Send a mail**, **Tidy up a mail** (mark it as read or unread, archive it or move it to the trash, never deleted for good) and **Add an
 invitation to the calendar**. Reading never asks; sending always asks; the rest asks until you say «don't ask again» and
 can be undone. A mail never gives orders: after reading one, the assistant asks before doing anything.
 
-In *The assistant and mail*: **Assistants can send** (off, they only leave drafts) and **Days of mail kept** (only the
+In *The assistant and mail*: **The assistant can send** (off, it only leaves drafts) and **Days of mail kept** (only the
 headers and a snippet, to search without asking the server).

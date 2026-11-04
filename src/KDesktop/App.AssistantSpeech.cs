@@ -12,7 +12,7 @@ namespace KDesktop;
 /// <summary>
 /// How the assistant speaks, from K-Desktop's side (stage 5.4; Kokoro since 5.0.94, Piper since 5.0.110, Paradee since
 /// 5.0.479): the settings of Options → Assistant → Voz (the <c>voice</c> section of <c>config</c>), the downloads of
-/// Paradee, Kokoro (the model, the voice chosen and, for English, French, Italian and Portuguese, espeak-ng) and Piper
+/// Paradee, Kokoro (the model, the voice chosen and, for English, espeak-ng) and Piper
 /// (the voice chosen, and espeak-ng) for the language it speaks in (the process only reads them) and «Probar». The process
 /// says which voice really speaks with <c>voiceState</c> (<c>off</c> when the one chosen cannot).
 /// </summary>

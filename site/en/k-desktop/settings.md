@@ -46,14 +46,14 @@ there.
 | **Disable in** | Programs where K-Desktop's hotkeys do nothing (games, remote desktops), with a hotkey to add or remove the one in front |
 | **Magnifier** | Zoom, shape (rectangular lens, round lens or full screen), size and «Try it»; **look**: border (none, thin, medium or thick) and its color, colors (normal, inverted or more contrast) and smoothing; **behavior**: follow the text while you type, **Ctrl + wheel** changes the zoom while it is on, and turn off by itself after a while without moving the mouse |
 | **Data** | The data folder (a link that opens it), export, import and the log; **automatic backups** (every how many days, how many to keep, folder with **Browse** and **Open**, and **Back up now**) and resetting achievements and statistics |
-| **Updates** | Version, **Check now**, what to do when there is a new one, **when to check** (when K-Desktop starts, every 6 hours, once a day or once a week) and the installed **assistants**, each with **Update…**. A new version is told with a notification; clicking it opens this page |
+| **Updates** | Version, **Check now**, what to do when there is a new one, **when to check** (when K-Desktop starts, every 6 hours, once a day or once a week). A new version is told with a notification; clicking it opens this page |
 
-The **assistant module** has its own group: see [Assistants](../assistant/index.md).
+The **assistant module** has its own group: see [The assistant](../assistant/index.md).
 
 ## Backups
 
 - **Export** saves everything of yours to a `.zip`: settings, commands, QuickMenus, macros, K-Board profiles, achievements
-  and statistics, wake words, and your own icons, sounds and languages (and the assistants' data).
+  and statistics, wake words, and your own icons, sounds and languages (and the assistant's data).
 - **Automatic backups**: the same full backup every N days, keeping the last ones, in the folder you choose (safer on
   another disk, OneDrive or a NAS). Besides, the settings are copied every day.
 - **Import** restores a backup. The current configuration is saved to the Backups folder first.
@@ -62,7 +62,7 @@ The **assistant module** has its own group: see [Assistants](../assistant/index.
 
 ## Languages
 
-Five are built in: English, Spanish, French, German and Italian. Extra languages are JSON files in
+Two are built in: English and Spanish. Extra languages are JSON files in
 `%APPDATA%\K-Desktop 5\Languages`. Under *Translate*, **Export template** saves the current language: translate the
 texts, save the file there with the language code (`nl.json`) and pick it under *Language*. A file with only some texts
 (`en.json`) changes only those.
@@ -75,11 +75,11 @@ Over 100 achievements with animated notifications, and statistics of what you us
 
 ## Privacy
 
-Speech recognition, wake words, voices and the assistants' AI all run **on your PC**. Nothing you say or write is sent
+Speech recognition, wake words, voices and the assistant's AI all run **on your PC**. Nothing you say or write is sent
 anywhere. K-Desktop only goes online for what you ask of it:
 
 - web requests in your commands;
-- the assistants' web, weather and currency tools, and the tools and MCP servers you add yourself;
+- the assistant's web, weather and currency tools, and the tools and MCP servers you add yourself;
 - checking for updates, and downloading voices or models.
 
 The phone remote talks to the PC over your local network and needs pairing, even from the same PC.

@@ -79,7 +79,7 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Getting started](#getting-started)
-- [Assistants](#assistants)
+- [The assistant](#the-assistant)
 - [Command line](#command-line)
 - [Building from source](#building-from-source)
 - [Project structure](#project-structure)
@@ -134,7 +134,7 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 - **Events and actions**: "An appointment" (minutes before, when it starts or ends), "A mail arrives" (by sender,
   subject or importance) and "A Telegram message arrives" as triggers; "Create appointment", "Join the meeting", "Send
   mail" and "Send via Telegram" as actions.
-- **Assistants**: "what do I have tomorrow?", "move the dentist to Friday", "do I have any important mail?", "answer
+- **Assistant**: "what do I have tomorrow?", "move the dentist to Friday", "do I have any important mail?", "answer
   Ana that I'll be there". Sending always asks first, and after reading a mail no other tool runs without asking:
   what a mail says is never taken as an order.
 - **Accounts**: Google connects with OAuth in your browser; the tokens, the bot's token and the Telegram session stay
@@ -144,7 +144,7 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 
 - **Phone**: an installable web app (PWA) and an Android app with your commands (favorites, events) and menus, a
   touchpad with gestures and keyboard, what plays on the PC and the volume of each app, zoom, voice orders, and the
-  assistants, whose answers can play on the phone. Lock, sleep, restart or shut down the PC from the phone, and turn it
+  assistant, whose answers can play on the phone. Lock, sleep, restart or shut down the PC from the phone, and turn it
   on with Wake-on-LAN (also from away, through a URL). The Android app keeps several PCs, shares texts, links and files
   to the PC, and has a widget, Quick Settings tiles and a media notification. Devices pair with a QR code and can be
   revoked one by one.
@@ -192,8 +192,8 @@ it **say** something, **load or free its brain**, open its **chat**, and **use o
 
 ## Privacy
 
-Speech recognition, wake words, voices and the assistants' AI all run **on your PC**. Nothing you say or write is sent
-anywhere. K-Desktop only goes online for what you ask of it: web requests in your commands, the assistants' web,
+Speech recognition, wake words, voices and the assistant's AI all run **on your PC**. Nothing you say or write is sent
+anywhere. K-Desktop only goes online for what you ask of it: web requests in your commands, the assistant's web,
 weather and currency tools, the tools and MCP servers you add yourself, the calendars, subscriptions, mail accounts
 and Telegram bot or account you connect, updates, and downloading voices or models. The
 phone remote talks to the PC over your local network and needs pairing, even from the same PC.
@@ -201,7 +201,7 @@ phone remote talks to the PC over your local network and needs pairing, even fro
 ## Requirements
 
 - Windows 10 (1809 or later) or Windows 11, 64-bit.
-- For the assistants' AI (optional): a GPU with enough memory for the model you choose (a 4B model with vision takes
+- For the assistant's AI (optional): a GPU with enough memory for the model you choose (a 4B model with vision takes
   about 5 GB), or another AI server on your network.
 - For the phone remote: the PC and the phone on the same network. The Android app needs Android 5.0 or later.
 
@@ -226,7 +226,7 @@ is stored in `%APPDATA%\K-Desktop 5`.
 4. **Use your phone**: *Settings → Web app*, scan the QR code with the phone, and the commands are there.
 5. **Automate it**: *Events* runs commands at a time, when a program opens, when you leave the PC…
 
-## Assistants
+## The assistant
 
 > [!NOTE]
 > The Assistant module is optional. While it is off, K-Desktop loads nothing from it and behaves exactly as before.

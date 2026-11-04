@@ -17,7 +17,7 @@ public enum SpeechEngineKind
 
     Kokoro,
 
-    /// <summary>Piper (5.0.110): voices of its own for each language, German too.</summary>
+    /// <summary>Piper (5.0.110): voices of its own for each language.</summary>
     Piper,
 }
 

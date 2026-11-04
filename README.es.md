@@ -79,7 +79,7 @@ QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa apa
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Primeros pasos](#primeros-pasos)
-- [Asistentes](#asistentes)
+- [El asistente](#el-asistente)
 - [Línea de comandos](#línea-de-comandos)
 - [Compilar](#compilar)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -130,7 +130,7 @@ QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa apa
   correo nuevo, solo de los importantes o de ninguno; una invitación que llega por correo pasa al calendario con un clic.
 - **Eventos y acciones**: «Cita del calendario» (minutos antes, al empezar o al acabar) y «Llega un correo» (por
   remitente, asunto o importancia) como eventos; «Crear cita», «Abrir la reunión» y «Enviar correo» como acciones.
-- **Asistentes**: «¿qué tengo mañana?», «pasa el dentista al viernes», «¿tengo algún correo importante?», «contesta a
+- **Asistente**: «¿qué tengo mañana?», «pasa el dentista al viernes», «¿tengo algún correo importante?», «contesta a
   Ana que voy». Enviar pregunta siempre, y después de leer un correo ninguna otra herramienta se usa sin preguntar: lo
   que diga un correo nunca se toma como una orden.
 - **Cuentas**: Google y Microsoft se conectan con OAuth en tu navegador; los tokens se guardan cifrados en tu PC.
@@ -138,7 +138,7 @@ QuickMenus e iconos de K-Desktop 4 se traen una vez con un pequeño programa apa
 ### Control remoto
 
 - **Móvil**: app web instalable (PWA) y app de Android con tus comandos (favoritos, eventos) y menús, touchpad con
-  gestos y teclado, lo que suena en el PC y el volumen de cada aplicación, zoom, órdenes por voz y los asistentes, cuyas
+  gestos y teclado, lo que suena en el PC y el volumen de cada aplicación, zoom, órdenes por voz y el asistente, cuyas
   respuestas pueden sonar en el móvil. Bloquear, suspender, reiniciar o apagar el PC desde el móvil, y encenderlo con
   Wake-on-LAN (también desde fuera, mediante una URL). La app de Android guarda varios PCs, comparte textos, enlaces y
   archivos con el PC, y tiene widget, botones de ajustes rápidos y notificación multimedia. Cada dispositivo se empareja
@@ -186,9 +186,9 @@ hacer que **diga** algo, **cargar o liberar su cerebro**, abrir su **chat** y **
 
 ## Privacidad
 
-El reconocimiento de voz, las palabras de activación, las voces y la IA de los asistentes funcionan **en tu PC**. Lo
+El reconocimiento de voz, las palabras de activación, las voces y la IA del asistente funcionan **en tu PC**. Lo
 que dices o escribes no se manda a ningún sitio. K-Desktop solo sale a internet para lo que le pides: las peticiones
-web de tus comandos, las herramientas de web, tiempo y divisas de los asistentes, las herramientas y servidores MCP que
+web de tus comandos, las herramientas de web, tiempo y divisas del asistente, las herramientas y servidores MCP que
 añadas tú, los calendarios, suscripciones y cuentas de correo que conectes, las actualizaciones y las descargas de
 voces o modelos. El móvil habla con el PC por tu red local y necesita
 emparejarse, incluso desde el propio PC.
@@ -196,7 +196,7 @@ emparejarse, incluso desde el propio PC.
 ## Requisitos
 
 - Windows 10 (1809 o posterior) u 11, de 64 bits.
-- Para la IA de los asistentes (opcional): una gráfica con memoria suficiente para el modelo que elijas (un modelo de
+- Para la IA del asistente (opcional): una gráfica con memoria suficiente para el modelo que elijas (un modelo de
   4B con visión ocupa unos 5 GB), u otro servidor de IA en tu red.
 - Para el móvil: el PC y el móvil en la misma red. La app de Android necesita Android 5.0 o superior.
 
@@ -222,7 +222,7 @@ datos se guardan en `%APPDATA%\K-Desktop 5`.
 4. **Usa el móvil**: *Opciones → Aplicación web*, escanea el código QR con el móvil y ahí tienes tus comandos.
 5. **Automatízalo**: *Eventos* ejecuta comandos a una hora, al abrir un programa, cuando dejas el PC…
 
-## Asistentes
+## El asistente
 
 > [!NOTE]
 > El módulo Asistente es opcional. Mientras está apagado, K-Desktop no carga nada de él y funciona exactamente como

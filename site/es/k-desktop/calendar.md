@@ -2,7 +2,7 @@
 
 K-Desktop junta tus citas en un sitio: calendarios propios, tus calendarios de Google y cualquier dirección `.ics`
 (Outlook, festivos, deportes…). Te avisa antes de cada cita, lanza [eventos](events.md), tiene acciones para crear citas y
-abrir reuniones, y los asistentes pueden mirar y cambiar tu agenda.
+abrir reuniones, y el asistente puede mirar y cambiar tu agenda.
 
 ## La Agenda
 
@@ -59,7 +59,7 @@ también aquí** viene apagado, porque el móvil ya los da. **Probar un aviso** 
 
 *10 minutos antes de una reunión de Trabajo: pausar la música y abrir Teams.*
 
-## Los asistentes
+## El asistente
 
 Con el [módulo Asistente](../assistant/index.md), las herramientas **Mirar la agenda**, **Apuntar una cita**, **Cambiar una
 cita** y **Borrar una cita**: «¿qué tengo mañana?», «pon el dentista el viernes a las 5», «pasa la reunión a las 11»,

@@ -3,7 +3,7 @@
 K-Desktop can have its own identity in Telegram: you write to it from your phone to run commands or talk to the
 assistant, it tells you things (important mails, what your commands send), and you decide who else may write to it and
 what each person may do. It works without the Assistant module; with it, Telegram is one more way of talking to the
-assistants.
+assistant.
 
 There are two ways, and you can have both at once. Each one has its own page in *Settings → Accounts*, with its own owner,
 contacts and options:
@@ -55,8 +55,8 @@ what counts, not the chat's:
 Whatever needs confirming is always asked **to you**, never to whoever asked: on the PC if you are there, otherwise by
 Telegram with *Yes* / *No*, which expire after 5 minutes without doing anything.
 
-- **Contacts**: each one with their level, **K-Desktop may write to them**, the commands and tools chosen, **Who answers
-  them** and **How it answers them**. In the account, **Add contact** brings someone from its Telegram contacts or adds them
+- **Contacts**: each one with their level, **K-Desktop may write to them**, the commands and tools chosen, **How it answers
+  them**. In the account, **Add contact** brings someone from its Telegram contacts or adds them
   **By number** (also to its contacts in Telegram, so it can write to them first).
 - **Someone new** who writes waits for your decision: you are told on the PC and on Telegram, with **Allow**, **Ignore**
   and **Block**.
@@ -77,7 +77,6 @@ mode»). Photos, voice notes and files that you and your contacts send are saved
 
 What is written without `/` goes to the assistant (with the Assistant module on), with each person's limits:
 
-- **Who answers**: the one on screen or one in particular (and each contact can have their own).
 - **How it answers**: *As they write* (a voice note is answered with voice, a text with text), *With text*, *With its
   voice* (a voice note in the assistant's own voice) or *With text and voice*.
 - **Voice notes** are turned into text on your PC (with the voice models of *Settings → Voice*); **Say what it understood**

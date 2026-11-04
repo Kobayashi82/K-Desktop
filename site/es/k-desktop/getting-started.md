@@ -3,7 +3,7 @@
 ## Requisitos
 
 - Windows 10 (1809 o posterior) o Windows 11, de 64 bits.
-- Para la IA de los asistentes (opcional): una gráfica con memoria suficiente para el modelo que elijas (un modelo 4B con
+- Para la IA del asistente (opcional): una gráfica con memoria suficiente para el modelo que elijas (un modelo 4B con
   visión ocupa unos 5 GB), u otro servidor de IA en tu red.
 - Para el móvil: el PC y el móvil en la misma red. La aplicación de Android necesita Android 5.0 o posterior.
 
@@ -13,13 +13,13 @@ Descarga **KDesktop.exe** de las [versiones publicadas](https://github.com/Kobay
 ejecutable portable: ponlo donde quieras y ábrelo. No hace falta instalar .NET.
 
 - La primera vez, una **bienvenida** te guía por lo básico: idioma y tema, arrancar con Windows, la tecla del lanzador,
-  la voz (descarga los modelos de voz) y los asistentes. Cada paso cambia el ajuste al momento, y se puede saltar. Para
+  la voz (descarga los modelos de voz) y el asistente. Cada paso cambia el ajuste al momento, y se puede saltar. Para
   verla otra vez: *Acerca de → Ver la bienvenida*.
 - La primera vez, K-Desktop se apunta para arrancar con Windows (se quita en *Opciones → General*).
 - Va **como administrador**, para que sus atajos también funcionen sobre programas que van como administrador. Cada acción
   que abre algo decide si ese programa arranca como administrador o como usuario normal.
 - Tus datos están en `%APPDATA%\K-Desktop 5`: opciones, comandos, menús, macros, registro, copias, registros de
-  diagnóstico y los asistentes.
+  diagnóstico y el asistente.
 
 ## Tus primeros cinco minutos
 
