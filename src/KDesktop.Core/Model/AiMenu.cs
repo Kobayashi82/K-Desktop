@@ -27,8 +27,7 @@ public static class AiMenu
     ];
 
     /// <summary>Adds the menu, its commands and the one that opens it to <paramref name="config"/>; the menu.</summary>
-    /// <param name="assistant">Who answers (K-Desktop by default); each command can be changed afterwards.</param>
-    public static (QuickMenu Menu, Command Opener) AddTo(AppConfig config, string assistant)
+    public static (QuickMenu Menu, Command Opener) AddTo(AppConfig config)
     {
         var menu = new QuickMenu { Name = Free(config.QuickMenus.Select(m => m.Name), Loc.T("aiMenu.name")) };
         foreach (var entry in Entries)
@@ -36,8 +35,8 @@ public static class AiMenu
             var command = new Command { Name = Free(config.Commands.Select(c => c.Name), Loc.T($"aiMenu.{entry.Key}")), Icon = entry.Icon };
             if (entry.Screen) command.Actions.Add(new ScreenTextAction { Area = CaptureArea.Region, ShowOsd = false });
             command.Actions.Add(entry.Answer is { } answer
-                ? new AssistantAskAction { Assistant = assistant, Text = Loc.T($"aiMenu.{entry.Key}.ask"), Answer = answer }
-                : new AssistantSayAction { Assistant = assistant, Text = Loc.T($"aiMenu.{entry.Key}.say") });
+                ? new AssistantAskAction { Text = Loc.T($"aiMenu.{entry.Key}.ask"), Answer = answer }
+                : new AssistantSayAction { Text = Loc.T($"aiMenu.{entry.Key}.say") });
             config.Commands.Add(command);
             menu.Items.Add(QuickMenuOps.NewCommandItem(command));
         }

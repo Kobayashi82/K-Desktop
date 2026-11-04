@@ -25,10 +25,10 @@ public class StateTests
         // The model loads while it thinks.
         Assert.Equal(AssistantState.LoadingBrain, ModuleStates.Compose(of, brainLoading: true).Item1);
         // A tool runs: busy with it.
-        of.Tools.Add(new ToolUse("tic", "look_up_web", AssistantActivity.SearchingWeb, ToolPhase.Running));
+        of.Tools.Add(new ToolUse("look_up_web", AssistantActivity.SearchingWeb, ToolPhase.Running));
         Assert.Equal((AssistantState.Busy, AssistantActivity.SearchingWeb, "look_up_web"), ModuleStates.Compose(of, brainLoading: true));
         // Another one asks for permission meanwhile: that is what it shows.
-        of.Tools.Add(new ToolUse("tic", "run_command", AssistantActivity.Command, ToolPhase.Asking));
+        of.Tools.Add(new ToolUse("run_command", AssistantActivity.Command, ToolPhase.Asking));
         Assert.Equal((AssistantState.AwaitingConfirmation, AssistantActivity.Command, "run_command"), ModuleStates.Compose(of, false));
         of.Tools.RemoveAt(1);
         // Speaking goes over a tool still running (an answer that said ahead).
@@ -82,19 +82,19 @@ public class StateTests
         runner.Using += uses.Enqueue;
         var args = JsonDocument.Parse("{}").RootElement;
 
-        await runner.RunAsync("weather", args, new ToolContext("tic"), "¿qué tiempo hace?", "ai", default);
+        await runner.RunAsync("weather", args, new ToolContext(), "¿qué tiempo hace?", "ai", default);
         Assert.Equal([ToolPhase.Running, ToolPhase.Over], uses.Select(u => u.Phase));
-        Assert.All(uses, u => Assert.Equal(("tic", AssistantActivity.Weather), (u.Assistant!, u.Activity)));
+        Assert.All(uses, u => Assert.Equal(AssistantActivity.Weather, u.Activity));
 
         uses.Clear();
         answer = "no";
-        await runner.RunAsync("risky", args, new ToolContext("tic"), "haz algo", "ai", default);
+        await runner.RunAsync("risky", args, new ToolContext(), "haz algo", "ai", default);
         Assert.Equal([ToolPhase.Asking, ToolPhase.Over], uses.Select(u => u.Phase));
         Assert.Equal(AssistantActivity.Other, uses.First().Activity);
 
         // One that is not there says nothing.
         uses.Clear();
-        await runner.RunAsync("nothing", args, new ToolContext("tic"), "x", "ai", default);
+        await runner.RunAsync("nothing", args, new ToolContext(), "x", "ai", default);
         Assert.Empty(uses);
         try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
     }

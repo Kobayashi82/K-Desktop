@@ -19,7 +19,7 @@ public class ArrangeWindowsTests
     private static readonly OpenWindow[] Windows = [Chrome, ChromeMail, Code, Steam];
 
     private static AssistantActs.Plan Arrange(string[] apps, string? layout = null, int? monitor = null) =>
-        AssistantActs.BuildArrange(new ActMessage("lander", "a-1", AssistantActs.Arrange, Value: monitor, Apps: apps, Layout: layout), Windows,
+        AssistantActs.BuildArrange(new ActMessage("a-1", AssistantActs.Arrange, Value: monitor, Apps: apps, Layout: layout), Windows,
             new ForegroundWindow(Steam.Hwnd, Steam.Pid, Steam.Process), [Area, Second], hwnd => hwnd == Code.Hwnd ? Second : Area);
 
     private static List<WindowAction> Actions(AssistantActs.Plan plan) => plan.Command!.Actions.Cast<WindowAction>().ToList();

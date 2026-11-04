@@ -10,10 +10,10 @@ public class AssistantTextTests
     private static readonly ForegroundWindow Word = new(100, 7, "winword");
 
     private static Task<TextDoneMessage> Grab(Desk desk, string source = "auto") =>
-        AssistantText.HandleAsync(new TextMessage("lander", "c-1", "grab", source), desk);
+        AssistantText.HandleAsync(new TextMessage("c-1", "grab", source), desk);
 
     private static Task<TextDoneMessage> Put(Desk desk, string text, string mode = "paste", long hwnd = 100) =>
-        AssistantText.HandleAsync(new TextMessage("lander", "c-2", "put", Text: text, Mode: mode, Hwnd: hwnd), desk);
+        AssistantText.HandleAsync(new TextMessage("c-2", "put", Text: text, Mode: mode, Hwnd: hwnd), desk);
 
     [Fact]
     public async Task TheSelectionIsTakenAndTheClipboardLeftAsItWas()

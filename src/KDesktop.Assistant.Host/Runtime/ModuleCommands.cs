@@ -46,35 +46,35 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
         AskAsync(_matches, id => new MatchMessage(id, text), MatchWait, cancellationToken);
 
     /// <param name="assistant">Who asks (empty: the module without a body), for K-Desktop's history.</param>
-    public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
+    public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken)
     {
         return AskAsync(_runs, id =>
         {
-            return new RunMessage(assistant ?? string.Empty, id, command, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
+            return new RunMessage(id, command, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
-    public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken)
+    public Task<EndMessage?> ActAsync(string op, string app, int? value, CancellationToken cancellationToken)
     {
         return AskAsync(_runs, id =>
         {
-            return new ActMessage(assistant ?? string.Empty, id, op, app, value, ScheduledOrder.Current?.Key, McpShare.Caller, Origin: Origin);
+            return new ActMessage(id, op, app, value, ScheduledOrder.Current?.Key, McpShare.Caller, Origin: Origin);
         }, Waiting, cancellationToken);
     }
 
-    public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken)
+    public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, CancellationToken cancellationToken)
     {
         return AskAsync(_runs, id =>
         {
-            return new SystemMessage(assistant ?? string.Empty, id, group, op, value, text, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
+            return new SystemMessage(id, group, op, value, text, ScheduledOrder.Current?.Key, McpShare.Caller, Origin);
         }, Waiting, cancellationToken);
     }
 
-    public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken)
+    public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, CancellationToken cancellationToken)
     {
         return AskAsync(_runs, id =>
         {
-            return new ActMessage(assistant ?? string.Empty, id, AssistantActs.Arrange, string.Empty, monitor, ScheduledOrder.Current?.Key, McpShare.Caller, apps, layout, Origin);
+            return new ActMessage(id, AssistantActs.Arrange, string.Empty, monitor, ScheduledOrder.Current?.Key, McpShare.Caller, apps, layout, Origin);
         }, Waiting, cancellationToken);
     }
 
@@ -90,8 +90,8 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
     public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) =>
         AskAsync(_descriptions, id => new DescribeMessage(id, command), MatchWait, cancellationToken);
 
-    public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) =>
-        AskAsync(_runs, id => new RunEventMessage(assistant ?? string.Empty, id, name, ScheduledOrder.Current?.Key, McpShare.Caller, Origin), Waiting, cancellationToken);
+    public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) =>
+        AskAsync(_runs, id => new RunEventMessage(id, name, ScheduledOrder.Current?.Key, McpShare.Caller, Origin), Waiting, cancellationToken);
 
     /// <summary>Programs, lists or removes an order for later (schedule, list_scheduled, cancel_scheduled).</summary>
     public Task<ScheduleDoneMessage?> ScheduleAsync(ScheduleMessage request, CancellationToken cancellationToken) =>
@@ -173,8 +173,8 @@ internal sealed class ModuleCommands(KDesktopLink link) : ICommandBridge
     }
 
     /// <summary>Taking or putting a text (transform_text): Ctrl+C or Ctrl+V and the clipboard, quick.</summary>
-    public Task<TextDoneMessage?> TextAsync(string op, string? assistant, string source, string text, string mode, long hwnd, CancellationToken cancellationToken) =>
-        AskAsync(_texts, id => new TextMessage(assistant ?? string.Empty, id, op, source, text, mode, hwnd), MatchWait, cancellationToken);
+    public Task<TextDoneMessage?> TextAsync(string op, string source, string text, string mode, long hwnd, CancellationToken cancellationToken) =>
+        AskAsync(_texts, id => new TextMessage(id, op, source, text, mode, hwnd), MatchWait, cancellationToken);
 
     public void OnTextDone(TextDoneMessage done)
     {

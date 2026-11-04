@@ -57,7 +57,7 @@ public sealed class ToolActionTests : IDisposable
     }
 
     private static Task<ToolOutcome> Run(ToolRunner runner, string tool, bool unattended) =>
-        runner.RunAsync(tool, JsonDocument.Parse("{}").RootElement, new ToolContext(null), "(comando «Prueba»)",
+        runner.RunAsync(tool, JsonDocument.Parse("{}").RootElement, new ToolContext(), "(comando «Prueba»)",
             unattended ? ToolRunner.UnattendedActionRoute : ToolRunner.ActionRoute, default);
 
     [Theory]

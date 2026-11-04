@@ -170,7 +170,7 @@ public sealed partial class EventsPage : UserControl, IDisposable
             var approved = (scheduled.Tools ?? []).Where(t => t != "run_command").Select(ToolTitle)
                 .Concat((scheduled.Commands ?? []).Select(id => Config.FindCommand(id)?.Name).OfType<string>().Select(n => $"«{n}»"))
                 .ToList();
-            ScheduledText.Text = Loc.T("event.scheduledBy", App.AssistantName(rule.CreatedBy ?? scheduled.Assistant))
+            ScheduledText.Text = Loc.T("event.scheduledBy", App.AssistantName)
                 + " " + (approved.Count > 0 ? Loc.T("event.scheduledApproved", string.Join(", ", approved)) : Loc.T("event.scheduledNothing"));
         }
         EndHint.Text = rule.HasEnd ? Loc.T($"event.endHint.{rule.Trigger.Kind}") : string.Empty;

@@ -55,9 +55,9 @@ public sealed class SightTests
     {
         public string? Asked { get; private set; }
 
-        public bool CanSee(string? assistant) => sees;
+        public bool CanSee() => sees;
 
-        public Task<string?> LookAsync(string? assistant, byte[] jpeg, string question, CancellationToken cancellationToken)
+        public Task<string?> LookAsync(byte[] jpeg, string question, CancellationToken cancellationToken)
         {
             Asked = question;
             return Task.FromResult<string?>(answer);
@@ -69,14 +69,14 @@ public sealed class SightTests
     {
         var screen = new FakeScreen();
         var vision = new FakeVision(true, "The error says: \"Falta MSVCP140.dll\".");
-        var result = await new LookAtScreenTool(screen, vision).RunAsync(Args(new { question = "read the error" }), new ToolContext("lander"), default);
+        var result = await new LookAtScreenTool(screen, vision).RunAsync(Args(new { question = "read the error" }), new ToolContext(), default);
         Assert.False(result.Failed);
         Assert.Contains("MSVCP140.dll", result.Text, StringComparison.Ordinal);
         Assert.Contains("read the error", vision.Asked, StringComparison.Ordinal);
         Assert.False(screen.Whole);
         Assert.Contains("Error", result.Done, StringComparison.Ordinal);
 
-        await new LookAtScreenTool(screen, vision).RunAsync(Args(new { whole_screen = true }), new ToolContext("lander"), default);
+        await new LookAtScreenTool(screen, vision).RunAsync(Args(new { whole_screen = true }), new ToolContext(), default);
         Assert.True(screen.Whole);
     }
 
@@ -89,7 +89,7 @@ public sealed class SightTests
         var tool = new LookAtScreenTool(screen, vision, reader);
 
         // «¿Qué pone en el error?»: the OCR, not the model.
-        var context = new ToolContext("lander", "¿qué pone en el error?");
+        var context = new ToolContext("¿qué pone en el error?");
         var read = await tool.RunAsync(Args(new { question = "qué pone en el error" }), context, default);
         Assert.Contains("MSVCP140.dll", read.Text, StringComparison.Ordinal);
         Assert.Null(vision.Asked);
@@ -97,12 +97,12 @@ public sealed class SightTests
         Assert.True(screen.Use.HasFlag(ScreenUse.Read));
 
         // The model says so itself.
-        await tool.RunAsync(Args(new { question = "the error", read_text = true }), new ToolContext("lander"), default);
+        await tool.RunAsync(Args(new { question = "the error", read_text = true }), new ToolContext(), default);
         Assert.Null(vision.Asked);
         Assert.Equal(2, reader.Reads);
 
         // «¿De qué color es el logo?»: the model looks at it.
-        var seen = await tool.RunAsync(Args(new { question = "what colour is the logo" }), new ToolContext("lander", "¿de qué color es el logo?"), default);
+        var seen = await tool.RunAsync(Args(new { question = "what colour is the logo" }), new ToolContext("¿de qué color es el logo?"), default);
         Assert.Contains("rocket", seen.Text, StringComparison.Ordinal);
         Assert.Equal(2, reader.Reads);
         Assert.False(screen.Use.HasFlag(ScreenUse.Read));
@@ -113,13 +113,13 @@ public sealed class SightTests
     {
         var screen = new FakeScreen();
         var result = await new LookAtScreenTool(screen, new FakeVision(false), new FakeReader("Total: 1.234,56 €"))
-            .RunAsync(Args(new { question = "what is this" }), new ToolContext(null), default);
+            .RunAsync(Args(new { question = "what is this" }), new ToolContext(), default);
         Assert.False(result.Failed);
         Assert.Contains("1.234,56", result.Text, StringComparison.Ordinal);
         Assert.False(screen.Use.HasFlag(ScreenUse.See));
 
         var nothing = await new LookAtScreenTool(screen, new FakeVision(false), new FakeReader(""))
-            .RunAsync(Args(new { }), new ToolContext(null), default);
+            .RunAsync(Args(new { }), new ToolContext(), default);
         Assert.Contains("No text", nothing.Text, StringComparison.Ordinal);
     }
 
@@ -128,7 +128,7 @@ public sealed class SightTests
     {
         var vision = new FakeVision(true, "Only a photo of a beach.");
         var result = await new LookAtScreenTool(new FakeScreen(), vision, new FakeReader(""))
-            .RunAsync(Args(new { question = "read it", read_text = true }), new ToolContext("lander"), default);
+            .RunAsync(Args(new { question = "read it", read_text = true }), new ToolContext(), default);
         Assert.Contains("beach", result.Text, StringComparison.Ordinal);
         Assert.NotNull(vision.Asked);
     }
@@ -205,7 +205,7 @@ public sealed class SightTests
     public async Task AModelThatDoesNotSeeSaysSoWithoutCapturing()
     {
         var screen = new FakeScreen();
-        var result = await new LookAtScreenTool(screen, new FakeVision(false)).RunAsync(Args(new { }), new ToolContext(null), default);
+        var result = await new LookAtScreenTool(screen, new FakeVision(false)).RunAsync(Args(new { }), new ToolContext(), default);
         Assert.True(result.Failed);
         Assert.Equal(0, screen.Captures);
         Assert.Contains("Cerebro", result.Reply, StringComparison.Ordinal);
@@ -255,19 +255,19 @@ public sealed class SightTests
     public async Task TheGivenPageOrTheOneOpenInTheBrowser()
     {
         var web = new FakeWeb("<html><title>Tiempo</title><body><main><p>Mañana lloverá en Madrid por la tarde, con 14 grados de máxima y viento del oeste.</p></main></body></html>");
-        var given = await new ReadWebTool(new FakeScreen(), new WebReader(web)).RunAsync(Args(new { url = "aemet.es/madrid" }), new ToolContext(null), default);
+        var given = await new ReadWebTool(new FakeScreen(), new WebReader(web)).RunAsync(Args(new { url = "aemet.es/madrid" }), new ToolContext(), default);
         Assert.Equal("https://aemet.es/madrid", web.Asked?.ToString());
         Assert.Contains("lloverá en Madrid", given.Text, StringComparison.Ordinal);
         Assert.Contains("Tiempo", given.Done, StringComparison.Ordinal);
 
-        var open = await new ReadWebTool(new FakeScreen("www.elpais.com/noticia"), new WebReader(web)).RunAsync(Args(new { }), new ToolContext(null), default);
+        var open = await new ReadWebTool(new FakeScreen("www.elpais.com/noticia"), new WebReader(web)).RunAsync(Args(new { }), new ToolContext(), default);
         Assert.False(open.Failed);
         Assert.Equal("https://www.elpais.com/noticia", web.Asked?.ToString());
 
-        var none = await new ReadWebTool(new FakeScreen(null), new WebReader(web)).RunAsync(Args(new { }), new ToolContext(null), default);
+        var none = await new ReadWebTool(new FakeScreen(null), new WebReader(web)).RunAsync(Args(new { }), new ToolContext(), default);
         Assert.True(none.Failed);
 
-        var pdf = await new ReadWebTool(null, new WebReader(new FakeWeb("%PDF", "application/pdf"))).RunAsync(Args(new { url = "x.com/a.pdf" }), new ToolContext(null), default);
+        var pdf = await new ReadWebTool(null, new WebReader(new FakeWeb("%PDF", "application/pdf"))).RunAsync(Args(new { url = "x.com/a.pdf" }), new ToolContext(), default);
         Assert.True(pdf.Failed);
     }
 

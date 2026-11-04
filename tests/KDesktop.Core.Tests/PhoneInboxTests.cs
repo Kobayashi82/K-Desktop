@@ -77,10 +77,10 @@ public sealed class PhoneInboxTests : IDisposable
     public void TheAssistantsAreToldWhatThereIs()
     {
         var inbox = Inbox(Phone, Tablet);
-        var ok = AssistantPhone.Handle(new SendPhoneMessage("c-1", "kobii", "", "hola"), "Kobii", inbox);
+        var ok = AssistantPhone.Handle(new SendPhoneMessage("c-1", "", "hola"), "Kobii", inbox);
         Assert.True(ok.Ok);
         Assert.Equal(2, ok.Names.Count);
-        var none = AssistantPhone.Handle(new SendPhoneMessage("c-2", "kobii", "", "hola", Device: "iphone"), "Kobii", inbox);
+        var none = AssistantPhone.Handle(new SendPhoneMessage("c-2", "", "hola", Device: "iphone"), "Kobii", inbox);
         Assert.Equal(("noDevice", false), (none.Reason, none.Ok));
         Assert.Equal([Phone.Name, Tablet.Name], none.Devices);
     }

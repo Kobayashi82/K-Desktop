@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using KDesktop.Core.Assistant;
 using KDesktop.Core.Model;
 
@@ -10,21 +9,6 @@ namespace KDesktop.Core.Tests;
 /// </summary>
 public class SimplificationTests
 {
-    [Fact]
-    public void OnlyThePromptIsKeptAndTheRestOfBeforeIsIgnored()
-    {
-        var section = JsonNode.Parse("""
-            { "kdesktop": { "prompt": "Eres Zorg.", "language": "en", "engine": "windows", "speed": 1.5 },
-              "lander": { "prompt": "Soy Lander." } }
-            """)!.AsObject();
-        var all = AssistantPersonal.FromJson(section);
-        Assert.Equal("Eres Zorg.", all["kdesktop"].Prompt);
-        var back = AssistantPersonal.ToJson(new Dictionary<string, AssistantPersonal> { ["kdesktop"] = all["kdesktop"] }).ToJsonString();
-        Assert.Contains("Zorg", back, StringComparison.Ordinal);
-        Assert.DoesNotContain("windows", back, StringComparison.Ordinal);
-        Assert.True(new AssistantPersonal().IsEmpty);
-    }
-
     [Fact]
     public void ANewInstallSpeaksEnglishWithParadee()
     {
@@ -118,31 +102,6 @@ public class SimplificationTests
         var music = config.FindCommand("b")!;
         Assert.IsType<AssistantSayAction>(Assert.Single(music.Actions));
         Assert.DoesNotContain("assistantExtra", Json.Serialize(config), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void WhatTheOtherAssistantsHadGoesAndKDesktopsStays()
-    {
-        var config = Json.Deserialize<AppConfig>("""
-            {
-              "schemaVersion": 3,
-              "settings": {
-                "assistantWakeWords": { "kdesktop": "w1", "lander": "w2" },
-                "assistantTalkHotkeys": { "kdesktop": "F8", "dot": "F9" },
-                "assistantPersonal": { "kdesktop": { "prompt": "Eres Zorg." }, "dot": { "prompt": "Soy Dot." } },
-                "assistantModels": { "kdesktop": "qwen3:8b" },
-                "assistantThinkModels": { "dot": "qwen3:14b" }
-              }
-            }
-            """)!;
-        Assert.True(config.Upgrade());
-        var s = config.Settings;
-        Assert.Equal(["kdesktop"], s.AssistantWakeWords.Keys);
-        Assert.Equal(["kdesktop"], s.AssistantTalkHotkeys.Keys);
-        Assert.Equal(["kdesktop"], s.AssistantPersonal.Keys);
-        // It thinks with the brain's model.
-        Assert.Empty(s.AssistantModels);
-        Assert.Empty(s.AssistantThinkModels);
     }
 
     [Fact]

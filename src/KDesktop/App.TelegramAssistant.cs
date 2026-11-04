@@ -45,27 +45,25 @@ public partial class App
         var reply = Guid.NewGuid().ToString("N")[..12];
         var answered = new TaskCompletionSource<RepliedMessage?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var did = new List<(string Did, bool Ok)>();
-        string? id = null;
         void Collect(ActivityItem item)
         {
-            if (item.Entry.By == turn.Origin.By && FromProcess(item.Assistant) == id) lock (did) did.Add((item.Entry.Did, item.Entry.Ok));
+            if (item.Entry.By == turn.Origin.By) lock (did) did.Add((item.Entry.Did, item.Entry.Ok));
         }
 
         var why = await Dispatcher.InvokeAsync(() =>
         {
             if (_assistant is null || Config.Settings.AssistantDisabled) return "telegram.talk.off";
-            id = AssistantTargeting.KDesktop;
             _telegramTurns[turn.Origin.Key] = turn;
             _telegramLatest[m.ChatId] = turn.Origin.Key;
             _replies[reply] = answered;
             AssistantDid += Collect;
             IReadOnlyList<string>? files = file is null ? null : [file];
-            if (!SendToAssistant(id, text, HeardMessage.SourceTelegram, files, reply: reply, origin: turn.Origin))
+            if (!SendToAssistant(text, HeardMessage.SourceTelegram, files, reply: reply, origin: turn.Origin))
             {
                 EndReply(reply, null);
                 return "telegram.talk.notRunning";
             }
-            Log.Info($"Telegram: orden para «{id}» de {(turn.Owner ? "el dueño" : m.From.Id.ToString(Loc.Instance.Culture))} ({turn.Origin.Scope}{(turn.Origin.Untrusted ? ", no fiable" : "")})");
+            Log.Info($"Telegram: orden de {(turn.Owner ? "el dueño" : m.From.Id.ToString(Loc.Instance.Culture))} ({turn.Origin.Scope}{(turn.Origin.Untrusted ? ", no fiable" : "")})");
             return null;
         });
         if (why is not null)
@@ -85,7 +83,7 @@ public partial class App
         catch (TimeoutException)
         {
             answer = null;
-            await Dispatcher.InvokeAsync(() => StopAssistant(id!));
+            await Dispatcher.InvokeAsync(CancelAssistant);
         }
         finally
         {
@@ -105,11 +103,11 @@ public partial class App
         lock (did) lines = telegram.Settings.ShowDid ? TelegramTalk.DidLines(did) : string.Empty;
         // With its voice (phase 5.2): what it says, as a voice note; the whole text of a long answer goes written too.
         var (asText, asVoice) = TelegramVoice.AnswerWith(telegram.Settings, m.From.Id, m.Content == TelegramContent.Voice);
-        var note = asVoice && answer.Text.Trim().Length > 0 ? await VoiceForTelegramAsync(telegram, id!, answer.Text, m.ChatId) : null;
+        var note = asVoice && answer.Text.Trim().Length > 0 ? await VoiceForTelegramAsync(telegram, answer.Text, m.ChatId) : null;
         var withText = note is null || asText || answer.Written is { Length: > 0 };
         if (withText) telegram.Post(m.ChatId, lines.Length > 0 ? whole + "\n\n" + lines : whole);
         if (note is not null) await telegram.SendAsync(m.ChatId, withText ? string.Empty : lines, note, TelegramFileKind.Voice);
-        Log.Info($"Telegram: respuesta de «{id}» ({whole.Length} letras{(did.Count > 0 ? $", {did.Count} acciones" : "")})");
+        Log.Info($"Telegram: respuesta ({whole.Length} letras{(did.Count > 0 ? $", {did.Count} acciones" : "")})");
 
         void Forget()
         {
@@ -145,10 +143,10 @@ public partial class App
     private readonly ConcurrentDictionary<string, TelegramVoice> _telegramVoices = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// <paramref name="text"/> as a voice note in the voice of <paramref name="id"/> (phase 5.2): asked to the assistants'
+    /// <paramref name="text"/> as a voice note in the assistant's voice (phase 5.2): asked to its
     /// process (<c>voice</c> <c>render</c>), which sends it back as for the phone. Its path, or null (no voice, too slow).
     /// </summary>
-    private async Task<string?> VoiceForTelegramAsync(TelegramService telegram, string id, string text, long chat)
+    private async Task<string?> VoiceForTelegramAsync(TelegramService telegram, string text, long chat)
     {
         var turn = "telegram-" + Guid.NewGuid().ToString("N")[..12];
         var voice = new TelegramVoice(TelegramCommands.CleanVoiceFolder(TelegramCommands.VoiceFolder()));
@@ -156,7 +154,7 @@ public partial class App
         using var recording = new CancellationTokenSource();
         try
         {
-            if (!await Dispatcher.InvokeAsync(() => _assistant?.Send(new VoiceMessage("render", text, ProcessIdOf(id), Turn: turn)) == true)) return null;
+            if (!await Dispatcher.InvokeAsync(() => _assistant?.Send(new VoiceMessage("render", text, Turn: turn)) == true)) return null;
             KeepTyping(telegram, chat, true, recording.Token);
             return await voice.File.WaitAsync(TelegramVoiceTime);
         }
@@ -194,23 +192,22 @@ public partial class App
     /// there (the usual window) or else by Telegram with «Sí» / «No», which expire. <c>yes</c>, <c>no</c> or <c>timeout</c>;
     /// never «don't ask again».
     /// </summary>
-    private async Task<string> AskForTelegramAsync(string origin, string key, string? assistant, string text)
+    private async Task<string> AskForTelegramAsync(string origin, string key, string text)
     {
         if (TelegramTurnOf(origin) is not { } turn)
         {
             Log.Info($"Telegram: pregunta de una orden que ya no está ({text}): no");
             return "no";
         }
-        var name = AssistantName(FromProcess(assistant));
         var telegram = TelegramOf(turn.Message.Via);
         if (!turn.Owner) telegram.Post(turn.Message.ChatId, Loc.T("telegram.talk.waiting"));
         if (TelegramCommands.OwnerPresent())
         {
             var here = turn.Owner ? text : Loc.T("telegram.talk.askPc", turn.Message.From.Shown, text);
-            var choice = await Dispatcher.InvokeAsync(() => AskUserAsync(key, assistant, here, false, 30)).Task.Unwrap();
+            var choice = await Dispatcher.InvokeAsync(() => AskUserAsync(key, here, false, 30)).Task.Unwrap();
             if (choice is "yes" or "always" or "no") return choice == "no" ? "no" : "yes";
         }
-        var yes = await telegram.AskOwnerAsync(TelegramTalk.Question(turn, name, text), TelegramCommands.ConfirmFor);
+        var yes = await telegram.AskOwnerAsync(TelegramTalk.Question(turn, text), TelegramCommands.ConfirmFor);
         Log.Info($"Telegram: «{text}» por Telegram → {(yes is null ? "sin respuesta" : yes.Value ? "sí" : "no")}");
         return yes switch
         {
@@ -225,8 +222,8 @@ public partial class App
         TelegramTurnOf(origin) is { } turn ? new RemoteLimits(c => !userCommands || turn.Allows(c), !turn.Owner || turn.Origin.Untrusted) : null;
 
     /// <summary>Who an order from Telegram runs things for, in the history («Lander · pedido por Ana vía Telegram»); null: not one.</summary>
-    private string? RemoteWho(string? origin, string? assistant) =>
-        TelegramTurnOf(origin) is { } turn ? $"{AssistantName(FromProcess(assistant))} · {turn.Origin.By}" : null;
+    private string? RemoteWho(string? origin) =>
+        TelegramTurnOf(origin) is { } turn ? $"{AssistantName} · {turn.Origin.By}" : null;
 
     /// <summary>
     /// Something run by an order from Telegram that may not run anything (only talk, or only read), or whose order is
@@ -255,7 +252,7 @@ public partial class App
                 answer = request.Origin is not null && turn is null
                     ? new TelegramAnswer(false, "notAllowed")
                     : await TelegramAssistant.HandleAsync(Telegram, TelegramAccount, request.Request, only, turn?.Message.Via).ConfigureAwait(false);
-                if (answer.Ok && request.Request.Do == "send") Log.Info($"Asistente: mensaje por Telegram ({request.Assistant ?? "módulo"})");
+                if (answer.Ok && request.Request.Do == "send") Log.Info("Asistente: mensaje por Telegram");
             }
             catch (Exception ex)
             {

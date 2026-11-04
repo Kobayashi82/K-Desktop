@@ -25,16 +25,10 @@ public partial class App
         var now = DateTime.UtcNow;
         foreach (var (key, old) in _permits)
             if (!old.IsValid(now)) _permits.TryRemove(key, out _);
-        var id = ask.Assistant;
-        if (_assistant is not null && !AssistantTargeting.IsSystem(id) && (!IsAssistant(id) || !IsOnDesktop(id)) && IsOnDesktop(AssistantTargeting.KDesktop))
-        {
-            Log.Info($"Asistente: «{id}» no está en el escritorio para su orden programada: la atiende K-Desktop");
-            id = AssistantTargeting.KDesktop;
-        }
-        var permit = ScheduledPermit.Of(ask, now) with { Assistant = id };
+        var permit = ScheduledPermit.Of(ask, now);
         _permits[permit.Key] = permit;
-        Log.Info($"Asistente: orden programada para «{id}»: «{ask.Text}» (aprobado: {string.Join(", ", permit.Tools.Concat(permit.Commands.Select(c => Config.FindCommand(c)?.Name ?? c)))})");
-        if (!SendToAssistant(id, ask.Text, HeardMessage.SourceScheduled, permit: permit)) _permits.TryRemove(permit.Key, out _);
+        Log.Info($"Asistente: orden programada: «{ask.Text}» (aprobado: {string.Join(", ", permit.Tools.Concat(permit.Commands.Select(c => Config.FindCommand(c)?.Name ?? c)))})");
+        if (!SendToAssistant(ask.Text, HeardMessage.SourceScheduled, permit: permit)) _permits.TryRemove(permit.Key, out _);
     }
 
     /// <summary>The permit of an order that is still running (null: none, or it expired).</summary>

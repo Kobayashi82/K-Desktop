@@ -123,7 +123,7 @@ internal static class PictureFile
     public static async Task<ToolResult> DescribeAsync(IVision? vision, IScreenReader? reader, string path, string name, string question, ToolContext context,
         CancellationToken cancellationToken)
     {
-        var sees = vision?.CanSee(context.Assistant) == true;
+        var sees = vision?.CanSee() == true;
         var reads = reader?.CanRead == true;
         if (!sees && !reads)
             return new ToolResult($"{name} is a picture, and the model in use cannot see pictures nor can Windows read text. Say so: a model that sees can be chosen in Options → Brain.")
@@ -141,7 +141,7 @@ internal static class PictureFile
             if (!sees) return new ToolResult($"No text could be read in {name}, and the model in use cannot see pictures. Say so.") { Done = Loc.T("tool.read_file.empty", name) };
         }
         var asked = question.Length > 0 ? question : "What is in this picture?";
-        var seen = await vision!.LookAsync(context.Assistant, picture.Value.Jpeg,
+        var seen = await vision!.LookAsync(picture.Value.Jpeg,
             $"The user asks about this picture ({name}): «{asked}». Look at it and answer: say what it shows and copy the important visible text word for word.", cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(seen)) return ToolResult.Fail("The model did not say what it saw.");
         return new ToolResult($"In the picture {name}: {seen.Trim()}\nAnswer the user from this, in their language.") { Done = Loc.T("tool.read_file.done", name) };

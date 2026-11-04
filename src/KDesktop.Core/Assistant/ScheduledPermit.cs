@@ -8,7 +8,7 @@ namespace KDesktop.Core.Assistant;
 /// approved does not (and the summary says so), what only reads or is safe runs as usual. K-Desktop keeps it for a while
 /// after the event fires, under a key the order carries (<see cref="Pipe.HeardMessage.Scheduled"/>).
 /// </summary>
-public sealed record ScheduledPermit(string Key, string Assistant, IReadOnlySet<string> Tools, IReadOnlySet<string> Commands, DateTime ExpiresUtc)
+public sealed record ScheduledPermit(string Key, IReadOnlySet<string> Tools, IReadOnlySet<string> Commands, DateTime ExpiresUtc)
 {
     /// <summary>How long after firing its order may still run things (a slow model, a long chain of tools).</summary>
     public static readonly TimeSpan Lasts = TimeSpan.FromMinutes(30);
@@ -17,7 +17,7 @@ public sealed record ScheduledPermit(string Key, string Assistant, IReadOnlySet<
     public static readonly IReadOnlyList<string> ActTools = ["control_app", "end_process", "open_app"];
 
     public static ScheduledPermit Of(EventAsk ask, DateTime nowUtc) => new(
-        Guid.NewGuid().ToString("N")[..16], ask.Assistant,
+        Guid.NewGuid().ToString("N")[..16],
         new HashSet<string>(ask.Tools ?? [], StringComparer.Ordinal),
         new HashSet<string>(ask.Commands ?? [], StringComparer.Ordinal),
         nowUtc + Lasts);

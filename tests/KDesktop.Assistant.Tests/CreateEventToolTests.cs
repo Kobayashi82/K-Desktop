@@ -41,13 +41,13 @@ public sealed class CreateEventToolTests : IDisposable
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     private static readonly string[] Steam = ["Steam"];
@@ -61,11 +61,11 @@ public sealed class CreateEventToolTests : IDisposable
         var desk = new Desk();
         var tool = new CreateEventTool(desk, _registry);
         var arguments = Args(new { when = "program_opens", programs = Steam, commands = GameMode, only_from = "18:00", once = false });
-        var result = await tool.RunAsync(arguments, new ToolContext("kobii"), default);
+        var result = await tool.RunAsync(arguments, new ToolContext(), default);
         Assert.True(result.Acted);
         Assert.False(result.Failed);
         var spec = desk.Asked[0].Event!;
-        Assert.Equal(("add", "kobii"), (desk.Asked[0].Op, desk.Asked[0].Assistant));
+        Assert.Equal("add", desk.Asked[0].Op);
         Assert.Equal(("program_opens", "18:00", false), (spec.When, spec.OnlyFrom, spec.Once));
         Assert.Equal(Steam, spec.Programs);
         Assert.Equal(GameMode, spec.Commands);
@@ -82,13 +82,13 @@ public sealed class CreateEventToolTests : IDisposable
     {
         var desk = new Desk();
         var tool = new CreateEventTool(desk, _registry);
-        await tool.RunAsync(Args(new { when = "file", folder = "downloads", filter = "*.pdf", order = "avísame", tools = Look }), new ToolContext("kobii"), default);
+        await tool.RunAsync(Args(new { when = "file", folder = "downloads", filter = "*.pdf", order = "avísame", tools = Look }), new ToolContext(), default);
         var spec = desk.Asked[0].Event!;
         Assert.True(Path.IsPathFullyQualified(spec.Folder!));
         Assert.True(Directory.Exists(spec.Folder));
         Assert.Equal(["look_at_screen"], spec.Tools);
 
-        var missing = await tool.RunAsync(Args(new { when = "file", folder = @"Z:\no\existe", order = "x" }), new ToolContext(null), default);
+        var missing = await tool.RunAsync(Args(new { when = "file", folder = @"Z:\no\existe", order = "x" }), new ToolContext(), default);
         Assert.True(missing.Failed);
         Assert.Single(desk.Asked);
     }
@@ -108,13 +108,13 @@ public sealed class CreateEventToolTests : IDisposable
     {
         var desk = new Desk { Answer = new MadeEventMessage("x", false, Reason: "nothing", Unknown: ["Teletransporte"]) };
         var tool = new CreateEventTool(desk, _registry);
-        var refused = await tool.RunAsync(Args(new { when = "lock", commands = Teleport }), new ToolContext(null), default);
+        var refused = await tool.RunAsync(Args(new { when = "lock", commands = Teleport }), new ToolContext(), default);
         Assert.True(refused.Failed);
         Assert.Contains("Teletransporte", refused.Text, StringComparison.Ordinal);
         Assert.Null(refused.Undo);
 
-        Assert.True((await tool.RunAsync(Args(new { when = "mañana" }), new ToolContext(null), default)).Failed);
+        Assert.True((await tool.RunAsync(Args(new { when = "mañana" }), new ToolContext(), default)).Failed);
         desk.Answer = null;
-        Assert.True((await tool.RunAsync(Args(new { when = "lock", order = "x" }), new ToolContext(null), default)).Failed);
+        Assert.True((await tool.RunAsync(Args(new { when = "lock", order = "x" }), new ToolContext(), default)).Failed);
     }
 }

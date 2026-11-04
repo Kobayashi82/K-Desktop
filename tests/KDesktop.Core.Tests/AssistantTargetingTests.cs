@@ -1,64 +1,61 @@
-using KDesktop.Core.Assistant;
 using KDesktop.Core.Model;
 
 namespace KDesktop.Core.Tests;
 
-/// <summary>The assistant's wake word and key (5.0.113), and what was of the other assistants before the simplification.</summary>
+/// <summary>The assistant's wake word, key to talk and prompt (5.0.113), and what was kept by assistant id until 5.0.484.</summary>
 public class AssistantTargetingTests
 {
+    /// <summary>Until 5.0.484 the word, the key and the prompt were kept by assistant id: K-Desktop's become its own values.</summary>
     [Fact]
-    public void AWakeWordCallsOneAssistantAtMost()
-    {
-        var words = AssistantTargeting.Assign(new Dictionary<string, string>(), "dot", "w1");
-        words = AssistantTargeting.Assign(words, "lander", "w2");
-        Assert.Equal("dot", AssistantTargeting.ForWakeWord(words, "w1"));
-        Assert.Equal("lander", AssistantTargeting.ForWakeWord(words, "w2"));
-        Assert.Null(AssistantTargeting.ForWakeWord(words, "w3"));
-
-        // Giving Dot's word to the Lander takes it from Dot (and the Lander's old one is free again).
-        words = AssistantTargeting.Assign(words, "lander", "w1");
-        Assert.Equal(new Dictionary<string, string> { ["lander"] = "w1" }, words);
-        words = AssistantTargeting.Assign(words, "lander", null);
-        Assert.Empty(words);
-    }
-
-    /// <summary>The simplification: the words, keys and own things of the other assistants go, K-Desktop's stay.</summary>
-    [Fact]
-    public void WhatWasOfOtherAssistantsGoes()
+    public void WhatWasKeptByIdBecomesKDesktopsOwn()
     {
         var config = Json.Deserialize<AppConfig>("""
             { "schemaVersion": 3, "settings": { "assistantEnabled": true,
               "assistantWakeWords": { "lander": "w1", "kdesktop": "w2" }, "assistantTalkHotkeys": { "lander": "Pause", "kdesktop": "F8" },
-              "assistantPersonal": { "lander": { "prompt": "Soy Lander" } } } }
+              "assistantPersonal": { "lander": { "prompt": "Soy Lander" }, "kdesktop": { "prompt": " Eres Zorg. ", "language": "en" } } } }
             """)!;
         Assert.True(config.Upgrade());
-        Assert.Equal(new Dictionary<string, string> { [AssistantTargeting.KDesktop] = "w2" }, config.Settings.AssistantWakeWords);
-        Assert.Equal(new Dictionary<string, string> { [AssistantTargeting.KDesktop] = "F8" }, config.Settings.AssistantTalkHotkeys);
-        Assert.Empty(config.Settings.AssistantPersonal);
-        Assert.False(Json.Deserialize<AppConfig>(Json.Serialize(config))!.Upgrade());
+        Assert.Equal("w2", config.Settings.AssistantWakeWord);
+        Assert.Equal("F8", config.Settings.AssistantTalkHotkey);
+        Assert.Equal("Eres Zorg.", config.Settings.AssistantPrompt);
+        var saved = Json.Serialize(config);
+        Assert.DoesNotContain("assistantWakeWords", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("assistantTalkHotkeys", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("assistantPersonal", saved, StringComparison.Ordinal);
+        Assert.False(Json.Deserialize<AppConfig>(saved)!.Upgrade());
+
+        // In 5.0.111 K-Desktop's own things went under the empty key.
+        var older = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "assistantPersonal": { "": { "prompt": "Hola" } } } }""")!;
+        Assert.True(older.Upgrade());
+        Assert.Equal("Hola", older.Settings.AssistantPrompt);
     }
 
-    /// <summary>5.0.113: a key to talk is of one at most, and not one a command or K-Desktop already answers.</summary>
+    /// <summary>5.0.113: a key to talk is not one a command or K-Desktop already answers.</summary>
     [Fact]
     public void KeysToTalkSayWhoHasThem()
     {
         var config = new AppConfig();
         config.Settings.AssistantEnabled = true;
-        config.Settings.AssistantTalkHotkeys = new() { [AssistantTargeting.KDesktop] = "Pause" };
+        config.Settings.AssistantTalkHotkey = "Pause";
         config.Commands.Add(new Command { Name = "Mío", Hotkeys = ["F8"] });
         Assert.Equal(["K-Desktop"], config.HotkeyUsers("Pause"));
-        Assert.Empty(config.HotkeyUsers("Pause", exceptAssistant: AssistantTargeting.KDesktop));
-        Assert.Equal(["Mío"], config.HotkeyUsers("F8", exceptAssistant: AssistantTargeting.KDesktop));
+        Assert.Empty(config.HotkeyUsers("Pause", exceptAssistant: true));
+        Assert.Equal(["Mío"], config.HotkeyUsers("F8", exceptAssistant: true));
         Assert.Contains("Pause", config.Settings.OwnHotkeys);
+        config.Settings.AssistantEnabled = false;
+        Assert.DoesNotContain("Pause", config.Settings.OwnHotkeys);
     }
+
     [Fact]
-    public void WakeWordsAndKeysOfTheAssistantsAreSaved()
+    public void TheWordKeyAndPromptAreSaved()
     {
         var config = new AppConfig();
-        config.Settings.AssistantWakeWords = AssistantTargeting.Assign(config.Settings.AssistantWakeWords, AssistantTargeting.KDesktop, "w1");
-        config.Settings.AssistantTalkHotkeys = new() { [AssistantTargeting.KDesktop] = "F9" };
+        config.Settings.AssistantWakeWord = "w1";
+        config.Settings.AssistantTalkHotkey = "F9";
+        config.Settings.AssistantPrompt = "Eres Zorg.";
         var back = Json.Deserialize<AppConfig>(Json.Serialize(config))!;
-        Assert.Equal("w1", back.Settings.AssistantWakeWords[AssistantTargeting.KDesktop]);
-        Assert.Equal("F9", back.Settings.AssistantTalkHotkeys[AssistantTargeting.KDesktop]);
+        Assert.Equal("w1", back.Settings.AssistantWakeWord);
+        Assert.Equal("F9", back.Settings.AssistantTalkHotkey);
+        Assert.Equal("Eres Zorg.", back.Settings.AssistantPrompt);
     }
 }

@@ -92,14 +92,14 @@ public class HotkeyIndexTests
     [Fact]
     public void TheAssistantHasItsKeyToTalkWhileTheModuleIsOn()
     {
-        var settings = new AppSettings { VoiceHotkey = "Scroll", AssistantTalkHotkeys = new() { ["kdesktop"] = "Pause" } };
+        var settings = new AppSettings { VoiceHotkey = "Scroll", AssistantTalkHotkey = "Pause" };
         var talk = Hotkey.Normalize("Pause");
         Assert.False(new HotkeyIndex([], settings).IsTalkKey(talk, () => "notepad", out _));
 
         settings.AssistantEnabled = true;
         var index = new HotkeyIndex([], settings);
         Assert.True(index.IsTalkKey(talk, () => "notepad", out var who));
-        Assert.Equal("kdesktop", who);
+        Assert.Equal(HotkeyIndex.Assistant, who);
         // K-Desktop's voice key: its commands.
         Assert.True(index.IsTalkKey(Hotkey.Normalize("Scroll"), () => "notepad", out who));
         Assert.Null(who);

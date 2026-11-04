@@ -9,7 +9,7 @@ namespace KDesktop.Assistant.Tools.Builtin;
 
 /// <summary>A pending timer or reminder.</summary>
 /// <param name="Assistant">Who set it (it tells you when it rings); null: the module without a body.</param>
-public sealed record TimerItem(string Id, DateTimeOffset Due, string Text, string? Assistant);
+public sealed record TimerItem(string Id, DateTimeOffset Due, string Text);
 
 /// <summary>
 /// The timers of all the assistants, kept in a file so they survive a restart (one that came due while the process was
@@ -51,7 +51,7 @@ public sealed partial class TimerStore : IDisposable
     public void Start() => Tick();
 
     /// <summary>Adds one; null with the reason when it cannot (in the past, too far, too many).</summary>
-    public (TimerItem? Item, string? Error) Add(DateTimeOffset due, string text, string? assistant)
+    public (TimerItem? Item, string? Error) Add(DateTimeOffset due, string text)
     {
         var now = _time.GetLocalNow();
         if (due <= now) return (null, "That time has already passed.");
@@ -60,7 +60,7 @@ public sealed partial class TimerStore : IDisposable
         lock (_gate)
         {
             if (_items.Count >= MaxPending) return (null, $"There are already {MaxPending} timers pending.");
-            item = new TimerItem(Guid.NewGuid().ToString("N")[..10], due, text.Trim(), assistant);
+            item = new TimerItem(Guid.NewGuid().ToString("N")[..10], due, text.Trim());
             _items.Add(item);
         }
         Changed();
@@ -276,7 +276,7 @@ public sealed class SetTimerTool(TimerStore timers) : ITool
         else return Task.FromResult(ToolResult.Fail("Say in how many minutes or at what time."));
 
         var reason = ToolText.Clean(arguments.GetString("reason"));
-        var (item, error) = timers.Add(due, reason, context.Assistant);
+        var (item, error) = timers.Add(due, reason);
         if (item is null) return Task.FromResult(ToolResult.Fail(error ?? "It cannot be set."));
         var clock = ToolText.Clock(item.Due);
         // Another day: «mañana a las 7:00», «el viernes 30 a las 9:00».
@@ -337,6 +337,6 @@ public sealed class CancelTimerTool(TimerStore timers) : ITool
     public Task<bool> UndoAsync(ToolUndo undo, CancellationToken cancellationToken)
     {
         var item = JsonSerializer.Deserialize<TimerItem>(undo.Data);
-        return Task.FromResult(item is not null && timers.Add(item.Due, item.Text, item.Assistant).Item is not null);
+        return Task.FromResult(item is not null && timers.Add(item.Due, item.Text).Item is not null);
     }
 }

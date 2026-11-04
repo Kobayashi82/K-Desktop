@@ -9,14 +9,14 @@ namespace KDesktop;
 
 /// <summary>
 /// The chat window (D3, 5.0.371): «Asistente: chat» opens, closes or toggles it; the reading sheets' «Seguir en el chat»
-/// opens it with their assistant. One at a time. UI thread.
+/// opens it. One at a time. UI thread.
 /// </summary>
 public partial class App
 {
     private AssistantChatWindow? _chatWindow;
 
-    /// <summary>«Asistente: chat»: with <paramref name="id"/> (empty: the last one it had).</summary>
-    private void ChatWindowFromCommand(string id, AssistantChatMode mode)
+    /// <summary>«Asistente: chat».</summary>
+    private void ChatWindowFromCommand(AssistantChatMode mode)
     {
         switch (mode)
         {
@@ -32,26 +32,24 @@ public partial class App
             Ui.ShowOsd(Loc.T("assistantExtra.moduleOff"), Core.Engine.OsdKind.Warning);
             return;
         }
-        ShowChatWindow(id.Length > 0 ? id : null);
+        ShowChatWindow();
     }
 
-    /// <summary>The chat window in front, talking to <paramref name="id"/> (null: the one it has, or the last one it had).</summary>
-    internal void ShowChatWindow(string? id = null)
+    /// <summary>The chat window in front.</summary>
+    internal void ShowChatWindow()
     {
         if (_exiting) return;
-        id = AssistantTargeting.KDesktop;
         if (_chatWindow is null)
         {
-            var window = new AssistantChatWindow(id);
+            var window = new AssistantChatWindow();
             window.Closed += (_, _) =>
             {
                 if (_chatWindow == window) _chatWindow = null;
             };
             _chatWindow = window;
-            Log.Info($"Asistente: ventana de chat con «{id}»");
+            Log.Info("Asistente: ventana de chat");
             window.Show();
         }
-        else if (_chatWindow.Assistant != id) _chatWindow.Talk(id);
         if (_chatWindow.WindowState == System.Windows.WindowState.Minimized) _chatWindow.WindowState = System.Windows.WindowState.Normal;
         _chatWindow.Activate();
         WindowTools.ForceForeground(new System.Windows.Interop.WindowInteropHelper(_chatWindow).Handle);

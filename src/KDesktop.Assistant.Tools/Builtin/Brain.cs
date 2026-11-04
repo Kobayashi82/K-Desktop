@@ -11,7 +11,7 @@ namespace KDesktop.Assistant.Tools.Builtin;
 /// same without the AI; this is for the ways it does not know and for orders of several parts.
 /// </summary>
 /// <param name="free">Frees the brain of that assistant as soon as nothing is being answered; false: there is no brain.</param>
-public sealed class FreeBrainTool(Func<string?, bool> free) : ITool
+public sealed class FreeBrainTool(Func<bool> free) : ITool
 {
     public string Name => "free_brain";
 
@@ -31,7 +31,7 @@ public sealed class FreeBrainTool(Func<string?, bool> free) : ITool
     public string Intent(JsonElement arguments) => Loc.T("tool.free_brain.intent");
 
     public Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken) =>
-        Task.FromResult(free(context.Assistant)
+        Task.FromResult(free()
             ? new ToolResult("Done: the model leaves the graphics card as soon as you finish this answer.")
             {
                 Done = Loc.T("tool.free_brain.done"),

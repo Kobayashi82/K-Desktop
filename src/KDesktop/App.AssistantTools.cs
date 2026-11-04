@@ -10,12 +10,10 @@ using KDesktop.Views.Assistant;
 namespace KDesktop;
 
 /// <summary>One line of Panel → Assistant → Activity.</summary>
-/// <param name="Assistant">Who did it (null: K-Desktop).</param>
-public sealed class ActivityItem(ActivityEntry entry, string? assistant)
+public sealed class ActivityItem(ActivityEntry entry)
 {
     public ActivityEntry Entry { get; } = entry;
 
-    public string? Assistant { get; } = assistant;
 
     /// <summary>Its undo was asked for (it is not offered again).</summary>
     public bool Undone { get; set; }
@@ -107,10 +105,10 @@ public partial class App
         // In an order from Telegram: the owner answers, on the PC if they are there or by Telegram (telegram, phase 4.2).
         if (ask.Origin is { } origin)
         {
-            _assistant?.Send(new AnswerMessage(ask.Id, await AskForTelegramAsync(origin, ask.Id, ask.Assistant, ask.Text)));
+            _assistant?.Send(new AnswerMessage(ask.Id, await AskForTelegramAsync(origin, ask.Id, ask.Text)));
             return;
         }
-        var choice = await AskUserAsync(ask.Id, ask.Assistant, ask.Text, ask.CanTrust, ask.Seconds);
+        var choice = await AskUserAsync(ask.Id, ask.Text, ask.CanTrust, ask.Seconds);
         if (choice == "always" && !Config.Settings.AssistantTrustedTools.Contains(ask.Tool))
             Config.Settings.AssistantTrustedTools = [.. Config.Settings.AssistantTrustedTools, ask.Tool];
         _assistant?.Send(new AnswerMessage(ask.Id, choice));
@@ -120,13 +118,12 @@ public partial class App
     /// Asks the user whether an assistant may do something (UI thread): the window at the bottom right, without taking
     /// the focus. <c>yes</c>, <c>always</c>, <c>no</c> or <c>timeout</c>.
     /// </summary>
-    private async Task<string> AskUserAsync(string key, string? assistant, string text, bool canTrust, int seconds)
+    private async Task<string> AskUserAsync(string key, string text, bool canTrust, int seconds)
     {
-        var who = FromProcess(assistant);
-        var window = new AskWindow(AssistantName(who), AssistantLook.IconOf(who), text, canTrust, TimeSpan.FromSeconds(Math.Clamp(seconds, 3, 30)));
+        var window = new AskWindow(AssistantName, AssistantLook.SystemIcon, text, canTrust, TimeSpan.FromSeconds(Math.Clamp(seconds, 3, 30)));
         _questions[key] = window;
         window.Show();
-        if (TalkedByVoice(assistant)) ListenForAnswer(window, AssistantName(who), canTrust, TimeSpan.FromSeconds(Math.Clamp(seconds, 3, 30)));
+        if (TalkedByVoice()) ListenForAnswer(window, AssistantName, canTrust, TimeSpan.FromSeconds(Math.Clamp(seconds, 3, 30)));
         var choice = await window.Answer;
         _questions.Remove(key);
         Log.Info($"Asistente: «{text}» → {choice}");
@@ -145,7 +142,7 @@ public partial class App
     {
         var activity = Activity();
         if (log.Entry.Undid is { } undid && activity.FirstOrDefault(a => a.Entry.Undo == undid) is { } original) original.Undone = true;
-        var item = new ActivityItem(log.Entry, log.Assistant);
+        var item = new ActivityItem(log.Entry);
         activity.Add(item);
         if (activity.Count > KeptActivity) activity.RemoveRange(0, activity.Count - KeptActivity);
         SaveActivity();
@@ -158,7 +155,7 @@ public partial class App
     {
         if (item.Entry.Undo is not { } undo || item.Undone || _assistant is not { IsRunning: true } supervisor) return;
         item.Undone = true;
-        supervisor.Send(new UndoMessage(undo, item.Assistant));
+        supervisor.Send(new UndoMessage(undo));
         AssistantActivityChanged?.Invoke();
     }
 
@@ -176,7 +173,7 @@ public partial class App
         try
         {
             var saved = File.Exists(ActivityFile) ? JsonSerializer.Deserialize<List<SavedActivity>>(File.ReadAllText(ActivityFile), ActivityJson) : null;
-            _activity = [.. (saved ?? []).Select(s => new ActivityItem(s.Entry, s.Assistant) { Undone = s.Undone })];
+            _activity = [.. (saved ?? []).Select(s => new ActivityItem(s.Entry) { Undone = s.Undone })];
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -192,7 +189,7 @@ public partial class App
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ActivityFile)!);
-            File.WriteAllText(ActivityFile, JsonSerializer.Serialize(Activity().Select(a => new SavedActivity(a.Entry, a.Assistant, a.Undone)), ActivityJson));
+            File.WriteAllText(ActivityFile, JsonSerializer.Serialize(Activity().Select(a => new SavedActivity(a.Entry, a.Undone)), ActivityJson));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -200,11 +197,6 @@ public partial class App
         }
     }
 
-    private sealed record SavedActivity(ActivityEntry Entry, string? Assistant, bool Undone);
+    private sealed record SavedActivity(ActivityEntry Entry, bool Undone);
 
-    /// <summary>Whether <paramref name="assistant"/> did it (K-Desktop's lines have no id).</summary>
-    public static bool IsActivityOf(ActivityItem item, string assistant) =>
-        Core.Assistant.AssistantTargeting.IsSystem(assistant)
-            ? item.Assistant is null or "" || Core.Assistant.AssistantTargeting.IsSystem(item.Assistant)
-            : item.Assistant == assistant;
 }

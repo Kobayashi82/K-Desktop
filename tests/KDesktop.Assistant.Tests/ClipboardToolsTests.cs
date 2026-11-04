@@ -34,7 +34,7 @@ public sealed class ClipboardToolsTests : IDisposable
         /// <summary>The history K-Desktop keeps (null: off for the assistants).</summary>
         public List<ClipText>? History { get; set; }
 
-        public Task<TextDoneMessage?> TextAsync(string op, string? assistant, string source, string text, string mode, long hwnd, CancellationToken cancellationToken)
+        public Task<TextDoneMessage?> TextAsync(string op, string source, string text, string mode, long hwnd, CancellationToken cancellationToken)
         {
             Ops.Add($"{op}:{source}{mode}");
             if (op == "history")
@@ -56,13 +56,13 @@ public sealed class ClipboardToolsTests : IDisposable
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     [Fact]
@@ -70,12 +70,12 @@ public sealed class ClipboardToolsTests : IDisposable
     {
         var clipboard = new Clipboard();
         var read = new ReadClipboardTool(clipboard);
-        var empty = await read.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var empty = await read.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.False(empty.Failed);
         Assert.Contains("no text", empty.Text, StringComparison.Ordinal);
 
         clipboard.Text = "Calle Mayor 5, Madrid";
-        var found = await read.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var found = await read.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.Contains("Calle Mayor 5, Madrid", found.Text, StringComparison.Ordinal);
         // Never Ctrl+C on the window in front: the clipboard itself.
         Assert.All(clipboard.Ops, op => Assert.Equal("grab:" + AssistantText.ClipboardAll, op));
@@ -85,9 +85,9 @@ public sealed class ClipboardToolsTests : IDisposable
     {
         public string? Asked { get; private set; }
 
-        public bool CanSee(string? assistant) => true;
+        public bool CanSee() => true;
 
-        public Task<string?> LookAsync(string? assistant, byte[] jpeg, string question, CancellationToken cancellationToken)
+        public Task<string?> LookAsync(byte[] jpeg, string question, CancellationToken cancellationToken)
         {
             Asked = question;
             return Task.FromResult<string?>(jpeg.Length > 0 ? "Un punto rojo y uno azul." : null);
@@ -109,20 +109,20 @@ public sealed class ClipboardToolsTests : IDisposable
         };
         var tool = new ClipboardHistoryTool(clipboard);
 
-        var all = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var all = await tool.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.Contains("1. [", all.Text, StringComparison.Ordinal);
         Assert.Contains("ejemplo.com/reunion", all.Text, StringComparison.Ordinal);
         Assert.Contains("pinned", all.Text, StringComparison.Ordinal);
         Assert.Equal(["history:"], clipboard.Ops); // never grab: the clipboard is not touched
 
-        var link = await tool.RunAsync(Json("""{"query":"ejemplo"}"""), new ToolContext("dot"), default);
+        var link = await tool.RunAsync(Json("""{"query":"ejemplo"}"""), new ToolContext(), default);
         Assert.DoesNotContain("Calle Falsa", link.Text, StringComparison.Ordinal);
 
-        var none = await tool.RunAsync(Json("""{"query":"nada"}"""), new ToolContext("dot"), default);
+        var none = await tool.RunAsync(Json("""{"query":"nada"}"""), new ToolContext(), default);
         Assert.False(string.IsNullOrEmpty(none.Reply));
 
         clipboard.History = null;
-        var off = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var off = await tool.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.Contains("off", off.Text, StringComparison.Ordinal);
     }
 
@@ -134,7 +134,7 @@ public sealed class ClipboardToolsTests : IDisposable
         var clipboard = new Clipboard { Files = [@"C:\Fotos\playa.jpg"] };
         var eyes = new Eyes();
         var read = new ReadClipboardTool(clipboard, eyes);
-        var files = await read.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var files = await read.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.Contains(@"C:\Fotos\playa.jpg", files.Text, StringComparison.Ordinal);
         Assert.Contains("read_file", files.Text, StringComparison.Ordinal);
 
@@ -149,7 +149,7 @@ public sealed class ClipboardToolsTests : IDisposable
         var image = Path.Combine(_folder, "copiada.bmp");
         await File.WriteAllBytesAsync(image, Core.Platform.ClipboardSnapshot.BmpFromDib(dib));
         var picture = await new ReadClipboardTool(new Clipboard { Image = image }, eyes)
-            .RunAsync(Json("""{"question":"¿de qué color son?"}"""), new ToolContext("dot"), default);
+            .RunAsync(Json("""{"question":"¿de qué color son?"}"""), new ToolContext(), default);
         Assert.Contains("Un punto rojo y uno azul.", picture.Text, StringComparison.Ordinal);
         Assert.Contains("¿de qué color son?", eyes.Asked, StringComparison.Ordinal);
         Assert.False(File.Exists(image));
@@ -160,7 +160,7 @@ public sealed class ClipboardToolsTests : IDisposable
     {
         var clipboard = new Clipboard { Text = "lo de antes" };
         var set = new SetClipboardTool(clipboard);
-        var copied = await set.RunAsync(Json("""{"text":"600 123 456"}"""), new ToolContext("dot"), default);
+        var copied = await set.RunAsync(Json("""{"text":"600 123 456"}"""), new ToolContext(), default);
         Assert.Equal("600 123 456", clipboard.Text);
         Assert.True(copied.Acted);
         // What was there is not written anywhere: only a key.
@@ -171,7 +171,7 @@ public sealed class ClipboardToolsTests : IDisposable
 
         // Nothing copied before: nothing to undo to.
         var fresh = new Clipboard();
-        Assert.Null((await new SetClipboardTool(fresh).RunAsync(Json("""{"text":"x"}"""), new ToolContext("dot"), default)).Undo);
+        Assert.Null((await new SetClipboardTool(fresh).RunAsync(Json("""{"text":"x"}"""), new ToolContext(), default)).Undo);
     }
 
     /// <summary>What is copied may be a password: another program never gets it with the «read» scope.</summary>

@@ -13,19 +13,4 @@ public static class AssistantTargeting
     public const string KDesktop = "kdesktop";
 
     public static bool IsSystem(string? id) => id == KDesktop;
-
-    /// <summary>The assistant a wake word calls (null: none of them).</summary>
-    public static string? ForWakeWord(IReadOnlyDictionary<string, string> wakeWords, string wakeWordId) =>
-        wakeWords.FirstOrDefault(p => p.Value == wakeWordId).Key;
-
-    /// <summary>
-    /// The wake words with <paramref name="wakeWordId"/> given to <paramref name="assistant"/> (taken from any other one:
-    /// a word calls one assistant at most); null <paramref name="wakeWordId"/> leaves it without one. A new dictionary.
-    /// </summary>
-    public static Dictionary<string, string> Assign(IReadOnlyDictionary<string, string> wakeWords, string assistant, string? wakeWordId)
-    {
-        var result = wakeWords.Where(p => p.Key != assistant && p.Value != wakeWordId).ToDictionary(p => p.Key, p => p.Value);
-        if (wakeWordId is not null) result[assistant] = wakeWordId;
-        return result;
-    }
 }

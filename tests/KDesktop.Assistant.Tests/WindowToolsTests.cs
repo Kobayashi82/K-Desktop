@@ -22,7 +22,7 @@ public class WindowToolsTests
 
         public EndMessage End { get; set; } = new("r", "ok", [], "Google Chrome, Visual Studio Code");
 
-        public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, CancellationToken cancellationToken)
         {
             Asked.Add((apps, layout, monitor));
             return Task.FromResult<EndMessage?>(End);
@@ -30,13 +30,13 @@ public class WindowToolsTests
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class WindowToolsTests
             new("Spotify", "Spotify", "Spotify", false, true, false, 1, "full", 0),
         ];
         var tool = new ListWindowsTool(() => (windows, 2));
-        var result = await tool.RunAsync(Args(new { }), new ToolContext(null), default);
+        var result = await tool.RunAsync(Args(new { }), new ToolContext(), default);
         Assert.Contains("3 windows open on 2 monitors, the one in front first:", result.Text, StringComparison.Ordinal);
         Assert.Contains("1. Google Chrome \"YouTube - Google Chrome\" (chrome), in front: maximized, monitor 1.", result.Text, StringComparison.Ordinal);
         Assert.Contains("2. Visual Studio Code \"Program.cs - Visual Studio Code\" (Code): on the left, 50% of the screen, monitor 2.", result.Text, StringComparison.Ordinal);
@@ -65,7 +65,7 @@ public class WindowToolsTests
     {
         var desk = new Desk();
         var tool = new ArrangeWindowsTool(desk);
-        var done = await tool.RunAsync(Args(new { apps = ChromeAndCode, layout = "side_by_side" }), new ToolContext("lander"), default);
+        var done = await tool.RunAsync(Args(new { apps = ChromeAndCode, layout = "side_by_side" }), new ToolContext(), default);
         Assert.True(done.Acted);
         Assert.False(done.Failed);
         Assert.Equal(["chrome", "vs code"], desk.Asked[0].Apps);
@@ -73,7 +73,7 @@ public class WindowToolsTests
         Assert.Null(desk.Asked[0].Monitor);
 
         // Given as one text, and on a monitor.
-        await tool.RunAsync(Args(new { apps = "Chrome y Steam", monitor = 2, layout = "grid" }), new ToolContext("lander"), default);
+        await tool.RunAsync(Args(new { apps = "Chrome y Steam", monitor = 2, layout = "grid" }), new ToolContext(), default);
         Assert.Equal(["Chrome", "Steam"], desk.Asked[1].Apps);
         Assert.Equal(("grid", 2), (desk.Asked[1].Layout, desk.Asked[1].Monitor));
     }
@@ -83,17 +83,17 @@ public class WindowToolsTests
     {
         var desk = new Desk();
         var tool = new ArrangeWindowsTool(desk);
-        var one = await tool.RunAsync(Args(new { apps = ChromeAlone }), new ToolContext(null), default);
+        var one = await tool.RunAsync(Args(new { apps = ChromeAlone }), new ToolContext(), default);
         Assert.True(one.Failed);
         Assert.Contains("control_app", one.Text, StringComparison.Ordinal);
         Assert.Empty(desk.Asked);
 
         desk.End = new EndMessage("r", "failed", [], "photoshop", "noWindow");
-        var missing = await tool.RunAsync(Args(new { apps = ChromeAndPhotoshop }), new ToolContext(null), default);
+        var missing = await tool.RunAsync(Args(new { apps = ChromeAndPhotoshop }), new ToolContext(), default);
         Assert.True(missing.Failed);
         Assert.Contains("no open window of \"photoshop\"", missing.Text, StringComparison.Ordinal);
 
-        Assert.True((await new ArrangeWindowsTool(new Desk { End = null! }).RunAsync(Args(new { apps = ChromeAndCode }), new ToolContext(null), default)).Failed);
+        Assert.True((await new ArrangeWindowsTool(new Desk { End = null! }).RunAsync(Args(new { apps = ChromeAndCode }), new ToolContext(), default)).Failed);
         Assert.Equal(ToolRisk.Safe, tool.Risk);
     }
 }

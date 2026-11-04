@@ -53,7 +53,7 @@ public sealed class SharedAskTests : IDisposable
     public async Task AProgramAsksOnThePcUnlessItMayUseEverythingFreely(bool free, string tool, bool asks)
     {
         var runner = Make();
-        var outcome = await runner.RunAsync(tool, JsonDocument.Parse("{}").RootElement, new ToolContext(null, Caller: "Claude") { SharedFree = free }, "x",
+        var outcome = await runner.RunAsync(tool, JsonDocument.Parse("{}").RootElement, new ToolContext(Caller: "Claude") { SharedFree = free }, "x",
             McpShare.Route, default);
         Assert.Equal("Done.", outcome.Result!.Text);
         Assert.Equal(asks, _asked.Contains(tool));

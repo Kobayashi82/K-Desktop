@@ -104,7 +104,7 @@ public sealed class ArrangeWindowsTool(ICommandBridge bridge) : ITool
             _ => null,
         };
         var monitor = arguments.GetNumber("monitor") is { } m && m >= 1 ? (int?)Math.Round(m) : null;
-        var end = await bridge.ArrangeAsync(apps, layout, monitor, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await bridge.ArrangeAsync(apps, layout, monitor, cancellationToken).ConfigureAwait(false);
         if (end is null) return ToolResult.Fail("K-Desktop did not answer.");
         var name = end.Name is { Length: > 0 } found ? found : string.Join(", ", apps);
         return end.Status switch

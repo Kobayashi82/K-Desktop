@@ -42,58 +42,17 @@ public partial class App
     private JsonObject AssistantBrainConfig()
     {
         var s = Config.Settings;
-        return new BrainConfig(s.AssistantBrainModel, s.AssistantModels, s.AssistantBrainServers,
+        return new BrainConfig(s.AssistantBrainModel, s.AssistantBrainServers,
             [AssistantModelsFolder, .. s.AssistantBrainFolders.Where(f => !string.Equals(f, AssistantModelsFolder, StringComparison.OrdinalIgnoreCase))],
             s.AssistantBrainModelArgs, s.AssistantBrainKeepMinutes, s.AssistantBrainOneAtATime, s.AssistantBrainVision,
             [.. s.AssistantBrainRemotes.Select(r => r with { ApiKey = Unprotect(r.ApiKey) })], s.AssistantBrainThinkModel, s.AssistantBrainThinkTokens, s.AssistantBrainFreeForGames,
-            s.AssistantThinkModels, s.AssistantBrainThinkReason, s.AssistantThinkReasons, s.AssistantThinkTokens).ToJson();
+            s.AssistantBrainThinkReason).ToJson();
     }
 
     private static string Unprotect(string stored) => stored.Length > 0 ? Secrets.Unprotect(stored) ?? string.Empty : string.Empty;
 
     /// <summary>Whether the user chose no AI.</summary>
     public bool AssistantBrainOff => Config.Settings.AssistantBrainModel == ModelRefs.None;
-
-    /// <summary>An assistant's own model (stage 3.2); null or empty: the general one.</summary>
-    public void SetAssistantModel(string assistant, string? model)
-    {
-        var models = new Dictionary<string, string>(Config.Settings.AssistantModels, StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(model)) models.Remove(assistant);
-        else models[assistant] = model.Trim();
-        Config.Settings.AssistantModels = models;
-        Log.Info($"Asistente: modelo de «{assistant}»: {(string.IsNullOrWhiteSpace(model) ? "el general" : BrainProviders.ModelLabel(model))}");
-        AssistantChanged?.Invoke();
-    }
-
-    /// <summary>How much an assistant may reason when it thinks harder (5.0.290); null: as «Para pensar más».</summary>
-    public void SetAssistantThinkTokens(string assistant, int? tokens)
-    {
-        var budgets = new Dictionary<string, int>(Config.Settings.AssistantThinkTokens, StringComparer.Ordinal);
-        if (tokens is { } own) budgets[assistant] = Math.Max(BrainConfig.LeastThinkTokens, own);
-        else budgets.Remove(assistant);
-        Config.Settings.AssistantThinkTokens = budgets;
-        Log.Info($"Asistente: «{assistant}» razona al pensar más {(tokens is { } t ? t + " tokens" : "lo general")}");
-        AssistantChanged?.Invoke();
-    }
-
-    /// <summary>
-    /// An assistant's own model to think harder with (stage 13.10); null or empty: the general one; <see cref="ModelRefs.Usual"/>:
-    /// its usual one. <paramref name="reason"/> (5.0.289): whether that model reasons before answering (null: as it was).
-    /// </summary>
-    public void SetAssistantThinkModel(string assistant, string? model, bool? reason = null)
-    {
-        var models = new Dictionary<string, string>(Config.Settings.AssistantThinkModels, StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(model)) models.Remove(assistant);
-        else models[assistant] = model.Trim();
-        var reasons = new Dictionary<string, bool>(Config.Settings.AssistantThinkReasons, StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(model) || reason == true) reasons.Remove(assistant);
-        else if (reason == false) reasons[assistant] = false;
-        Config.Settings.AssistantThinkReasons = reasons;
-        Config.Settings.AssistantThinkModels = models;
-        var what = string.IsNullOrWhiteSpace(model) ? "el general" : model == ModelRefs.Usual ? "su modelo" : BrainProviders.ModelLabel(model);
-        Log.Info($"Asistente: «{assistant}» piensa más con {what}{(reasons.ContainsKey(assistant) ? ", sin razonar" : "")}");
-        AssistantChanged?.Invoke();
-    }
 
     // ── llama-servers and folders ────────────────────────────────────────
 
@@ -162,9 +121,7 @@ public partial class App
         s.AssistantBrainRemotes = [.. s.AssistantBrainRemotes.Where(r => r.Id != id)];
         bool From(string model) => ModelRefs.SplitRemote(model)?.Remote == id;
         if (From(s.AssistantBrainModel)) s.AssistantBrainModel = string.Empty;
-        if (s.AssistantModels.Values.Any(From)) s.AssistantModels = s.AssistantModels.Where(p => !From(p.Value)).ToDictionary(p => p.Key, p => p.Value);
         if (From(s.AssistantBrainThinkModel)) s.AssistantBrainThinkModel = string.Empty;
-        if (s.AssistantThinkModels.Values.Any(From)) s.AssistantThinkModels = s.AssistantThinkModels.Where(p => !From(p.Value)).ToDictionary(p => p.Key, p => p.Value);
         Log.Info($"Asistente: servidor de modelos {id} quitado");
     }
 
@@ -260,7 +217,7 @@ public partial class App
         // Disabled, nothing is loaded for it (it would only take the graphics card).
         if (op == Core.Model.AssistantBrainOp.Load && Config.Settings.AssistantDisabled)
         {
-            Ui.ShowOsd(Loc.T("assistantState.disabled", AssistantName(null)), Core.Engine.OsdKind.Warning);
+            Ui.ShowOsd(Loc.T("assistantState.disabled", AssistantName), Core.Engine.OsdKind.Warning);
             return;
         }
         var loaded = AssistantBrain is { Loaded.Count: > 0 } or { Loading: not null };

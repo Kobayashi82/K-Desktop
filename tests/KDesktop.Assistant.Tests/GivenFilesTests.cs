@@ -118,17 +118,17 @@ public sealed class GivenFilesTests : IDisposable
         var pages = Enumerable.Range(1, 30).Select(i => i == 23 ? "El importe total es de 4.312 euros." : $"Página {i}: " + string.Concat(Enumerable.Repeat("texto de relleno ", 30))).ToArray();
         var pdf = Pdf("informe.pdf", pages);
         var tool = new ReadFileTool();
-        var context = new ToolContext("dot") { Files = [pdf] };
+        var context = new ToolContext() { Files = [pdf] };
         var whole = await tool.RunAsync(Json("""{"question":"¿cuál es el importe total?"}"""), context, CancellationToken.None);
         Assert.Contains("[page 23]", whole.Text, StringComparison.Ordinal);
         Assert.Contains("4.312 euros", whole.Text, StringComparison.Ordinal);
         Assert.Contains("30 pages", whole.Text, StringComparison.Ordinal);
 
         var small = Write("nota.txt", Encoding.UTF8.GetBytes("Comprar pan."));
-        var read = await tool.RunAsync(Json($$"""{"path":"{{small.Replace("\\", "\\\\")}}"}"""), new ToolContext("dot"), CancellationToken.None);
+        var read = await tool.RunAsync(Json($$"""{"path":"{{small.Replace("\\", "\\\\")}}"}"""), new ToolContext(), CancellationToken.None);
         Assert.Contains("Comprar pan.", read.Text, StringComparison.Ordinal);
         Assert.False(read.Failed);
-        Assert.True((await tool.RunAsync(Json("{}"), new ToolContext("dot"), CancellationToken.None)).Failed);
+        Assert.True((await tool.RunAsync(Json("{}"), new ToolContext(), CancellationToken.None)).Failed);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class GivenFilesTests : IDisposable
         var to = Path.Combine(_folder, "destino");
         Directory.CreateDirectory(to);
         var move = new MoveFileTool();
-        var moved = await move.RunAsync(Json($$"""{"to":"{{to.Replace("\\", "\\\\")}}"}"""), new ToolContext("dot") { Files = [file] }, CancellationToken.None);
+        var moved = await move.RunAsync(Json($$"""{"to":"{{to.Replace("\\", "\\\\")}}"}"""), new ToolContext() { Files = [file] }, CancellationToken.None);
         Assert.True(File.Exists(Path.Combine(to, "mover.txt")));
         Assert.True(await move.UndoAsync(moved.Undo!, CancellationToken.None));
         Assert.True(File.Exists(file));
@@ -150,13 +150,13 @@ public sealed class GivenFilesTests : IDisposable
         var asked = new List<string>();
         var runner = new ToolRunner(registry, () => new HashSet<string>(StringComparer.Ordinal), (question, _) => { asked.Add(question.Text); return Task.FromResult("no"); }, _ => { },
             Path.Combine(_folder, "undo.json"), askBefore: () => AskPolicy.Never);
-        await runner.RunAsync("delete_file", Json("{}"), new ToolContext("dot") { Files = [file] }, "bórralo", "ai", CancellationToken.None);
+        await runner.RunAsync("delete_file", Json("{}"), new ToolContext() { Files = [file] }, "bórralo", "ai", CancellationToken.None);
         Assert.Single(asked);
         Assert.Empty(recycled);
 
         // Unless the user chose «Sin preguntar» for it in Options → Tools.
         registry.SetPreferences(new Dictionary<string, ToolPreference> { ["delete_file"] = new(Risk: "safe") });
-        await runner.RunAsync("delete_file", Json("{}"), new ToolContext("dot") { Files = [file] }, "bórralo", "ai", CancellationToken.None);
+        await runner.RunAsync("delete_file", Json("{}"), new ToolContext() { Files = [file] }, "bórralo", "ai", CancellationToken.None);
         Assert.Single(asked);
         Assert.Single(recycled);
     }
@@ -172,9 +172,9 @@ public sealed class GivenFilesTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(StringComparer.Ordinal), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var model = new Scripted();
         model.Answers.Enqueue("Es una factura de la luz.");
-        var talk = new TalkService(_ => (model, "fake:4b"), runner, _ => AssistantPersona.Module(), new Silent());
+        var talk = new TalkService(() => (model, "fake:4b"), runner, () => AssistantPersona.Module(), new Silent());
 
-        await talk.HandleAsync(new HeardMessage("Resúmeme «factura.pdf».", "bubble", "dot", [file]));
+        await talk.HandleAsync(new HeardMessage("Resúmeme «factura.pdf».", "bubble", [file]));
         var request = Assert.Single(model.Requests);
         Assert.Contains(request.Tools, t => t.Name == "read_file");
         Assert.Contains(request.Tools, t => t.Name == "delete_file");
@@ -182,7 +182,7 @@ public sealed class GivenFilesTests : IDisposable
 
         // Later, «bórralo» still has the file at hand.
         model.Answers.Enqueue("¿Seguro?");
-        await talk.HandleAsync(new HeardMessage("¿y qué fecha tiene?", "bubble", "dot"));
+        await talk.HandleAsync(new HeardMessage("¿y qué fecha tiene?", "bubble"));
         Assert.Contains(file, model.Requests[1].Messages[^1].Content, StringComparison.Ordinal);
     }
 
@@ -199,9 +199,9 @@ public sealed class GivenFilesTests : IDisposable
     {
         public void Chat(ChatLineMessage line) { }
 
-        public void State(string? assistant, string state) { }
+        public void State(string state) { }
 
-        public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task SpeakAsync(string text, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private sealed class Scripted : IChatModel

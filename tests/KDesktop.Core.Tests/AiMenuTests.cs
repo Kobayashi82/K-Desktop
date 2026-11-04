@@ -10,7 +10,7 @@ public class AiMenuTests
     public void TheMenuHasItsCommandsForTheSelectionAndTheScreen()
     {
         var config = new AppConfig();
-        var (menu, opener) = AiMenu.AddTo(config, "kdesktop");
+        var (menu, opener) = AiMenu.AddTo(config);
 
         Assert.Same(menu, Assert.Single(config.QuickMenus));
         Assert.Equal(7, menu.Items.Count);
@@ -19,9 +19,7 @@ public class AiMenuTests
         // «Leer en voz alta» (D4): said, not asked.
         var read = Assert.IsType<AssistantSayAction>(Assert.Single(commands[5].Actions));
         Assert.True(TextVariables.UsesSelection(read.Text), read.Text);
-        Assert.Equal("kdesktop", read.Assistant);
         Assert.All(asks, a => Assert.True(TextVariables.UsesSelection(a.Text), a.Text));
-        Assert.All(asks, a => Assert.Equal("kdesktop", a.Assistant));
         Assert.Equal([AssistantAnswer.Paste, AssistantAnswer.Paste, AssistantAnswer.Sheet, AssistantAnswer.Sheet, AssistantAnswer.Sheet], asks.Select(a => a.Answer));
         // «Traducir la pantalla» (D6): the text of a region, then asked with {resultado}, on a sheet.
         Assert.Collection(commands[6].Actions,
@@ -40,8 +38,8 @@ public class AiMenuTests
     public void MadeAgainItTakesFreeNames()
     {
         var config = new AppConfig();
-        var (first, _) = AiMenu.AddTo(config, "kdesktop");
-        var (second, opener) = AiMenu.AddTo(config, "kdesktop");
+        var (first, _) = AiMenu.AddTo(config);
+        var (second, opener) = AiMenu.AddTo(config);
 
         Assert.NotEqual(first.Name, second.Name);
         Assert.Equal(16, config.Commands.Select(c => c.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());

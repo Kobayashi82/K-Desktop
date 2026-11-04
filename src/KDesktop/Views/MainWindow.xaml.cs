@@ -288,13 +288,6 @@ public partial class MainWindow : FluentWindow
             OpenSettings(key["settings/".Length..]);
             return;
         }
-        // "assistant/kdesktop": Panel → Assistant (from when there were several).
-        if (key.StartsWith("assistant/", StringComparison.Ordinal))
-        {
-            Navigate("assistant");
-            (_pages.GetValueOrDefault("assistant") as Pages.AssistantPage)?.Show(key["assistant/".Length..]);
-            return;
-        }
         if (key == "stats")
         {
             Navigate("achievements");

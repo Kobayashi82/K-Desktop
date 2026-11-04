@@ -24,22 +24,22 @@ public sealed class UiServices(Dispatcher dispatcher, Func<AppSettings> settings
     public ClipboardController? Clipboard { get; set; }
 
     /// <summary>Runs «Asistente: preguntar» (assistant id, the order or empty) on the UI thread.</summary>
-    public Action<string, string>? AssistantAsk { get; set; }
+    public Action<string>? AssistantAsk { get; set; }
 
     /// <summary>«Asistente: preguntar» with an answer (assistant id, the order or empty), on the UI thread.</summary>
-    public Func<string, string, CancellationToken, Task<Core.Assistant.Pipe.RepliedMessage?>>? AssistantAskFor { get; set; }
+    public Func<string, CancellationToken, Task<Core.Assistant.Pipe.RepliedMessage?>>? AssistantAskFor { get; set; }
 
     /// <summary>«Usar una herramienta» (tool, arguments, the command's name, run by itself), on the UI thread.</summary>
     public Func<string, string, string, bool, CancellationToken, Task<Core.Assistant.Pipe.ToolTestMessage?>>? AssistantToolUser { get; set; }
 
     /// <summary>Shows an answer on its assistant's reading sheet, on the UI thread.</summary>
-    public Action<string, string>? AnswerSheet { get; set; }
+    public Action<string>? AnswerSheet { get; set; }
 
     /// <summary>Runs an order an assistant programmed, with what was approved, on the UI thread.</summary>
     public Action<EventAsk>? AssistantAskScheduled { get; set; }
 
     /// <summary>Runs «Asistente: decir» (assistant id or empty, the text) on the UI thread.</summary>
-    public Action<string, string>? AssistantSayer { get; set; }
+    public Action<string>? AssistantSayer { get; set; }
 
     /// <summary>Runs «Asistente: cerebro» on the UI thread.</summary>
     public Action<Core.Model.AssistantBrainOp>? AssistantBrainer { get; set; }
@@ -48,7 +48,7 @@ public sealed class UiServices(Dispatcher dispatcher, Func<AppSettings> settings
     public Action<Core.Model.SwitchMode>? Dictator { get; set; }
 
     /// <summary>Runs «Asistente: chat» (assistant id or empty, what to do) on the UI thread.</summary>
-    public Action<string, Core.Model.AssistantChatMode>? AssistantChatter { get; set; }
+    public Action<Core.Model.AssistantChatMode>? AssistantChatter { get; set; }
 
     private OsdWindow Osd
     {
@@ -272,19 +272,19 @@ public sealed class UiServices(Dispatcher dispatcher, Func<AppSettings> settings
 
     public void ShowMainWindow() => dispatcher.BeginInvoke(showMainWindow);
 
-    public void AskAssistant(string assistant, string text) => dispatcher.BeginInvoke(() => AssistantAsk?.Invoke(assistant, text));
+    public void AskAssistant(string text) => dispatcher.BeginInvoke(() => AssistantAsk?.Invoke(text));
 
-    public async Task<Core.Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, CancellationToken token) =>
-        AssistantAskFor is { } ask ? await (await dispatcher.InvokeAsync(() => ask(assistant, text, token)).Task.ConfigureAwait(false)).ConfigureAwait(false) : null;
+    public async Task<Core.Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string text, CancellationToken token) =>
+        AssistantAskFor is { } ask ? await (await dispatcher.InvokeAsync(() => ask(text, token)).Task.ConfigureAwait(false)).ConfigureAwait(false) : null;
 
     public async Task<Core.Assistant.Pipe.ToolTestMessage?> UseAssistantToolAsync(string tool, string arguments, string command, bool unattended, CancellationToken token) =>
         AssistantToolUser is { } use ? await (await dispatcher.InvokeAsync(() => use(tool, arguments, command, unattended, token)).Task.ConfigureAwait(false)).ConfigureAwait(false) : null;
 
-    public void ShowAnswerSheet(string assistant, string markdown) => dispatcher.BeginInvoke(() => AnswerSheet?.Invoke(assistant, markdown));
+    public void ShowAnswerSheet(string markdown) => dispatcher.BeginInvoke(() => AnswerSheet?.Invoke(markdown));
 
     public void AskAssistantScheduled(EventAsk ask) => dispatcher.BeginInvoke(() => AssistantAskScheduled?.Invoke(ask));
 
-    public void AssistantSay(string assistant, string text) => dispatcher.BeginInvoke(() => AssistantSayer?.Invoke(assistant, text));
+    public void AssistantSay(string text) => dispatcher.BeginInvoke(() => AssistantSayer?.Invoke(text));
 
     /// <summary>The notification cards («Mostrar notificación»): set by the app once it has its notifier.</summary>
     public Func<Notification, Task>? Notifier { get; set; }
@@ -296,7 +296,7 @@ public sealed class UiServices(Dispatcher dispatcher, Func<AppSettings> settings
 
     public void Dictate(Core.Model.SwitchMode mode) => Dictator?.Invoke(mode);
 
-    public void AssistantChat(string assistant, Core.Model.AssistantChatMode mode) => dispatcher.BeginInvoke(() => AssistantChatter?.Invoke(assistant, mode));
+    public void AssistantChat(Core.Model.AssistantChatMode mode) => dispatcher.BeginInvoke(() => AssistantChatter?.Invoke(mode));
 
     public void RunOnUi(Action action)
     {

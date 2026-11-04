@@ -15,7 +15,7 @@ public sealed record ToolOutcome(ToolResult? Result, ActivityEntry Entry)
 }
 
 /// <summary>A tool that was run (<see cref="ToolRunner.Ran"/>): who for, which, how it got there and whether it failed.</summary>
-public sealed record ToolRan(string? Assistant, string Tool, bool ReadsOnly, string Route, bool Failed);
+public sealed record ToolRan(string Tool, bool ReadsOnly, string Route, bool Failed);
 
 /// <summary>Where a tool call is (<see cref="ToolRunner.Using"/>, stage 13.4).</summary>
 public enum ToolPhase
@@ -28,7 +28,7 @@ public enum ToolPhase
 }
 
 /// <summary>A tool call that asks, starts or is over: what the assistant is busy with meanwhile.</summary>
-public sealed record ToolUse(string? Assistant, string Tool, AssistantActivity Activity, ToolPhase Phase);
+public sealed record ToolUse(string Tool, AssistantActivity Activity, ToolPhase Phase);
 
 /// <summary>
 /// Runs the tools (stage 3.3, plan §8): asks when its risk says so (🟡 the first time, unless trusted; 🔴 every time; no
@@ -99,7 +99,7 @@ public sealed class ToolRunner
 
     private void Use(ToolContext context, ITool tool, ToolPhase phase)
     {
-        try { Using?.Invoke(new ToolUse(context.Assistant, tool.Name, ToolActivities.Of(tool), phase)); }
+        try { Using?.Invoke(new ToolUse(tool.Name, ToolActivities.Of(tool), phase)); }
         catch (Exception ex) { Log.Warn($"Asistente: no se ha podido avisar de {tool.Name}: {ex.Message}"); }
     }
 
@@ -108,7 +108,7 @@ public sealed class ToolRunner
     public async Task<ToolOutcome> RunAsync(string name, JsonElement arguments, ToolContext context, string heard, string route, CancellationToken cancellationToken)
     {
         if (_registry.Find(name) is not { } tool)
-            return new ToolOutcome(null, Record(context.Assistant, heard, route,
+            return new ToolOutcome(null, Record(heard, route,
                 Loc.T(_registry.FindAny(name) is null ? "tools.unknown" : "tools.off", name), ok: false));
 
         string intent;
@@ -120,7 +120,7 @@ public sealed class ToolRunner
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Warn($"Asistente: no se ha podido leer lo que ejecutaría {name}: {ex.Message}");
-            return new ToolOutcome(ToolResult.Fail($"Cannot read what {name} would run."), Record(context.Assistant, heard, route, Loc.T("tools.failed", intent), ok: false));
+            return new ToolOutcome(ToolResult.Fail($"Cannot read what {name} would run."), Record(heard, route, Loc.T("tools.failed", intent), ok: false));
         }
         var unseen = fingerprint is not null && !IsApproved(fingerprint);
         var shared = route == McpShare.Route;
@@ -151,7 +151,7 @@ public sealed class ToolRunner
         if (origin is not null && !origin.Allows(name, tool.ReadsOnly) && !ReadsGiven(name, arguments, context))
         {
             Log.Info($"Asistente: {name} no está permitida a {origin.Who} ({origin.Channel}): no se ejecuta");
-            return new ToolOutcome(null, Record(context.Assistant, heard, route, Loc.T("tools.notAllowedRemote", intent), ok: false));
+            return new ToolOutcome(null, Record(heard, route, Loc.T("tools.notAllowedRemote", intent), ok: false));
         }
         // Text of third parties in the turn (a mail read, a group, a forwarded message): what acts asks first.
         var outside = context.Trust.ReadOutside || origin is { Untrusted: true };
@@ -162,12 +162,12 @@ public sealed class ToolRunner
                 if (route == UnattendedActionRoute)
                 {
                     Log.Info($"Asistente: {name} desde un evento tendría que preguntar: no se ejecuta");
-                    return new ToolOutcome(null, Record(context.Assistant, heard, ActionRoute, Loc.T("tools.notAskedAlone", intent), ok: false));
+                    return new ToolOutcome(null, Record(heard, ActionRoute, Loc.T("tools.notAskedAlone", intent), ok: false));
                 }
                 Use(context, tool, ToolPhase.Asking);
                 var choice = await AskAsync(tool, ToolRisk.AskAlways, Loc.T(unseen ? "tools.askNew" : "tools.ask", intent), fingerprint is not null, context, cancellationToken).ConfigureAwait(false);
                 if (choice is not ("yes" or "always"))
-                    return new ToolOutcome(null, Record(context.Assistant, heard, route, Loc.T(choice == "no" ? "tools.denied" : "tools.unanswered", intent), ok: false));
+                    return new ToolOutcome(null, Record(heard, route, Loc.T(choice == "no" ? "tools.denied" : "tools.unanswered", intent), ok: false));
                 if (choice == "always" && fingerprint is not null) Approve(fingerprint);
             }
             route = ActionRoute;
@@ -179,7 +179,7 @@ public sealed class ToolRunner
             if (!scheduled.Allowed.Contains(name) && !tool.ReadsOnly && (unseen || _registry.AlwaysAsks(tool) || risk != ToolRisk.Safe))
             {
                 Log.Info($"Asistente: {name} no se aprobó al programar la orden: no se ejecuta");
-                return new ToolOutcome(null, Record(context.Assistant, heard, route, Loc.T("tools.notApproved", intent), ok: false));
+                return new ToolOutcome(null, Record(heard, route, Loc.T("tools.notApproved", intent), ok: false));
             }
         }
         else if (unseen || MustAsk(tool, risk, shared, context.SharedFree, origin) || (outside && !tool.ReadsOnly))
@@ -196,7 +196,7 @@ public sealed class ToolRunner
             if (choice is not ("yes" or "always"))
             {
                 var why = Loc.T(choice == "no" ? "tools.denied" : "tools.unanswered", intent);
-                return new ToolOutcome(null, Record(context.Assistant, heard, route, why, ok: false));
+                return new ToolOutcome(null, Record(heard, route, why, ok: false));
             }
             if (choice == "always" && fingerprint is not null) Approve(fingerprint);
         }
@@ -219,10 +219,10 @@ public sealed class ToolRunner
 
         string? undoId = null;
         var did = result.Done ?? Capitalize(intent);
-        if (result.Undo is { } undo && !result.Failed) undoId = Keep(undo, did, context.Assistant);
-        try { Ran?.Invoke(new ToolRan(context.Assistant, name, tool.ReadsOnly, route, result.Failed)); }
+        if (result.Undo is { } undo && !result.Failed) undoId = Keep(undo, did);
+        try { Ran?.Invoke(new ToolRan(name, tool.ReadsOnly, route, result.Failed)); }
         catch (Exception ex) { Log.Warn($"Asistente: no se ha podido avisar de {name}: {ex.Message}"); }
-        return new ToolOutcome(result, Record(context.Assistant, heard, route, did, !result.Failed, undoId));
+        return new ToolOutcome(result, Record(heard, route, did, !result.Failed, undoId));
     }
 
     /// <summary>Undoes a line of the activity (Panel → Assistant → Activity). False when it cannot (already undone, gone…).</summary>
@@ -236,7 +236,7 @@ public sealed class ToolRunner
         }
         if (stored is null || _registry.Find(stored.Tool) is not { } tool)
         {
-            Record(stored?.Assistant, string.Empty, "undo", Loc.T("tools.undoGone"), ok: false, undid: undoId);
+            Record(string.Empty, "undo", Loc.T("tools.undoGone"), ok: false, undid: undoId);
             return false;
         }
 
@@ -248,7 +248,7 @@ public sealed class ToolRunner
             ok = false;
         }
         Save();
-        Record(stored.Assistant, string.Empty, "undo", Loc.T(ok ? "tools.undone" : "tools.undoFailed", stored.Did), ok, undid: undoId);
+        Record(string.Empty, "undo", Loc.T(ok ? "tools.undone" : "tools.undoFailed", stored.Did), ok, undid: undoId);
         return ok;
     }
 
@@ -256,23 +256,23 @@ public sealed class ToolRunner
     /// «Deshaz»: undoes the newest thing <paramref name="assistant"/> did that can be undone, if it was less than
     /// <paramref name="within"/> ago. Null when there is nothing; otherwise whether it worked and what it was (for the activity).
     /// </summary>
-    public async Task<(bool Ok, string Did)?> UndoLastAsync(string? assistant, TimeSpan within, CancellationToken cancellationToken)
+    public async Task<(bool Ok, string Did)?> UndoLastAsync(TimeSpan within, CancellationToken cancellationToken)
     {
         StoredUndo? last;
         lock (_gate)
         {
             var since = DateTimeOffset.Now - within;
-            last = Undos().LastOrDefault(u => u.Assistant == assistant && u.At >= since);
+            last = Undos().LastOrDefault(u => u.At >= since);
         }
         if (last is null) return null;
         return (await UndoAsync(last.Id, cancellationToken).ConfigureAwait(false), last.Did);
     }
 
     /// <summary>Writes a line of the activity that is not a tool call (a timer that rang…).</summary>
-    public ActivityEntry Record(string? assistant, string heard, string route, string did, bool ok, string? undo = null, string? undid = null)
+    public ActivityEntry Record(string heard, string route, string did, bool ok, string? undo = null, string? undid = null)
     {
         var entry = new ActivityEntry(NewId(), DateTimeOffset.Now, heard, route, did, ok, undo, undid, TurnOrigin.Current?.By);
-        _log(new LogMessage(entry, assistant));
+        _log(new LogMessage(entry));
         return entry;
     }
 
@@ -334,7 +334,7 @@ public sealed class ToolRunner
     {
         // From another channel the owner may answer by Telegram: it waits as long as K-Desktop says.
         var seconds = origin is { AskSeconds: > 0 } ? origin.AskSeconds : (int)AskTime.TotalSeconds;
-        var question = new AskMessage(NewId(), tool.Name, text, origin is null && (risk == ToolRisk.AskOnce || approvable), seconds, context.Assistant, origin?.Key);
+        var question = new AskMessage(NewId(), tool.Name, text, origin is null && (risk == ToolRisk.AskOnce || approvable), seconds, origin?.Key);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         // A little more than the user's time: K-Desktop says «timeout» itself when it runs out.
         timeout.CancelAfter(TimeSpan.FromSeconds(seconds) + TimeSpan.FromSeconds(3));
@@ -348,13 +348,13 @@ public sealed class ToolRunner
         }
     }
 
-    private string Keep(ToolUndo undo, string did, string? assistant)
+    private string Keep(ToolUndo undo, string did)
     {
         var id = NewId();
         lock (_gate)
         {
             var undos = Undos();
-            undos.Add(new StoredUndo(id, undo.Tool, undo.Data, did, assistant, DateTimeOffset.Now));
+            undos.Add(new StoredUndo(id, undo.Tool, undo.Data, did, DateTimeOffset.Now));
             if (undos.Count > KeptUndos) undos.RemoveRange(0, undos.Count - KeptUndos);
         }
         Save();
@@ -395,5 +395,5 @@ public sealed class ToolRunner
 
     private static string Capitalize(string text) => text.Length > 0 ? char.ToUpper(text[0], Loc.Instance.Culture) + text[1..] : text;
 
-    private sealed record StoredUndo(string Id, string Tool, string Data, string Did, string? Assistant, DateTimeOffset At);
+    private sealed record StoredUndo(string Id, string Tool, string Data, string Did, DateTimeOffset At);
 }

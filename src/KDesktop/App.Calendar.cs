@@ -76,10 +76,9 @@ public partial class App
         var text = ReminderText(r);
         if (style == ReminderStyle.Assistant)
         {
-            var id = Calendar.Settings.ReminderAssistant ?? Core.Assistant.AssistantTargeting.KDesktop;
-            if (_assistant is not null && IsAssistant(id) && IsOnDesktop(id))
+            if (_assistant is not null && AssistantActive)
             {
-                SayToAssistant(id, Loc.T("calendar.reminder.say", text));
+                SayFromCommand(Loc.T("calendar.reminder.say", text));
                 return;
             }
             style = ReminderStyle.Osd;
@@ -108,7 +107,7 @@ public partial class App
             {
                 answer = await CalendarAssistant.HandleAsync(Calendar, request.Request, DateTime.Now).ConfigureAwait(false);
                 if (answer.Ok && request.Request.Op is "add" or "change" or "delete")
-                    Log.Info($"Asistente: calendario «{request.Request.Op}» ({request.Assistant ?? "módulo"})");
+                    Log.Info($"Asistente: calendario «{request.Request.Op}»");
             }
             catch (Exception ex)
             {

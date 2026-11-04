@@ -75,15 +75,8 @@ public sealed partial class TelegramTests
     }
 
     [Fact]
-    public void WhoAnswersAndWhatItDid()
+    public void WhatItDidGoesUnderTheAnswer()
     {
-        var settings = new TelegramSettings { Contacts = [new TelegramContact { Id = 2, Assistant = "kobii" }, new TelegramContact { Id = 3 }] };
-        Assert.Null(TelegramTalk.AssistantFor(settings, 3));
-        settings.Assistant = "lander";
-        Assert.Equal("kobii", TelegramTalk.AssistantFor(settings, 2));
-        Assert.Equal("lander", TelegramTalk.AssistantFor(settings, 3));
-        Assert.Equal("lander", TelegramTalk.AssistantFor(settings, 99));
-
         Assert.Equal(string.Empty, TelegramTalk.DidLines([]));
         Assert.Equal("✓ Abrió Spotify\n✗ No lo hizo", TelegramTalk.DidLines([("Abrió Spotify", true), ("Abrió Spotify", true), ("No lo hizo", false), (" ", true)]));
     }

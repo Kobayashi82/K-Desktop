@@ -121,7 +121,7 @@ public sealed class JsonToolsTests : IDisposable
 
     private static JsonElement Args(string json) => ToolArguments.Parse(json);
 
-    private static readonly ToolContext Lander = new("lander", "enciende la luz del salón");
+    private static readonly ToolContext Lander = new("enciende la luz del salón");
 
     private string[] Requests()
     {
@@ -297,7 +297,7 @@ public sealed class JsonToolsTests : IDisposable
         var result = (await runner.RunAsync("escena", Args("""{"cual":"cine"}"""), Lander, "pon la escena de cine", "ai", default)).Result!;
         Assert.False(result.Failed, result.Text);
         Assert.Equal("Escena cine puesta.", result.Reply);
-        Assert.Equal("run:id-Escena cine:lander", Assert.Single(_bridge.Done));
+        Assert.Equal("run:id-Escena cine", Assert.Single(_bridge.Done));
 
         // A command that is not there by that exact name is not swapped for one like it.
         result = (await runner.RunAsync("falta", Args("{}"), Lander, "x", "ai", default)).Result!;
@@ -329,7 +329,7 @@ public sealed class JsonToolsTests : IDisposable
         Assert.False(result.Failed, result.Text);
         Assert.Equal("Buenas noches.", result.Reply);
         Assert.StartsWith("POST /api/services/light/turn_off", Assert.Single(Requests()), StringComparison.Ordinal);
-        Assert.Equal("run:id-Apagar pantalla:lander", Assert.Single(_bridge.Done));
+        Assert.Equal("run:id-Apagar pantalla", Assert.Single(_bridge.Done));
         Assert.Contains("3. Apagar pantalla", result.Text, StringComparison.Ordinal);
 
         var nested = (await runner.RunAsync("otra", Args("{}"), Lander, "x", "ai", default)).Result!;
@@ -415,9 +415,9 @@ public sealed class JsonToolsTests : IDisposable
                     ? [new MatchedCandidate("id-Escena cine", "Escena cine", 0.8, null)]
                     : [new MatchedCandidate("id-" + text, text, 0.95, null), new MatchedCandidate("id-otro", "Otro", 0.5, null)])]));
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken)
         {
-            Done.Add($"run:{command}:{assistant}");
+            Done.Add($"run:{command}");
             return Task.FromResult<EndMessage?>(new EndMessage("r", Status, []));
         }
 
@@ -425,6 +425,6 @@ public sealed class JsonToolsTests : IDisposable
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 }

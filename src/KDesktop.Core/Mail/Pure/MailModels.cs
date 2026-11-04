@@ -90,8 +90,6 @@ public sealed class MailSettings
     /// <summary>How a new mail is told (which ones, each account says): a notification, an OSD or said by an assistant.</summary>
     public Calendar.ReminderStyle NoticeStyle { get; set; } = Calendar.ReminderStyle.Notification;
 
-    /// <summary>The assistant that says them (with <see cref="Calendar.ReminderStyle.Assistant"/>); null: K-Desktop's.</summary>
-    public string? NoticeAssistant { get; set; }
 }
 
 /// <summary>A mail's address with its name.</summary>

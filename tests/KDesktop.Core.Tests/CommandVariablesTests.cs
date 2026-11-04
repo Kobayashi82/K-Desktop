@@ -10,7 +10,7 @@ public class CommandVariablesTests
     private static ClipboardAction Copy(string text, string? saveAs = null) =>
         new() { Mode = ClipboardMode.SetText, Text = text, Paste = false, SaveAs = saveAs };
 
-    private static AssistantSayAction Say(string text) => new() { Assistant = "kdesktop", Text = text };
+    private static AssistantSayAction Say(string text) => new() { Text = text };
 
     private static Command Add(ConfigStore store, string name, params CommandAction[] actions)
     {
@@ -30,7 +30,7 @@ public class CommandVariablesTests
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal(("kdesktop", "Madrid · Madrid! · {nada}"), Assert.Single(ui.Said));
+        Assert.Equal("Madrid · Madrid! · {nada}", Assert.Single(ui.Said));
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class CommandVariablesTests
         await engine.RunAsync(first, TriggerSource.Manual);
         await engine.RunAsync(second, TriggerSource.Manual);
 
-        Assert.Equal("[][{v}]", Assert.Single(ui.Said).Text);
+        Assert.Equal("[][{v}]", Assert.Single(ui.Said));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class CommandVariablesTests
 
         await engine.RunAsync(outer, TriggerSource.Manual);
 
-        Assert.Equal(["dentro: hola", "fuera: de vuelta"], ui.Said.Select(s => s.Text));
+        Assert.Equal(["dentro: hola", "fuera: de vuelta"], ui.Said);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public class CommandVariablesTests
 
         await engine.RunEventAsync(rule, false, TriggerSource.Manual);
 
-        Assert.Equal("42", Assert.Single(ui.Said).Text);
+        Assert.Equal("42", Assert.Single(ui.Said));
     }
 
     [Fact]

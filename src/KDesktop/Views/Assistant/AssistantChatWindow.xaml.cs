@@ -1,35 +1,28 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using KDesktop.Core.Assistant;
 using KDesktop.Core.Localization;
 using Wpf.Ui.Controls;
-using MenuItem = System.Windows.Controls.MenuItem;
-using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace KDesktop.Views.Assistant;
 
 /// <summary>
 /// «Asistente: chat» (D3, 5.0.371): the conversation of Panel → Asistente in a window of its own, apart from the main one.
-/// The icon on top changes who it talks to (the ones not on the desktop dimmed: choosing one brings it out); the pin keeps
-/// it on top. Esc closes it. Where it was, the pin and the assistant are kept in the settings (closed, nothing stays).
+/// The pin keeps it on top. Esc closes it. Where it was and the pin are kept in the settings.
 /// </summary>
 public partial class AssistantChatWindow : FluentWindow
 {
     private readonly App _app = App.Current;
 
-    /// <summary>Who it talks to now.</summary>
-    public string Assistant { get; private set; } = AssistantTargeting.KDesktop;
 
-    public AssistantChatWindow(string assistant)
+    public AssistantChatWindow()
     {
         InitializeComponent();
         Chat.Detach();
         var settings = _app.Config.Settings;
         WindowBounds.Apply(this, settings.AssistantChatWindowBounds);
         Pin(settings.AssistantChatWindowPinned);
-        Talk(assistant);
+        Refresh();
         Loaded += (_, _) =>
         {
             _app.AssistantChanged += Refresh;
@@ -39,50 +32,15 @@ public partial class AssistantChatWindow : FluentWindow
         Closed += (_, _) => _app.AssistantChanged -= Refresh;
     }
 
-    /// <summary>Talks to <paramref name="id"/> (remembered for the next time).</summary>
-    public void Talk(string id)
-    {
-        Assistant = id;
-        Refresh();
-    }
-
-    /// <summary>The name, the icon and whether it can be written to (on the desktop) as they are now.</summary>
+    /// <summary>The name, the icon and whether it can be written to (active) as they are now.</summary>
     private void Refresh()
     {
-        var name = App.AssistantName(Assistant);
+        var name = App.AssistantName;
         Title = Loc.T("assistantChatWindow.title", name);
         Bar.Title = Title;
         WhoName.Text = name;
-        WhoIcon.Source = AssistantLook.IconOf(Assistant);
-        Chat.Show(Assistant, name, _app.IsOnDesktop(Assistant));
-    }
-
-    /// <summary>The assistants to talk to: K-Desktop and the installed ones; the ones not on the desktop, dimmed.</summary>
-    private void OnWho(object sender, RoutedEventArgs e)
-    {
-        var menu = new ContextMenu { PlacementTarget = WhoButton, Placement = PlacementMode.Bottom };
-        foreach (var choice in Lookups.AssistantList)
-        {
-            var id = choice.Id;
-            var there = _app.IsOnDesktop(id);
-            var header = new StackPanel();
-            header.Children.Add(new TextBlock { Text = choice.Name, FontWeight = id == Assistant ? FontWeights.SemiBold : FontWeights.Normal });
-            if (!there) header.Children.Add(new TextBlock { Text = Loc.T("assistantChatWindow.bringOut"), Style = (Style)FindResource("Caption") });
-            var item = new MenuItem
-            {
-                Header = header,
-                Icon = new System.Windows.Controls.Image { Source = choice.Icon, Width = 18, Height = 18 },
-                Opacity = there ? 1 : 0.55,
-            };
-            System.Windows.Automation.AutomationProperties.SetName(item, choice.Name);
-            item.Click += (_, _) =>
-            {
-                Talk(id);
-                Chat.FocusInput();
-            };
-            menu.Items.Add(item);
-        }
-        menu.IsOpen = true;
+        WhoIcon.Source = AssistantLook.SystemIcon;
+        Chat.Show(name, _app.AssistantActive);
     }
 
     private void OnPin(object sender, RoutedEventArgs e) => Pin(!Topmost);
@@ -97,7 +55,7 @@ public partial class AssistantChatWindow : FluentWindow
         System.Windows.Automation.AutomationProperties.SetName(PinButton, tip);
     }
 
-    private void OnClear(object sender, RoutedEventArgs e) => _app.ClearAssistantChat(Assistant);
+    private void OnClear(object sender, RoutedEventArgs e) => _app.ClearAssistantChat();
 
     private void OnKey(object sender, KeyEventArgs e)
     {

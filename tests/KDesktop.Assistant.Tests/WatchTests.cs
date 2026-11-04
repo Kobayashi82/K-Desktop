@@ -33,7 +33,7 @@ public sealed class WatchTests : IDisposable
     }
 
     private Task<ToolResult> NotifyAsync(string json) =>
-        new NotifyWhenTool(_store).RunAsync(ToolArguments.Parse(json), new ToolContext("lander"), default);
+        new NotifyWhenTool(_store).RunAsync(ToolArguments.Parse(json), new ToolContext(), default);
 
     private static readonly OpenWindow Blender = new(10, 1, "blender", "Blender", "Blender");
     private static readonly OpenWindow YouTube = new(11, 2, "chrome", "YouTube - Google Chrome", "Google Chrome");
@@ -279,12 +279,12 @@ public sealed class WatchTests : IDisposable
         await NotifyAsync("""{"when":"closes","what":"Blender"}""");
         await NotifyAsync("""{"when":"closes","what":"OBS"}""");
         var stop = new StopWatchingTool(_store);
-        var stopped = await stop.RunAsync(ToolArguments.Parse("""{"what":"blender"}"""), new ToolContext("lander"), default);
+        var stopped = await stop.RunAsync(ToolArguments.Parse("""{"what":"blender"}"""), new ToolContext(), default);
         Assert.Equal("Vale, ya no te aviso cuando se cierre Blender.", stopped.Reply);
         Assert.Equal("obs64", Assert.Single(_store.Pending).Process);
         Assert.True(await stop.UndoAsync(stopped.Undo!, default));
         Assert.Equal(2, _store.Pending.Count);
-        var none = await stop.RunAsync(ToolArguments.Parse("""{"what":"descarga"}"""), new ToolContext("lander"), default);
+        var none = await stop.RunAsync(ToolArguments.Parse("""{"what":"descarga"}"""), new ToolContext(), default);
         Assert.True(none.Failed);
         Assert.Contains("cuando se cierre Blender", none.Text, StringComparison.Ordinal);
     }
@@ -299,13 +299,13 @@ public sealed class WatchTests : IDisposable
         CommandTools.AddTo(registry, bridge, builtin: builtin);
         var list = registry.Find("list_scheduled")!;
 
-        var empty = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(null), default);
+        var empty = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(), default);
         Assert.Equal(Core.Localization.Loc.T("tool.list_scheduled.none"), empty.Reply);
 
-        builtin.Timers.Add(_time.GetUtcNow().AddMinutes(10), "sacar la pizza", null);
-        builtin.Watches.Add(new WatchItem("w1", WatchKinds.Closes, "Blender", null, _time.GetUtcNow()) { Process = "blender" });
+        builtin.Timers.Add(_time.GetUtcNow().AddMinutes(10), "sacar la pizza");
+        builtin.Watches.Add(new WatchItem("w1", WatchKinds.Closes, "Blender", _time.GetUtcNow()) { Process = "blender" });
         bridge.Entries = [new Core.Assistant.Pipe.ScheduledEntry("e1", "papelera", "2099-01-02 19:00", "vacía la papelera")];
-        var all = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(null), default);
+        var all = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(), default);
         foreach (var part in new[] { "sacar la pizza", "vacía la papelera", "Blender" })
         {
             Assert.Contains(part, all.Reply, StringComparison.Ordinal);
@@ -314,7 +314,7 @@ public sealed class WatchTests : IDisposable
 
         // K-Desktop does not answer: what the assistant process knows is still told.
         bridge.Answers = false;
-        var without = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(null), default);
+        var without = await list.RunAsync(ToolArguments.Parse("{}"), new ToolContext(), default);
         Assert.False(without.Failed);
         Assert.Contains("sacar la pizza", without.Reply, StringComparison.Ordinal);
     }
@@ -330,13 +330,13 @@ public sealed class WatchTests : IDisposable
 
         public Task<Core.Assistant.Pipe.MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.MatchedMessage?>(null);
 
-        public Task<Core.Assistant.Pipe.EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.EndMessage?>(null);
+        public Task<Core.Assistant.Pipe.EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.EndMessage?>(null);
 
         public Task<Core.Assistant.Pipe.EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.EndMessage?>(null);
 
         public Task<Core.Assistant.Pipe.DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.DescribedMessage?>(null);
 
-        public Task<Core.Assistant.Pipe.EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.EndMessage?>(null);
+        public Task<Core.Assistant.Pipe.EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<Core.Assistant.Pipe.EndMessage?>(null);
     }
 
     private sealed class Probe : IWatchProbe

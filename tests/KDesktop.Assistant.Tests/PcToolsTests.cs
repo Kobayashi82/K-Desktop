@@ -48,13 +48,13 @@ public class PcToolsTests
     public async Task WhatItIsAskedIsWhatItLooksAt()
     {
         var tool = new PcStatusTool(_ => Task.FromResult(Sample));
-        var result = await tool.RunAsync(ToolArguments.Parse("""{"about":"RAM"}"""), new ToolContext("lander"), default);
+        var result = await tool.RunAsync(ToolArguments.Parse("""{"about":"RAM"}"""), new ToolContext(), default);
         Assert.StartsWith("Memory (RAM)", result.Text, StringComparison.Ordinal);
         Assert.Contains("Using the most memory", result.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("Disks", result.Text, StringComparison.Ordinal);
         Assert.True(tool.ReadsOnly);
         // Nothing asked: the overview.
-        Assert.Contains("Disks", (await tool.RunAsync(ToolArguments.Parse("{}"), new ToolContext(null), default)).Text, StringComparison.Ordinal);
+        Assert.Contains("Disks", (await tool.RunAsync(ToolArguments.Parse("{}"), new ToolContext(), default)).Text, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -63,8 +63,8 @@ public class PcToolsTests
     public async Task EndingGoesThroughKDesktop(string status, bool failed, string? reply)
     {
         var bridge = new EndBridge(new EndMessage("r", status, [], "Fall Guys"));
-        var result = await new EndProcessTool(bridge).RunAsync(ToolArguments.Parse("""{"app":"fall guys"}"""), new ToolContext("lander"), default);
-        Assert.Equal("kill:fall guys:lander", bridge.Asked);
+        var result = await new EndProcessTool(bridge).RunAsync(ToolArguments.Parse("""{"app":"fall guys"}"""), new ToolContext(), default);
+        Assert.Equal("kill:fall guys", bridge.Asked);
         Assert.Equal(failed, result.Failed);
         if (reply is not null) Assert.Equal(reply, result.Reply);
     }
@@ -73,7 +73,7 @@ public class PcToolsTests
     public async Task WindowsItselfIsNotEnded()
     {
         var bridge = new EndBridge(new EndMessage("r", "failed", [], "explorer", "notAllowed"));
-        var result = await new EndProcessTool(bridge).RunAsync(ToolArguments.Parse("""{"app":"explorer"}"""), new ToolContext(null), default);
+        var result = await new EndProcessTool(bridge).RunAsync(ToolArguments.Parse("""{"app":"explorer"}"""), new ToolContext(), default);
         Assert.True(result.Failed);
         Assert.Contains("must not be ended", result.Text, StringComparison.Ordinal);
     }
@@ -84,19 +84,19 @@ internal sealed class EndBridge(EndMessage? end = null) : ICommandBridge
 {
     public string? Asked { get; private set; }
 
-    public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken)
+    public Task<EndMessage?> ActAsync(string op, string app, int? value, CancellationToken cancellationToken)
     {
-        Asked = $"{op}:{app}:{assistant}";
+        Asked = $"{op}:{app}";
         return Task.FromResult<EndMessage?>(end);
     }
 
     public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-    public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+    public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
     public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
     public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-    public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+    public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 }

@@ -92,7 +92,7 @@ public sealed class ScheduleTool(ICommandBridge bridge, ToolRegistry registry) :
             commands = [];
         }
         var repeat = Repeat(arguments);
-        var done = await bridge.ScheduleAsync(new ScheduleMessage(string.Empty, "add", context.Assistant, order,
+        var done = await bridge.ScheduleAsync(new ScheduleMessage(string.Empty, "add", order,
             at.Time.ToString("HH:mm", CultureInfo.InvariantCulture), at.Date is { } date ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
             repeat, known, commands), cancellationToken).ConfigureAwait(false);
         if (done is null) return ToolResult.Fail("K-Desktop did not answer: nothing was programmed.");

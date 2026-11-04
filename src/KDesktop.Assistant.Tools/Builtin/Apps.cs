@@ -47,7 +47,7 @@ public sealed class ControlAppTool(ICommandBridge bridge) : ITool
         var app = arguments.GetString("app")?.Trim() ?? string.Empty;
         var value = arguments.GetNumber("value") is { } v ? (int?)Math.Round(v) : null;
         if (op == "volume" && value is null) return ToolResult.Fail("Which volume level (0-100)?");
-        var end = await bridge.ActAsync(op, app, value, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await bridge.ActAsync(op, app, value, cancellationToken).ConfigureAwait(false);
         if (end is null) return ToolResult.Fail("K-Desktop did not answer.");
         var name = end.Name is { Length: > 0 } found ? found : NameOf(app);
         return end.Status switch

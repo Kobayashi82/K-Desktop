@@ -43,27 +43,26 @@ internal sealed class ModuleTalk : ITalkOutput
         tools.Meaning.Inner = Meaning;
         Chooser = new ToolChooser(Meaning);
         Memory = new TalkMemory(tools.Builtin.Memory, tools.Runner, Meaning);
-        Service = new TalkService(who => (brain.Client, brain.ModelFor(who)), tools.Runner, PersonaOf, this, chooser: Chooser, memory: Memory, learn: () => tools.Learn, commands: commands, thinker: brain.ThinkerFor,
+        Service = new TalkService(() => (brain.Client, brain.ModelFor()), tools.Runner, PersonaOf, this, chooser: Chooser, memory: Memory, learn: () => tools.Learn, commands: commands, thinker: brain.ThinkerFor,
             recheck: brain.RecheckAsync, freeBrain: brain.UnloadAsync, loadBrain: () => brain.LoadAsync());
         // The AI frees its own brain once its answer is over («descarga el modelo, que voy a jugar»).
         tools.Runner.Registry.Add(new Tools.Builtin.FreeBrainTool(Service.FreeBrainAfter));
         tools.Builtin.Watches.Fired += (item, detail) =>
         {
-            _ = AnnounceAsync(item.Assistant, "watch", item.Kind, "tool.notify_when.title", () => Tools.Builtin.WatchStore.Happened(item, detail));
+            _ = AnnounceAsync("watch", item.Kind, "tool.notify_when.title", () => Tools.Builtin.WatchStore.Happened(item, detail));
             if (item.Phone) _ = PhoneAsync(commands, item, detail);
         };
-        tools.Builtin.Timers.Rang += timer => _ = AnnounceAsync(timer.Assistant, "timer", null, "tool.set_timer.title", () => TimerText(timer));
+        tools.Builtin.Timers.Rang += timer => _ = AnnounceAsync("timer", null, "tool.set_timer.title", () => TimerText(timer));
     }
 
-    /// <summary>A watch told on the phone too (B11): its text, from the assistant that set it.</summary>
+    /// <summary>A watch told on the phone too (B11): its text.</summary>
     private static async Task PhoneAsync(ModuleCommands commands, Tools.Builtin.WatchItem item, string? detail)
     {
         try
         {
-            string text;
-            using (Loc.Instance.Use(ModulePersonal.LanguageOf(item.Assistant))) text = Tools.Builtin.WatchStore.Happened(item, detail);
+            var text = Tools.Builtin.WatchStore.Happened(item, detail);
             if (text.Length > 0) text = char.ToUpper(text[0], Loc.Instance.Culture) + text[1..];
-            var sent = await commands.SendToPhoneAsync(new SendPhoneMessage(string.Empty, item.Assistant, string.Empty, text), CancellationToken.None).ConfigureAwait(false);
+            var sent = await commands.SendToPhoneAsync(new SendPhoneMessage(string.Empty, string.Empty, text), CancellationToken.None).ConfigureAwait(false);
             if (sent is not { Ok: true }) Log.Warn($"Asistente: el aviso no llegó al móvil ({sent?.Reason ?? "sin respuesta"})");
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -81,7 +80,7 @@ internal sealed class ModuleTalk : ITalkOutput
 
     public TalkService Service { get; }
 
-    /// <summary>What each one shows it is doing (stage 13.4).</summary>
+    /// <summary>What it shows it is doing (stage 13.4).</summary>
     public ModuleStates States { get; }
 
     /// <summary>What they answer, said aloud (stage 5.4).</summary>
@@ -106,23 +105,22 @@ internal sealed class ModuleTalk : ITalkOutput
         if (Paused)
         {
             Log.Info("Asistente: orden ignorada (K-Desktop en pausa)");
-            if (heard.Reply is { } reply) _link.Send(new RepliedMessage(reply, false, Assistant: heard.Assistant));
+            if (heard.Reply is { } reply) _link.Send(new RepliedMessage(reply, false));
             return;
         }
         // Asked from the phone: its answer sounds there (or there too) until it is over.
-        if (heard.Reply is null) Voice.Route(heard.Assistant, heard.Speak);
-        // In its own language (its answer, its phrases, what it did), whatever the others speak in.
-        using (Loc.Instance.Use(ModulePersonal.LanguageOf(heard.Assistant))) _ = Service.HandleAsync(heard);
+        if (heard.Reply is null) Voice.Route(heard.Speak);
+        _ = Service.HandleAsync(heard);
     }
 
     public void OnCancel(CancelMessage cancel)
     {
-        Service.Cancel(cancel.Assistant);
-        Voice.Stop(cancel.Assistant);
+        Service.Cancel();
+        Voice.Stop();
     }
 
-    /// <summary>Who K-Desktop is listening to now (its word, its key, a long click on it).</summary>
-    private readonly ConcurrentDictionary<string, bool> _listening = new(StringComparer.Ordinal);
+    /// <summary>K-Desktop is listening to the user now (its word, its key).</summary>
+    private int _listening;
 
     /// <summary>
     /// K-Desktop is listening for an assistant, or no longer is (stage 5.2): the character shows it. When it ends without
@@ -133,23 +131,22 @@ internal sealed class ModuleTalk : ITalkOutput
         // K-Desktop writes what is said for it: it listens, with nothing to get ready (its voice is already over).
         if (listening.For == ListeningMessage.Dictation)
         {
-            States.Dictation(listening.Assistant, listening.Active);
+            States.Dictation(listening.Active);
             return;
         }
-        var key = listening.Assistant ?? string.Empty;
         // You are talking to it: its voice steps back meanwhile and gets ready, and its model stays if it is in memory (stage 5.7).
-        Voice.Listening(key, listening.Active);
+        Voice.Listening(listening.Active);
         if (listening.Active)
         {
             if (!Paused)
             {
-                using (Loc.Instance.Use(ModulePersonal.LanguageOf(listening.Assistant))) Service.Prepare(listening.Assistant);
-                Voice.Warm(listening.Assistant);
+                Service.Prepare();
+                Voice.Warm();
             }
-            _listening[key] = true;
-            State(listening.Assistant, "listening");
+            Interlocked.Exchange(ref _listening, 1);
+            State("listening");
         }
-        else if (_listening.TryRemove(key, out _) && !Service.IsAnswering(listening.Assistant)) State(listening.Assistant, "idle");
+        else if (Interlocked.Exchange(ref _listening, 0) == 1 && !Service.IsAnswering()) State("idle");
     }
 
     /// <summary>The longest a told watch or a timer waits for the assistant to finish what it is answering.</summary>
@@ -162,24 +159,23 @@ internal sealed class ModuleTalk : ITalkOutput
     /// <param name="activity">The line of the activity (<c>watch</c>, <c>timer</c>).</param>
     /// <param name="kind">What was watched, for the log.</param>
     /// <param name="titleKey">The title of the notice when it is shown (no assistant).</param>
-    private async Task AnnounceAsync(string? assistant, string activity, string? kind, string titleKey, Func<string> say)
+    private async Task AnnounceAsync(string activity, string? kind, string titleKey, Func<string> say)
     {
         try
         {
-            using var _ = Loc.Instance.Use(ModulePersonal.LanguageOf(assistant));
             var text = say();
             // «programa de prueba se ha cerrado.»: the name the user said goes first.
             if (text.Length > 0) text = char.ToUpper(text[0], Loc.Instance.Culture) + text[1..];
             Log.Info(kind is null ? $"Asistente: {activity}: {text}" : $"Asistente: aviso cumplido ({kind}): {text}");
-            _tools.Runner.Record(assistant, string.Empty, activity, text, ok: true);
+            _tools.Runner.Record(string.Empty, activity, text, ok: true);
             var waited = System.Diagnostics.Stopwatch.StartNew();
-            while (Service.IsAnswering(assistant) && waited.Elapsed < AnnounceWait) await Task.Delay(500).ConfigureAwait(false);
-            if (Paused || Service.IsAnswering(assistant))
+            while (Service.IsAnswering() && waited.Elapsed < AnnounceWait) await Task.Delay(500).ConfigureAwait(false);
+            if (Paused || Service.IsAnswering())
             {
-                _link.Send(new NotifyMessage(Loc.T(titleKey), text, assistant));
+                _link.Send(new NotifyMessage(Loc.T(titleKey), text));
                 return;
             }
-            await Service.SayAsync(assistant, text).ConfigureAwait(false);
+            await Service.SayAsync(text).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -191,7 +187,7 @@ internal sealed class ModuleTalk : ITalkOutput
     public void OnSay(SayMessage say)
     {
         if (Paused) return;
-        using (Loc.Instance.Use(ModulePersonal.LanguageOf(say.Assistant))) _ = SayOnItsOwnAsync(say);
+        _ = SayOnItsOwnAsync(say);
     }
 
     private async Task SayOnItsOwnAsync(SayMessage say)
@@ -201,10 +197,10 @@ internal sealed class ModuleTalk : ITalkOutput
             // «Léemela» of the reading sheet (stage 14.2): only its voice.
             if (say.Aloud)
             {
-                await Service.ReadAloudAsync(say.Assistant, say.Text).ConfigureAwait(false);
+                await Service.ReadAloudAsync(say.Text).ConfigureAwait(false);
                 return;
             }
-            await Service.SayAsync(say.Assistant, say.Text).ConfigureAwait(false);
+            await Service.SayAsync(say.Text).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -212,54 +208,46 @@ internal sealed class ModuleTalk : ITalkOutput
         }
     }
 
-    /// <summary>An assistant left the desktop: what was talked with it is forgotten, and it stops talking.</summary>
-    public void Left(string id)
-    {
-        Service.Forget(id);
-        Voice.Stop(id);
-        States.Forget(id);
-    }
-
     /// <summary>The module's persona, or the personality written for it.</summary>
-    private AssistantPersona PersonaOf(string? id)
+    private AssistantPersona PersonaOf()
     {
         var module = AssistantPersona.Module();
-        return _personal.Of(null)?.Prompt is { } mine ? module with { Prompt = mine.Trim() } : module;
+        return _personal.Prompt is { } mine ? module with { Prompt = mine } : module;
     }
 
     /// <summary>A line for K-Desktop's chat.</summary>
     public void Chat(ChatLineMessage line) => _link.Send(line);
 
-    public void State(string? assistant, string state)
+    public void State(string state)
     {
-        if (state == "thinking") Voice.Warm(assistant);
+        if (state == "thinking") Voice.Warm();
         // The order from the phone is over: what it says later (a timer, a notice) sounds on the PC again.
-        if (state == "idle") Voice.Route(assistant, null);
-        States.Talk(assistant, state);
+        if (state == "idle") Voice.Route(null);
+        States.Talk(state);
     }
 
-    public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken) =>
-        SpeakTurnAsync(assistant, Guid.NewGuid().ToString("N")[..12], text, cancellationToken);
+    public Task SpeakAsync(string text, CancellationToken cancellationToken) =>
+        SpeakTurnAsync(Guid.NewGuid().ToString("N")[..12], text, cancellationToken);
 
-    public void SpeakAhead(string? assistant, string turn, string textSoFar) => Voice.Ahead(assistant, turn, textSoFar);
+    public void SpeakAhead(string turn, string textSoFar) => Voice.Ahead(turn, textSoFar);
 
-    public void Preface(string? assistant, string turn, string phrase) => Voice.Preface(assistant, turn, phrase);
+    public void Preface(string turn, string phrase) => Voice.Preface(turn, phrase);
 
     public void Replied(RepliedMessage reply) => _link.Send(reply);
 
     /// <summary>Its voice saying it (K-Desktop shows the text): over when the voice is, or when it is cancelled.</summary>
-    public Task SpeakTurnAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) =>
-        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(assistant, turn, text, cancellationToken);
+    public Task SpeakTurnAsync(string turn, string text, CancellationToken cancellationToken) =>
+        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(turn, text, cancellationToken);
 
     /// <summary>A long text (D4): its voice reading all of it (K-Desktop shows it).</summary>
-    public Task SayWholeAsync(string? assistant, string turn, string shown, string text, CancellationToken cancellationToken) =>
-        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(assistant, turn, text, cancellationToken);
+    public Task SayWholeAsync(string turn, string shown, string text, CancellationToken cancellationToken) =>
+        text.Length == 0 ? Task.CompletedTask : Voice.SayAsync(turn, text, cancellationToken);
 
-    public Task ReadAloudAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) =>
-        Voice.SayAsync(assistant, turn, text, cancellationToken);
+    public Task ReadAloudAsync(string turn, string text, CancellationToken cancellationToken) =>
+        Voice.SayAsync(turn, text, cancellationToken);
 
-    public void Listen(string? assistant, int seconds) => _link.Send(new ListenMessage(seconds, Assistant: assistant));
+    public void Listen(int seconds) => _link.Send(new ListenMessage(seconds));
 
-    public void Dictate(string? assistant) => _link.Send(new DictateMessage(assistant));
+    public void Dictate() => _link.Send(new DictateMessage());
 
 }

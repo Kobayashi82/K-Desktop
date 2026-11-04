@@ -12,9 +12,6 @@ namespace KDesktop.Assistant.Host.Runtime;
 /// </summary>
 internal sealed class AssistantRuntime(EngineLoop engine, KDesktopLink? link) : IDisposable
 {
-    /// <summary>The language the assistant speaks in: what its <c>host.Language</c> says.</summary>
-    public Func<string, string>? LanguageOf { get; set; }
-
     /// <summary>The sound of the process (the assistant's voice).</summary>
     public HostAudio Audio { get; } = new();
 
@@ -24,7 +21,7 @@ internal sealed class AssistantRuntime(EngineLoop engine, KDesktopLink? link) : 
     /// <summary>When the engine should come back (the interval asked, as is).</summary>
     public static double NextTick(double now, double interval) => interval;
 
-    public void Notify(string assistant, string title, string text) => link?.Send(new NotifyMessage(title, text, assistant));
+    public void Notify(string title, string text) => link?.Send(new NotifyMessage(title, text));
 
     public void Post(Action action) => engine.Post(action);
 

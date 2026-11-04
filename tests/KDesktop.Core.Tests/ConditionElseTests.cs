@@ -10,7 +10,7 @@ public class ConditionElseTests
 {
     private static ClipboardAction Copy(string text) => new() { Mode = ClipboardMode.SetText, Text = text, Paste = false };
 
-    private static AssistantSayAction Say(string text) => new() { Assistant = "kdesktop", Text = text };
+    private static AssistantSayAction Say(string text) => new() { Text = text };
 
     private static ConditionAction IfResult(VariableTest test, string wanted, ConditionElse otherwise = ConditionElse.Stop, string elseId = "") =>
         new() { Condition = ConditionKind.Variable, Value = "{resultado}", Test = test, Text = wanted, Else = otherwise, ElseCommandId = elseId };
@@ -34,7 +34,7 @@ public class ConditionElseTests
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal("plan b con lluvia", Assert.Single(ui.Said).Text);
+        Assert.Equal("plan b con lluvia", Assert.Single(ui.Said));
         var entry = engine.History.Entries.First(e => e.CommandId == command.Id);
         Assert.Equal(RunOutcome.Stopped, entry.Outcome);
     }
@@ -50,7 +50,7 @@ public class ConditionElseTests
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal("sigue", Assert.Single(ui.Said).Text);
+        Assert.Equal("sigue", Assert.Single(ui.Said));
     }
 
     [Fact]

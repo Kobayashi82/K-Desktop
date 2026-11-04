@@ -231,7 +231,7 @@ public sealed class FileSearch(IFileIndex? index = null, Func<IReadOnlyList<stri
 
     private readonly IFileIndex _index = index ?? new WindowsSearchIndex();
     private readonly TimeProvider _time = time ?? TimeProvider.System;
-    private readonly ConcurrentDictionary<string, (DateTimeOffset At, IReadOnlyList<FoundFile> Files)> _last = new(StringComparer.Ordinal);
+    private (DateTimeOffset At, IReadOnlyList<FoundFile> Files)? _last;
 
     /// <summary>The best matches, best first (newest first when asked or when there are no words).</summary>
     public async Task<IReadOnlyList<FoundFile>> FindAsync(FileQuery query, CancellationToken cancellationToken) =>
@@ -348,12 +348,12 @@ public sealed class FileSearch(IFileIndex? index = null, Func<IReadOnlyList<stri
         return seen > CountedInside ? "more than " + CountedInside + ": " + text : text;
     }
 
-    /// <summary>Keeps <paramref name="files"/> as <paramref name="assistant"/>'s last list.</summary>
-    public void Remember(string? assistant, IReadOnlyList<FoundFile> files) => _last[assistant ?? string.Empty] = (_time.GetUtcNow(), files);
+    /// <summary>Keeps <paramref name="files"/> as the last list.</summary>
+    public void Remember(IReadOnlyList<FoundFile> files) => _last = (_time.GetUtcNow(), files);
 
     /// <summary>Number <paramref name="number"/> (from 1) of its last list, if it is recent.</summary>
-    public FoundFile? Numbered(string? assistant, int number) =>
-        _last.TryGetValue(assistant ?? string.Empty, out var last) && _time.GetUtcNow() - last.At < ListLife && number >= 1 && number <= last.Files.Count
+    public FoundFile? Numbered(int number) =>
+        _last is { } last && _time.GetUtcNow() - last.At < ListLife && number >= 1 && number <= last.Files.Count
             ? last.Files[number - 1] : null;
 
     /// <summary>How well the words fit its name (and, half as much, its folder's): 0–1.</summary>
@@ -543,7 +543,7 @@ public sealed class FindFilesTool(FileSearch search) : ITool
             (files, total) = await search.SearchAsync(query with { Folder = null }, cancellationToken).ConfigureAwait(false);
             if (files.Count > 0) elsewhere = $"Nothing in {given}; elsewhere: ";
         }
-        search.Remember(context.Assistant, files);
+        search.Remember(files);
         var done = Loc.T("tool.find_files.done", What(query), files.Count);
         if (files.Count == 0)
             return new ToolResult("Nothing found. Say so (you may suggest other words or another folder).") { Done = done, Reply = Loc.T("tool.find_files.none") };
@@ -558,7 +558,7 @@ public sealed class FindFilesTool(FileSearch search) : ITool
     private ToolResult Listing(string path, ToolContext context)
     {
         var (entries, folders, files, inside) = FileSearch.List(path);
-        search.Remember(context.Assistant, entries);
+        search.Remember(entries);
         var name = Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } n ? n : path;
         var done = Loc.T("tool.find_files.listed", name, folders + files);
         Log.Info($"Asistente: carpeta {path} → {folders} carpeta(s) y {files} archivo(s)");
@@ -612,7 +612,7 @@ public sealed class OpenFileTool(FileSearch search, Func<FoundFile, bool, bool>?
         }
         else if (arguments.GetNumber("number") is { } number)
         {
-            file = search.Numbered(context.Assistant, (int)Math.Round(number));
+            file = search.Numbered((int)Math.Round(number));
             if (file is null) return ToolResult.Fail("There is no such number in a recent list: search with find_files first, or give search words.");
         }
         else
@@ -625,7 +625,7 @@ public sealed class OpenFileTool(FileSearch search, Func<FoundFile, bool, bool>?
             var files = await search.FindAsync(query, cancellationToken).ConfigureAwait(false);
             if (files.Count == 0)
                 return new ToolResult("Nothing found to open. Say so.") { Done = Loc.T("tool.find_files.done", FindFilesTool.What(query), 0), Reply = Loc.T("tool.find_files.none"), Failed = true };
-            search.Remember(context.Assistant, files);
+            search.Remember(files);
             file = files[0];
         }
         if (!file.IsFolder && !File.Exists(file.Path) || file.IsFolder && !Directory.Exists(file.Path))

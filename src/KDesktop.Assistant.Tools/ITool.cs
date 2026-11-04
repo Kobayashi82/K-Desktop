@@ -105,7 +105,7 @@ public sealed record ToolUndo(string Tool, string Data);
 /// <param name="Remembered">What came to mind for the order («cuando diga «Kamugi», abre K-Movies»): a command one of these
 /// names may run although the order only sounds like it.</param>
 /// <param name="Caller">Another program using the tools (the assistant as an MCP server): its name, for the question on the PC.</param>
-public sealed record ToolContext(string? Assistant, string? Heard = null, bool Decided = false, string? Sources = null, IReadOnlyList<string>? Remembered = null,
+public sealed record ToolContext(string? Heard = null, bool Decided = false, string? Sources = null, IReadOnlyList<string>? Remembered = null,
     string? Caller = null)
 {
     /// <summary>

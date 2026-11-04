@@ -81,7 +81,7 @@ public partial class App
     /// </summary>
     private static async Task<bool?> AskOnPcAsync(string question)
     {
-        var window = new Views.Assistant.AskWindow("K-Desktop", Views.AssistantLook.IconOf(Core.Assistant.AssistantTargeting.KDesktop), question, false, TimeSpan.FromSeconds(30));
+        var window = new Views.Assistant.AskWindow("K-Desktop", Views.AssistantLook.SystemIcon, question, false, TimeSpan.FromSeconds(30));
         window.Show();
         var choice = await window.Answer;
         Log.Info($"Telegram: «{question}» en el PC → {choice}");

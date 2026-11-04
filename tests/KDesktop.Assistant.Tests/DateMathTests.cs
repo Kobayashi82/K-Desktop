@@ -24,7 +24,7 @@ public class DateMathTests
     }
 
     private static async Task<ToolResult> Run(object arguments) =>
-        await new DateMathTool(Now).RunAsync(JsonSerializer.SerializeToElement(arguments), new ToolContext("lander"), CancellationToken.None);
+        await new DateMathTool(Now).RunAsync(JsonSerializer.SerializeToElement(arguments), new ToolContext(), CancellationToken.None);
 
     [Theory]
     [InlineData("between", "", "2026-12-25", null, "65 days (9 weeks and 2 days)")]

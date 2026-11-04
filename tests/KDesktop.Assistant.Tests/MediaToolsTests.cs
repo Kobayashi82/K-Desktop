@@ -23,7 +23,7 @@ public class MediaToolsTests
     [Fact]
     public async Task WhatPlaysIsSaidAndDescribed()
     {
-        var result = await Playing(Chrome, Spotify).RunAsync(ToolArguments.Parse("{}"), new ToolContext("lander"), default);
+        var result = await Playing(Chrome, Spotify).RunAsync(ToolArguments.Parse("{}"), new ToolContext(), default);
         Assert.Equal("Suena «Cómo hacer pan», de Cocina fácil, en Chrome.", result.Reply);
         Assert.Contains("Chrome: playing «Cómo hacer pan» by Cocina fácil, 1:04:00 of 1:58:00 (the media keys act on it).", result.Text, StringComparison.Ordinal);
         Assert.Contains("Spotify: paused «Bohemian Rhapsody» by Queen (album A Night at the Opera), 1:23 of 5:54.", result.Text, StringComparison.Ordinal);
@@ -49,15 +49,15 @@ public class MediaToolsTests
             return Task.FromResult<IReadOnlyList<MediaNow>>(app == "aimp" ? [] : [Spotify]);
         });
 
-        var paused = await tool.RunAsync(ToolArguments.Parse("""{"action":"pause","app":"spotify"}"""), new ToolContext("lander"), default);
+        var paused = await tool.RunAsync(ToolArguments.Parse("""{"action":"pause","app":"spotify"}"""), new ToolContext(), default);
         Assert.Equal((MediaOp.Pause, "spotify"), asked);
         Assert.Equal("En pausa: Spotify.", paused.Reply);
         Assert.True(paused.Acted);
 
-        await tool.RunAsync(ToolArguments.Parse("""{"action":"skip"}"""), new ToolContext("lander"), default);
+        await tool.RunAsync(ToolArguments.Parse("""{"action":"skip"}"""), new ToolContext(), default);
         Assert.Equal((MediaOp.Next, (string?)null), asked);
 
-        var missing = await tool.RunAsync(ToolArguments.Parse("""{"action":"play","app":"aimp"}"""), new ToolContext("lander"), default);
+        var missing = await tool.RunAsync(ToolArguments.Parse("""{"action":"play","app":"aimp"}"""), new ToolContext(), default);
         Assert.True(missing.Failed);
         Assert.Equal("No veo que aimp esté reproduciendo nada.", missing.Reply);
     }

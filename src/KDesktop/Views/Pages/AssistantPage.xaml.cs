@@ -24,7 +24,6 @@ public partial class AssistantPage : UserControl
     private readonly App _app = App.Current;
     private readonly DispatcherTimer _usage = new() { Interval = TimeSpan.FromSeconds(2) };
     private (int Pid, TimeSpan Cpu, DateTime At)? _lastCpu;
-    private readonly string _shown = AssistantTargeting.KDesktop;
 
     public AssistantPage()
     {
@@ -53,7 +52,7 @@ public partial class AssistantPage : UserControl
         OnPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (!on) return;
 
-        var name = App.AssistantName(_shown);
+        var name = App.AssistantName;
         HeroName.Text = name;
         HeroByline.Text = AssistantLook.CallText(_app);
         HeroIcon.Source = AssistantLook.SystemIcon;
@@ -65,7 +64,7 @@ public partial class AssistantPage : UserControl
         DisableButton.Content = Loc.T(disabled ? "assistantPanel.enable" : "assistantPanel.disable");
         DisableButton.Icon = new Wpf.Ui.Controls.SymbolIcon { Symbol = disabled ? Wpf.Ui.Controls.SymbolRegular.Play24 : Wpf.Ui.Controls.SymbolRegular.Pause24 };
         DisableButton.Appearance = disabled ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Secondary;
-        Chat.Show(_shown, name, !disabled);
+        Chat.Show(name, !disabled);
 
         // What the assistant says of itself (its own status, or the process's), only while it is there: one short line.
         var status = _app.AssistantStatus;
@@ -117,12 +116,6 @@ public partial class AssistantPage : UserControl
         var key = "tool." + tool + ".title";
         var title = Loc.T(key);
         return title == key ? tool : title;
-    }
-
-    /// <summary>Shows the assistant's page (<c>--page assistant/&lt;id&gt;</c>, from before: there is one).</summary>
-    public void Show(string id)
-    {
-        if (IsLoaded) Refresh();
     }
 
     private void OnTechExpanded(object sender, RoutedEventArgs e) => UpdateUsage();

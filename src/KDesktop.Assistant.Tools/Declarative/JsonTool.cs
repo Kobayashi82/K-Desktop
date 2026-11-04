@@ -171,7 +171,7 @@ public abstract class JsonTool : ITool
         if (candidates.FirstOrDefault(c => string.Equals(c.Name.Trim(), command.Trim(), StringComparison.OrdinalIgnoreCase)) is not { } exact)
             return new Ran(false, $"Not done: the user has no command called «{command}»."
                 + (candidates.Count > 0 ? $" The closest: {CommandTools.List(candidates.Take(3))}." : string.Empty));
-        var end = await environment.Commands.RunAsync(exact.Command!, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await environment.Commands.RunAsync(exact.Command!, cancellationToken).ConfigureAwait(false);
         template.Status = end?.Status == "ok" ? 0 : 1;
         if (end is { Messages.Count: > 0 }) Answer(template, string.Join(" ", end.Messages), null);
         var outcome = CommandTools.Outcome(end, command, "run_command");

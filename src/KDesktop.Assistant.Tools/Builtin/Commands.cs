@@ -18,32 +18,32 @@ public interface ICommandBridge
     Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken);
 
     /// <param name="assistant">Who asks (null: the module without a body), for K-Desktop's history and its question.</param>
-    Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken);
+    Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken);
 
     Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken);
 
     Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken);
 
-    Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken);
+    Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken);
 
     /// <summary>
     /// «minimiza Steam» (stage 8.1): one of <see cref="AssistantActs.Ops"/> done to a program K-Desktop finds by the
     /// user's words (<paramref name="app"/>; empty: the window in front). Without K-Desktop (a test, the bench): null.
     /// </summary>
-    Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+    Task<EndMessage?> ActAsync(string op, string app, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
     /// <summary>
     /// «el navegador y VS Code uno al lado del otro» (B7): several programs placed on one monitor (<see cref="AssistantActs.Arrange"/>,
     /// <see cref="AssistantActs.Layouts"/>; <paramref name="monitor"/> 1, 2…, null: the first one's). Without K-Desktop: null.
     /// </summary>
     /// <summary>One of K-Desktop's own actions for a group of tools (B9, <see cref="AssistantSystem.Ops"/>). Without K-Desktop: null.</summary>
-    Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken) =>
+    Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, CancellationToken cancellationToken) =>
         Task.FromResult<EndMessage?>(null);
 
     /// <summary>Something for the paired phones (B11, <see cref="SendPhoneMessage"/>; its id is put by the bridge). Without K-Desktop: null.</summary>
     Task<PhoneSentMessage?> SendToPhoneAsync(SendPhoneMessage request, CancellationToken cancellationToken) => Task.FromResult<PhoneSentMessage?>(null);
 
-    Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken) =>
+    Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, CancellationToken cancellationToken) =>
         Task.FromResult<EndMessage?>(null);
 
     /// <summary>
@@ -51,7 +51,7 @@ public interface ICommandBridge
     /// <paramref name="source"/>) or <c>put</c> (<paramref name="text"/>, <paramref name="mode"/>, <paramref name="hwnd"/>);
     /// see <see cref="TextMessage"/>. Without K-Desktop: null.
     /// </summary>
-    Task<TextDoneMessage?> TextAsync(string op, string? assistant, string source, string text, string mode, long hwnd, CancellationToken cancellationToken) =>
+    Task<TextDoneMessage?> TextAsync(string op, string source, string text, string mode, long hwnd, CancellationToken cancellationToken) =>
         Task.FromResult<TextDoneMessage?>(null);
 
     /// <summary>
@@ -311,7 +311,7 @@ public sealed class RunCommandTool(ICommandBridge bridge) : ITool
             return ToolResult.Fail($"Not done: what the user said («{heard}») is not about their command \"{chosen.Name}\"; it only sounds alike. Do not run commands that just sound like their words: do what they ask with another tool, or say plainly you could not.");
         var end = chosen.Media is { } media
             ? await bridge.MediaAsync(media, chosen.Value, cancellationToken).ConfigureAwait(false)
-            : await bridge.RunAsync(chosen.Command!, context.Assistant, cancellationToken).ConfigureAwait(false);
+            : await bridge.RunAsync(chosen.Command!, cancellationToken).ConfigureAwait(false);
         return CommandTools.Outcome(end, chosen.Name, Name);
     }
 
@@ -453,7 +453,7 @@ public sealed class RunEventTool(ICommandBridge bridge) : ITool
     {
         var name = arguments.GetString("event")?.Trim() ?? string.Empty;
         if (name.Length == 0) return ToolResult.Fail("Which event?");
-        var end = await bridge.RunEventAsync(name, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await bridge.RunEventAsync(name, cancellationToken).ConfigureAwait(false);
         return CommandTools.Outcome(end, name, Name);
     }
 }

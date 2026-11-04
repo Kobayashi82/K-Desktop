@@ -37,13 +37,16 @@ public sealed class HotkeyIndex
     public string VoiceHotkey { get; }
 
     /// <summary>
-    /// Hold to talk to one assistant (5.0.113): hotkey → its id, only those on the desktop; empty when paused or with the
-    /// module off.
+    /// Hold to talk (5.0.113): hotkey → <see cref="Dictation"/> or <see cref="Assistant"/> (only while it is active); empty
+    /// when paused or with the voice off.
     /// </summary>
     private readonly Dictionary<string, string> _talkKeys;
 
     /// <summary>Who <see cref="IsTalkKey"/> gives for the dictation key (stage 10.5): what is said is written, not an order.</summary>
     public const string Dictation = "@dictation";
+
+    /// <summary>Who <see cref="IsTalkKey"/> gives for the assistant's key to talk.</summary>
+    public const string Assistant = "@assistant";
 
     /// <summary>Opens the launcher (Settings › Lanzador); empty when unset or paused.</summary>
     public string LauncherHotkey { get; }
@@ -87,9 +90,8 @@ public sealed class HotkeyIndex
         VoiceHotkey = !listens || string.IsNullOrWhiteSpace(settings.VoiceHotkey) ? string.Empty : Hotkey.Normalize(settings.VoiceHotkey);
         _talkKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (listens && Hotkey.Normalize(settings.DictationHotkey) is { Length: > 0 } dictation) _talkKeys[dictation] = Dictation;
-        if (listens && settings.AssistantActive)
-            foreach (var (assistant, key) in settings.AssistantTalkHotkeys)
-                if (Hotkey.Normalize(key) is { Length: > 0 } normal) _talkKeys.TryAdd(normal, assistant);
+        if (listens && settings.AssistantActive && Hotkey.Normalize(settings.AssistantTalkHotkey ?? string.Empty) is { Length: > 0 } talk)
+            _talkKeys.TryAdd(talk, Assistant);
         DisabledInHotkey = paused || string.IsNullOrWhiteSpace(settings.DisabledInHotkey) ? string.Empty : Hotkey.Normalize(settings.DisabledInHotkey);
         PauseHotkey = string.IsNullOrWhiteSpace(settings.PauseHotkey) ? string.Empty : Hotkey.Normalize(settings.PauseHotkey);
         LauncherHotkey = paused || string.IsNullOrWhiteSpace(settings.LauncherHotkey) ? string.Empty : Hotkey.Normalize(settings.LauncherHotkey);
@@ -171,7 +173,7 @@ public sealed class HotkeyIndex
 
     /// <summary>
     /// Whether a hotkey listens (like <see cref="IsVoiceHotkey"/>): K-Desktop's voice key (<paramref name="assistant"/>
-    /// null: its commands) or the key to talk to an assistant on the desktop (its id).
+    /// null: its commands), the dictation key or the key to talk to the assistant.
     /// </summary>
     public bool IsTalkKey(string hotkey, Func<string> process, out string? assistant)
     {

@@ -94,7 +94,7 @@ public partial class AssistantVoiceSection : UserControl
         StopButton.IsEnabled = running;
         // Empty or still the sentence it had (another language): the one for now.
         if (TestBox.Text.Length == 0 || TestBox.Text == _testDefault)
-            TestBox.Text = _testDefault = App.TestSentence(language, App.AssistantName(null));
+            TestBox.Text = _testDefault = App.TestSentence(language, App.AssistantName);
         _filling = false;
     }
 

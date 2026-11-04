@@ -43,13 +43,10 @@ public class BrainSourcesTests
             s.AssistantBrainEndpoint = "http://192.168.1.150:8080";
             s.AssistantBrainApiKey = "protected";
             s.AssistantBrainModel = "qwen3.5-4b";
-            s.AssistantModels = new() { ["kdesktop"] = "gemma4" };
         }).Settings;
         var remote = Assert.Single(s.AssistantBrainRemotes);
         Assert.Equal(new BrainRemote("r1", RemoteKind.LlamaSwap, "http://192.168.1.150:8080", "protected"), remote);
         Assert.Equal("r1/qwen3.5-4b", s.AssistantBrainModel);
-        // The simplification: one assistant, which thinks with the brain's model (its own one goes).
-        Assert.Empty(s.AssistantModels);
         Assert.Null(s.AssistantBrainEndpoint);
         Assert.Null(s.AssistantBrainApiKey);
     }

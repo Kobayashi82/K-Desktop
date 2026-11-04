@@ -23,7 +23,7 @@ public class AssistantScheduleTests
     }
 
     private static ScheduleMessage Add(string order, string time, string? date = null, string? repeat = null, string[]? tools = null, string[]? commands = null) =>
-        new("s-1", "add", "lander", order, time, date, repeat, tools, commands);
+        new("s-1", "add", order, time, date, repeat, tools, commands);
 
     [Theory]
     [InlineData("today", "2026-10-27")]
@@ -52,7 +52,7 @@ public class AssistantScheduleTests
         Assert.Equal(["Lavar el coche"], done.Unknown);
         var rule = Assert.Single(config.Events);
         Assert.True(rule.Once);
-        Assert.Equal("lander", rule.CreatedBy);
+        Assert.Equal(AssistantTargeting.KDesktop, rule.CreatedBy);
         var trigger = Assert.IsType<TimeTrigger>(rule.Trigger);
         Assert.Equal("19:00", trigger.Time);
         Assert.Equal("2026-10-30", trigger.Date);
@@ -121,7 +121,7 @@ public class AssistantScheduleTests
     public void APermitAllowsOnlyWhatWasApproved()
     {
         var config = Config("Vaciar papelera", "Apagar equipo");
-        var ask = new EventAsk { Assistant = "lander", Text = "x", Tools = ["control_app"], Commands = [config.Commands[0].Id] };
+        var ask = new EventAsk { Text = "x", Tools = ["control_app"], Commands = [config.Commands[0].Id] };
         var permit = ScheduledPermit.Of(ask, DateTime.UtcNow);
         Assert.True(permit.Allows(config.Commands[0]));
         Assert.False(permit.Allows(config.Commands[1]));

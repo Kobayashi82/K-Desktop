@@ -265,7 +265,7 @@ public sealed partial class QuickMenusPage : UserControl, IDisposable
     private void OnAiMenu(object sender, RoutedEventArgs e)
     {
         var commands = Config.Commands.Count;
-        var (menu, opener) = AiMenu.AddTo(Config, Core.Assistant.AssistantTargeting.KDesktop);
+        var (menu, opener) = AiMenu.AddTo(Config);
         _app.Achievements.Increment(Stat.MenusCreated);
         for (var i = commands; i < Config.Commands.Count; i++)
         {

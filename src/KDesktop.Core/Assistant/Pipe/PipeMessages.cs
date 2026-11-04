@@ -5,6 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace KDesktop.Core.Assistant.Pipe;
 
+
 /// <summary>
 /// A message of the pipe between K-Desktop and the assistant process (protocolo.md, next to this file). On the wire:
 /// one compact JSON object per line, its type in <c>t</c>, camelCase fields.
@@ -67,7 +68,7 @@ public sealed record ErrorMessage(string Code, string Message, string? Id = null
 // ── configuration and state of K-Desktop ────────────────────────────────
 
 /// <param name="Assistant">Whose settings, for the section <c>assistantSettings</c> (the others are the module's).</param>
-public sealed record ConfigMessage(string Section, JsonNode? Value = null, string? Assistant = null) : PipeMessage
+public sealed record ConfigMessage(string Section, JsonNode? Value = null) : PipeMessage
 {
     public override string Type => "config";
 }
@@ -93,7 +94,6 @@ public sealed record StatusMessage(
     bool? Busy = null,
     int? MemoryMb = null,
     string? LastError = null,
-    string? Assistant = null,
     string? Activity = null,
     string? Tool = null) : PipeMessage
 {
@@ -101,7 +101,7 @@ public sealed record StatusMessage(
 }
 
 /// <param name="Assistant">Who says it (filled in by the host).</param>
-public sealed record NotifyMessage(string Title, string Text, string? Assistant = null) : PipeMessage
+public sealed record NotifyMessage(string Title, string Text) : PipeMessage
 {
     public override string Type => "notify";
 }
@@ -175,13 +175,13 @@ public sealed record ActivityEntry(string Id, DateTimeOffset At, string Heard, s
     string? By = null);
 
 /// <param name="Assistant">Who did it (null: the module without a body).</param>
-public sealed record LogMessage(ActivityEntry Entry, string? Assistant = null) : PipeMessage
+public sealed record LogMessage(ActivityEntry Entry) : PipeMessage
 {
     public override string Type => "log";
 }
 
 /// <summary>Panel → Assistant → Activity → «Undo»: undo that line (answered with a <c>log</c> of route <c>undo</c>).</summary>
-public sealed record UndoMessage(string Undo, string? Assistant = null) : PipeMessage
+public sealed record UndoMessage(string Undo) : PipeMessage
 {
     public override string Type => "undo";
 }
@@ -192,7 +192,7 @@ public sealed record UndoMessage(string Undo, string? Assistant = null) : PipeMe
 /// </summary>
 /// <param name="Origin">Asked in an order from another channel (<see cref="HeardOrigin.Key"/>): K-Desktop asks the owner (on the PC if they
 /// are there, else by Telegram).</param>
-public sealed record AskMessage(string Id, string Tool, string Text, bool CanTrust, int Seconds, string? Assistant = null, string? Origin = null) : PipeMessage
+public sealed record AskMessage(string Id, string Tool, string Text, bool CanTrust, int Seconds, string? Origin = null) : PipeMessage
 {
     public override string Type => "ask";
 }
@@ -222,7 +222,7 @@ public sealed record AnswerMessage(string Id, string Choice) : PipeMessage
 /// the voice goes to K-Desktop with <see cref="SpeechAudioMessage"/>, the character moves its mouth in silence) or
 /// <c>both</c>; null: on the PC; <c>none</c> (5.0.462): not said anywhere, written on the phone (the chat has it).</param>
 /// <param name="Origin">An order from another channel (telegram, phase 4.1; source <c>telegram</c>): who wrote it and what they may use.</param>
-public sealed record HeardMessage(string Text, string Source, string? Assistant = null, IReadOnlyList<string>? Files = null, string? Act = null,
+public sealed record HeardMessage(string Text, string Source, IReadOnlyList<string>? Files = null, string? Act = null,
     string? Scheduled = null, IReadOnlyList<string>? Allowed = null, string? Reply = null, string? Speak = null, HeardOrigin? Origin = null) : PipeMessage
 {
     public const string SourceTelegram = "telegram";
@@ -245,7 +245,7 @@ public sealed record HeardMessage(string Text, string Source, string? Assistant 
 /// </summary>
 /// <param name="Assistant">Who is listened to; null: the module without a body.</param>
 /// <param name="For">What for (stage 13.4): null for an order; <c>dictation</c> while K-Desktop writes what is said (asked with <c>dictate</c>).</param>
-public sealed record ListeningMessage(bool Active, string? Assistant = null, string? For = null) : PipeMessage
+public sealed record ListeningMessage(bool Active, string? For = null) : PipeMessage
 {
     public override string Type => "listening";
 
@@ -259,7 +259,7 @@ public sealed record ListeningMessage(bool Active, string? Assistant = null, str
 /// </summary>
 /// <param name="Seconds">How long to wait for the user to start speaking (at most <see cref="MaxSeconds"/>).</param>
 /// <param name="Expect">The answers it expects («sí», «el primero»), only as a hint.</param>
-public sealed record ListenMessage(int Seconds, IReadOnlyList<string>? Expect = null, string? Assistant = null) : PipeMessage
+public sealed record ListenMessage(int Seconds, IReadOnlyList<string>? Expect = null) : PipeMessage
 {
     public const int MaxSeconds = 10;
 
@@ -270,14 +270,14 @@ public sealed record ListenMessage(int Seconds, IReadOnlyList<string>? Expect = 
 /// «Escribe lo que te diga» (stage 10.5): the assistant said it is listening; K-Desktop starts a dictation (what is said is
 /// written where the cursor is, like Options → Voice → «Tecla para dictar»), not an order for the assistant.
 /// </summary>
-public sealed record DictateMessage(string? Assistant = null) : PipeMessage
+public sealed record DictateMessage() : PipeMessage
 {
     public override string Type => "dictate";
 }
 
 /// <summary>«Lander, para», Escape or the panel: stop what it is doing (the answer it is thinking, the order it is carrying out).</summary>
 /// <param name="Source"><c>voice</c>, <c>escape</c> or <c>panel</c>.</param>
-public sealed record CancelMessage(string Source, string? Assistant = null) : PipeMessage
+public sealed record CancelMessage(string Source) : PipeMessage
 {
     public override string Type => "cancel";
 }
@@ -295,7 +295,7 @@ public sealed record CancelMessage(string Source, string? Assistant = null) : Pi
 /// null: it has no body or it is not known).</param>
 /// <param name="Images">Pictures of the line, full paths on this PC: the user's, the ones given with the order; the
 /// assistant's, the ones its tools made (a screenshot) or it named in its answer. Null: none.</param>
-public sealed record ChatLineMessage(string Role, string Text, string Turn, bool Final = true, string? Assistant = null, string? Written = null,
+public sealed record ChatLineMessage(string Role, string Text, string Turn, bool Final = true, string? Written = null,
     int? X = null, int? Y = null, IReadOnlyList<string>? Images = null) : PipeMessage
 {
     public override string Type => "chat";
@@ -305,7 +305,7 @@ public sealed record ChatLineMessage(string Role, string Text, string Turn, bool
 /// The answer to a <c>heard</c> with <see cref="HeardMessage.Reply"/>: what it would have said and, for a long one, its whole
 /// text. <paramref name="Ok"/> false: replaced by another order, cancelled or failed (no answer).
 /// </summary>
-public sealed record RepliedMessage(string Id, bool Ok, string Text = "", string? Written = null, string? Assistant = null) : PipeMessage
+public sealed record RepliedMessage(string Id, bool Ok, string Text = "", string? Written = null) : PipeMessage
 {
     public override string Type => "replied";
 }
@@ -508,7 +508,7 @@ public sealed record ToolTestMessage(string Name, bool Ok, string Text, int Ms, 
 
 /// <summary>«Asistente: decir»: the assistant says this (its voice and the chat), without the AI. Null assistant: K-Desktop's.</summary>
 /// <param name="Aloud">Only aloud (stage 14.2, «Léemela» of the reading sheet): its voice, no chat line or history.</param>
-public sealed record SayMessage(string Text, string? Assistant = null, bool Aloud = false) : PipeMessage
+public sealed record SayMessage(string Text, bool Aloud = false) : PipeMessage
 {
     public override string Type => "say";
 }
@@ -548,7 +548,7 @@ public sealed record MatchedMessage(string Id, double Score, IReadOnlyList<strin
 /// <param name="Scheduled">For an order programmed by an assistant: its key (<see cref="HeardMessage.Scheduled"/>); nobody is asked.</param>
 /// <param name="Shared">Asked by another program through the MCP server (<see cref="Sharing.McpShare"/>): its name, for the history.</param>
 /// <param name="Origin">In an order from another channel: its key (<see cref="HeardOrigin.Key"/>); K-Desktop applies that person's limits.</param>
-public sealed record RunMessage(string Assistant, string Run, string Command, string? Scheduled = null, string? Shared = null,
+public sealed record RunMessage(string Run, string Command, string? Scheduled = null, string? Shared = null,
     string? Origin = null) : PipeMessage
 {
     public override string Type => "run";
@@ -612,7 +612,7 @@ public sealed record PhraseDoneMessage(string Id, bool Ok, string Name, string? 
 /// <param name="Tools">add: the tools it will need, approved now (the assistants' process checked they exist).</param>
 /// <param name="Commands">add: the user's commands it will need, by name, approved now (K-Desktop finds them).</param>
 /// <param name="Event">cancel: the event's id, or words of its order or name.</param>
-public sealed record ScheduleMessage(string Id, string Op, string? Assistant = null, string? Order = null, string? Time = null, string? Date = null,
+public sealed record ScheduleMessage(string Id, string Op, string? Order = null, string? Time = null, string? Date = null,
     string? Repeat = null, IReadOnlyList<string>? Tools = null, IReadOnlyList<string>? Commands = null, string? Event = null) : PipeMessage
 {
     public override string Type => "schedule";
@@ -630,7 +630,7 @@ public sealed record ScheduleDoneMessage(string Id, bool Ok, IReadOnlyList<Sched
 /// <summary>A programmed order: its event, when it is due next and what it will ask.</summary>
 /// <param name="When">Local, <c>yyyy-MM-dd HH:mm</c> (the next time it is due), for the model.</param>
 /// <param name="Repeat">Null when it runs once; otherwise as in <see cref="ScheduleMessage.Repeat"/>.</param>
-public sealed record ScheduledEntry(string Id, string Name, string When, string Order, string? Assistant = null, string? Repeat = null);
+public sealed record ScheduledEntry(string Id, string Name, string When, string Order, string? Repeat = null);
 
 /// <summary>
 /// K-Desktop’s «Registro» for the assistants (B3, tool <c>query_log</c>): the runs that fit, newest first, and the times
@@ -718,7 +718,7 @@ public sealed record DiagnosedMessage(string Id, bool Found, string Kind, string
 /// approved, like <see cref="ScheduleMessage"/>. Answered with <see cref="MadeEventMessage"/>.
 /// </summary>
 /// <param name="Op"><c>add</c> (with <paramref name="Event"/>) or <c>remove</c> (<paramref name="Remove"/>: the id of one an assistant made).</param>
-public sealed record MakeEventMessage(string Id, string Op, string? Assistant = null, EventSpec? Event = null, string? Remove = null) : PipeMessage
+public sealed record MakeEventMessage(string Id, string Op, EventSpec? Event = null, string? Remove = null) : PipeMessage
 {
     public override string Type => "makeEvent";
 }
@@ -772,7 +772,7 @@ public sealed record MadeEventMessage(string Id, bool Ok, string? EventId = null
 /// K-Desktop answers it with its <see cref="Calendar.CalendarService"/> (<see cref="Calendar.CalendarAssistant"/>), so
 /// the tokens of the accounts never leave it. Answered with <see cref="CalendarDoneMessage"/>.
 /// </summary>
-public sealed record CalendarMessage(string Id, Calendar.CalendarRequest Request, string? Assistant = null) : PipeMessage
+public sealed record CalendarMessage(string Id, Calendar.CalendarRequest Request) : PipeMessage
 {
     public override string Type => "calendar";
 }
@@ -787,7 +787,7 @@ public sealed record CalendarDoneMessage(string Id, Calendar.CalendarAnswer Answ
 /// mail_invitation): K-Desktop answers it with its <see cref="Mail.MailService"/> (<see cref="Mail.MailAssistant"/>), so
 /// the passwords and tokens never leave it. Answered with <see cref="MailDoneMessage"/>.
 /// </summary>
-public sealed record MailMessage(string Id, Mail.MailRequest Request, string? Assistant = null) : PipeMessage
+public sealed record MailMessage(string Id, Mail.MailRequest Request) : PipeMessage
 {
     public override string Type => "mail";
 }
@@ -803,7 +803,7 @@ public sealed record MailDoneMessage(string Id, Mail.MailAnswer Answer) : PipeMe
 /// again who may be written to; the token never leaves K-Desktop. Answered with <see cref="TelegramDoneMessage"/>.
 /// </summary>
 /// <param name="Origin">In an order from Telegram: its key (only the chats that person may see are read).</param>
-public sealed record TelegramMessage(string Id, Remote.Telegram.TelegramRequest Request, string? Assistant = null, string? Origin = null) : PipeMessage
+public sealed record TelegramMessage(string Id, Remote.Telegram.TelegramRequest Request, string? Origin = null) : PipeMessage
 {
     public override string Type => "telegram";
 }
@@ -815,7 +815,7 @@ public sealed record TelegramDoneMessage(string Id, Remote.Telegram.TelegramAnsw
 
 /// <summary>Runs the commands of one of K-Desktop's events, found by its name. Answered with <see cref="EndMessage"/>.</summary>
 /// <param name="Shared">As in <see cref="RunMessage.Shared"/>.</param>
-public sealed record RunEventMessage(string Assistant, string Run, string Event, string? Scheduled = null, string? Shared = null, string? Origin = null) : PipeMessage
+public sealed record RunEventMessage(string Run, string Event, string? Scheduled = null, string? Shared = null, string? Origin = null) : PipeMessage
 {
     public override string Type => "runEvent";
 }
@@ -853,18 +853,18 @@ public sealed record RunEventMessage(string Assistant, string Run, string Event,
 /// as 16-bit mono PCM in base64 at <paramref name="Rate"/>. <paramref name="Index"/> counts from 0 in each turn; they play
 /// one after another. The turn ends with <see cref="SpeechEndMessage"/>.
 /// </summary>
-public sealed record SpeechAudioMessage(string Turn, int Index, int Rate, string Pcm, string? Assistant = null) : PipeMessage
+public sealed record SpeechAudioMessage(string Turn, int Index, int Rate, string Pcm) : PipeMessage
 {
     public override string Type => "speechAudio";
 }
 
 /// <summary>The voice of a turn for the phone is over: said to the end, or <paramref name="Stopped"/> (cut, another turn).</summary>
-public sealed record SpeechEndMessage(string Turn, bool Stopped = false, string? Assistant = null) : PipeMessage
+public sealed record SpeechEndMessage(string Turn, bool Stopped = false) : PipeMessage
 {
     public override string Type => "speechEnd";
 }
 
-public sealed record SendPhoneMessage(string Id, string? Assistant, string Title, string Text, string? Url = null, string? File = null, string? Device = null) : PipeMessage
+public sealed record SendPhoneMessage(string Id, string Title, string Text, string? Url = null, string? File = null, string? Device = null) : PipeMessage
 {
     public override string Type => "phone";
 }
@@ -877,13 +877,13 @@ public sealed record PhoneSentMessage(string Id, bool Ok, IReadOnlyList<string> 
     public override string Type => "phoneSent";
 }
 
-public sealed record SystemMessage(string Assistant, string Run, string Group, string Op, int? Value = null, string Text = "",
+public sealed record SystemMessage(string Run, string Group, string Op, int? Value = null, string Text = "",
     string? Scheduled = null, string? Shared = null, string? Origin = null) : PipeMessage
 {
     public override string Type => "system";
 }
 
-public sealed record ActMessage(string Assistant, string Run, string Op, string App = "", int? Value = null, string? Scheduled = null, string? Shared = null,
+public sealed record ActMessage(string Run, string Op, string App = "", int? Value = null, string? Scheduled = null, string? Shared = null,
     IReadOnlyList<string>? Apps = null, string? Layout = null, string? Origin = null) : PipeMessage
 {
     public override string Type => "act";
@@ -902,7 +902,7 @@ public sealed record ActMessage(string Assistant, string Run, string Op, string 
 /// <param name="Text">put: the text.</param>
 /// <param name="Mode">put: <c>paste</c> or <c>copy</c>.</param>
 /// <param name="Hwnd">put: the window the text came from (it is only pasted there).</param>
-public sealed record TextMessage(string Assistant, string Run, string Op, string Source = "auto", string Text = "", string Mode = "paste", long Hwnd = 0) : PipeMessage
+public sealed record TextMessage(string Run, string Op, string Source = "auto", string Text = "", string Mode = "paste", long Hwnd = 0) : PipeMessage
 {
     public override string Type => "text";
 }
@@ -965,7 +965,7 @@ public sealed record MediaMessage(string Order, int? Value = null, string? Run =
 /// <param name="Assistant">Who it is for (the assistant's turns are K-Desktop's: null).</param>
 /// <param name="Turn"><c>render</c> (telegram, phase 5.2): <paramref name="Text"/> in the assistant's voice, sent back as
 /// <see cref="SpeechAudioMessage"/> and <see cref="SpeechEndMessage"/> with this turn, without sounding (a voice note).</param>
-public sealed record VoiceMessage(string Op, string? Text = null, string? Assistant = null, string? Turn = null) : PipeMessage
+public sealed record VoiceMessage(string Op, string? Text = null, string? Turn = null) : PipeMessage
 {
     public override string Type => "voice";
 }

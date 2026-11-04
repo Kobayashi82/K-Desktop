@@ -55,15 +55,11 @@ public static class TelegramTalk
         return new TelegramTurn(origin, m, ids, mayAct);
     }
 
-    /// <summary>Who answers someone: their own choice, else the one for everybody (null: the one on the screen).</summary>
-    public static string? AssistantFor(TelegramSettings s, long from) =>
-        s.Contacts.FirstOrDefault(c => c.Id == from)?.Assistant is { Length: > 0 } own ? own : s.Assistant is { Length: > 0 } all ? all : null;
-
     /// <summary>What it did, as lines under the answer («✓ Abrió Spotify», «✗ …»); empty when nothing.</summary>
     public static string DidLines(IEnumerable<(string Did, bool Ok)> did) =>
         string.Join("\n", did.Where(d => d.Did.Trim().Length > 0).Select(d => (d.Ok ? "✓ " : "✗ ") + d.Did.Trim()).Distinct(StringComparer.Ordinal).Take(10));
 
     /// <summary>The question for the owner about something asked by Telegram: as it is for their own order, with who asks for someone else's.</summary>
-    public static string Question(TelegramTurn turn, string assistant, string text) =>
-        turn.Owner ? $"{assistant}: {text}" : Loc.T("telegram.talk.ask", turn.Message.From.Shown, assistant, text);
+    public static string Question(TelegramTurn turn, string text) =>
+        turn.Owner ? $"{Loc.T("assistant.persona.name")}: {text}" : Loc.T("telegram.talk.ask", turn.Message.From.Shown, Loc.T("assistant.persona.name"), text);
 }

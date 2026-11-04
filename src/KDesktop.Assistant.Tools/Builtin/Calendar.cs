@@ -17,8 +17,8 @@ internal static class CalendarTools
 {
     public const string Ranges = "today, tomorrow, yesterday, this_week, next_week, weekend, this_month, next_month, next_7_days, next_30_days, a weekday in English (monday…) or YYYY-MM-DD";
 
-    public static async Task<CalendarAnswer?> AskAsync(ICommandBridge bridge, CalendarRequest request, string? assistant, CancellationToken cancellationToken) =>
-        (await bridge.CalendarAsync(new CalendarMessage(string.Empty, request, assistant), cancellationToken).ConfigureAwait(false))?.Answer;
+    public static async Task<CalendarAnswer?> AskAsync(ICommandBridge bridge, CalendarRequest request, CancellationToken cancellationToken) =>
+        (await bridge.CalendarAsync(new CalendarMessage(string.Empty, request), cancellationToken).ConfigureAwait(false))?.Answer;
 
     public static ToolResult NoAnswer() => ToolResult.Fail("K-Desktop did not answer: nothing was done in the calendar.") with { Reply = Loc.T("tool.calendar.noAnswer") };
 
@@ -83,7 +83,7 @@ internal static class CalendarTools
     }
 
     public static async Task<bool> UndoAsync(ICommandBridge bridge, ToolUndo undo, CancellationToken cancellationToken) =>
-        undo.Data.Length > 0 && await AskAsync(bridge, new CalendarRequest("undo", Undo: undo.Data), null, cancellationToken).ConfigureAwait(false) is { Ok: true };
+        undo.Data.Length > 0 && await AskAsync(bridge, new CalendarRequest("undo", Undo: undo.Data), cancellationToken).ConfigureAwait(false) is { Ok: true };
 
     public const string CitaProperties = """
         "title":{"type":"string","description":"What it is (Dentist, Meeting with Ana)"},"start":{"type":"string","description":"YYYY-MM-DD HH:MM in the user's time; only YYYY-MM-DD for an all-day cita"},"end":{"type":"string","description":"YYYY-MM-DD HH:MM; or the last day of an all-day cita"},"minutes":{"type":"integer","description":"How long, when there is no end (default 60)"},"location":{"type":"string"},"notes":{"type":"string"},"repeat":{"type":"string","description":"none, daily, weekdays, weekly, biweekly, monthly, yearly, or an iCalendar RRULE"},"reminder":{"type":"integer","description":"Minutes before to remind (0: at the start, -1: none)"},"calendar":{"type":"string","description":"The calendar as the user calls it (Work, Personal); empty: the default one"}
@@ -112,7 +112,7 @@ public sealed class CalendarListTool(ICommandBridge bridge) : ITool
     {
         var request = new CalendarRequest("list", arguments.GetString("range"), arguments.GetString("from"), arguments.GetString("to"),
             arguments.GetString("text"), arguments.GetString("calendar"));
-        if (await CalendarTools.AskAsync(bridge, request, context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
+        if (await CalendarTools.AskAsync(bridge, request, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
         if (!answer.Ok) return CalendarTools.Problem(answer, request.Calendar ?? request.Range ?? string.Empty);
         var items = answer.Items ?? [];
         var span = $"from {answer.From} to {answer.To}";
@@ -151,7 +151,7 @@ public sealed class CalendarAddTool(ICommandBridge bridge) : ITool
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
         var cita = CalendarTools.Cita(arguments);
-        if (await CalendarTools.AskAsync(bridge, new CalendarRequest("add", Cita: cita), context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer)
+        if (await CalendarTools.AskAsync(bridge, new CalendarRequest("add", Cita: cita), cancellationToken).ConfigureAwait(false) is not { } answer)
             return CalendarTools.NoAnswer();
         if (!answer.Ok) return CalendarTools.Problem(answer, cita.Calendar ?? string.Empty);
         var item = answer.Item;
@@ -187,7 +187,7 @@ public sealed class CalendarChangeTool(ICommandBridge bridge) : ITool
     {
         var request = new CalendarRequest("change", From: arguments.GetString("date"), Text: arguments.GetString("which"), Key: arguments.GetString("key"),
             Scope: arguments.GetString("scope"), Cita: CalendarTools.Cita(arguments));
-        if (await CalendarTools.AskAsync(bridge, request, context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
+        if (await CalendarTools.AskAsync(bridge, request, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
         if (!answer.Ok) return CalendarTools.Problem(answer, request.Cita?.Calendar ?? string.Empty);
         var item = answer.Item;
         return new ToolResult(item is null ? "Changed." : "Changed. Now:\n" + CalendarTools.Lines([item]) + "Tell the user in a short sentence.")
@@ -225,7 +225,7 @@ public sealed class CalendarDeleteTool(ICommandBridge bridge) : ITool
     {
         var request = new CalendarRequest("delete", From: arguments.GetString("date"), Text: arguments.GetString("which"), Key: arguments.GetString("key"),
             Scope: arguments.GetString("scope"));
-        if (await CalendarTools.AskAsync(bridge, request, context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
+        if (await CalendarTools.AskAsync(bridge, request, cancellationToken).ConfigureAwait(false) is not { } answer) return CalendarTools.NoAnswer();
         if (!answer.Ok) return CalendarTools.Problem(answer, string.Empty);
         var item = answer.Item;
         return new ToolResult(item is null ? "Deleted." : "Deleted:\n" + CalendarTools.Lines([item]) + "Tell the user in a short sentence.")

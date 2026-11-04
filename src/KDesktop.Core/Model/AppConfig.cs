@@ -134,34 +134,27 @@ public sealed class AppConfig
             Settings.AssistantLanguage = Localization.Loc.Fallback;
             changed = true;
         }
-        // In 5.0.111 what K-Desktop had of its own (answering without an assistant) went under the empty key; since 5.0.112
-        // K-Desktop is an assistant with its id.
-        if (Settings.AssistantPersonal.TryGetValue(string.Empty, out var bodiless))
+        // Until 5.0.484 the assistant's word, key and prompt were kept by assistant id (there were several): now they are
+        // K-Desktop's own values (in 5.0.111 its own things went under the empty key).
+        const string kdesktop = Assistant.AssistantTargeting.KDesktop;
+        if (Settings.AssistantWakeWords is { } words)
         {
-            var personal = Settings.AssistantPersonal.Where(p => p.Key.Length > 0).ToDictionary(p => p.Key, p => p.Value);
-            personal.TryAdd(Assistant.AssistantTargeting.KDesktop, bodiless);
-            Settings.AssistantPersonal = personal;
+            Settings.AssistantWakeWord ??= words.GetValueOrDefault(kdesktop);
+            Settings.AssistantWakeWords = null;
             changed = true;
         }
-        // Until the simplification there were several assistants: their words and keys go (K-Desktop's stay).
-        if (Settings.AssistantWakeWords.Keys.Any(k => k != Assistant.AssistantTargeting.KDesktop)
-            || Settings.AssistantTalkHotkeys.Keys.Any(k => k != Assistant.AssistantTargeting.KDesktop)
-            || Settings.AssistantPersonal.Keys.Any(k => k != Assistant.AssistantTargeting.KDesktop))
+        if (Settings.AssistantTalkHotkeys is { } talkKeys)
         {
-            Settings.AssistantWakeWords = Settings.AssistantWakeWords.Where(p => p.Key == Assistant.AssistantTargeting.KDesktop).ToDictionary(p => p.Key, p => p.Value);
-            Settings.AssistantTalkHotkeys = Settings.AssistantTalkHotkeys.Where(p => p.Key == Assistant.AssistantTargeting.KDesktop).ToDictionary(p => p.Key, p => p.Value);
-            Settings.AssistantPersonal = Settings.AssistantPersonal.Where(p => p.Key == Assistant.AssistantTargeting.KDesktop).ToDictionary(p => p.Key, p => p.Value);
+            if (talkKeys.GetValueOrDefault(kdesktop) is { Length: > 0 } key) Settings.AssistantTalkHotkey = key;
+            Settings.AssistantTalkHotkeys = null;
             changed = true;
         }
-        // The model each assistant thought with (K-Desktop's too) goes: there is one assistant, and it thinks with the
-        // brain's (Options → Assistant → Brain).
-        if (Settings.AssistantModels.Count > 0 || Settings.AssistantThinkModels.Count > 0 || Settings.AssistantThinkReasons.Count > 0 || Settings.AssistantThinkTokens.Count > 0)
+        if (Settings.AssistantPersonal is { } personal)
         {
-            Log.Info("El asistente piensa con el modelo de Cerebro (se quitan los modelos propios de cada asistente)");
-            Settings.AssistantModels = [];
-            Settings.AssistantThinkModels = [];
-            Settings.AssistantThinkReasons = [];
-            Settings.AssistantThinkTokens = [];
+            var own = personal.GetValueOrDefault(kdesktop) ?? personal.GetValueOrDefault(string.Empty);
+            if (own?["prompt"] is System.Text.Json.Nodes.JsonValue prompt && prompt.TryGetValue<string>(out var text) && text.Trim().Length > 0)
+                Settings.AssistantPrompt ??= text.Trim();
+            Settings.AssistantPersonal = null;
             changed = true;
         }
         // Until 5.0.246 the remote control had «Aceptar desde otros dispositivos» and the web app took any address
@@ -213,7 +206,7 @@ public sealed class AppConfig
             s.AssistantBrainModel = Assistant.Brain.ModelRefs.None;
         }
         else if (provider != Assistant.Brain.BrainProvider.LlamaServer
-                 && (provider != Assistant.Brain.BrainProvider.Ollama || endpoint.Length > 0 || s.AssistantBrainModel.Length > 0 || s.AssistantModels.Count > 0))
+                 && (provider != Assistant.Brain.BrainProvider.Ollama || endpoint.Length > 0 || s.AssistantBrainModel.Length > 0))
         {
             const string id = "r1";
             var kind = provider switch
@@ -225,7 +218,6 @@ public sealed class AppConfig
             s.AssistantBrainRemotes = [new Assistant.Brain.BrainRemote(id, kind, endpoint, s.AssistantBrainApiKey ?? string.Empty), .. s.AssistantBrainRemotes];
             string Prefixed(string model) => model.Length == 0 || Assistant.Brain.ModelRefs.IsLocal(model) ? model : Assistant.Brain.ModelRefs.Remote(id, model);
             s.AssistantBrainModel = Prefixed(s.AssistantBrainModel);
-            s.AssistantModels = s.AssistantModels.ToDictionary(p => p.Key, p => Prefixed(p.Value));
         }
         Log.Info($"Cerebro de los asistentes: «{provider}» pasa al cerebro propio ({s.AssistantBrainServers.Count} llama-server, {s.AssistantBrainRemotes.Count} servidores más)");
         s.AssistantBrainProvider = null;
@@ -346,9 +338,9 @@ public sealed class AppConfig
     /// <summary>
     /// Who else answers <paramref name="hotkey"/> for every program: the names of the enabled commands with it that are
     /// not limited to some programs (but <paramref name="except"/>), «K-Desktop» when it is one of its own hotkeys, and the
-    /// assistant whose key to talk it is (but <paramref name="exceptAssistant"/>).
+    /// assistant if it is its key to talk (unless <paramref name="exceptAssistant"/>).
     /// </summary>
-    public IReadOnlyList<string> HotkeyUsers(string hotkey, Command? except = null, string? exceptAssistant = null)
+    public IReadOnlyList<string> HotkeyUsers(string hotkey, Command? except = null, bool exceptAssistant = false)
     {
         var key = Input.Hotkey.Normalize(hotkey);
         if (key.Length == 0) return [];
@@ -358,9 +350,8 @@ public sealed class AppConfig
             .Select(c => c.Name)
             .ToList();
         if (Settings.BuiltInHotkeys.Any(Same)) users.Add("K-Desktop");
-        foreach (var (assistant, talk) in Settings.AssistantTalkHotkeys)
-            if (assistant != exceptAssistant && Same(talk))
-                users.Add(Localization.Loc.T("assistant.persona.name"));
+        if (!exceptAssistant && Settings.AssistantTalkHotkey is { Length: > 0 } talk && Same(talk))
+            users.Add(Localization.Loc.T("assistant.persona.name"));
         return users;
     }
 
@@ -530,7 +521,7 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _showTrayIcon = true;
     /// <summary>K-Desktop's own hotkeys (show the window, exit, voice, «Desactivar en», pause, launcher, the assistants' keys to talk); unset ones are empty.</summary>
     [JsonIgnore]
-    public IEnumerable<string> OwnHotkeys => [.. BuiltInHotkeys, .. AssistantEnabled ? AssistantTalkHotkeys.Values : Enumerable.Empty<string>()];
+    public IEnumerable<string> OwnHotkeys => [.. BuiltInHotkeys, .. AssistantEnabled && AssistantTalkHotkey is { Length: > 0 } talk ? [talk] : Enumerable.Empty<string>()];
 
     /// <summary>K-Desktop's own hotkeys but the assistants' keys to talk.</summary>
     [JsonIgnore]
@@ -898,22 +889,30 @@ public partial class AppSettings : ObservableObject
     [JsonIgnore] public bool AssistantActive => AssistantEnabled && !AssistantDisabled;
 
     /// <summary>
-    /// The wake word of the assistant: its id (<see cref="Assistant.AssistantTargeting.KDesktop"/>) → id of a recorded wake
-    /// word. A word belongs to one owner at most (<see cref="Voice.WakeOwners"/>). Replaced whole on every change (so it is saved).
+    /// The wake word of the assistant: the id of a recorded wake word (null: none). A word belongs to one owner at most
+    /// (<see cref="Voice.WakeOwners"/>).
     /// </summary>
-    [ObservableProperty] private Dictionary<string, string> _assistantWakeWords = [];
+    [ObservableProperty] private string? _assistantWakeWord;
+
+    /// <summary>Until 5.0.484, the word of each assistant by id: only read, to keep K-Desktop's (<see cref="AppConfig.Upgrade"/>).</summary>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private Dictionary<string, string>? _assistantWakeWords;
 
     /// <summary>
     /// The wake words that call K-Desktop's commands (5.0.109): every recorded word has one owner —K-Desktop's commands, the
-    /// assistant (<see cref="AssistantWakeWords"/>) or nobody, and then it is not listened to. Null until moved from before (all the
+    /// assistant (<see cref="AssistantWakeWord"/>) or nobody, and then it is not listened to. Null until moved from before (all the
     /// words no assistant had). Replaced whole.
     /// </summary>
     [ObservableProperty] private List<string>? _kDesktopWakeWords;
 
-    /// <summary>
-    /// Hold to talk to the assistant (Options → Assistant): its id → hotkey. Replaced whole on every change.
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, string> _assistantTalkHotkeys = [];
+    /// <summary>Hold to talk to the assistant (Options → Assistant); null or empty: none.</summary>
+    [ObservableProperty] private string? _assistantTalkHotkey;
+
+    /// <summary>Until 5.0.484, the key of each assistant by id: only read, to keep K-Desktop's (<see cref="AppConfig.Upgrade"/>).</summary>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private Dictionary<string, string>? _assistantTalkHotkeys;
 
     /// <summary>
     /// Who says the assistant's answers aloud (Options → Assistant → Voz): <c>paradee</c> (the default, English only),
@@ -1059,35 +1058,13 @@ public partial class AppSettings : ObservableObject
     /// <summary>Files of those folders the user took out of «Lo que sabe» (not read, forgotten). Replaced whole.</summary>
     [ObservableProperty] private List<string> _assistantKnowledgeSkipped = [];
 
-    /// <summary>
-    /// The model of each assistant that has its own: assistant id → model (absent: the general one, also when the server
-    /// does not have it). Replaced whole on every change (so it is saved).
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, string> _assistantModels = [];
+    /// <summary>The assistant's instructions for the AI, written by the user (Options → Assistant → «Editar prompt…»); null: the module's.</summary>
+    [ObservableProperty] private string? _assistantPrompt;
 
-    /// <summary>
-    /// The model each assistant thinks harder with, when it has its own (stage 13.10): assistant id → model (absent: the one
-    /// of «Para pensar más»). Replaced whole on every change.
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, string> _assistantThinkModels = [];
-
-    /// <summary>
-    /// Whether each assistant with its own model to think harder with reasons with it (5.0.289): assistant id → false
-    /// (absent: it does). Replaced whole on every change.
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, bool> _assistantThinkReasons = [];
-
-    /// <summary>
-    /// How much each assistant may reason when it thinks harder, when it has its own (5.0.290): assistant id → tokens
-    /// (absent: the one of «Para pensar más»). Replaced whole on every change.
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, int> _assistantThinkTokens = [];
-
-    /// <summary>
-    /// What the assistant has of its own (the prompt written for it): its id → it (absent or empty: the module's). Replaced
-    /// whole on every change (so it is saved).
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, Assistant.AssistantPersonal> _assistantPersonal = [];
+    /// <summary>Until 5.0.484, what each assistant had of its own by id: only read, to keep K-Desktop's prompt (<see cref="AppConfig.Upgrade"/>).</summary>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private Dictionary<string, System.Text.Json.Nodes.JsonObject?>? _assistantPersonal;
 
     /// <summary>
     /// Before doing something, an assistant asks: <c>never</c>, <c>risky</c> (only power, scripts…; the default) or

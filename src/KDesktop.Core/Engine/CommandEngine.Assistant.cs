@@ -24,7 +24,7 @@ public sealed partial class CommandEngine
             _ui.ShowOsd(Loc.T("osd.clipboardNoSelection"), OsdKind.Warning, look: OsdLook.Of("Megaphone24"));
             return;
         }
-        _ui.AssistantSay(a.Assistant, text);
+        _ui.AssistantSay(text);
     }
 
     /// <summary>
@@ -37,7 +37,7 @@ public sealed partial class CommandEngine
         var text = TextVariables.Expand(a.Text);
         if (a.Answer == AssistantAnswer.Say)
         {
-            _ui.AskAssistant(a.Assistant, text);
+            _ui.AskAssistant(text);
             return;
         }
 
@@ -47,11 +47,11 @@ public sealed partial class CommandEngine
         limit.CancelAfter(AnswerWait);
         try
         {
-            reply = await _ui.AskAssistantForAsync(a.Assistant, text, limit.Token).ConfigureAwait(false);
+            reply = await _ui.AskAssistantForAsync(text, limit.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cts.IsCancellationRequested)
         {
-            Log.Warn($"'{ctx.Command.Name}': el asistente «{a.Assistant}» no ha contestado en {AnswerWait.TotalMinutes:0} minutos");
+            Log.Warn($"'{ctx.Command.Name}': el asistente no ha contestado en {AnswerWait.TotalMinutes:0} minutos");
             _ui.ShowOsd(Loc.T("osd.assistantNoAnswer"), OsdKind.Warning);
             throw new OperationCanceledException(); // the rest of the command needs the answer
         }
@@ -82,7 +82,7 @@ public sealed partial class CommandEngine
                 else Log.Warn("Asistente: preguntar: no se pudo copiar la respuesta (otro programa tiene el portapapeles abierto)");
                 break;
             case AssistantAnswer.Sheet:
-                _ui.ShowAnswerSheet(a.Assistant, answer);
+                _ui.ShowAnswerSheet(answer);
                 break;
         }
     }
@@ -184,7 +184,7 @@ public sealed partial class CommandEngine
             WindowTools.ForceForeground(target.Handle);
             await Task.Delay(60, ctx.Token).ConfigureAwait(false);
         }
-        var put = new TextMessage(string.Empty, string.Empty, "put", Text: answer, Mode: "paste", Hwnd: (long)target.Handle);
+        var put = new TextMessage(Run: string.Empty, Op: "put", Text: answer, Mode: "paste", Hwnd: (long)target.Handle);
         var done = await AssistantText.HandleAsync(put, new SystemTextDesk(), ctx.Token).ConfigureAwait(false);
         if (done is { Ok: true, From: "copied" }) _ui.ShowOsd(Loc.T("osd.assistantAnswerMoved"), OsdKind.Info, look: OsdLook.Of("Copy24"));
         else if (!done.Ok) Log.Warn($"Asistente: preguntar: no se pudo pegar la respuesta ({done.Reason})");

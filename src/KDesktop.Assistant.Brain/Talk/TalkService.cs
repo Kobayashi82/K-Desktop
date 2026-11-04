@@ -24,23 +24,23 @@ public interface ITalkOutput
     /// What it is doing now: <c>thinking</c>, <c>thinkingHard</c>, <c>noBrain</c> (right before it says it has none),
     /// <c>speaking</c> or <c>idle</c> (its <c>status</c>, and the character shows it).
     /// </summary>
-    void State(string? assistant, string state);
+    void State(string state);
 
     /// <summary>The character says it (Communicate) for as long as it takes to read; done at once without a body.</summary>
-    Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken);
+    Task SpeakAsync(string text, CancellationToken cancellationToken);
 
     /// <summary>It asked something back to an order said aloud: K-Desktop listens a few seconds for the answer (<c>listen</c>).</summary>
-    void Listen(string? assistant, int seconds)
+    void Listen(int seconds)
     {
     }
 
     /// <summary>«Escribe lo que te diga»: K-Desktop writes what is said next where the cursor is (<c>dictate</c>, stage 10.5).</summary>
-    void Dictate(string? assistant)
+    void Dictate()
     {
     }
 
     /// <summary>The answer of that turn so far, while it is written (at most 8 times a second): its voice may start (stage 5.4).</summary>
-    void SpeakAhead(string? assistant, string turn, string textSoFar)
+    void SpeakAhead(string turn, string textSoFar)
     {
     }
 
@@ -48,21 +48,21 @@ public interface ITalkOutput
     /// A few words said before the answer of that turn, apart from its text («Un momento.»): thinking takes a while and the
     /// user must know it heard. Not part of the answer (nor of the chat).
     /// </summary>
-    void Preface(string? assistant, string turn, string phrase)
+    void Preface(string turn, string phrase)
     {
     }
 
     /// <summary>Says the final answer of a turn (what was said ahead is not said again); over when its voice is (or its bubble, without one).</summary>
-    Task SpeakTurnAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) => SpeakAsync(assistant, text, cancellationToken);
+    Task SpeakTurnAsync(string turn, string text, CancellationToken cancellationToken) => SpeakAsync(text, cancellationToken);
 
     /// <summary>Reads a long text aloud (stage 14.2, «Léemela»): only the voice, no bubble; over when it has been said.</summary>
-    Task ReadAloudAsync(string? assistant, string turn, string text, CancellationToken cancellationToken) => SpeakTurnAsync(assistant, turn, text, cancellationToken);
+    Task ReadAloudAsync(string turn, string text, CancellationToken cancellationToken) => SpeakTurnAsync(turn, text, cancellationToken);
 
     /// <summary>
     /// A long text to say (D4, «Asistente: decir» with the selection): its voice reads <paramref name="text"/> whole while its
     /// bubble shows <paramref name="shown"/> (its start); over when it has been said.
     /// </summary>
-    Task SayWholeAsync(string? assistant, string turn, string shown, string text, CancellationToken cancellationToken) => ReadAloudAsync(assistant, turn, text, cancellationToken);
+    Task SayWholeAsync(string turn, string shown, string text, CancellationToken cancellationToken) => ReadAloudAsync(turn, text, cancellationToken);
 
     /// <summary>The answer to an order with <see cref="HeardMessage.Reply"/> (<c>replied</c>), instead of saying it.</summary>
     void Replied(RepliedMessage reply)
@@ -98,9 +98,9 @@ public sealed class TalkService
 
     public const double Close = 0.08;
 
-    private readonly Func<string?, (IChatModel? Client, string? Model)> _brain;
+    private readonly Func<(IChatModel? Client, string? Model)> _brain;
     private readonly ToolRunner _tools;
-    private readonly Func<string?, AssistantPersona> _persona;
+    private readonly Func<AssistantPersona> _persona;
     private readonly ITalkOutput _output;
     private readonly TimeProvider _time;
     private readonly Random _random;
@@ -111,7 +111,7 @@ public sealed class TalkService
     private readonly Func<Task<bool>>? _recheck;
     private readonly Func<Task<bool>>? _freeBrain;
     private readonly Func<Task>? _loadBrain;
-    private readonly Func<string?, Thinker?>? _thinker;
+    private readonly Func<Thinker?>? _thinker;
     private readonly ConcurrentDictionary<string, Conversation> _conversations = new(StringComparer.Ordinal);
 
     /// <param name="brain">The model client and model name for an assistant (null: no AI now).</param>
@@ -124,10 +124,10 @@ public sealed class TalkService
     /// <param name="freeBrain">«Descarga el cerebro»: the model leaves the graphics card; whether it was in it.</param>
     /// <param name="loadBrain">«Carga el cerebro»: the model loads now.</param>
     /// <param name="thinker">How an assistant thinks harder (stage 12; null: it never does), on the same client.</param>
-    public TalkService(Func<string?, (IChatModel? Client, string? Model)> brain, ToolRunner tools, Func<string?, AssistantPersona> persona,
+    public TalkService(Func<(IChatModel? Client, string? Model)> brain, ToolRunner tools, Func<AssistantPersona> persona,
         ITalkOutput output, TimeProvider? time = null, Random? random = null, ToolChooser? chooser = null, TalkMemory? memory = null, Func<bool>? learn = null,
         ICommandBridge? commands = null, Func<Task<bool>>? recheck = null, Func<Task<bool>>? freeBrain = null, Func<Task>? loadBrain = null,
-        Func<string?, Thinker?>? thinker = null)
+        Func<Thinker?>? thinker = null)
     {
         _thinker = thinker;
         _commands = commands;
@@ -153,12 +153,11 @@ public sealed class TalkService
     {
         var said = heard.Text.Trim();
         if (said.Length == 0) return;
-        var who = heard.Assistant;
         // From another channel (telegram, phase 4.1): who wrote it and what they may use flows with the answer; someone
         // who is not the user has a conversation of their own (never the user's history).
         var origin = heard.Origin;
         using var from = origin is null ? null : TurnOrigin.Enter(origin);
-        var conversation = Of(origin is { Owner: false, Conversation: { } apart } ? (who ?? string.Empty) + "\n" + apart : who);
+        var conversation = Of(origin is { Owner: false, Conversation: { } apart } ? "\n" + apart : string.Empty);
         var (token, wasBusy) = conversation.Begin();
         var fresh = heard.Files is { Count: > 0 };
         if (fresh) conversation.Give(heard.Files!, _time.GetUtcNow());
@@ -171,49 +170,49 @@ public sealed class TalkService
         // An order programmed earlier, now due: what was approved then goes with everything it does.
         using var scheduled = heard.Source == HeardMessage.SourceScheduled && heard.Scheduled is { } key ? ScheduledOrder.Enter(key, heard.Allowed) : null;
         // The conversation is kept only in K-Desktop's memory: the log has each line, to look at it afterwards.
-        Log.Info($"Asistente: a «{who ?? "K-Desktop"}» por {heard.Source}{(reply is null ? "" : " (sin decirlo)")}: «{said}»");
+        Log.Info($"Asistente: a «K-Desktop» por {heard.Source}{(reply is null ? "" : " (sin decirlo)")}: «{said}»");
         // The pictures given with the order show in its line; the ones the tools make, in the answer's.
         IReadOnlyList<string> given = [.. (heard.Files ?? []).Where(ChatImages.IsPicture).Take(ChatImages.MaxPerLine)];
-        _output.Chat(new ChatLineMessage("user", said, turn, true, who, Images: given.Count > 0 ? given : null));
+        _output.Chat(new ChatLineMessage("user", said, turn, true, Images: given.Count > 0 ? given : null));
         using var pictures = ChatImages.Collect();
         try
         {
-            var persona = _persona(who);
+            var persona = _persona();
             // A text to work on («Asistente: preguntar» with an answer), or someone limited by Telegram: straight to the AI (the
             // rules and the user's commands that run without it could do more than they may).
-            var answer = await AnswerAsync(conversation, persona, who, said, turn, wasBusy, token, fresh, heard.Act,
+            var answer = await AnswerAsync(conversation, persona, said, turn, wasBusy, token, fresh, heard.Act,
                 direct: (reply is not null && origin is null) || origin is { Restricted: true }).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            if (reply is null && await LearnPhraseAsync(conversation, who, said, answer, token).ConfigureAwait(false) is { } learned)
+            if (reply is null && await LearnPhraseAsync(conversation, said, answer, token).ConfigureAwait(false) is { } learned)
                 answer = answer with { Text = (answer.Text + " " + learned).Trim() };
             conversation.Missed = Acted(answer) ? null : (said, _time.GetUtcNow());
-            Log.Info($"Asistente: «{who ?? "K-Desktop"}» contesta: «{answer.Text}»");
+            Log.Info($"Asistente: «K-Desktop» contesta: «{answer.Text}»");
             var (shownText, named) = ChatImages.FromText(answer.Text);
             var (shownWritten, namedWritten) = answer.Written is { } whole ? ChatImages.FromText(whole) : (null, []);
             IReadOnlyList<string> images = [.. pictures.Taken.Concat(named).Concat(namedWritten).Distinct(StringComparer.OrdinalIgnoreCase).Take(ChatImages.MaxPerLine)];
-            _output.Chat(new ChatLineMessage("assistant", images.Count > 0 ? shownText : answer.Text, turn, true, who, images.Count > 0 ? shownWritten : answer.Written,
+            _output.Chat(new ChatLineMessage("assistant", images.Count > 0 ? shownText : answer.Text, turn, true, images.Count > 0 ? shownWritten : answer.Written,
                 Images: images.Count > 0 ? images : null));
             if (answer.Remember) conversation.History.Add(said, LongAnswers.ForHistory(answer.Text, answer.Written), answer.Tools, answer.Steps);
             // A text to work on (the selection) is not something to learn about the user.
-            if (reply is null || origin is { Owner: true }) Learn(who, said, answer, token);
+            if (reply is null || origin is { Owner: true }) Learn(said, answer, token);
             if (answer.Text.Length > 0) conversation.LastAnswer = answer.Text;
             // Only an answer of the AI may be called wrong and thought over («piénsalo bien» alone still has its order).
             conversation.LastAiAt = answer.FromAi ? _time.GetUtcNow() : null;
             if (LastCommandOf(answer.Steps) is { } command) conversation.LastCommand = command;
             if (reply is not null)
             {
-                _output.Replied(new RepliedMessage(reply, !answer.Failed && answer.Text.Length > 0, answer.Text, answer.Written, who));
+                _output.Replied(new RepliedMessage(reply, !answer.Failed && answer.Text.Length > 0, answer.Text, answer.Written));
                 reply = null;
                 return;
             }
             if (_quiet.ContainsKey(turn)) return;
-            _output.State(who, "speaking");
-            await _output.SpeakTurnAsync(who, turn, answer.Text, token).ConfigureAwait(false);
+            _output.State("speaking");
+            await _output.SpeakTurnAsync(turn, answer.Text, token).ConfigureAwait(false);
             // Said aloud and answered with a question: the answer may come aloud too, without the wake word (stage 5.3).
             if (heard.Source == "voice" && !token.IsCancellationRequested && (answer.AsksBack || EndsAsking(answer.Text)))
-                _output.Listen(who, FollowUpSeconds);
+                _output.Listen(FollowUpSeconds);
             // Its voice is over: what is said now is not taken for the text.
-            if (answer.Dictates && !token.IsCancellationRequested) _output.Dictate(who);
+            if (answer.Dictates && !token.IsCancellationRequested) _output.Dictate();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -226,10 +225,10 @@ public sealed class TalkService
         finally
         {
             // Replaced, cancelled or failed: K-Desktop stops waiting.
-            if (reply is not null) _output.Replied(new RepliedMessage(reply, false, Assistant: who));
+            if (reply is not null) _output.Replied(new RepliedMessage(reply, false));
             _quiet.TryRemove(turn, out _);
             Active();
-            if (conversation.End(token)) _output.State(who, "idle");
+            if (conversation.End(token)) _output.State("idle");
             FreeBrainIfAsked();
         }
     }
@@ -237,14 +236,14 @@ public sealed class TalkService
     /// <summary>The turns answered without saying them (<see cref="HeardMessage.Reply"/>): no word while it thinks, nothing ahead.</summary>
     private readonly ConcurrentDictionary<string, byte> _quiet = new(StringComparer.Ordinal);
 
-    private void Preface(string? who, string turn, string phrase)
+    private void Preface(string turn, string phrase)
     {
-        if (!_quiet.ContainsKey(turn)) _output.Preface(who, turn, phrase);
+        if (!_quiet.ContainsKey(turn)) _output.Preface(turn, phrase);
     }
 
-    private void SpeakAhead(string? who, string turn, string textSoFar)
+    private void SpeakAhead(string turn, string textSoFar)
     {
-        if (!_quiet.ContainsKey(turn)) _output.SpeakAhead(who, turn, textSoFar);
+        if (!_quiet.ContainsKey(turn)) _output.SpeakAhead(turn, textSoFar);
     }
 
     /// <summary>The brain is freed once nothing is being answered (free_brain asked for it in the middle of an answer).</summary>
@@ -254,11 +253,11 @@ public sealed class TalkService
     /// free_brain (or a part of an order): the model leaves the graphics card as soon as no assistant is answering — at once
     /// when none is (the shared tools). False: there is no brain to free.
     /// </summary>
-    public bool FreeBrainAfter(string? assistant)
+    public bool FreeBrainAfter()
     {
         if (_freeBrain is null) return false;
         Interlocked.Exchange(ref _freeAfter, 1);
-        Log.Info($"Asistente: «{assistant ?? "K-Desktop"}» libera el cerebro en cuanto acabe de contestar");
+        Log.Info($"Asistente: libera el cerebro en cuanto acabe de contestar");
         FreeBrainIfAsked();
         return true;
     }
@@ -286,14 +285,14 @@ public sealed class TalkService
     /// new order cancels it). Not for short orders, questions (the answer may recite what it knows), failures, or when it
     /// already used «remember».
     /// </summary>
-    private void Learn(string? who, string said, TalkAnswer answer, CancellationToken token)
+    private void Learn(string said, TalkAnswer answer, CancellationToken token)
     {
         if (_memory is null || !answer.FromAi || answer.Failed || !_learn() || answer.Tools.Contains("remember") || answer.Tools.Contains("forget")
             || said.Contains('?', StringComparison.Ordinal) || TalkMemory.IsAbout(said)) return;
         if (said.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length < 3) return;
-        var (client, model) = _brain(who);
+        var (client, model) = _brain();
         if (client is null || model is null) return;
-        _ = Task.Run(() => _memory.LearnAsync(client, model, said, answer.Text, new ToolContext(who), token), CancellationToken.None);
+        _ = Task.Run(() => _memory.LearnAsync(client, model, said, answer.Text, new ToolContext(), token), CancellationToken.None);
     }
 
     /// <summary>An order that did nothing is taken back by its correction this long after, at most.</summary>
@@ -312,14 +311,14 @@ public sealed class TalkService
     /// command (add_voice_phrase, so it is in the activity and «deshaz» takes it out), and it says so. Speech recognition
     /// writes an English name its own way: next time it runs at once. Null: nothing learned.
     /// </summary>
-    private async Task<string?> LearnPhraseAsync(Conversation conversation, string? who, string said, TalkAnswer answer, CancellationToken token)
+    private async Task<string?> LearnPhraseAsync(Conversation conversation, string said, TalkAnswer answer, CancellationToken token)
     {
         if (conversation.Missed is not { } missed || _time.GetUtcNow() - missed.At > CorrectionWithin || _commands is null) return null;
         if (!Acted(answer) || LastCommandOf(answer.Steps) is not { } command || !CommandTools.NamesClosely(said, command) || !IsCorrection(said)) return null;
-        var phrase = PhraseOf(missed.Said, _persona(who).Name);
+        var phrase = PhraseOf(missed.Said, _persona().Name);
         if (phrase is null || CommandTools.NamesClosely(phrase, command)) return null;
         var arguments = new JsonObject { ["command"] = command, ["phrase"] = phrase };
-        var outcome = await _tools.RunAsync("add_voice_phrase", JsonSerializer.SerializeToElement(arguments), new ToolContext(who, said), said, "learned", token).ConfigureAwait(false);
+        var outcome = await _tools.RunAsync("add_voice_phrase", JsonSerializer.SerializeToElement(arguments), new ToolContext(said), said, "learned", token).ConfigureAwait(false);
         if (outcome.Result is not { Failed: false, Undo: not null } done) return null;
         Log.Info($"Asistente: aprendido «{phrase}» para «{command}» (de «{missed.Said}»)");
         return Loc.T("assistant.phrase.learnedPhrase", phrase, command);
@@ -363,24 +362,24 @@ public sealed class TalkService
     /// what it was saying; «repite» repeats it. A long text (D4: the selection) is read whole, with its start in the bubble
     /// and the whole on the reading sheet, like a long answer; «para» or another order stops it.
     /// </summary>
-    public async Task SayAsync(string? who, string text)
+    public async Task SayAsync(string text)
     {
         text = text.Trim();
         if (text.Length == 0) return;
-        var conversation = Of(who);
+        var conversation = Of(string.Empty);
         var (token, _) = conversation.Begin();
         try
         {
             var turn = Guid.NewGuid().ToString("N")[..12];
             var written = LongAnswers.TooLong(text) ? text : null;
             var shown = written is null ? text : LongAnswers.Lead(text, string.Empty);
-            Log.Info(written is null ? $"Asistente: «{who ?? "K-Desktop"}» dice: «{text}»" : $"Asistente: «{who ?? "K-Desktop"}» lee {text.Length} letras: «{shown}»");
-            _output.Chat(new ChatLineMessage("assistant", shown, turn, true, who, written));
+            Log.Info(written is null ? $"Asistente: «K-Desktop» dice: «{text}»" : $"Asistente: «K-Desktop» lee {text.Length} letras: «{shown}»");
+            _output.Chat(new ChatLineMessage("assistant", shown, turn, true, written));
             conversation.LastAnswer = shown;
             conversation.History.Said(LongAnswers.ForHistory(shown, written));
-            _output.State(who, "speaking");
-            if (written is null) await _output.SpeakTurnAsync(who, turn, text, token).ConfigureAwait(false);
-            else await _output.SayWholeAsync(who, turn, shown, LongAnswers.Readable(written), token).ConfigureAwait(false);
+            _output.State("speaking");
+            if (written is null) await _output.SpeakTurnAsync(turn, text, token).ConfigureAwait(false);
+            else await _output.SayWholeAsync(turn, shown, LongAnswers.Readable(written), token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -388,7 +387,7 @@ public sealed class TalkService
         }
         finally
         {
-            if (conversation.End(token)) _output.State(who, "idle");
+            if (conversation.End(token)) _output.State("idle");
             FreeBrainIfAsked();
         }
     }
@@ -397,17 +396,17 @@ public sealed class TalkService
     /// «Léemela» (stage 14.2): a long answer, its Markdown read as sentences, only aloud (no bubble, chat line or history).
     /// Like an order, another one or «para» stops it.
     /// </summary>
-    public async Task ReadAloudAsync(string? who, string markdown)
+    public async Task ReadAloudAsync(string markdown)
     {
         var text = LongAnswers.Readable(markdown);
         if (text.Length == 0) return;
-        var conversation = Of(who);
+        var conversation = Of(string.Empty);
         var (token, _) = conversation.Begin();
         try
         {
-            Log.Info($"Asistente: «{who ?? "K-Desktop"}» lee en voz alta {text.Length} letras");
-            _output.State(who, "speaking");
-            await _output.ReadAloudAsync(who, Guid.NewGuid().ToString("N")[..12], text, token).ConfigureAwait(false);
+            Log.Info($"Asistente: «K-Desktop» lee en voz alta {text.Length} letras");
+            _output.State("speaking");
+            await _output.ReadAloudAsync(Guid.NewGuid().ToString("N")[..12], text, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -415,15 +414,15 @@ public sealed class TalkService
         }
         finally
         {
-            if (conversation.End(token)) _output.State(who, "idle");
+            if (conversation.End(token)) _output.State("idle");
             FreeBrainIfAsked();
         }
     }
 
     /// <summary>«Para», Escape: stops what that assistant is answering (nothing to say).</summary>
-    public void Cancel(string? assistant)
+    public void Cancel()
     {
-        if (_conversations.TryGetValue(assistant ?? string.Empty, out var conversation)) conversation.Cancel();
+        if (_conversations.TryGetValue(string.Empty, out var conversation)) conversation.Cancel();
     }
 
     /// <summary>Whether any assistant is answering an order now.</summary>
@@ -437,8 +436,8 @@ public sealed class TalkService
     private void Active() => Interlocked.Exchange(ref _lastActive, _time.GetUtcNow().UtcTicks);
 
     /// <summary>Whether that assistant is answering an order now (thinking or saying it).</summary>
-    public bool IsAnswering(string? assistant) =>
-        _conversations.TryGetValue(assistant ?? string.Empty, out var conversation) && conversation.Busy;
+    public bool IsAnswering() =>
+        _conversations.TryGetValue(string.Empty, out var conversation) && conversation.Busy;
 
     /// <summary>A model asked to load less than this long ago is not asked again (it stays in memory a few minutes).</summary>
     public static readonly TimeSpan PrepareEvery = TimeSpan.FromMinutes(1);
@@ -451,9 +450,9 @@ public sealed class TalkService
     /// the user's commands («para la música»), and it loads only when the AI is needed. Never an error; at most once every
     /// <see cref="PrepareEvery"/> per model.
     /// </summary>
-    public void Prepare(string? assistant)
+    public void Prepare()
     {
-        var (client, model) = _brain(assistant);
+        var (client, model) = _brain();
         if (client is null || string.IsNullOrEmpty(model)) return;
         var now = _time.GetUtcNow();
         if (_prepared.TryGetValue(model, out var last) && now - last < PrepareEvery) return;
@@ -480,14 +479,15 @@ public sealed class TalkService
     }
 
     /// <summary>Forgets what was talked with an assistant (it left the desktop).</summary>
-    public void Forget(string? assistant)
+    public void Forget()
     {
-        if (!_conversations.TryRemove(assistant ?? string.Empty, out var conversation)) return;
+        if (!_conversations.TryRemove(string.Empty, out var conversation)) return;
         conversation.Cancel();
         conversation.Dispose();
     }
 
-    private Conversation Of(string? assistant) => _conversations.GetOrAdd(assistant ?? string.Empty, _ => new Conversation(_time));
+    /// <param name="key">Empty: the user's conversation; else one apart (someone else by Telegram).</param>
+    private Conversation Of(string key) => _conversations.GetOrAdd(key, _ => new Conversation(_time));
 
     /// <summary>
     /// «Cierra la música y descarga el modelo», «Me refiero a liberar el cerebro. Descargar el cerebro»: the parts of an
@@ -496,7 +496,7 @@ public sealed class TalkService
     /// </summary>
     /// <param name="fresh">The order brought files (stage 14.1): it is about them, straight to the AI.</param>
     /// <param name="act">What to do with them without the AI (<see cref="HeardMessage.Act"/>).</param>
-    private async Task<TalkAnswer> AnswerAsync(Conversation conversation, AssistantPersona persona, string? who, string said, string turn, bool wasBusy, CancellationToken token,
+    private async Task<TalkAnswer> AnswerAsync(Conversation conversation, AssistantPersona persona, string said, string turn, bool wasBusy, CancellationToken token,
         bool fresh = false, string? act = null, bool direct = false)
     {
         // «Asistente: preguntar» that uses the answer (D1): a text to work on («traduce: {seleccion}»), for the AI. What the
@@ -504,30 +504,30 @@ public sealed class TalkService
         if (direct)
         {
             var origin = TurnOrigin.Current;
-            Log.Info(origin is null ? $"Asistente: «{who ?? "K-Desktop"}» trabaja un texto para un comando: a la IA" : $"Asistente: «{who ?? "K-Desktop"}» atiende a {origin.Who} ({origin.Channel}, {origin.Scope}): a la IA");
-            var context = new ToolContext(who, said) { Files = conversation.GivenFiles(_time.GetUtcNow()) };
+            Log.Info(origin is null ? $"Asistente: «K-Desktop» trabaja un texto para un comando: a la IA" : $"Asistente: «K-Desktop» atiende a {origin.Who} ({origin.Channel}, {origin.Scope}): a la IA");
+            var context = new ToolContext(said) { Files = conversation.GivenFiles(_time.GetUtcNow()) };
             // The commands that person may run, named to the model (it is told no others).
             var close = origin is { Commands.Count: > 0 } && origin.Allows("run_command", false) ? origin.Commands : null;
-            return await AiAsync(conversation, persona, who, said, turn, context, token, close: close).ConfigureAwait(false);
+            return await AiAsync(conversation, persona, said, turn, context, token, close: close).ConfigureAwait(false);
         }
         if (fresh || _freeBrain is null || QuickRules.Match(said, [persona.Name]) is not null)
-            return await AnswerCoreAsync(conversation, persona, who, said, turn, wasBusy, token, fresh, act).ConfigureAwait(false);
+            return await AnswerCoreAsync(conversation, persona, said, turn, wasBusy, token, fresh, act).ConfigureAwait(false);
         var parts = ToolChooser.Parts(said);
         var brain = parts.Where(p => QuickRules.Match(p, [persona.Name]) is { Kind: QuickRuleKind.FreeBrain }).ToList();
-        if (parts.Count < 2 || brain.Count == 0) return await AnswerCoreAsync(conversation, persona, who, said, turn, wasBusy, token).ConfigureAwait(false);
+        if (parts.Count < 2 || brain.Count == 0) return await AnswerCoreAsync(conversation, persona, said, turn, wasBusy, token).ConfigureAwait(false);
         var rest = parts.Except(brain).ToList();
         Log.Info($"Asistente: «{said}» pide liberar el cerebro{(rest.Count > 0 ? " y más: " + string.Join(", ", rest) : string.Empty)}");
         if (rest.Count == 0)
             return new TalkAnswer(Phrase(persona, await FreeBrainNowAsync().ConfigureAwait(false) ? "brainFreed" : "brainNotLoaded"), Remember: false);
-        var answer = await AnswerCoreAsync(conversation, persona, who, string.Join(", ", rest), turn, wasBusy, token).ConfigureAwait(false);
-        FreeBrainAfter(who);
+        var answer = await AnswerCoreAsync(conversation, persona, string.Join(", ", rest), turn, wasBusy, token).ConfigureAwait(false);
+        FreeBrainAfter();
         return Join(answer, new TalkAnswer(Loc.T("tool.free_brain.reply")) { Tools = ["free_brain"] });
     }
 
-    private async Task<TalkAnswer> AnswerCoreAsync(Conversation conversation, AssistantPersona persona, string? who, string said, string turn, bool wasBusy, CancellationToken token,
+    private async Task<TalkAnswer> AnswerCoreAsync(Conversation conversation, AssistantPersona persona, string said, string turn, bool wasBusy, CancellationToken token,
         bool fresh = false, string? act = null)
     {
-        var context = new ToolContext(who, said) { Files = conversation.GivenFiles(_time.GetUtcNow()) };
+        var context = new ToolContext(said) { Files = conversation.GivenFiles(_time.GetUtcNow()) };
         // Files given with the order (stage 14.1): opening one needs no AI; the rest is about them, for the AI (a user's command
         // or a rule must not take «resume este archivo»).
         if (fresh && context.Files.Count > 0)
@@ -536,7 +536,7 @@ public sealed class TalkService
                 return await ToolAsync(persona, "open_file", new JsonObject { ["path"] = context.Files[0], ["in_folder"] = act == HeardMessage.ActFolder },
                     context, said, acknowledge: true, token).ConfigureAwait(false);
             Log.Info($"Asistente: «{said}» trae {context.Files.Count} archivo(s): a la IA");
-            return await AiAsync(conversation, persona, who, said, turn, context, token).ConfigureAwait(false);
+            return await AiAsync(conversation, persona, said, turn, context, token).ConfigureAwait(false);
         }
         var rule = QuickRules.Match(said, [persona.Name]);
         // The answer to «¿A o B?»: «el primero», «la otra» or one of the names.
@@ -554,7 +554,7 @@ public sealed class TalkService
             IReadOnlyList<string>? named = null;
             if (_commands is not null && await _commands.MatchAsync(said, token).ConfigureAwait(false) is { } near)
                 named = CloseCommands(near, [], capable: true);
-            return await AiAsync(conversation, persona, who, said, turn, context, token, close: named, later: true).ConfigureAwait(false);
+            return await AiAsync(conversation, persona, said, turn, context, token, close: named, later: true).ConfigureAwait(false);
         }
         switch (rule)
         {
@@ -572,7 +572,7 @@ public sealed class TalkService
             case { Kind: QuickRuleKind.Repeat }:
                 return new TalkAnswer(conversation.LastAnswer ?? Phrase(persona, "nothingToRepeat"), Remember: false);
             case { Kind: QuickRuleKind.Undo }:
-                var undone = await _tools.UndoLastAsync(who, UndoWithin, token).ConfigureAwait(false);
+                var undone = await _tools.UndoLastAsync(UndoWithin, token).ConfigureAwait(false);
                 return new TalkAnswer(undone switch
                 {
                     null => Phrase(persona, "nothingToUndo"),
@@ -591,7 +591,7 @@ public sealed class TalkService
                 return await SitesAsync(persona, QuickRules.Sites(addresses), context, said, token).ConfigureAwait(false);
             // «Recuerda que cuando diga «Kamugi» abras K-Movies» is a phrase for a command (add_voice_phrase): the AI.
             case { Kind: QuickRuleKind.Remember, Text: { Length: > 0 } fact } when _memory is not null && !TalkMind.TeachesPhrase(said):
-                return await RememberAsync(persona, who, fact, context, said, token).ConfigureAwait(false);
+                return await RememberAsync(persona, fact, context, said, token).ConfigureAwait(false);
             case { Kind: QuickRuleKind.Recall } when _memory is not null:
                 return Recall(persona);
             case { Kind: QuickRuleKind.Forget, Text: { Length: > 0 } forget } when _memory is not null:
@@ -599,13 +599,13 @@ public sealed class TalkService
             case { Kind: QuickRuleKind.FreeBrain } when _freeBrain is not null:
                 return new TalkAnswer(Phrase(persona, await FreeBrainNowAsync().ConfigureAwait(false) ? "brainFreed" : "brainNotLoaded"), Remember: false);
             case { Kind: QuickRuleKind.LoadBrain } when _loadBrain is not null:
-                var (_, loading) = _brain(who);
+                var (_, loading) = _brain();
                 if (loading is null)
                 {
-                    _output.State(who, "noBrain");
+                    _output.State("noBrain");
                     return new TalkAnswer(Phrase(persona, "noBrain"), Remember: false, Failed: true);
                 }
-                _output.State(who, "thinking");
+                _output.State("thinking");
                 await _loadBrain().ConfigureAwait(false);
                 return new TalkAnswer(Phrase(persona, "brainLoaded"), Remember: false);
             case { Kind: QuickRuleKind.WhatsPlaying }:
@@ -622,7 +622,7 @@ public sealed class TalkService
                 // «Piénsalo bien: …» thinks that over; alone, the order before (its wrong answer is in the history).
                 var order = think.Text is { Length: > 0 } asked ? asked : conversation.LastOrder;
                 if (order is null) return new TalkAnswer(Phrase(persona, "thinkWhat"), Remember: false) { AsksBack = true };
-                return await AiAsync(conversation, persona, who, order, turn, context with { Heard = order }, token, thinkFirst: true).ConfigureAwait(false);
+                return await AiAsync(conversation, persona, order, turn, context with { Heard = order }, token, thinkFirst: true).ConfigureAwait(false);
             case { Kind: QuickRuleKind.CancelTimer } cancelTimer:
                 var which = new JsonObject();
                 if (cancelTimer.Text is { Length: > 0 } words) which["reason"] = words;
@@ -642,7 +642,7 @@ public sealed class TalkService
         if (IsWrongAbout(conversation, said))
         {
             Log.Info($"Asistente: «{said}» corrige la respuesta de antes: lo piensa mejor");
-            return await AiAsync(conversation, persona, who, said, turn, context, token, thinkFirst: true, doubted: true).ConfigureAwait(false);
+            return await AiAsync(conversation, persona, said, turn, context, token, thinkFirst: true, doubted: true).ConfigureAwait(false);
         }
 
         // The user's commands: what clearly names them runs now, in order; two nearly as close are asked about. Not for a
@@ -664,7 +664,7 @@ public sealed class TalkService
         if (taught.Count > 0) Log.Info($"Asistente: «{said}» dice una frase de la memoria: a la IA ({taught[0].Text})");
         // A big model (Bonsai 27 B) is trusted with what a small one was kept from: it sees more of the user's commands,
         // always has the command tools, and long sentences that only name a command in passing are its to understand.
-        var capable = IsCapable(_brain(who).Model);
+        var capable = IsCapable(_brain().Model);
         if (_commands is not null && taught.Count > 0 && capable && !IsQuestion(said) && await _commands.MatchAsync(said, token).ConfigureAwait(false) is { } hinted)
         {
             // The taught phrase goes to the AI, but it must know «Steam» is one of the user's commands (it opened the web).
@@ -721,7 +721,7 @@ public sealed class TalkService
                 return new TalkAnswer(Phrase(persona, "which", first.Name, second.Name), Remember: false) { AsksBack = true };
             }
             // Nothing clear and on its way to the AI: its model, which loads for it anyway, picks with one letter (5.0.200).
-            else if (await DecideAsync(conversation, persona, who, said, turn, matched, token).ConfigureAwait(false) is { } decided)
+            else if (await DecideAsync(conversation, persona, said, turn, matched, token).ConfigureAwait(false) is { } decided)
             {
                 if (decided.Choice == CommandChoice.Run) return await CommandsAsync(persona, [decided.First!], context, said, token).ConfigureAwait(false);
                 conversation.AskChoice([decided.First!, decided.Second!], _time.GetUtcNow());
@@ -755,7 +755,7 @@ public sealed class TalkService
                 var done = await ProgramsAsync(persona, [found], context, said, first: ran is null, token).ConfigureAwait(false);
                 // Not done («no veo ninguna ventana de…») and a big model at hand: the AI looks at it (the rule may have
                 // taken the wrong words for the program).
-                if (done.Failed && capable && _brain(who).Client is not null) continue;
+                if (done.Failed && capable && _brain().Client is not null) continue;
                 ran = ran is null ? done : Join(ran, done);
                 handled.Add(piece);
             }
@@ -771,7 +771,7 @@ public sealed class TalkService
         // tercio…»): for it, thinking first is cheap (some 2 s with the 4B). A big one asks when it needs to (stage 12).
         var wordProblem = !capable && ran is null && IsWordProblem(forAi);
         if (wordProblem) Log.Info($"Asistente: «{forAi}» parece una cuenta de varios pasos: lo piensa (modelo pequeño)");
-        return await AiAsync(conversation, persona, who, forAi, turn, context, token, ran, leaveOut, close, capable, certain, thinkFirst: wordProblem,
+        return await AiAsync(conversation, persona, forAi, turn, context, token, ran, leaveOut, close, capable, certain, thinkFirst: wordProblem,
             powerLast: powerLast).ConfigureAwait(false);
     }
 
@@ -780,16 +780,16 @@ public sealed class TalkService
     /// (<see cref="CommandDecider"/>). Null for «none», when there is nothing worth asking about, or when the model cannot
     /// say (no AI, a server without probabilities, an error): then the AI goes on as before.
     /// </summary>
-    private async Task<CommandDecision?> DecideAsync(Conversation conversation, AssistantPersona persona, string? who, string said, string turn,
+    private async Task<CommandDecision?> DecideAsync(Conversation conversation, AssistantPersona persona, string said, string turn,
         MatchedMessage matched, CancellationToken token)
     {
         if (matched.Parts.Count != 1 || matched.Unmatched.Count > 0) return null;
         var options = CommandDecider.Options(matched, said);
         if (options.Count == 0) return null;
-        var (client, model) = _brain(who);
+        var (client, model) = _brain();
         if (client is null || model is null) return null;
-        _output.State(who, "thinking");
-        await SayLoadingAsync(conversation, persona, who, turn, client, model, token).ConfigureAwait(false);
+        _output.State("thinking");
+        await SayLoadingAsync(conversation, persona, turn, client, model, token).ConfigureAwait(false);
         var watch = System.Diagnostics.Stopwatch.StartNew();
         IReadOnlyDictionary<char, double>? probabilities;
         try
@@ -820,36 +820,36 @@ public sealed class TalkService
     /// The AI answers <paramref name="forAi"/> (what the rules and the commands left of the order), after what
     /// <paramref name="ran"/> already did. <paramref name="thinkFirst"/>: it thinks harder from the start (stage 12).
     /// </summary>
-    private async Task<TalkAnswer> AiAsync(Conversation conversation, AssistantPersona persona, string? who, string forAi, string turn, ToolContext context,
+    private async Task<TalkAnswer> AiAsync(Conversation conversation, AssistantPersona persona, string forAi, string turn, ToolContext context,
         CancellationToken token, TalkAnswer? ran = null, IReadOnlyCollection<string>? leaveOut = null, IReadOnlyList<string>? close = null,
         bool? capable = null, IReadOnlyList<string>? certain = null, bool thinkFirst = false, bool doubted = false, bool later = false, bool powerLast = false)
     {
-        var (client, model) = _brain(who);
+        var (client, model) = _brain();
         // Not ready: the server may have opened since it was last looked at (Ollama, after K-Desktop at start-up).
-        if ((client is null || model is null) && _recheck is not null && await _recheck().ConfigureAwait(false)) (client, model) = _brain(who);
+        if ((client is null || model is null) && _recheck is not null && await _recheck().ConfigureAwait(false)) (client, model) = _brain();
         if (client is null || model is null)
         {
             // The character shows it has nothing to think with, right before it says so.
-            _output.State(who, "noBrain");
+            _output.State("noBrain");
             return NotDone(persona, ran, forAi, Phrase(persona, "noBrain"));
         }
         conversation.LastOrder = forAi;
-        _output.State(who, "thinking");
+        _output.State("thinking");
         // Nothing said yet a moment later (the model loading, a server starting, a long first read): a word, so the user
         // knows it heard. Not when a command already answered.
         var spoken = 0;
         // Its model has to load first: it says so at once.
-        if (await SayLoadingAsync(conversation, persona, who, turn, client, model, token).ConfigureAwait(false)) spoken = 1;
+        if (await SayLoadingAsync(conversation, persona, turn, client, model, token).ConfigureAwait(false)) spoken = 1;
         using var quiet = CancellationTokenSource.CreateLinkedTokenSource(token);
-        if (ran is null) _ = SayThinkingAsync(conversation, persona, who, turn, () => Volatile.Read(ref spoken) != 0, quiet.Token);
+        if (ran is null) _ = SayThinkingAsync(conversation, persona, turn, () => Volatile.Read(ref spoken) != 0, quiet.Token);
         // Thinking harder takes a while: it says so («déjame pensarlo…»), once, instead of the usual word.
         var hard = 0;
         void ThinkingHard()
         {
             Interlocked.Exchange(ref spoken, 1);
             if (Interlocked.Exchange(ref hard, 1) != 0) return;
-            _output.State(who, "thinkingHard");
-            if (FreshPhrase(persona, "thinkingHard", conversation) is { Length: > 0 } phrase) Preface(who, turn, phrase);
+            _output.State("thinkingHard");
+            if (FreshPhrase(persona, "thinkingHard", conversation) is { Length: > 0 } phrase) Preface(turn, phrase);
         }
         // A long answer's whole text so far (stage 14.2), with each line of the chat: K-Desktop's reading sheet grows with it.
         string? longSoFar = null;
@@ -858,16 +858,16 @@ public sealed class TalkService
         {
             Interlocked.Exchange(ref spoken, 1);
             var sofar = (ran is null ? "" : ran.Text + " ") + Volatile.Read(ref textSoFar);
-            _output.Chat(new ChatLineMessage("assistant", sofar, turn, false, who, Volatile.Read(ref longSoFar)));
+            _output.Chat(new ChatLineMessage("assistant", sofar, turn, false, Volatile.Read(ref longSoFar)));
             // Ahead, the voice says the first sentences only: the rest may end up written down instead.
-            SpeakAhead(who, turn, (ran is null ? "" : ran.Text + " ") + LongAnswers.Spoken(Volatile.Read(ref textSoFar)));
+            SpeakAhead(turn, (ran is null ? "" : ran.Text + " ") + LongAnswers.Spoken(Volatile.Read(ref textSoFar)));
         }, _time);
         TalkAnswer answer;
         try
         {
             answer = await _mind.AnswerAsync(client, model, persona, conversation.History.Messages(), conversation.History.LastTools(), forAi, context,
                 text => { Volatile.Write(ref textSoFar, text); shown.Show(); }, token,
-                leaveOut, close, capable ?? IsCapable(model), certain, _thinker?.Invoke(who), thinkFirst, ThinkingHard, doubted,
+                leaveOut, close, capable ?? IsCapable(model), certain, _thinker?.Invoke(), thinkFirst, ThinkingHard, doubted,
                 text => { Volatile.Write(ref longSoFar, text); shown.Show(); }, later, powerLast).ConfigureAwait(false);
         }
         finally
@@ -926,7 +926,7 @@ public sealed class TalkService
     /// momento.»), without waiting <see cref="ThinkingAfter"/> or the <see cref="WaitWordRest"/>. Once per order; whether
     /// it said it (or had already).
     /// </summary>
-    private async Task<bool> SayLoadingAsync(Conversation conversation, AssistantPersona persona, string? who, string turn, IChatModel client, string model,
+    private async Task<bool> SayLoadingAsync(Conversation conversation, AssistantPersona persona, string turn, IChatModel client, string model,
         CancellationToken token)
     {
         if (conversation.LoadingTurn == turn) return true;
@@ -934,14 +934,14 @@ public sealed class TalkService
         try { loaded = await client.IsLoadedAsync(model, token).ConfigureAwait(false); }
         catch (Exception ex) when (!token.IsCancellationRequested && ex is ChatModelException or HttpRequestException or JsonException or OperationCanceledException) { loaded = null; }
         if (loaded != false || FreshPhrase(persona, "thinking", conversation) is not { Length: > 0 } phrase) return false;
-        Log.Info($"Asistente: «{who ?? "K-Desktop"}» tiene que cargar «{ModelRefs.Label(model)}»: avisa");
+        Log.Info($"Asistente: «K-Desktop» tiene que cargar «{ModelRefs.Label(model)}»: avisa");
         conversation.LoadingTurn = turn;
         conversation.WaitedAt = _time.GetUtcNow();
-        Preface(who, turn, phrase);
+        Preface(turn, phrase);
         return true;
     }
 
-    private async Task SayThinkingAsync(Conversation conversation, AssistantPersona persona, string? who, string turn, Func<bool> spoke, CancellationToken cancellationToken)
+    private async Task SayThinkingAsync(Conversation conversation, AssistantPersona persona, string turn, Func<bool> spoke, CancellationToken cancellationToken)
     {
         try { await Task.Delay(ThinkingAfter, _time, cancellationToken).ConfigureAwait(false); }
         catch (OperationCanceledException) { return; }
@@ -950,7 +950,7 @@ public sealed class TalkService
         if (conversation.WaitedAt is { } at && now - at < WaitWordRest) return;
         if (FreshPhrase(persona, "thinking", conversation) is not { Length: > 0 } phrase) return;
         conversation.WaitedAt = now;
-        Preface(who, turn, phrase);
+        Preface(turn, phrase);
     }
 
     /// <summary>How many of its last words before an answer it does not repeat (fewer when it has fewer).</summary>
@@ -1129,10 +1129,10 @@ public sealed class TalkService
     public const int RecallTold = 5;
 
     /// <summary>«Recuerda que…»: kept (reworded by the model when there is one), and said back as understood.</summary>
-    private async Task<TalkAnswer> RememberAsync(AssistantPersona persona, string? who, string fact, ToolContext context, string said, CancellationToken token)
+    private async Task<TalkAnswer> RememberAsync(AssistantPersona persona, string fact, ToolContext context, string said, CancellationToken token)
     {
-        var (client, model) = _brain(who);
-        if (client is not null && model is not null) _output.State(who, "thinking");
+        var (client, model) = _brain();
+        if (client is not null && model is not null) _output.State("thinking");
         var (facts, anyNew) = await _memory!.RememberSaidAsync(client, model, fact, context, said, token).ConfigureAwait(false);
         if (facts.Count == 0) return new TalkAnswer(Phrase(persona, "error"), Failed: true);
         var reply = anyNew ? Phrase(persona, "ok") + " " + Loc.T("tool.remember.replyFacts", string.Join(". ", facts))

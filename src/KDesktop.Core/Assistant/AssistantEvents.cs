@@ -29,7 +29,7 @@ public static class AssistantEvents
     /// <param name="processOf">The process name of a program as the user names it (null: <see cref="ProcessOf"/>).</param>
     public static MadeEventMessage Handle(AppConfig config, MakeEventMessage request, DateTime nowLocal, Func<string, string>? processOf = null) => request.Op switch
     {
-        "add" when request.Event is { } spec => Add(config, request.Id, request.Assistant ?? AssistantTargeting.KDesktop, spec, nowLocal, processOf ?? ProcessOf),
+        "add" when request.Event is { } spec => Add(config, request.Id, spec, nowLocal, processOf ?? ProcessOf),
         "remove" => Remove(config, request),
         _ => new MadeEventMessage(request.Id, false, Reason: "op"),
     };
@@ -44,7 +44,7 @@ public static class AssistantEvents
         return new MadeEventMessage(request.Id, true, rule.Id, rule.Name);
     }
 
-    private static MadeEventMessage Add(AppConfig config, string id, string assistant, EventSpec spec, DateTime nowLocal, Func<string, string> processOf)
+    private static MadeEventMessage Add(AppConfig config, string id, EventSpec spec, DateTime nowLocal, Func<string, string> processOf)
     {
         MadeEventMessage No(string reason) => new(id, false, Reason: reason);
         if (config.Events.Count(e => e.CreatedBy is not null) >= MaxMade) return No("tooMany");
@@ -60,7 +60,7 @@ public static class AssistantEvents
         var rule = new EventRule
         {
             Trigger = trigger,
-            CreatedBy = assistant,
+            CreatedBy = AssistantTargeting.KDesktop,
             // A date: only that day. Otherwise as asked.
             Once = spec.Once ?? trigger is TimeTrigger { HasDate: true },
             CooldownSeconds = trigger.DefaultCooldown,
@@ -71,7 +71,6 @@ public static class AssistantEvents
         {
             rule.Ask = new EventAsk
             {
-                Assistant = assistant,
                 Text = order,
                 Tools = [.. (spec.Tools ?? []).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal)],
                 Commands = [],
@@ -83,7 +82,7 @@ public static class AssistantEvents
         rule.Name = name.Length <= NameLength ? name : name[..NameLength].TrimEnd() + "…";
         config.Events.Add(rule);
         unknown = [.. unknown, .. unknownEnd];
-        Log.Info($"Asistente: «{assistant}» crea el evento «{rule.Name}» ({rule.Summary})" + (unknown.Count > 0 ? $"; no existen: {string.Join(", ", unknown)}" : string.Empty));
+        Log.Info($"Asistente: crea el evento «{rule.Name}» ({rule.Summary})" + (unknown.Count > 0 ? $"; no existen: {string.Join(", ", unknown)}" : string.Empty));
         return new MadeEventMessage(id, true, rule.Id, rule.Name, rule.Summary, runs, programs.Count > 0 ? programs : null, Unknown: unknown.Count > 0 ? unknown : null);
     }
 

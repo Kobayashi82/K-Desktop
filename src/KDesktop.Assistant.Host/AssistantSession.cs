@@ -31,7 +31,6 @@ internal sealed class AssistantSession : IDisposable
         Commands = new ModuleCommands(Link);
         Tools = new ModuleTools(Link, Commands, new ModuleSight(), new ModelVision(Brain), new ModelWriter(Brain),
             new ModuleBrowser(Path.Combine(AppPaths.DataDir, "Assistant", "Browser")));
-        Runtime.LanguageOf = ModulePersonal.LanguageOf;
         Voice = new ModuleVoice(Runtime, Personal) { Send = message => Link.Send(message) };
         Talk = new ModuleTalk(Link, Engine, Runtime, Brain, Tools, Commands, Voice, Personal);
         Bench = new ModuleBench(Link, Brain, Tools, Talk.Chooser, Commands);
@@ -124,13 +123,13 @@ internal sealed class AssistantSession : IDisposable
                         link.Send(voice.State());
                         return;
                     case VoiceMessage { Op: "test", Text: { Length: > 0 } text } when Voice is { } voice:
-                        voice.Test(text, (turn, said, stop) => voice.SayAsync(string.Empty, turn, said, stop));
+                        voice.Test(text, (turn, said, stop) => voice.SayAsync(turn, said, stop));
                         return;
                     case VoiceMessage { Op: "stop" } when Voice is { } voice:
                         voice.StopTest();
                         return;
                     case VoiceMessage { Op: "render", Turn: { Length: > 0 } turn } render when Voice is { } voice:
-                        voice.Render(turn, render.Assistant, render.Text ?? string.Empty);
+                        voice.Render(turn, render.Text ?? string.Empty);
                         return;
                     case ConfigMessage { Section: "tools" } config when Tools is { } tools:
                         tools.Configure(config.Value as JsonObject);

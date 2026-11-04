@@ -15,9 +15,6 @@ public sealed class CalendarSettings
     /// <summary>Reminders: how they show (an OSD, a Windows notification, or said by an assistant).</summary>
     public ReminderStyle ReminderStyle { get; set; } = ReminderStyle.Osd;
 
-    /// <summary>The assistant that says the reminders (with <see cref="ReminderStyle.Assistant"/>); null: the first one.</summary>
-    public string? ReminderAssistant { get; set; }
-
     public List<IcsSubscriptionSettings> Subscriptions { get; set; } = [];
 
     /// <summary>The accounts (Accounts\) used for the calendar, with the calendars chosen in each.</summary>

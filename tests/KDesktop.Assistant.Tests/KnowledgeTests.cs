@@ -350,19 +350,19 @@ public sealed class KnowledgeTests : IDisposable
         Pdf("manual-lavadora.pdf", "Indice", "Error E21: el agua no se vacia. Limpie el filtro de la bomba.");
         using var knowledge = Make();
         var tool = new SearchKnowledgeTool(knowledge);
-        var none = await tool.RunAsync(Json("""{"query":"error E21"}"""), new ToolContext("dot"), CancellationToken.None);
+        var none = await tool.RunAsync(Json("""{"query":"error E21"}"""), new ToolContext(), CancellationToken.None);
         Assert.True(none.Failed);
         Assert.Contains("Lo que sabe", none.Text, StringComparison.Ordinal);
 
         knowledge.Configure([Docs], false);
         knowledge.Start();
         await ReadyAsync(knowledge, 1);
-        var result = await tool.RunAsync(Json("""{"query":"qué significa el error E21 de la lavadora"}"""), new ToolContext("dot"), CancellationToken.None);
+        var result = await tool.RunAsync(Json("""{"query":"qué significa el error E21 de la lavadora"}"""), new ToolContext(), CancellationToken.None);
         Assert.False(result.Failed);
         Assert.Contains("manual-lavadora.pdf, page 2", result.Text, StringComparison.Ordinal);
         Assert.Contains("Limpie el filtro", result.Text, StringComparison.Ordinal);
         Assert.Contains("manual-lavadora.pdf", result.Done, StringComparison.Ordinal);
-        var nothing = await tool.RunAsync(Json("""{"query":"cumpleaños de mi madre"}"""), new ToolContext("dot"), CancellationToken.None);
+        var nothing = await tool.RunAsync(Json("""{"query":"cumpleaños de mi madre"}"""), new ToolContext(), CancellationToken.None);
         Assert.Contains("did not find", nothing.Text, StringComparison.Ordinal);
     }
 

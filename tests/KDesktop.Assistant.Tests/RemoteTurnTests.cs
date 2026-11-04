@@ -57,7 +57,7 @@ public sealed class RemoteTurnTests : IDisposable
     private static async Task<ToolOutcome> Run(ToolRunner runner, string tool, HeardOrigin? origin)
     {
         using var _ = origin is null ? null : TurnOrigin.Enter(origin);
-        return await runner.RunAsync(tool, None, new ToolContext("lander", "x"), "x", "ai", default);
+        return await runner.RunAsync(tool, None, new ToolContext("x"), "x", "ai", default);
     }
 
     [Theory]
@@ -86,7 +86,7 @@ public sealed class RemoteTurnTests : IDisposable
         {
             using var _ = TurnOrigin.Enter(Origin(scope: HeardOrigin.ScopeNone));
             var arguments = JsonDocument.Parse(path is null ? "{}" : JsonSerializer.Serialize(new { path })).RootElement;
-            return (await runner.RunAsync(ToolRunner.ReadGivenTool, arguments, new ToolContext("lander", "x") { Files = given }, "x", "ai", default)).Ran;
+            return (await runner.RunAsync(ToolRunner.ReadGivenTool, arguments, new ToolContext("x") { Files = given }, "x", "ai", default)).Ran;
         }
         Assert.True(await Reads(photo, [photo]));
         Assert.True(await Reads(null, [photo]));
@@ -139,7 +139,7 @@ public sealed class RemoteTurnTests : IDisposable
     [Fact]
     public void NothingIsApprovedForLaterFromTextOfThirdParties()
     {
-        var context = new ToolContext("lander", "x");
+        var context = new ToolContext("x");
         Assert.True(ScheduleTool.MayApprove(context));
         using (TurnOrigin.Enter(Origin(owner: true))) Assert.True(ScheduleTool.MayApprove(context));
         using (TurnOrigin.Enter(Origin(owner: true, untrusted: true))) Assert.False(ScheduleTool.MayApprove(context));
@@ -162,16 +162,16 @@ public sealed class RemoteTurnTests : IDisposable
     [Fact]
     public async Task WithoutKDesktopNothingIsSent()
     {
-        var outcome = await new TelegramSendTool(new NoBridge()).RunAsync(JsonDocument.Parse("""{"text":"hola"}""").RootElement, new ToolContext(null), default);
+        var outcome = await new TelegramSendTool(new NoBridge()).RunAsync(JsonDocument.Parse("""{"text":"hola"}""").RootElement, new ToolContext(), default);
         Assert.True(outcome.Failed);
     }
 
     private sealed class NoBridge : ICommandBridge
     {
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 }

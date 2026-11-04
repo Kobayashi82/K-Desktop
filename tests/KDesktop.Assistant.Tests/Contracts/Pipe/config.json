@@ -1,10 +1,10 @@
 {
   "t": "config",
-  "assistant": "lander",
-  "section": "assistantSettings",
+  "section": "voice",
   "value": {
-    "shyness": 40,
-    "mistakes": true,
-    "speed": "Normales"
+    "engine": "paradee",
+    "paradeeVoice": "af_heart",
+    "speed": 1,
+    "volume": 0.8
   }
 }

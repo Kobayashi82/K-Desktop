@@ -24,7 +24,7 @@ public static class WatchKinds
 /// </summary>
 /// <param name="What">In the user's words (the program, the folder…), for saying it.</param>
 /// <param name="Assistant">Who set it (it tells you); null: K-Desktop.</param>
-public sealed record WatchItem(string Id, string Kind, string What, string? Assistant, DateTimeOffset Since)
+public sealed record WatchItem(string Id, string Kind, string What, DateTimeOffset Since)
 {
     /// <summary>Closes: the process to wait for (all of its processes gone).</summary>
     public string? Process { get; init; }
@@ -523,8 +523,8 @@ public sealed class NotifyWhenTool(WatchStore watches) : ITool
             _ => null,
         };
 
-    private static WatchItem Draft(string kind, JsonElement arguments, string? assistant = null, DateTimeOffset since = default) =>
-        new(Guid.NewGuid().ToString("N")[..10], kind, ToolText.Clean(arguments.GetString("what")), assistant, since)
+    private static WatchItem Draft(string kind, JsonElement arguments, DateTimeOffset since = default) =>
+        new(Guid.NewGuid().ToString("N")[..10], kind, ToolText.Clean(arguments.GetString("what")), since)
         {
             Percent = kind is WatchKinds.CpuBelow or WatchKinds.GpuBelow ? (int)Math.Clamp(Math.Round(arguments.GetNumber("percent") ?? 20), 1, 95) : null,
         };
@@ -532,7 +532,7 @@ public sealed class NotifyWhenTool(WatchStore watches) : ITool
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
         if (Kind(arguments) is not { } kind) return ToolResult.Fail("Say when: one of " + string.Join(", ", WatchKinds.All) + ".");
-        var item = Draft(kind, arguments, context.Assistant, watches.Time.GetLocalNow()) with
+        var item = Draft(kind, arguments, watches.Time.GetLocalNow()) with
         {
             Phone = arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty("phone", out var phone) && phone.ValueKind == JsonValueKind.True,
         };

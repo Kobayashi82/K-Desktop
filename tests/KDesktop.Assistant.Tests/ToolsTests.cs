@@ -46,7 +46,6 @@ public sealed class ToolsTests : IDisposable
         Assert.False(outcome.Result!.Failed);
         var timer = Assert.Single(tools.Timers.Pending);
         Assert.Equal(_time.GetLocalNow().AddMinutes(10), timer.Due);
-        Assert.Equal("lander", timer.Assistant);
         var entry = Assert.Single(_log).Entry;
         Assert.True(entry.Ok);
         Assert.Equal("rule", entry.Route);
@@ -131,7 +130,7 @@ public sealed class ToolsTests : IDisposable
     {
         var (runner, tools) = Make();
         using var _ = tools;
-        var saved = await runner.RunAsync("save_note", Args("""{"note":"Comprar pilas AA para el mando"}"""), new ToolContext(null), "apunta…", "rule", default);
+        var saved = await runner.RunAsync("save_note", Args("""{"note":"Comprar pilas AA para el mando"}"""), new ToolContext(), "apunta…", "rule", default);
         await runner.RunAsync("save_note", Args("""{"note":"Llamar al fontanero el jueves"}"""), Lander, "", "rule", default);
         var again = await runner.RunAsync("save_note", Args("""{"note":"comprar pilas aa para el mando"}"""), Lander, "", "rule", default);
         Assert.Null(again.Entry.Undo);

@@ -13,7 +13,7 @@ public class AssistantToolActionTests
     private static AssistantToolAction Tool(string arguments, string tool = "mcp_telegram_send_message", string? saveAs = null) =>
         new() { Tool = tool, Arguments = arguments, SaveAs = saveAs };
 
-    private static AssistantSayAction Say(string text) => new() { Assistant = "kdesktop", Text = text };
+    private static AssistantSayAction Say(string text) => new() { Text = text };
 
     private static (CommandEngine Engine, FakeUi Ui, Command Command) Make(params CommandAction[] actions)
     {
@@ -36,7 +36,7 @@ public class AssistantToolActionTests
         var used = Assert.Single(ui.Tools);
         Assert.Equal("mcp_telegram_send_message", used.Tool);
         Assert.False(used.Unattended);
-        Assert.Equal("Message sent. / Message sent.", Assert.Single(ui.Said).Text);
+        Assert.Equal("Message sent. / Message sent.", Assert.Single(ui.Said));
     }
 
     [Fact]

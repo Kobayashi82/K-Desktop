@@ -291,7 +291,7 @@ public sealed partial class UdpServer : IDisposable
     // ── orders ───────────────────────────────────────────────────────────
 
     /// <summary>An order: what (<c>run</c>, <c>list</c>…), its argument and, for <c>ask</c>, the assistant.</summary>
-    internal sealed record Request(string Cmd, string Arg = "", string Assistant = "", long? Time = null, string? Id = null);
+    internal sealed record Request(string Cmd, string Arg = "", long? Time = null, string? Id = null);
 
     private static readonly string[] Words = ["list", "help", "assistants", "run", "events", "event", "ask", "keys", "type", "media", "volume", "show"];
     private static readonly string[] MediaWords = ["play", "pause", "next", "previous", "stop"];
@@ -328,7 +328,7 @@ public sealed partial class UdpServer : IDisposable
             var cmd = Str("cmd").ToLowerInvariant();
             if (!Words.Contains(cmd)) return null;
             long? time = root.TryGetProperty("t", out var t) && t.TryGetInt64(out var seconds) ? seconds : null;
-            return new Request(cmd, Str("arg"), Str("assistant"), time, Str("id"));
+            return new Request(cmd, Str("arg"), Time: time, Id: Str("id"));
         }
         catch (JsonException)
         {
@@ -361,7 +361,7 @@ public sealed partial class UdpServer : IDisposable
                     ? Reply.Done(Loc.T("udp.eventFired", request.Arg))
                     : Reply.Error("noEvent", Loc.T("udp.noEvent", request.Arg));
             case "ask":
-                return Ask(request.Assistant, request.Arg);
+                return Ask(request.Arg);
             case "assistants":
                 if (Assistants is not { } a || !(bool)OnUi(() => a.Enabled)!) return Reply.Error("assistantsOff", Loc.T("udp.assistantsOff"));
                 return Reply.Assistants((IReadOnlyList<WebAssistantInfo>)OnUi(a.List)!);
@@ -435,7 +435,7 @@ public sealed partial class UdpServer : IDisposable
 
     private const string Sent = "sent:";
 
-    private Reply Ask(string assistant, string text)
+    private Reply Ask(string text)
     {
         if (!Options.AllowAssistants) return Reply.Error("off", Loc.T("udp.off"));
         if (text.Length == 0) return Reply.Error("badRequest", Loc.T("udp.missing", "ask"));

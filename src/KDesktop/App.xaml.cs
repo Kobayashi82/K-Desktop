@@ -247,7 +247,7 @@ public partial class App : Application
         Router.VoiceRequested += (held, toAssistant) =>
         {
             if (toAssistant == HotkeyIndex.Dictation) _ = Voice.DictateAsync(held);
-            else if (toAssistant is not null) Dispatcher.BeginInvoke(() => TalkToAssistant(held, toAssistant));
+            else if (toAssistant == HotkeyIndex.Assistant) Dispatcher.BeginInvoke(() => TalkToAssistant(held));
             else _ = Voice.ListenAsync(held);
         };
         Router.DisabledInToggleRequested += window =>

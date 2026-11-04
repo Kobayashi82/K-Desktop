@@ -273,8 +273,8 @@ public sealed partial class WebServer
     }
 
     /// <summary>A voice order for an assistant (<c>voice?assistant=id</c>): it goes to it, not to the commands.</summary>
-    private Task<RemoteVoiceResult> VoiceFor(string? assistant, float[] samples, string device, string? speak) =>
-        assistant is { Length: > 0 } && _host.Assistants is { } assistants
-            ? assistants.VoiceAsync(assistant, samples, device, SpeakOf(speak))
+    private Task<RemoteVoiceResult> VoiceFor(string? id, float[] samples, string device, string? speak) =>
+        id is { Length: > 0 } && _host.Assistants is { } assistants
+            ? assistants.VoiceAsync(id, samples, device, SpeakOf(speak))
             : _host.VoiceAsync(samples);
 }

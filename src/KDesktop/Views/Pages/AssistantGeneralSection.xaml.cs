@@ -36,7 +36,7 @@ public partial class AssistantGeneralSection : UserControl
         PanelButton.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         CallView.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         PromptCard.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        PromptHint.Text = Loc.T(_app.AssistantPersonalOf(AssistantTargeting.KDesktop).Prompt is null ? "assistantPrompt.hintDefault" : "assistantPrompt.hintOwn");
+        PromptHint.Text = Loc.T(!_app.HasOwnAssistantPrompt ? "assistantPrompt.hintDefault" : "assistantPrompt.hintOwn");
         FillAskBefore();
     }
 

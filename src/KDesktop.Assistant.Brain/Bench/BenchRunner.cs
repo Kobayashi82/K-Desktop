@@ -119,7 +119,7 @@ public sealed class BenchRunner(ToolRegistry tools, ToolChooser chooser, TimePro
             IReadOnlyList<string>? certain = capable && matched is not null
                 ? [.. matched.Parts.Where(p => p.Sure && p.Candidates[0].Score >= CommandTools.Direct && TalkService.IsShort(p.Text)).Select(p => p.Candidates[0].Name)]
                 : null;
-            var said = await mind.AnswerAsync(model, modelName, persona, [], [], item.Say, new ToolContext(null, item.Say), null, cancellationToken, leaveOut, close, capable,
+            var said = await mind.AnswerAsync(model, modelName, persona, [], [], item.Say, new ToolContext(item.Say), null, cancellationToken, leaveOut, close, capable,
                 certain).ConfigureAwait(false);
             answer = said.Failed ? string.Empty : said.Text;
             if (said.Failed) route = "failed";
@@ -163,18 +163,18 @@ public sealed class BenchRunner(ToolRegistry tools, ToolChooser chooser, TimePro
 
         public Task<DiagnosedMessage?> DiagnoseAsync(string what, string? kind, CancellationToken cancellationToken) => real.DiagnoseAsync(what, kind, cancellationToken);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken)
         {
             lock (_names) return Pretend(_names.GetValueOrDefault(command, command));
         }
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Pretend(order);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Pretend(name);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Pretend(name);
 
-        public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken) => Pretend($"{op} {app}".Trim());
+        public Task<EndMessage?> ActAsync(string op, string app, int? value, CancellationToken cancellationToken) => Pretend($"{op} {app}".Trim());
 
-        public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken) =>
+        public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, CancellationToken cancellationToken) =>
             Pretend($"{group} {op} {text}".Trim());
 
         public Task<PhoneSentMessage?> SendToPhoneAsync(SendPhoneMessage request, CancellationToken cancellationToken)
@@ -191,7 +191,7 @@ public sealed class BenchRunner(ToolRegistry tools, ToolChooser chooser, TimePro
             return Task.FromResult<TelegramDoneMessage?>(new TelegramDoneMessage(request.Id, new Core.Remote.Telegram.TelegramAnswer(true, To: request.Request.To is { Length: > 0 } to ? to : "bench")));
         }
 
-        public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, string? assistant, CancellationToken cancellationToken) =>
+        public Task<EndMessage?> ArrangeAsync(IReadOnlyList<string> apps, string? layout, int? monitor, CancellationToken cancellationToken) =>
             Pretend("arrange " + string.Join(", ", apps));
 
         public Task<MadeEventMessage?> MakeEventAsync(MakeEventMessage request, CancellationToken cancellationToken)

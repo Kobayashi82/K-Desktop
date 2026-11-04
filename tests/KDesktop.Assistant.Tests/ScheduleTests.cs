@@ -41,12 +41,11 @@ public sealed class ScheduleTests
         CommandTools.AddTo(registry, bridge);
         var tool = (ScheduleTool)registry.Find("schedule")!;
         var result = await tool.RunAsync(Args("""{"order":"vacía la papelera y apaga el ordenador","time":"19:00","day":"2099-01-02","tools":["run_event","Apagar"],"commands":["Vaciar papelera"]}"""),
-            new ToolContext("lander"), default);
+            new ToolContext(), default);
 
         Assert.False(result.Failed);
         var sent = bridge.Sent!;
         Assert.Equal("add", sent.Op);
-        Assert.Equal("lander", sent.Assistant);
         Assert.Equal("19:00", sent.Time);
         Assert.Equal("2099-01-02", sent.Date);
         Assert.Null(sent.Repeat);
@@ -75,7 +74,7 @@ public sealed class ScheduleTests
         var registry = new ToolRegistry();
         var bridge = new ScheduleBridge();
         CommandTools.AddTo(registry, bridge);
-        var result = await registry.Find("schedule")!.RunAsync(Args("""{"order":"vacía la papelera"}"""), new ToolContext("lander"), default);
+        var result = await registry.Find("schedule")!.RunAsync(Args("""{"order":"vacía la papelera"}"""), new ToolContext(), default);
         Assert.True(result.Failed);
         Assert.Null(bridge.Sent);
     }
@@ -89,17 +88,17 @@ public sealed class ScheduleTests
         {
             Sent = request;
             return Task.FromResult<ScheduleDoneMessage?>(new ScheduleDoneMessage("s", true,
-                [new ScheduledEntry("e1", request.Order ?? "", $"{request.Date} {request.Time}", request.Order ?? "", request.Assistant)], Unknown: ["Apagar"]));
+                [new ScheduledEntry("e1", request.Order ?? "", $"{request.Date} {request.Time}", request.Order ?? "")], Unknown: ["Apagar"]));
         }
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 }

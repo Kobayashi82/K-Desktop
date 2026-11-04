@@ -162,7 +162,7 @@ internal sealed class ModuleTools : IDisposable
         try { parsed = ToolArguments.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments); }
         catch (JsonException ex) { return new ToolTestMessage(name, false, ex.Message, 0); }
         var watch = Stopwatch.StartNew();
-        var outcome = await Runner.RunAsync(name, parsed, new ToolContext(null), Loc.T("tools.testHeard"), "test", CancellationToken.None).ConfigureAwait(false);
+        var outcome = await Runner.RunAsync(name, parsed, new ToolContext(), Loc.T("tools.testHeard"), "test", CancellationToken.None).ConfigureAwait(false);
         var ok = outcome.Result is { Failed: false };
         var text = outcome.Result is { } result ? result.Reply is { } reply && reply != result.Text ? result.Text + "\n" + reply : result.Text : outcome.Entry.Did;
         return new ToolTestMessage(name, ok, text, (int)watch.ElapsedMilliseconds);
@@ -180,7 +180,7 @@ internal sealed class ModuleTools : IDisposable
         if (Registry.FindAny(name) is { } tool) parsed = ToolArguments.Typed(parsed, tool.ParametersSchemaJson);
         var watch = Stopwatch.StartNew();
         var heard = Loc.T("tools.actionHeard", command ?? "?");
-        var outcome = await Runner.RunAsync(name, parsed, new ToolContext(null, heard), heard,
+        var outcome = await Runner.RunAsync(name, parsed, new ToolContext(heard), heard,
             unattended ? ToolRunner.UnattendedActionRoute : ToolRunner.ActionRoute, CancellationToken.None).ConfigureAwait(false);
         var ok = outcome.Result is { Failed: false };
         // What it says in the user's words if it has them (the weather, a conversion); otherwise its own text (an MCP

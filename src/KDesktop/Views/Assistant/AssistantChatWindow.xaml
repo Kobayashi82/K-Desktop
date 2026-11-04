@@ -24,18 +24,14 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <!-- Who it talks to: a click lists the others -->
-            <ui:Button x:Name="WhoButton" Appearance="Transparent" Padding="4" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
-                       Click="OnWho" ToolTip="{l:Tr assistantChatWindow.change}" AutomationProperties.Name="{l:Tr assistantChatWindow.change}">
-                <StackPanel Orientation="Horizontal">
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Kd.AccentSoft}" VerticalAlignment="Center">
-                        <Image x:Name="WhoIcon" Margin="4" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border>
-                    <TextBlock x:Name="WhoName" Margin="10,0,6,0" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <ui:SymbolIcon Symbol="ChevronDown20" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </ui:Button>
+            <!-- Who it talks to -->
+            <StackPanel Orientation="Horizontal" Margin="4" VerticalAlignment="Center">
+                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Kd.AccentSoft}" VerticalAlignment="Center">
+                    <Image x:Name="WhoIcon" Margin="4" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
+                <TextBlock x:Name="WhoName" Margin="10,0,6,0" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:Button x:Name="PinButton" Style="{StaticResource SquareButton}" Margin="0,0,8,0" Click="OnPin"
                            ToolTip="{l:Tr assistantChatWindow.pin}" AutomationProperties.Name="{l:Tr assistantChatWindow.pin}">

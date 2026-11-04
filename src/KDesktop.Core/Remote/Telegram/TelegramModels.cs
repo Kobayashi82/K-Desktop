@@ -214,8 +214,6 @@ public sealed class TelegramContact
     /// <summary>With <see cref="TelegramLevel.ChosenTools"/>: the names of the tools.</summary>
     public List<string> Tools { get; set; } = [];
 
-    /// <summary>Who answers them (an assistant's id); null: the one of «Quién contesta» for everybody.</summary>
-    public string? Assistant { get; set; }
 
     /// <summary>How the assistant answers them (phase 5.2); null: as for everybody.</summary>
     public TelegramAnswerKind? Answer { get; set; }
@@ -302,8 +300,6 @@ public sealed class TelegramSettings
     public TelegramOthers Others { get; set; } = new();
     public TelegramLimits Limits { get; set; } = new();
 
-    /// <summary>Who answers by Telegram (an assistant's id); null: the one on the screen (the last one talked to).</summary>
-    public string? Assistant { get; set; }
 
     /// <summary>Under an answer, what it did («✓ Abrió Spotify»).</summary>
     public bool ShowDid { get; set; } = true;

@@ -16,11 +16,11 @@ public partial class App
     /// <summary>The <c>personal</c> section last sent, to send only changes.</summary>
     private string? _assistantPersonalSent;
 
-    /// <summary>What the assistant has of its own (empty: nothing); kept under its id.</summary>
-    public AssistantPersonal AssistantPersonalOf(string id) => Config.Settings.AssistantPersonal.GetValueOrDefault(AssistantTargeting.KDesktop) ?? new AssistantPersonal();
-
     /// <summary>The prompt the assistant uses: the one written for it, or the module's.</summary>
-    public string AssistantPrompt => AssistantPersonalOf(AssistantTargeting.KDesktop).Prompt ?? AssistantPersona.Module().Prompt;
+    public string AssistantPrompt => Config.Settings.AssistantPrompt ?? AssistantPersona.Module().Prompt;
+
+    /// <summary>The user wrote a prompt of their own.</summary>
+    public bool HasOwnAssistantPrompt => Config.Settings.AssistantPrompt is not null;
 
     /// <summary>The module's prompt (for «Restablecer»).</summary>
     public static string DefaultAssistantPrompt => AssistantPersona.Module().Prompt;
@@ -30,18 +30,10 @@ public partial class App
     {
         var text = prompt?.Trim();
         if (text is { Length: 0 } || text == DefaultAssistantPrompt.Trim()) text = null;
-        var all = new Dictionary<string, AssistantPersonal>(StringComparer.Ordinal);
-        if (text is not null) all[AssistantTargeting.KDesktop] = new AssistantPersonal { Prompt = text };
-        Config.Settings.AssistantPersonal = all;
+        Config.Settings.AssistantPrompt = text;
         Log.Info(text is null ? "Asistente: prompt del módulo" : $"Asistente: prompt propio ({text.Length} letras)");
         AssistantChanged?.Invoke();
     }
-
-    /// <summary>The language the assistant speaks in: the one of its voice.</summary>
-    public string LanguageOfAssistant(string? id) => AssistantLanguage;
-
-    /// <summary>The Kokoro voice of its language (the one chosen if it is of the language, else the language's first).</summary>
-    public string KokoroVoiceOf(string? id) => KokoroModels.VoiceOrDefault(AssistantLanguage, Config.Settings.AssistantVoiceKokoro);
 
     /// <summary>What Kokoro needs on disk for the language and voice chosen.</summary>
     internal IReadOnlyList<Core.Voice.ModelFile> KokoroFiles() => KokoroModels.Files(KokoroLanguage, KokoroVoice);
@@ -49,17 +41,13 @@ public partial class App
     /// <summary>Something Kokoro needs is not on disk yet.</summary>
     public bool KokoroMissing => KokoroFiles().Any(f => !File.Exists(f.Path) || new FileInfo(f.Path).Length != f.Size);
 
-    /// <summary>The Piper voice of its language (the one chosen if it is of the language, else the language's default).</summary>
-    public string PiperVoiceOf(string? id) => PiperVoice;
-
     /// <summary>What Piper needs on disk: the voice chosen (a voice is 20–115 MB).</summary>
     internal IReadOnlyList<Core.Voice.ModelFile> PiperFiles() => [.. PiperModels.Files(PiperModels.KeyOf(PiperVoice))];
 
     /// <summary>Something Piper needs is not on disk yet.</summary>
     public bool PiperMissing => PiperFiles().Any(f => !File.Exists(f.Path) || new FileInfo(f.Path).Length != f.Size);
 
-    private JsonObject AssistantPersonalConfig() =>
-        AssistantPersonal.ToJson(Config.Settings.AssistantPersonal.Where(p => !p.Value.IsEmpty).ToDictionary(p => p.Key, p => p.Value));
+    private JsonObject AssistantPersonalConfig() => new() { ["prompt"] = Config.Settings.AssistantPrompt };
 
     /// <summary>After a settings change: the personal section, if it changed (UI thread).</summary>
     private void SendAssistantPersonalConfig()

@@ -19,7 +19,7 @@ public sealed class CommandRoutingTests : IDisposable
     private readonly ScriptedModel _model = new();
     private readonly List<LogMessage> _log = [];
     private readonly List<ChatLineMessage> _chat = [];
-    private readonly List<(string?, int)> _listens = [];
+    private readonly List<int> _listens = [];
     private Output? _output;
 
     public void Dispose()
@@ -35,8 +35,8 @@ public sealed class CommandRoutingTests : IDisposable
         CommandTools.AddTo(registry, _bridge);
         if (aimp is not null) registry.SetGroup("mcp:aimp", aimp);
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), m => { lock (_log) _log.Add(m); }, Path.Combine(_folder, "undo.json"));
-        return new TalkService(_ => (_model, model), runner, _ => AssistantPersona.Module(), _output = new Output(_chat, _listens), commands: _bridge,
-            memory: memory ? new TalkMemory(builtin.Memory, runner, null) : null, learn: () => false, thinker: thinker is null ? null : _ => thinker);
+        return new TalkService(() => (_model, model), runner, () => AssistantPersona.Module(), _output = new Output(_chat, _listens), commands: _bridge,
+            memory: memory ? new TalkMemory(builtin.Memory, runner, null) : null, learn: () => false, thinker: thinker is null ? null : () => thinker);
     }
 
     private const string Big = "fake-27B";
@@ -53,9 +53,9 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure(said, ("bin", "Vaciar papelera", null));
         _bridge.Sure("vacía la papelera", ("bin", "Vaciar papelera", null));
         _model.Answers.Enqueue("Empty the recycle bin.");
-        await talk.HandleAsync(new HeardMessage(said, "command", "lander", Reply: "r-1"));
+        await talk.HandleAsync(new HeardMessage(said, "command", Reply: "r-1"));
 
-        Assert.DoesNotContain(_bridge.Done, d => d.StartsWith("run:", StringComparison.Ordinal));
+        Assert.DoesNotContain(_bridge.Done, d => d.StartsWith("run", StringComparison.Ordinal));
         Assert.Single(_model.Requests);
         Assert.Equal("Empty the recycle bin.", _chat.Last(c => c is { Role: "assistant", Final: true }).Text);
     }
@@ -69,9 +69,9 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure(said, ("bin", "Vaciar papelera", null));
         _model.Answers.Enqueue("""call:schedule:{"order":"vacía la papelera","time":"19:00","commands":["Vaciar papelera"]}""");
         _model.Answers.Enqueue("Hecho, a las siete.");
-        await talk.HandleAsync(new HeardMessage(said, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "panel"));
 
-        Assert.DoesNotContain(_bridge.Done, d => d.StartsWith("run:", StringComparison.Ordinal));
+        Assert.DoesNotContain(_bridge.Done, d => d.StartsWith("run", StringComparison.Ordinal));
         Assert.Contains(_model.Requests[0].Tools, t => t.Name == "schedule");
         Assert.Contains(KDesktop.Core.Localization.Loc.T("assistant.prompt.later"), _model.Requests[0].Messages[^1].Content, StringComparison.Ordinal);
         var sent = Assert.Single(_bridge.Scheduled);
@@ -95,10 +95,10 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:run_command:Vaciar papelera");
         _model.Answers.Enqueue("call:run_command:Apagar");
         _model.Answers.Enqueue("Vaciada la papelera y apagando.");
-        await talk.HandleAsync(new HeardMessage(said, HeardMessage.SourceScheduled, "lander", Scheduled: "k-9", Allowed: ["run_command"]));
+        await talk.HandleAsync(new HeardMessage(said, HeardMessage.SourceScheduled, Scheduled: "k-9", Allowed: ["run_command"]));
 
         // Nothing ran before the AI: it left turning off for the end, and every run carried the order's key.
-        Assert.Equal(["run:bin:lander", "key:k-9", "run:off:lander", "key:k-9"], _bridge.Done);
+        Assert.Equal(["run:bin", "key:k-9", "run:off", "key:k-9"], _bridge.Done);
         Assert.Contains(KDesktop.Core.Localization.Loc.T("assistant.prompt.scheduled"), _model.Requests[0].Messages[^1].Content, StringComparison.Ordinal);
         Assert.Null(ScheduledOrder.Current);
     }
@@ -116,9 +116,9 @@ public sealed class CommandRoutingTests : IDisposable
             new MatchedPart("apaga el ordenador", true, [new MatchedCandidate("off", "Apagar", 0.95, Power: true)]),
             new MatchedPart("vacía la papelera", true, [new MatchedCandidate("bin", "Vaciar papelera", 0.95)]),
         ]);
-        await talk.HandleAsync(new HeardMessage(said, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "panel"));
 
-        Assert.Equal(["run:bin:lander", "run:off:lander"], _bridge.Done);
+        Assert.Equal(["run:bin", "run:off"], _bridge.Done);
         Assert.Empty(_model.Requests);
     }
 
@@ -133,10 +133,10 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure("Apagar", ("off", "Apagar", null));
         _model.Answers.Enqueue("call:run_command:Apagar");
         _model.Answers.Enqueue("Ahí va uno, y apago.");
-        await talk.HandleAsync(new HeardMessage(said, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "panel"));
 
         // Nothing ran before the AI, which was told to leave it for the end.
-        Assert.Equal(["run:off:lander"], _bridge.Done);
+        Assert.Equal(["run:off"], _bridge.Done);
         Assert.Contains(KDesktop.Core.Localization.Loc.T("assistant.prompt.powerLast"), _model.Requests[0].Messages[0].Content, StringComparison.Ordinal);
     }
 
@@ -145,13 +145,13 @@ public sealed class CommandRoutingTests : IDisposable
     {
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin);
-        await talk.HandleAsync(new HeardMessage("cancela", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("cancela", "panel"));
         Assert.Equal(["media:cancel"], _bridge.Done);
 
         // Nothing was going on: it says so.
         _bridge.Done.Clear();
         _bridge.Status = "none";
-        await talk.HandleAsync(new HeardMessage("cancela", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("cancela", "panel"));
         Assert.Equal(["media:cancel"], _bridge.Done);
     }
 
@@ -166,7 +166,7 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin, model: Big, thinker: Thinking);
         _model.Answers.Enqueue("""call:think_harder:{"reason":"a sum of several steps"}""");
         _model.Answers.Enqueue("Son 391.");
-        await talk.HandleAsync(new HeardMessage("si tengo 17 cajas de 23 manzanas, ¿cuántas manzanas son?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("si tengo 17 cajas de 23 manzanas, ¿cuántas manzanas son?", "panel"));
 
         Assert.Equal(2, _model.Requests.Count);
         Assert.Contains(_model.Requests[0].Tools, t => t.Name == "think_harder");
@@ -186,7 +186,7 @@ public sealed class CommandRoutingTests : IDisposable
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin, model: Big, thinker: Thinking);
         _model.Answers.Enqueue("Son 391.");
-        await talk.HandleAsync(new HeardMessage("Piénsalo bien: ¿cuánto es 17 por 23?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("Piénsalo bien: ¿cuánto es 17 por 23?", "panel"));
         var request = Assert.Single(_model.Requests);
         Assert.Equal(1024, request.ThinkTokens);
         Assert.StartsWith("cuánto es 17 por 23", request.Messages[^1].Content, StringComparison.Ordinal);
@@ -194,7 +194,7 @@ public sealed class CommandRoutingTests : IDisposable
 
         // Alone, it thinks over the order before.
         _model.Answers.Enqueue("Son 391, lo he comprobado.");
-        await talk.HandleAsync(new HeardMessage("Piénsalo bien.", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("Piénsalo bien.", "panel"));
         Assert.Equal(2, _model.Requests.Count);
         Assert.Equal(1024, _model.Requests[1].ThinkTokens);
         Assert.StartsWith("cuánto es 17 por 23", _model.Requests[1].Messages[^1].Content, StringComparison.Ordinal);
@@ -205,9 +205,9 @@ public sealed class CommandRoutingTests : IDisposable
     {
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin, model: Big, thinker: Thinking);
-        await talk.HandleAsync(new HeardMessage("tómate tu tiempo", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("tómate tu tiempo", "voice"));
         Assert.Empty(_model.Requests);
-        Assert.Contains(_listens, l => l.Item1 == "lander");
+        Assert.NotEmpty(_listens);
     }
 
     [Fact]
@@ -216,13 +216,13 @@ public sealed class CommandRoutingTests : IDisposable
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin, model: Big, thinker: Thinking);
         _model.Answers.Enqueue("Tiene cuatro lunes.");
-        await talk.HandleAsync(new HeardMessage("¿cuántos lunes tiene octubre de 2026?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿cuántos lunes tiene octubre de 2026?", "panel"));
         _model.Answers.Enqueue("Tienes razón, son cinco.");
-        await talk.HandleAsync(new HeardMessage("no, eso está mal", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("no, eso está mal", "panel"));
         Assert.Equal(1024, _model.Requests[1].ThinkTokens);
         // «No está mal» is praise: no thinking.
         _model.Answers.Enqueue("Gracias.");
-        await talk.HandleAsync(new HeardMessage("pues no está mal", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("pues no está mal", "panel"));
         Assert.Equal(0, _model.Requests[2].ThinkTokens);
     }
 
@@ -233,7 +233,7 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin, model: Big, thinker: Thinking);
         _model.Answers.Enqueue("");
         _model.Answers.Enqueue("Ya lo tengo: el martes.");
-        await talk.HandleAsync(new HeardMessage("¿qué día cae la próxima luna llena?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿qué día cae la próxima luna llena?", "panel"));
         Assert.Equal(2, _model.Requests.Count);
         Assert.Equal(0, _model.Requests[0].ThinkTokens);
         Assert.Equal(1024, _model.Requests[1].ThinkTokens);
@@ -254,7 +254,7 @@ public sealed class CommandRoutingTests : IDisposable
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin, thinker: new Thinker("fake:4b", 1024));
         _model.Answers.Enqueue("264 manzanas.");
-        await talk.HandleAsync(new HeardMessage("Tengo 17 cajas con 23 manzanas, regalo un tercio de las cajas y se pudren 12. ¿Cuántas me quedan?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("Tengo 17 cajas con 23 manzanas, regalo un tercio de las cajas y se pudren 12. ¿Cuántas me quedan?", "panel"));
         Assert.Equal(1024, Assert.Single(_model.Requests).ThinkTokens);
     }
 
@@ -264,7 +264,7 @@ public sealed class CommandRoutingTests : IDisposable
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin, model: Big);
         _model.Answers.Enqueue("");
-        await talk.HandleAsync(new HeardMessage("¿qué día cae la próxima luna llena?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿qué día cae la próxima luna llena?", "panel"));
         var request = Assert.Single(_model.Requests);
         Assert.DoesNotContain(request.Tools, t => t.Name == "think_harder");
     }
@@ -281,7 +281,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("""call:find_tools:{"server":"aimp"}""");
         _model.Answers.Enqueue("""call:mcp_aimp_playlists_list:{}""");
         _model.Answers.Enqueue("Pongo Dover.");
-        await talk.HandleAsync(new HeardMessage("ponme una de Dober", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("ponme una de Dober", "panel"));
 
         Assert.Equal(3, _model.Requests.Count);
         Assert.Contains(_model.Requests[0].Tools, t => t.Name == "find_tools");
@@ -327,14 +327,14 @@ public sealed class CommandRoutingTests : IDisposable
              new MatchedPart("esa ventana muévela a la derecha", true, [new MatchedCandidate("top", "TopMost", 0.74)]),
              new MatchedPart("la otra de equipo", true, [new MatchedCandidate("pc", "Equipo", 0.82)])]);
         _model.Answers.Enqueue("Vale.");
-        await talk.HandleAsync(new HeardMessage(said, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "panel"));
         Assert.Empty(_bridge.Done);
         Assert.StartsWith(said, Assert.Single(_model.Requests).Messages[^1].Content, StringComparison.Ordinal);
 
         // All of it clear: at once, as always.
         _bridge.Sure("abre la papelera y abre equipo", ("open", "Abrir Papelera", null), ("pc", "Equipo", null));
-        await talk.HandleAsync(new HeardMessage("abre la papelera y abre equipo", "panel", "lander"));
-        Assert.Equal(["run:open:lander", "run:pc:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("abre la papelera y abre equipo", "panel"));
+        Assert.Equal(["run:open", "run:pc"], _bridge.Done);
         Assert.Single(_model.Requests);
     }
 
@@ -350,7 +350,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:run_command:Anterior");
         _model.Answers.Enqueue("call:run_command:Anterior");
         _model.Answers.Enqueue("Hecho.");
-        await talk.HandleAsync(new HeardMessage("haz lo de siempre", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("haz lo de siempre", "panel"));
         // Not by its words, nor by its exact name: «haz lo de siempre» is not about «Anterior» (5.0.131).
         Assert.Empty(_bridge.Done);
         Assert.Contains(_model.Requests[1].Messages, m => m.Role == ChatRole.Tool && m.Content.Contains("\"Anterior\"", StringComparison.Ordinal));
@@ -367,7 +367,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:run_command:chiste");
         _model.Answers.Enqueue("call:run_command:chiste");
         _model.Answers.Enqueue("call:run_command:chiste");
-        await talk.HandleAsync(new HeardMessage("tú sí que has fallado", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("tú sí que has fallado", "panel"));
         Assert.Equal(3, _model.Requests.Count);
         // The third without tools and told so; what it wrote as a call is not run, nor said.
         Assert.Empty(_model.Requests[2].Tools);
@@ -401,7 +401,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:run_command:Abrir Papelera");
         _model.Answers.Enqueue("Recibido.");
         await talk.HandleAsync(new HeardMessage("vacía la papelera y luego toca abrir papelera", "panel"));
-        Assert.Equal(["run:bin:", "run:open:"], _bridge.Done);
+        Assert.Equal(["run:bin", "run:open"], _bridge.Done);
         var oks = Core.Localization.Loc.T("assistant.phrase.ok").Split('|');
         Assert.Equal(1, oks.Sum(ok => LastAnswer.Split(ok).Length - 1));
     }
@@ -416,7 +416,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Matches["vamos a hacer la vuelta"] = new MatchedMessage("x", 0.9, [], [new MatchedPart("la vuelta", true, [new MatchedCandidate("prev", "Anterior", 0.87)])]);
         _model.Answers.Enqueue("Vale.");
 
-        await talk.HandleAsync(new HeardMessage("vamos a hacer la vuelta", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("vamos a hacer la vuelta", "panel"));
         Assert.Empty(_bridge.Done);
         var request = Assert.Single(_model.Requests);
         Assert.Contains("la vuelta", request.Messages[0].Content, StringComparison.Ordinal);
@@ -433,8 +433,8 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Matches["la vuelta, es la vuelta"] = new MatchedMessage("x", 0.9, [],
             [new MatchedPart("la vuelta", true, [new MatchedCandidate("prev", "Anterior", 0.87)]), new MatchedPart("es la vuelta", true, [new MatchedCandidate("prev", "Anterior", 0.85)])]);
 
-        await talk.HandleAsync(new HeardMessage("la vuelta, es la vuelta", "panel", "lander"));
-        Assert.Equal(["run:prev:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("la vuelta, es la vuelta", "panel"));
+        Assert.Equal(["run:prev"], _bridge.Done);
     }
 
     [Fact]
@@ -444,15 +444,15 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin);
         const string Again = "vuelva a repetir el comando anterior completo";
         _bridge.Matches[Again] = new MatchedMessage("x", 0.9, [], [new MatchedPart(Again, true, [new MatchedCandidate("prev", "Anterior", 0.87)])]);
-        await talk.HandleAsync(new HeardMessage(Again, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(Again, "panel"));
         Assert.Equal("Todavía no he ejecutado ningún comando.", LastAnswer);
         Assert.Empty(_bridge.Done);
 
         _bridge.Sure("vacía la papelera", ("bin", "Vaciar papelera", null));
         _bridge.Sure("Vaciar papelera", ("bin", "Vaciar papelera", null));
-        await talk.HandleAsync(new HeardMessage("vacía la papelera", "panel", "lander"));
-        await talk.HandleAsync(new HeardMessage(Again, "panel", "lander"));
-        Assert.Equal(["run:bin:lander", "run:bin:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("vacía la papelera", "panel"));
+        await talk.HandleAsync(new HeardMessage(Again, "panel"));
+        Assert.Equal(["run:bin", "run:bin"], _bridge.Done);
         Assert.Contains("Vaciar papelera", LastAnswer, StringComparison.Ordinal);
         Assert.Empty(_model.Requests);
     }
@@ -466,8 +466,8 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin);
         _bridge.Sure("vacía la papelera y baja el volumen", ("bin", "Vaciar papelera", null), (null, "Bajar el volumen", "volumeDown"));
 
-        await talk.HandleAsync(new HeardMessage("vacía la papelera y baja el volumen", "panel", "lander"));
-        Assert.Equal(["run:bin:lander", "media:volumeDown"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("vacía la papelera y baja el volumen", "panel"));
+        Assert.Equal(["run:bin", "media:volumeDown"], _bridge.Done);
         Assert.Empty(_model.Requests);
         Assert.Contains("Vaciar papelera", LastAnswer, StringComparison.Ordinal);
         Assert.Contains("Bajar el volumen", LastAnswer, StringComparison.Ordinal);
@@ -485,7 +485,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("¿Por qué el libro de mates está triste? Porque tiene muchos problemas.");
 
         await talk.HandleAsync(new HeardMessage("vacía la papelera y cuéntame un chiste", "panel"));
-        Assert.Equal(["run:bin:"], _bridge.Done);
+        Assert.Equal(["run:bin"], _bridge.Done);
         Assert.StartsWith("cuéntame un chiste\n", _model.Requests.Single().Messages[^1].Content, StringComparison.Ordinal);
         Assert.StartsWith(Core.Localization.Loc.T("tool.run_command.reply", "Vaciar papelera")[..5], LastAnswer.Split(' ', 2)[1], StringComparison.Ordinal);
         Assert.Contains("problemas", LastAnswer, StringComparison.Ordinal);
@@ -506,7 +506,7 @@ public sealed class CommandRoutingTests : IDisposable
         Assert.Empty(_bridge.Done);
 
         await talk.HandleAsync(new HeardMessage("la otra", "panel"));
-        Assert.Equal(["run:right:"], _bridge.Done);
+        Assert.Equal(["run:right"], _bridge.Done);
         Assert.Empty(_model.Requests);
     }
 
@@ -519,20 +519,20 @@ public sealed class CommandRoutingTests : IDisposable
             [new MatchedPart("pon chrome", false, [new MatchedCandidate("left", "Chrome a la izquierda", 0.80), new MatchedCandidate("right", "Chrome a la derecha", 0.77)])]);
         _bridge.Sure("Chrome a la izquierda", ("left", "Chrome a la izquierda", null));
 
-        // Written: nothing to listen for (to another one: its question stays with it).
-        await talk.HandleAsync(new HeardMessage("pon chrome", "panel", "dot"));
+        // Written: nothing to listen for (asked to another conversation: its question stays with it).
+        await Make(builtin).HandleAsync(new HeardMessage("pon chrome", "panel"));
         Assert.Empty(_listens);
 
         // Said aloud: K-Desktop listens for «el primero» without the wake word.
-        await talk.HandleAsync(new HeardMessage("pon chrome", "voice", "lander"));
-        Assert.Equal([("lander", TalkService.FollowUpSeconds)], _listens);
-        await talk.HandleAsync(new HeardMessage("el primero", "voice", "lander"));
-        Assert.Equal(["run:left:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("pon chrome", "voice"));
+        Assert.Equal([TalkService.FollowUpSeconds], _listens);
+        await talk.HandleAsync(new HeardMessage("el primero", "voice"));
+        Assert.Equal(["run:left"], _bridge.Done);
         Assert.Single(_listens);
 
         // The AI asking something back too.
         _model.Answers.Enqueue("¿Te refieres al de casa o al del trabajo?");
-        await talk.HandleAsync(new HeardMessage("abre el correo de siempre", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("abre el correo de siempre", "voice"));
         Assert.Equal(2, _listens.Count);
     }
 
@@ -546,7 +546,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure("Chrome a la izquierda", ("left", "Chrome a la izquierda", null));
         await talk.HandleAsync(new HeardMessage("pon chrome", "panel"));
         await talk.HandleAsync(new HeardMessage("a la izquierda", "panel"));
-        Assert.Equal(["run:left:"], _bridge.Done);
+        Assert.Equal(["run:left"], _bridge.Done);
     }
 
     [Fact]
@@ -594,12 +594,11 @@ public sealed class CommandRoutingTests : IDisposable
     {
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin);
-        await talk.SayAsync("lander", "La copia de seguridad ha terminado.");
+        await talk.SayAsync("La copia de seguridad ha terminado.");
         Assert.Equal("La copia de seguridad ha terminado.", LastAnswer);
-        Assert.Equal("lander", _chat[^1].Assistant);
         Assert.Empty(_model.Requests);
         // «Repite» says it again.
-        await talk.HandleAsync(new HeardMessage("repite", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("repite", "panel"));
         Assert.Equal("La copia de seguridad ha terminado.", LastAnswer);
     }
 
@@ -624,8 +623,8 @@ public sealed class CommandRoutingTests : IDisposable
         // Parakeet's «vacía la papelera».
         _bridge.Matches["Va ser la papelera."] = new MatchedMessage("x", 0.4, [],
             [new MatchedPart("Va ser la papelera.", false, [new MatchedCandidate("bin", "Vaciar Papelera", 0.82), new MatchedCandidate("open", "Abrir Papelera", 0.70)])]);
-        await talk.HandleAsync(new HeardMessage("Va ser la papelera.", "voice", "lander"));
-        Assert.Equal(["run:bin:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("Va ser la papelera.", "voice"));
+        Assert.Equal(["run:bin"], _bridge.Done);
         Assert.Empty(_model.Requests);
     }
 
@@ -678,8 +677,8 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:run_command:Abrir Papelera");
         _model.Answers.Enqueue("Hecho.");
 
-        await talk.HandleAsync(new HeardMessage("te pedí abrir la papelera y no la ha abierto", "panel", "lander"));
-        Assert.Equal(["run:open:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("te pedí abrir la papelera y no la ha abierto", "panel"));
+        Assert.Equal(["run:open"], _bridge.Done);
         Assert.Equal(3, _model.Requests.Count);
         Assert.Contains("Abrir Papelera", _model.Requests[1].Messages[^1].Content, StringComparison.Ordinal);
         // Nothing of the answer taken back reached the chat.
@@ -698,7 +697,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("call:find_command:mandar telegram");
         _model.Answers.Enqueue("No he podido mandarlo: Telegram no lo ha aceptado.");
 
-        await talk.HandleAsync(new HeardMessage("mándame al telegram que compre pan", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("mándame al telegram que compre pan", "panel"));
         Assert.Empty(_bridge.Done);
         // Since telegram_send (5.0.438) it is reminded once that nothing was sent; never made to run a command.
         Assert.InRange(_model.Requests.Count, 2, 3);
@@ -716,7 +715,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure("TrackIR 5", ("trackir", "TrackIR 5", null));
         _model.Answers.Enqueue("call:run_command:TrackIR 5");
         _model.Answers.Enqueue("No he encontrado esa pestaña.");
-        await talk.HandleAsync(new HeardMessage(said, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "voice"));
         Assert.Empty(_bridge.Done);
         Assert.Contains("only sounds alike", _model.Requests[1].Messages[^1].Content, StringComparison.Ordinal);
 
@@ -724,8 +723,8 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure("abre trackir", ("trackir", "TrackIR 5", null));
         _model.Answers.Enqueue("call:run_command:TrackIR 5");
         _model.Answers.Enqueue("Hecho.");
-        await talk.HandleAsync(new HeardMessage("abre trackir y luego me cuentas", "voice", "lander"));
-        Assert.Equal(["run:trackir:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("abre trackir y luego me cuentas", "voice"));
+        Assert.Equal(["run:trackir"], _bridge.Done);
     }
 
     // 22/10 (5.0.132), from the user's conversation after 5.0.131.
@@ -742,7 +741,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Sure("Poner música", (null, "Poner música", "play"));
         _model.Answers.Enqueue("call:run_command:Poner música");
         _model.Answers.Enqueue("Pongo música.");
-        await talk.HandleAsync(new HeardMessage(said, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "voice"));
         Assert.Equal(["media:play"], _bridge.Done);
         Assert.True(CommandTools.NamesClosely("con música", "Poner música"));
         Assert.False(CommandTools.NamesClosely("puede ser la pestaña de track series", "TrackIR 5"));
@@ -756,20 +755,20 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin);
         // «Abre Kamugi» found nothing; «es un programa, se llama K-Movies» ran it: «Kamugi» is K-Movies from now on.
         _model.Answers.Enqueue("No encuentro ningún programa llamado Kamugi.");
-        await talk.HandleAsync(new HeardMessage("Abre Kamugi.", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("Abre Kamugi.", "voice"));
         const string correction = "Es un programa que se llama K-Movies";
         _bridge.Sure(correction, ("movies", "K-Movies", null));
         _bridge.Sure("K-Movies", ("movies", "K-Movies", null));
-        await talk.HandleAsync(new HeardMessage(correction, "voice", "lander"));
-        Assert.Equal(["run:movies:lander", "phrase:movies:Kamugi"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage(correction, "voice"));
+        Assert.Equal(["run:movies", "phrase:movies:Kamugi"], _bridge.Done);
         Assert.Contains(Core.Localization.Loc.T("assistant.phrase.learnedPhrase", "Kamugi", "K-Movies"), LastAnswer, StringComparison.Ordinal);
         Assert.Contains(_log, l => l.Entry is { Route: "learned", Ok: true, Undo: not null });
 
         // Without a correction («abre Steam» after something else), nothing is taught.
         _model.Answers.Enqueue("No sé qué es eso.");
-        await talk.HandleAsync(new HeardMessage("abre la puerta", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("abre la puerta", "voice"));
         _bridge.Sure("abre Steam", ("steam", "Steam", null));
-        await talk.HandleAsync(new HeardMessage("abre Steam", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("abre Steam", "voice"));
         Assert.DoesNotContain(_bridge.Done, d => d.StartsWith("phrase:steam", StringComparison.Ordinal));
         Assert.Equal("Kamugi", TalkService.PhraseOf("Lander, abre Kamugi.", "Lander"));
         Assert.Null(TalkService.PhraseOf("abre la", null));
@@ -785,7 +784,7 @@ public sealed class CommandRoutingTests : IDisposable
         _model.Answers.Enqueue("""call:add_voice_phrase:{"command":"K-Movies","phrase":"Kamugi"}""");
         _model.Answers.Enqueue("Hecho.");
         // «Recuerda que…» is a rule of the memory: not when it teaches a phrase.
-        await talk.HandleAsync(new HeardMessage("recuerda que cuando diga Kamugi abras K-Movies", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("recuerda que cuando diga Kamugi abras K-Movies", "voice"));
         Assert.Contains(_model.Requests[0].Tools, t => t.Name == "add_voice_phrase");
         Assert.Equal(["phrase:movies:Kamugi"], _bridge.Done);
         Assert.Empty(builtin.Memory.All);
@@ -797,14 +796,14 @@ public sealed class CommandRoutingTests : IDisposable
         var opened = new List<Uri>();
         var tool = new OpenWebTool(u => { opened.Add(u); return true; });
         var args = System.Text.Json.JsonSerializer.SerializeToElement(new { url = "jokes.one" });
-        var made = await tool.RunAsync(args, new ToolContext("lander", Sources: "ábreme una página de chistes"), default);
+        var made = await tool.RunAsync(args, new ToolContext(Sources: "ábreme una página de chistes"), default);
         Assert.True(made.Failed);
         Assert.Contains("look_up_web", made.Text, StringComparison.Ordinal);
         // Said, said apart, slightly otherwise, or given by a tool; and a rule (no sources) does not check.
-        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "youtube.com" }), new ToolContext("lander", Sources: "abre youtube"), default)).Failed);
-        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "eltiempo.es" }), new ToolContext("lander", Sources: "abre el tiempo"), default)).Failed);
-        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "trackseries.tv" }), new ToolContext("lander", Sources: "abre tracksseries punto tv"), default)).Failed);
-        Assert.False((await tool.RunAsync(args, new ToolContext("lander"), default)).Failed);
+        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "youtube.com" }), new ToolContext(Sources: "abre youtube"), default)).Failed);
+        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "eltiempo.es" }), new ToolContext(Sources: "abre el tiempo"), default)).Failed);
+        Assert.False((await tool.RunAsync(System.Text.Json.JsonSerializer.SerializeToElement(new { url = "trackseries.tv" }), new ToolContext(Sources: "abre tracksseries punto tv"), default)).Failed);
+        Assert.False((await tool.RunAsync(args, new ToolContext(), default)).Failed);
         Assert.Equal(4, opened.Count);
     }
 
@@ -855,7 +854,7 @@ public sealed class CommandRoutingTests : IDisposable
         // 22/10: «tarda en responder un poco y no dice nada».
         _model.Delay = TalkService.ThinkingAfter + TimeSpan.FromMilliseconds(600);
         _model.Answers.Enqueue("Velázquez.");
-        await talk.HandleAsync(new HeardMessage("¿quién pintó Las Meninas?", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿quién pintó Las Meninas?", "voice"));
         var said = Assert.Single(_output!.Prefaces);
         Assert.Contains(said, Core.Localization.Loc.T("assistant.phrase.thinking").Split('|'));
         // Its words are not in the conversation.
@@ -863,26 +862,26 @@ public sealed class CommandRoutingTests : IDisposable
 
         _model.Delay = TimeSpan.Zero;
         _model.Answers.Enqueue("Las cinco.");
-        await talk.HandleAsync(new HeardMessage("¿y ahora qué tal?", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿y ahora qué tal?", "voice"));
         await Task.Delay(TalkService.ThinkingAfter + TimeSpan.FromMilliseconds(300));
         Assert.Single(_output.Prefaces);
 
         // 5.0.200: slow again a moment later, it does not say it again (it was tiring); the character shows it thinks.
         _model.Delay = TalkService.ThinkingAfter + TimeSpan.FromMilliseconds(600);
         _model.Answers.Enqueue("Goya.");
-        await talk.HandleAsync(new HeardMessage("¿y quién pintó La maja desnuda?", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿y quién pintó La maja desnuda?", "voice"));
         Assert.Single(_output.Prefaces);
 
         // 5.0.325: its model has to load (it no longer loads while the order is said): it says so at once, every time.
         _model.Delay = TimeSpan.Zero;
         _model.Loaded = false;
         _model.Answers.Enqueue("Sorolla.");
-        await talk.HandleAsync(new HeardMessage("¿y quién pintó Paseo a orillas del mar?", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿y quién pintó Paseo a orillas del mar?", "voice"));
         Assert.Equal(2, _output.Prefaces.Count);
         // Loaded and quick: nothing.
         _model.Loaded = true;
         _model.Answers.Enqueue("Dalí.");
-        await talk.HandleAsync(new HeardMessage("¿y La persistencia de la memoria?", "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿y La persistencia de la memoria?", "voice"));
         Assert.Equal(2, _output.Prefaces.Count);
     }
 
@@ -899,8 +898,8 @@ public sealed class CommandRoutingTests : IDisposable
         const string said = "abre el gestor de contraseñas";
         _bridge.Matches[said] = Unclear(said, new MatchedCandidate("keepass", "KeePassXC", 0.71), new MatchedCandidate("vault", "Vault Open", 0.66), new MatchedCandidate("jd", "JDownloader 2", 0.64));
         _model.Letters.Enqueue(new() { ['A'] = 0.91, ['B'] = 0.05, ['Z'] = 0.04 });
-        await talk.HandleAsync(new HeardMessage(said, "voice", "lander"));
-        Assert.Equal(["run:keepass:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage(said, "voice"));
+        Assert.Equal(["run:keepass"], _bridge.Done);
         // No turn of the AI.
         Assert.Empty(_model.Requests);
     }
@@ -913,7 +912,7 @@ public sealed class CommandRoutingTests : IDisposable
         const string comfy = "abre comfy";
         _bridge.Matches[comfy] = Unclear(comfy, new MatchedCandidate("c1", "ComfyUI", 0.75), new MatchedCandidate("c2", "ComfyUI (Updated)", 0.74), new MatchedCandidate("c3", "ComfyUI Input", 0.70));
         _model.Letters.Enqueue(new() { ['A'] = 0.52, ['B'] = 0.4, ['Z'] = 0.08 });
-        await talk.HandleAsync(new HeardMessage(comfy, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(comfy, "voice"));
         Assert.Empty(_bridge.Done);
         Assert.Contains("ComfyUI (Updated)", _chat.Last().Text, StringComparison.Ordinal);
 
@@ -921,7 +920,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Matches[tired] = Unclear(tired, new MatchedCandidate("steam", "Steam", 0.6), new MatchedCandidate("k", "K-Movies", 0.58));
         _model.Letters.Enqueue(new() { ['A'] = 0.1, ['B'] = 0.05, ['Z'] = 0.85 });
         _model.Answers.Enqueue("Descansa un poco.");
-        await talk.HandleAsync(new HeardMessage(tired, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(tired, "voice"));
         Assert.Empty(_bridge.Done);
         Assert.Equal("Descansa un poco.", _chat.Last().Text);
     }
@@ -936,7 +935,7 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Matches[said] = Unclear(said, new MatchedCandidate("off", "Apagar Equipo", 0.87, Power: true), new MatchedCandidate("mute", "Mute", 0.7));
         _model.Letters.Enqueue(new() { ['A'] = 0.98, ['Z'] = 0.02 });
         _model.Answers.Enqueue("No puedo apagar la consola.");
-        await talk.HandleAsync(new HeardMessage(said, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "voice"));
         Assert.Empty(_bridge.Done);
     }
 
@@ -949,30 +948,30 @@ public sealed class CommandRoutingTests : IDisposable
         const string said = "abre el gestor de descargas";
         _bridge.Matches[said] = Unclear(said, new MatchedCandidate("jd", "JDownloader 2", 0.67));
         _model.Answers.Enqueue("No sé cuál es.");
-        await talk.HandleAsync(new HeardMessage(said, "voice", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "voice"));
         Assert.Equal("No sé cuál es.", _chat.Last().Text);
     }
 
     // Stage 8.1: what is done to a program, by the rules and after the user's own commands.
 
     [Theory]
-    [InlineData("minimiza Steam", "act:minimize:Steam:lander")]
-    [InlineData("por favor, cierra Chrome", "act:closeWindow:Chrome:lander")]
-    [InlineData("sal de Chrome", "act:quit:Chrome:lander")]
-    [InlineData("cierra Chrome del todo", "act:quit:Chrome:lander")]
-    [InlineData("minimiza esto", "act:minimize::lander")]
-    [InlineData("pasa la ventana al otro monitor", "act:otherMonitor::lander")]
-    [InlineData("silencia Spotify", "act:mute:Spotify:lander")]
-    [InlineData("quit Chrome", "act:quit:Chrome:lander")]
-    [InlineData("mata Fall Guys", "act:kill:Fall Guys:lander")]
-    [InlineData("cierra a la fuerza Photoshop", "act:kill:Photoshop:lander")]
-    [InlineData("cierra lo que se ha colgado", "act:kill::lander")]
-    [InlineData("kill the program that is not responding", "act:kill::lander")]
+    [InlineData("minimiza Steam", "act:minimize:Steam")]
+    [InlineData("por favor, cierra Chrome", "act:closeWindow:Chrome")]
+    [InlineData("sal de Chrome", "act:quit:Chrome")]
+    [InlineData("cierra Chrome del todo", "act:quit:Chrome")]
+    [InlineData("minimiza esto", "act:minimize:")]
+    [InlineData("pasa la ventana al otro monitor", "act:otherMonitor:")]
+    [InlineData("silencia Spotify", "act:mute:Spotify")]
+    [InlineData("quit Chrome", "act:quit:Chrome")]
+    [InlineData("mata Fall Guys", "act:kill:Fall Guys")]
+    [InlineData("cierra a la fuerza Photoshop", "act:kill:Photoshop")]
+    [InlineData("cierra lo que se ha colgado", "act:kill:")]
+    [InlineData("kill the program that is not responding", "act:kill:")]
     public async Task WhatIsDoneToAProgramNeedsNoAi(string said, string done)
     {
         using var builtin = new BuiltinTools(_folder);
         var talk = Make(builtin);
-        await talk.HandleAsync(new HeardMessage(said, "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage(said, "panel"));
         Assert.Equal([done], _bridge.Done);
         Assert.Empty(_model.Requests);
         Assert.Contains(_log, l => l.Entry is { Route: "rule", Ok: true });
@@ -994,8 +993,8 @@ public sealed class CommandRoutingTests : IDisposable
         var talk = Make(builtin);
         _bridge.Matches["abre YouTube y minimiza Steam"] = new MatchedMessage("x", 0.6, ["minimiza Steam"],
             [new MatchedPart("abre YouTube", true, [new MatchedCandidate("yt", "YouTube", 0.95)])]);
-        await talk.HandleAsync(new HeardMessage("abre YouTube y minimiza Steam", "panel", "lander"));
-        Assert.Equal(["run:yt:lander", "act:minimize:Steam:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("abre YouTube y minimiza Steam", "panel"));
+        Assert.Equal(["run:yt", "act:minimize:Steam"], _bridge.Done);
         Assert.Empty(_model.Requests);
         Assert.Contains("YouTube", LastAnswer, StringComparison.Ordinal);
         Assert.Contains(Core.Localization.Loc.T("act.minimize.reply", "Program Steam"), LastAnswer, StringComparison.Ordinal);
@@ -1010,8 +1009,8 @@ public sealed class CommandRoutingTests : IDisposable
         _bridge.Matches["abre Steam y minimízalo"] = new MatchedMessage("x", 0.6, [],
             [new MatchedPart("abre Steam", true, [new MatchedCandidate("steam", "Steam", 0.95)]),
              new MatchedPart("minimiza steam", false, [new MatchedCandidate("down", "Bajar el volumen", 0.75)])]);
-        await talk.HandleAsync(new HeardMessage("abre Steam y minimízalo", "panel", "lander"));
-        Assert.Equal(["run:steam:lander", "act:minimize:steam:lander"], _bridge.Done);
+        await talk.HandleAsync(new HeardMessage("abre Steam y minimízalo", "panel"));
+        Assert.Equal(["run:steam", "act:minimize:steam"], _bridge.Done);
         Assert.Empty(_model.Requests);
     }
 
@@ -1037,25 +1036,25 @@ public sealed class CommandRoutingTests : IDisposable
         Assert.Contains(_model.Requests.Single().Tools, t => t.Name == "control_app");
     }
 
-    private sealed class Output(List<ChatLineMessage> chat, List<(string?, int)> listens) : ITalkOutput
+    private sealed class Output(List<ChatLineMessage> chat, List<int> listens) : ITalkOutput
     {
         public void Chat(ChatLineMessage line)
         {
             lock (chat) chat.Add(line);
         }
 
-        public void State(string? assistant, string state) { }
+        public void State(string state) { }
 
-        public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task SpeakAsync(string text, CancellationToken cancellationToken) => Task.CompletedTask;
 
-        public void Listen(string? assistant, int seconds)
+        public void Listen(int seconds)
         {
-            lock (listens) listens.Add((assistant, seconds));
+            lock (listens) listens.Add(seconds);
         }
 
         public List<string> Prefaces { get; } = [];
 
-        public void Preface(string? assistant, string turn, string phrase)
+        public void Preface(string turn, string phrase)
         {
             lock (Prefaces) Prefaces.Add(phrase);
         }
@@ -1077,9 +1076,9 @@ public sealed class CommandRoutingTests : IDisposable
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) =>
             Task.FromResult<MatchedMessage?>(Matches.GetValueOrDefault(text) ?? new MatchedMessage("x", 0, [], [new MatchedPart(text, false, [])]));
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken)
         {
-            Done.Add($"run:{command}:{assistant}");
+            Done.Add($"run:{command}");
             if (ScheduledOrder.Current is { } order) Done.Add("key:" + order.Key);
             return Task.FromResult<EndMessage?>(new EndMessage("r", Status, []));
         }
@@ -1090,7 +1089,7 @@ public sealed class CommandRoutingTests : IDisposable
         {
             Scheduled.Add(request);
             return Task.FromResult<ScheduleDoneMessage?>(new ScheduleDoneMessage("s", true,
-                [new ScheduledEntry("e1", request.Order ?? "", $"{request.Date} {request.Time}", request.Order ?? "", request.Assistant)]));
+                [new ScheduledEntry("e1", request.Order ?? "", $"{request.Date} {request.Time}", request.Order ?? "")]));
         }
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken)
@@ -1102,7 +1101,7 @@ public sealed class CommandRoutingTests : IDisposable
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) =>
             Task.FromResult<DescribedMessage?>(new DescribedMessage("x", false, "", [], [], "no"));
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) =>
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) =>
             Task.FromResult<EndMessage?>(new EndMessage("r", Status, []));
 
         public Task<PhraseDoneMessage?> PhraseAsync(string command, string phrase, bool remove, CancellationToken cancellationToken)
@@ -1114,9 +1113,9 @@ public sealed class CommandRoutingTests : IDisposable
         /// <summary>The reason an act does not happen (null: it does), and the name K-Desktop finds.</summary>
         public string? ActReason { get; set; }
 
-        public Task<EndMessage?> ActAsync(string op, string app, int? value, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> ActAsync(string op, string app, int? value, CancellationToken cancellationToken)
         {
-            Done.Add($"act:{op}:{app}:{assistant}");
+            Done.Add($"act:{op}:{app}");
             return Task.FromResult<EndMessage?>(ActReason is { } reason
                 ? new EndMessage("r", "failed", [], app, reason)
                 : new EndMessage("r", Status, [], app.Length > 0 ? "Program " + app : null));

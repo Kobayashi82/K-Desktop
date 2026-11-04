@@ -147,7 +147,7 @@ public partial class App
         text = text.Trim();
         Voice.OwnVoices.Said("test", text, DateTime.Now);
         supervisor.Send(new VoiceMessage("test", text));
-        Ui.ShowOsd($"{AssistantName(AssistantTargeting.KDesktop)}: {text}", Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(Math.Clamp(2 + text.Length * 0.06, 4, 15)));
+        Ui.ShowOsd($"{AssistantName}: {text}", Core.Engine.OsdKind.Info, TimeSpan.FromSeconds(Math.Clamp(2 + text.Length * 0.06, 4, 15)));
     }
 
     /// <summary>The test sentence in the language it is said in (it may not be K-Desktop's).</summary>

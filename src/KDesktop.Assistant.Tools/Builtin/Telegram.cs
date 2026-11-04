@@ -21,8 +21,8 @@ internal static class TelegramTools
 
     public static bool ToOwner(JsonElement arguments) => OwnerWords.Contains((arguments.GetString("to") ?? string.Empty).Trim().ToLowerInvariant());
 
-    public static async Task<TelegramAnswer?> AskAsync(ICommandBridge bridge, TelegramRequest request, string? assistant, CancellationToken cancellationToken) =>
-        (await bridge.TelegramAsync(new TelegramMessage(string.Empty, request, assistant), cancellationToken).ConfigureAwait(false))?.Answer;
+    public static async Task<TelegramAnswer?> AskAsync(ICommandBridge bridge, TelegramRequest request, CancellationToken cancellationToken) =>
+        (await bridge.TelegramAsync(new TelegramMessage(string.Empty, request), cancellationToken).ConfigureAwait(false))?.Answer;
 
     public static ToolResult NoAnswer() => ToolResult.Fail("K-Desktop did not answer: nothing was done in Telegram.") with { Reply = Loc.T("tool.telegram.noAnswer") };
 
@@ -50,7 +50,7 @@ internal static class TelegramTools
     };
 
     public static async Task<bool> UndoAsync(ICommandBridge bridge, ToolUndo undo, CancellationToken cancellationToken) =>
-        await AskAsync(bridge, new TelegramRequest("undo", Undo: undo.Data), null, cancellationToken).ConfigureAwait(false) is { Ok: true };
+        await AskAsync(bridge, new TelegramRequest("undo", Undo: undo.Data), cancellationToken).ConfigureAwait(false) is { Ok: true };
 
     public static string Short(string text) => text.Length > 60 ? text[..60] + "…" : text;
 
@@ -90,7 +90,7 @@ public sealed class TelegramSendTool(ICommandBridge bridge) : ITool
     {
         var text = arguments.GetString("text")?.Trim() ?? string.Empty;
         if (text.Length == 0) return ToolResult.Fail("Say what to send (text).");
-        if (await TelegramTools.AskAsync(bridge, new TelegramRequest("send", arguments.GetString("to"), text, Via: arguments.GetString("via")), context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer)
+        if (await TelegramTools.AskAsync(bridge, new TelegramRequest("send", arguments.GetString("to"), text, Via: arguments.GetString("via")), cancellationToken).ConfigureAwait(false) is not { } answer)
             return TelegramTools.NoAnswer();
         return answer.Ok ? TelegramTools.Sent(answer, TelegramTools.Short(ToolText.Clean(text)), Name) : TelegramTools.Problem(answer);
     }
@@ -133,7 +133,7 @@ public sealed class TelegramSendFileTool(ICommandBridge bridge) : ITool
         if (file.Length == 0 && context.Files.Count > 0) file = context.Files[0];
         if (file.Length == 0) return ToolResult.Fail("Say which file (a full path, screenshot or last).");
         if (file is not ("screenshot" or "last") && !File.Exists(file)) return ToolResult.Fail($"There is no file \"{file}\": find it first (find_files).");
-        if (await TelegramTools.AskAsync(bridge, new TelegramRequest("send", arguments.GetString("to"), arguments.GetString("text"), file, Via: arguments.GetString("via")), context.Assistant, cancellationToken)
+        if (await TelegramTools.AskAsync(bridge, new TelegramRequest("send", arguments.GetString("to"), arguments.GetString("text"), file, Via: arguments.GetString("via")), cancellationToken)
                 .ConfigureAwait(false) is not { } answer)
             return TelegramTools.NoAnswer();
         return answer.Ok ? TelegramTools.Sent(answer, What(arguments) is { Length: > 0 } what ? what : Path.GetFileName(file), Name) : TelegramTools.Problem(answer);
@@ -166,7 +166,7 @@ public sealed class TelegramReadTool(ICommandBridge bridge) : ITool
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
         var request = new TelegramRequest("read", arguments.GetString("chat"), Max: arguments.GetNumber("max") is { } n ? (int)n : 20, Via: arguments.GetString("via"));
-        if (await TelegramTools.AskAsync(bridge, request, context.Assistant, cancellationToken).ConfigureAwait(false) is not { } answer) return TelegramTools.NoAnswer();
+        if (await TelegramTools.AskAsync(bridge, request, cancellationToken).ConfigureAwait(false) is not { } answer) return TelegramTools.NoAnswer();
         if (!answer.Ok) return TelegramTools.Problem(answer);
         var lines = answer.Lines ?? [];
         var done = answer.To is { } to ? Loc.T("tool.telegram_read.done", to) : Loc.T("tool.telegram_read.doneOwner");

@@ -72,14 +72,11 @@ public sealed class BrainService : IDisposable
     /// The model an assistant talks with (stage 3.2): its own when there is such a model; otherwise the general one. No
     /// assistant is K-Desktop (5.0.112), whose own model goes under its id. Null when neither is there.
     /// </summary>
-    public string? ModelFor(string? assistant)
+    public string? ModelFor()
     {
         lock (_gate)
         {
             if (_config.IsOff) return null;
-            if (_config.AssistantModels.TryGetValue(assistant ?? AssistantTargeting.KDesktop, out var own)
-                && ModelRefs.Find(_state.Models?.Select(m => m.Name) ?? [], own) is { } found)
-                return found;
             return _state.State == "ready" ? _state.Model : null;
         }
     }
@@ -113,21 +110,16 @@ public sealed class BrainService : IDisposable
     /// How an assistant thinks harder (stage 12): its own model to think with (stage 13.10) or else the one of «Para pensar
     /// más», if the servers have it, otherwise its usual one with its reasoning on; null when it never does (or there is no AI now).
     /// </summary>
-    public Talk.Thinker? ThinkerFor(string? assistant)
+    public Talk.Thinker? ThinkerFor()
     {
         lock (_gate)
         {
-            if (_config.IsOff || _config.ThinkOff || ModelFor(assistant) is not { } usual) return null;
+            if (_config.IsOff || _config.ThinkOff || ModelFor() is not { } usual) return null;
             var have = _state.Models?.Select(m => m.Name) ?? [];
-            var id = assistant ?? AssistantTargeting.KDesktop;
-            // Its own (its usual one, or another one, reasoning or not), else the general one; the usual model always reasons.
-            var (model, reason) = _config.AssistantThinkModels.TryGetValue(id, out var own) && own == ModelRefs.Usual ? (usual, true)
-                : own is not null && ModelRefs.Find(have, own) is { } mine ? (mine, _config.AssistantThinkReasons.GetValueOrDefault(id, true))
-                : _config.ThinkModel.Length > 0 && ModelRefs.Find(have, _config.ThinkModel) is { } found ? (found, _config.ThinkReason)
-                : (usual, true);
+            // The one of «Para pensar más» if the servers have it, else the usual one; the usual model always reasons.
+            var (model, reason) = _config.ThinkModel.Length > 0 && ModelRefs.Find(have, _config.ThinkModel) is { } found ? (found, _config.ThinkReason) : (usual, true);
             if (ModelRefs.Same(model, usual)) reason = true;
-            var budget = _config.AssistantThinkBudgets.TryGetValue(id, out var ownBudget) ? ownBudget : _config.ThinkTokens;
-            return new Talk.Thinker(model, reason ? Math.Max(BrainConfig.LeastThinkTokens, budget) : 0);
+            return new Talk.Thinker(model, reason ? Math.Max(BrainConfig.LeastThinkTokens, _config.ThinkTokens) : 0);
         }
     }
 
@@ -149,7 +141,7 @@ public sealed class BrainService : IDisposable
             {
                 old = _hub;
                 _pool.Configure(config.ServerList, config.FolderList, config.ModelArgList, config.KeepMinutes > 0 ? TimeSpan.FromMinutes(config.KeepMinutes) : null,
-                    config.OneAtATime, config.Vision, config.AssistantModels.Values.Concat(config.AssistantThinkModels.Values).Append(config.Model).Append(config.ThinkModel));
+                    config.OneAtATime, config.Vision, new[] { config.Model }.Append(config.ThinkModel));
                 _hub = new BrainHub(config, _pool, _http);
                 _generation++;
             }
@@ -162,7 +154,7 @@ public sealed class BrainService : IDisposable
     }
 
     private static IEnumerable<string> ChosenFiles(BrainConfig config) =>
-        config.AssistantModels.Values.Concat(config.AssistantThinkModels.Values).Append(config.Model).Append(config.ThinkModel).Where(ModelRefs.IsLocal).Order(StringComparer.OrdinalIgnoreCase);
+        new[] { config.Model }.Append(config.ThinkModel).Where(ModelRefs.IsLocal).Order(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A server that is not there yet is looked at again this often…</summary>
     private static readonly TimeSpan AwayEvery = TimeSpan.FromSeconds(10);

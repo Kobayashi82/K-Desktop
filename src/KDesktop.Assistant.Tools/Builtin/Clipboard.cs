@@ -31,7 +31,7 @@ public sealed class ReadClipboardTool(ICommandBridge bridge, IVision? vision = n
 
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
-        var taken = await bridge.TextAsync("grab", context.Assistant, Core.Assistant.AssistantText.ClipboardAll, string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
+        var taken = await bridge.TextAsync("grab", Core.Assistant.AssistantText.ClipboardAll, string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
         if (taken is null) return ToolResult.Fail("K-Desktop did not answer.");
         if (taken is { Reason: "files", Files: { Count: > 0 } files })
         {
@@ -96,7 +96,7 @@ public sealed class ClipboardHistoryTool(ICommandBridge bridge) : ITool
     {
         var query = arguments.GetString("query")?.Trim() ?? string.Empty;
         var count = (int)Math.Clamp(arguments.GetNumber("count") ?? 5, 1, 20);
-        var found = await bridge.TextAsync("history", context.Assistant, query, string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
+        var found = await bridge.TextAsync("history", query, string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
         if (found is null) return ToolResult.Fail("K-Desktop did not answer.");
         if (found.Reason == "off")
         {
@@ -152,8 +152,8 @@ public sealed class SetClipboardTool(ICommandBridge bridge) : ITool
         if (text.Trim().Length == 0) return ToolResult.Fail("There is no text to copy.");
         if (text.Length > MaxText) return ToolResult.Fail("The text is too long to copy at once.");
         // What was copied, to put it back if undone.
-        var before = await bridge.TextAsync("grab", context.Assistant, "clipboard", string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
-        var put = await bridge.TextAsync("put", context.Assistant, string.Empty, text, "copy", 0, cancellationToken).ConfigureAwait(false);
+        var before = await bridge.TextAsync("grab", "clipboard", string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
+        var put = await bridge.TextAsync("put", string.Empty, text, "copy", 0, cancellationToken).ConfigureAwait(false);
         if (put is not { Ok: true })
         {
             var why = Loc.T("tool.transform_text.reason." + (put?.Reason is { Length: > 0 } r ? r : "busy"));
@@ -179,7 +179,7 @@ public sealed class SetClipboardTool(ICommandBridge bridge) : ITool
     public async Task<bool> UndoAsync(ToolUndo undo, CancellationToken cancellationToken)
     {
         if (!_before.TryRemove(undo.Data, out var text)) return false;
-        var put = await bridge.TextAsync("put", null, string.Empty, text, "copy", 0, cancellationToken).ConfigureAwait(false);
+        var put = await bridge.TextAsync("put", string.Empty, text, "copy", 0, cancellationToken).ConfigureAwait(false);
         return put is { Ok: true };
     }
 }

@@ -31,7 +31,7 @@ public abstract class SystemTool(ICommandBridge bridge) : ITool
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
         if (Request(arguments, out var problem) is not var (group, op, value, text)) return ToolResult.Fail(problem ?? "Those arguments are not valid.");
-        var end = await bridge.SystemAsync(group, op, value, text, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await bridge.SystemAsync(group, op, value, text, cancellationToken).ConfigureAwait(false);
         if (end is null) return ToolResult.Fail("K-Desktop did not answer.");
         var name = end.Name is { Length: > 0 } found ? found : Loc.T($"tool.{Name}.title");
         return end.Status switch

@@ -123,15 +123,6 @@ public class BrainTests
         Assert.Equal((true, true, BrainConfig.DefaultKeepMinutes), (bare.OneAtATime, bare.Vision, bare.KeepMinutes));
     }
 
-    [Fact]
-    public void EachAssistantsModelTravelsToo()
-    {
-        var config = BrainConfig.Default with { Models = new Dictionary<string, string> { ["lander"] = "r1/gemma4-e4b" } };
-        var back = BrainConfig.FromJson(config.ToJson());
-        Assert.Equal("r1/gemma4-e4b", back.AssistantModels["lander"]);
-        Assert.Empty(BrainConfig.Default.AssistantModels);
-    }
-
     [Theory]
     [InlineData("qwen3.5:4b", "qwen3.5:4b:latest", true)]
     [InlineData("Qwen3.5:4B", "qwen3.5:4b", true)]
@@ -167,87 +158,40 @@ public class BrainTests
 
     private static BrainConfig WithOllama => new(Remotes: [Ollama]);
 
-    /// <summary>Stage 3.2: the Lander thinks with its own model; K-Desktop (no assistant in the process) with its own under its id, or the general one.</summary>
+    /// <summary>The assistant thinks with the model chosen, or the automatic one when it is not there.</summary>
     [Fact]
-    public async Task EachAssistantThinksWithItsOwnModelOrTheGeneralOne()
+    public async Task TheAssistantThinksWithTheModelChosen()
     {
         var ollama = new FakeOllama { Models = ["qwen3.5-4b:latest|4.7B", "gemma4-e4b:latest|7.5B"] };
         using var brain = new BrainService(() => 12, ollama);
-        var own = new Dictionary<string, string> { ["lander"] = "r1/gemma4-e4b", ["dot"] = "r1/not-there:1b", ["blob"] = "gemma4-e4b" };
-        await ConfigureAsync(brain, WithOllama with { Models = own });
-        Assert.Equal("r1/gemma4-e4b:latest", brain.ModelFor("lander"));
-        Assert.Equal("r1/qwen3.5-4b:latest", brain.ModelFor("dot"));
-        Assert.Equal("r1/gemma4-e4b:latest", brain.ModelFor("blob"));
-        Assert.Equal("r1/qwen3.5-4b:latest", brain.ModelFor(null));
-        brain.Configure(WithOllama with { Models = new Dictionary<string, string>(own) { [AssistantTargeting.KDesktop] = "r1/gemma4-e4b" } });
-        Assert.Equal("r1/gemma4-e4b:latest", brain.ModelFor(null));
-
-        // Changing only an assistant's model takes effect without looking at the server again.
-        brain.Configure(WithOllama with { Models = new Dictionary<string, string>() });
-        Assert.Equal("r1/qwen3.5-4b:latest", brain.ModelFor("lander"));
+        await ConfigureAsync(brain, WithOllama with { Model = "r1/gemma4-e4b" });
+        Assert.Equal("r1/gemma4-e4b:latest", brain.ModelFor());
+        await ConfigureAsync(brain, WithOllama with { Model = "r1/qwen3.5-4b" });
+        Assert.Equal("r1/qwen3.5-4b:latest", brain.ModelFor());
     }
 
     /// <summary>
-    /// Stage 13.10: an assistant thinks harder with its own model when the servers have it; else with the one of «Para
-    /// pensar más», else with its usual one; never when thinking harder is off.
+    /// Stage 12: it thinks harder with the one of «Para pensar más» when the servers have it (5.0.289: reasoning or not), else
+    /// with its usual one, which always reasons; never when thinking harder is off.
     /// </summary>
     [Fact]
-    public async Task EachAssistantThinksHarderWithItsOwnModelOrTheGeneralOne()
+    public async Task ItThinksHarderWithTheModelForItOrItsUsualOne()
     {
         var ollama = new FakeOllama { Models = ["qwen3.5-4b:latest|4.7B", "gemma4-e4b:latest|7.5B", "qwen3.5-9b:latest|9B"] };
         using var brain = new BrainService(() => 12, ollama);
-        var think = new Dictionary<string, string> { ["lander"] = "r1/qwen3.5-9b", ["dot"] = "r1/not-there:1b" };
-        var config = WithOllama with { Model = "r1/qwen3.5-4b", ThinkModels = think };
-        Assert.Equal("r1/qwen3.5-9b", BrainConfig.FromJson(config.ToJson()).AssistantThinkModels["lander"]);
+        var config = WithOllama with { Model = "r1/qwen3.5-4b", ThinkModel = "r1/qwen3.5-9b" };
         await ConfigureAsync(brain, config);
-        Assert.Equal("r1/qwen3.5-9b:latest", brain.ThinkerFor("lander")?.Model);
-        Assert.Equal("r1/qwen3.5-4b:latest", brain.ThinkerFor("dot")?.Model);
-        Assert.Equal("r1/qwen3.5-4b:latest", brain.ThinkerFor(null)?.Model);
+        Assert.Equal(("r1/qwen3.5-9b:latest", BrainConfig.DefaultThinkTokens), (brain.ThinkerFor()?.Model, brain.ThinkerFor()?.Tokens));
 
-        brain.Configure(config with { ThinkModel = "r1/gemma4-e4b" });
-        Assert.Equal("r1/qwen3.5-9b:latest", brain.ThinkerFor("lander")?.Model);
-        Assert.Equal("r1/gemma4-e4b:latest", brain.ThinkerFor("dot")?.Model);
+        var plain = config with { ThinkReason = false };
+        Assert.False(BrainConfig.FromJson(plain.ToJson()).ThinkReason);
+        brain.Configure(plain);
+        Assert.Equal(0, brain.ThinkerFor()?.Tokens);
+
+        brain.Configure(config with { ThinkModel = "r1/not-there:1b" });
+        Assert.Equal(("r1/qwen3.5-4b:latest", BrainConfig.DefaultThinkTokens), (brain.ThinkerFor()?.Model, brain.ThinkerFor()?.Tokens));
         brain.Configure(config with { ThinkModel = ModelRefs.None });
-        Assert.Null(brain.ThinkerFor("lander"));
-    }
-
-    /// <summary>
-    /// 5.0.289: another model may think harder without reasoning (no tokens to think), the global one or an assistant's own;
-    /// the usual model always reasons, also when an assistant chooses it («Su modelo de siempre»).
-    /// </summary>
-    [Fact]
-    public async Task AnotherModelMayThinkHarderWithoutReasoning()
-    {
-        var ollama = new FakeOllama { Models = ["qwen3.5-4b:latest|4.7B", "gemma4-e4b:latest|7.5B", "qwen3.5-9b:latest|9B"] };
-        using var brain = new BrainService(() => 12, ollama);
-        var config = WithOllama with
-        {
-            Model = "r1/qwen3.5-4b",
-            ThinkModel = "r1/gemma4-e4b",
-            ThinkReason = false,
-            ThinkModels = new Dictionary<string, string> { ["lander"] = "r1/qwen3.5-9b", ["kobii"] = ModelRefs.Usual, ["kumo"] = "r1/qwen3.5-4b" },
-            ThinkReasons = new Dictionary<string, bool> { ["lander"] = false, ["kumo"] = false },
-        };
-        var read = BrainConfig.FromJson(config.ToJson());
-        Assert.False(read.ThinkReason);
-        Assert.False(read.AssistantThinkReasons["lander"]);
-        await ConfigureAsync(brain, config);
-
-        Assert.Equal(("r1/gemma4-e4b:latest", 0), (brain.ThinkerFor(null)?.Model, brain.ThinkerFor(null)?.Tokens));
-        Assert.Equal(("r1/qwen3.5-9b:latest", 0), (brain.ThinkerFor("lander")?.Model, brain.ThinkerFor("lander")?.Tokens));
-        Assert.Equal(("r1/qwen3.5-4b:latest", BrainConfig.DefaultThinkTokens), (brain.ThinkerFor("kobii")?.Model, brain.ThinkerFor("kobii")?.Tokens));
-        // Its usual model chosen by name reasons too (without it, it would be the same as usual).
-        Assert.Equal(BrainConfig.DefaultThinkTokens, brain.ThinkerFor("kumo")?.Tokens);
-
-        brain.Configure(config with { ThinkReason = true });
-        Assert.Equal(BrainConfig.DefaultThinkTokens, brain.ThinkerFor(null)?.Tokens);
-
-        // 5.0.290: an assistant may reason more or less than the others when it thinks harder.
-        var budgets = config with { ThinkBudgets = new Dictionary<string, int> { ["kobii"] = 2048 } };
-        Assert.Equal(2048, BrainConfig.FromJson(budgets.ToJson()).AssistantThinkBudgets["kobii"]);
-        brain.Configure(budgets);
-        Assert.Equal(2048, brain.ThinkerFor("kobii")?.Tokens);
-        Assert.Equal(0, brain.ThinkerFor("lander")?.Tokens);
+        Assert.Null(brain.ThinkerFor());
     }
 
     [Fact]
@@ -317,7 +261,7 @@ public class BrainTests
         var state = await ConfigureAsync(brain, WithOllama with { Model = ModelRefs.None });
         Assert.Equal("off", state.State);
         Assert.Null(brain.Client);
-        Assert.Null(brain.ModelFor(null));
+        Assert.Null(brain.ModelFor());
     }
 
     [Fact]

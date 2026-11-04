@@ -83,21 +83,21 @@ public sealed class WeatherConvertTests
         var network = new FakeMeteo();
         var tool = new WeatherTool(() => null, new OpenMeteo(network), _ => Task.FromResult<(double, double)?>(null));
 
-        var now = await tool.RunAsync(Args(new { place = "Bilbao" }), new ToolContext("lander"), default);
+        var now = await tool.RunAsync(Args(new { place = "Bilbao" }), new ToolContext(), default);
         Assert.False(now.Failed);
         Assert.Contains("Bilbao (País Vasco, España)", now.Text, StringComparison.Ordinal);
         Assert.Contains("Now: 18 °C (feels like 17), partly cloudy", now.Text, StringComparison.Ordinal);
         Assert.Contains("sunset 19:05", now.Text, StringComparison.Ordinal);
         Assert.Equal("En Bilbao ahora: 18 °C, parcialmente nublado. Hoy, entre 11 y 21 °C.", now.Reply);
 
-        var tomorrow = await tool.RunAsync(Args(new { place = "Bilbao", when = "tomorrow" }), new ToolContext("lander"), default);
+        var tomorrow = await tool.RunAsync(Args(new { place = "Bilbao", when = "tomorrow" }), new ToolContext(), default);
         Assert.Equal("Mañana en Bilbao: entre 12 y 22 °C, lluvia, con un 80 % de probabilidad de lluvia.", tomorrow.Reply);
         Assert.Contains("By hours:", tomorrow.Text, StringComparison.Ordinal);
 
-        var week = await tool.RunAsync(Args(new { place = "Bilbao", when = "week" }), new ToolContext("lander"), default);
+        var week = await tool.RunAsync(Args(new { place = "Bilbao", when = "week" }), new ToolContext(), default);
         Assert.StartsWith("En Bilbao: jueves, de 11 a 21 °C, despejado; viernes, de 12 a 22 °C, lluvia;", week.Reply, StringComparison.Ordinal);
 
-        var day = await tool.RunAsync(Args(new { place = "Bilbao", date = "2026-10-25" }), new ToolContext("lander"), default);
+        var day = await tool.RunAsync(Args(new { place = "Bilbao", date = "2026-10-25" }), new ToolContext(), default);
         Assert.StartsWith("Domingo en Bilbao: entre 14 y 24 °C", day.Reply, StringComparison.Ordinal);
 
         // The place is looked up once; the forecast is kept for a while.
@@ -114,21 +114,21 @@ public sealed class WeatherConvertTests
         Assert.Equal("España", (await meteo.FindAsync("Valencia", "es", default))?.Country);
 
         var home = new WeatherTool(() => "Bilbao", meteo, _ => throw new InvalidOperationException("Windows' location should not be asked"));
-        Assert.StartsWith("En Bilbao ahora", (await home.RunAsync(Args(new { }), new ToolContext(null), default)).Reply, StringComparison.Ordinal);
+        Assert.StartsWith("En Bilbao ahora", (await home.RunAsync(Args(new { }), new ToolContext(), default)).Reply, StringComparison.Ordinal);
 
         var located = new WeatherTool(() => "", meteo, _ => Task.FromResult<(double, double)?>((43.26, -2.93)));
-        Assert.StartsWith("En tu zona ahora", (await located.RunAsync(Args(new { }), new ToolContext(null), default)).Reply, StringComparison.Ordinal);
+        Assert.StartsWith("En tu zona ahora", (await located.RunAsync(Args(new { }), new ToolContext(), default)).Reply, StringComparison.Ordinal);
 
-        var lost = await new WeatherTool(() => "", meteo, _ => Task.FromResult<(double, double)?>(null)).RunAsync(Args(new { }), new ToolContext(null), default);
+        var lost = await new WeatherTool(() => "", meteo, _ => Task.FromResult<(double, double)?>(null)).RunAsync(Args(new { }), new ToolContext(), default);
         Assert.True(lost.Failed);
         Assert.Contains("Opciones", lost.Reply, StringComparison.Ordinal);
 
-        var nowhere = await home.RunAsync(Args(new { place = "Nowhere" }), new ToolContext(null), default);
+        var nowhere = await home.RunAsync(Args(new { place = "Nowhere" }), new ToolContext(), default);
         Assert.True(nowhere.Failed);
         Assert.Contains("Nowhere", nowhere.Reply, StringComparison.Ordinal);
 
         network.Down = true;
-        var offline = await new WeatherTool(() => "", new OpenMeteo(network)).RunAsync(Args(new { place = "Bilbao" }), new ToolContext(null), default);
+        var offline = await new WeatherTool(() => "", new OpenMeteo(network)).RunAsync(Args(new { place = "Bilbao" }), new ToolContext(), default);
         Assert.True(offline.Failed);
         Assert.Contains("internet", offline.Reply, StringComparison.Ordinal);
     }
@@ -165,7 +165,7 @@ public sealed class WeatherConvertTests
     public async Task UnitsWithoutTheNetwork(double value, string from, string to, string reply)
     {
         var tool = new ConvertTool(new EcbRates(Path.Combine(Path.GetTempPath(), "kdesktop-tests", Guid.NewGuid().ToString("N"), "rates.json"), new FakeEcb()));
-        var result = await tool.RunAsync(Args(new { value, from, to }), new ToolContext(null), default);
+        var result = await tool.RunAsync(Args(new { value, from, to }), new ToolContext(), default);
         Assert.False(result.Failed, result.Text);
         Assert.Equal(reply, result.Reply);
     }
@@ -174,8 +174,8 @@ public sealed class WeatherConvertTests
     public async Task WhatCannotBeConvertedSaysWhy()
     {
         var tool = new ConvertTool(new EcbRates(Path.Combine(Path.GetTempPath(), "kdesktop-tests", Guid.NewGuid().ToString("N"), "rates.json"), new FakeEcb()));
-        Assert.Contains("different things", (await tool.RunAsync(Args(new { value = 1, from = "km", to = "kg" }), new ToolContext(null), default)).Text, StringComparison.Ordinal);
-        Assert.Contains("«furlongs»", (await tool.RunAsync(Args(new { value = 1, from = "furlongs", to = "m" }), new ToolContext(null), default)).Text, StringComparison.Ordinal);
+        Assert.Contains("different things", (await tool.RunAsync(Args(new { value = 1, from = "km", to = "kg" }), new ToolContext(), default)).Text, StringComparison.Ordinal);
+        Assert.Contains("«furlongs»", (await tool.RunAsync(Args(new { value = 1, from = "furlongs", to = "m" }), new ToolContext(), default)).Text, StringComparison.Ordinal);
     }
 
     /// <summary>The ECB's daily XML, from memory; <see cref="Down"/>: no internet.</summary>
@@ -206,12 +206,12 @@ public sealed class WeatherConvertTests
         var network = new FakeEcb();
         var tool = new ConvertTool(new EcbRates(file, network));
 
-        var dollars = await tool.RunAsync(Args(new { value = 50, from = "dólares", to = "euros" }), new ToolContext(null), default);
+        var dollars = await tool.RunAsync(Args(new { value = 50, from = "dólares", to = "euros" }), new ToolContext(), default);
         Assert.Equal("50,00 USD son 46,30 EUR (cambio del BCE del 22/10/2026).", dollars.Reply);
         Assert.Contains("1 USD = 0.925926 EUR", dollars.Text, StringComparison.Ordinal);
 
         // «libras» to money is sterling; to kilos, a weight.
-        var pounds = await tool.RunAsync(Args(new { value = 10, from = "libras", to = "EUR" }), new ToolContext(null), default);
+        var pounds = await tool.RunAsync(Args(new { value = 10, from = "libras", to = "EUR" }), new ToolContext(), default);
         Assert.Equal("10,00 GBP son 11,90 EUR (cambio del BCE del 22/10/2026).", pounds.Reply);
         Assert.Equal(1, network.Asked);
         Assert.True(File.Exists(file));
@@ -222,12 +222,12 @@ public sealed class WeatherConvertTests
         var kept = JsonNode.Parse(File.ReadAllText(file))!;
         kept["fetched"] = "2026-01-01T00:00:00Z";
         File.WriteAllText(file, kept.ToJsonString());
-        var stale = await offline.RunAsync(Args(new { value = 1000, from = "JPY", to = "USD" }), new ToolContext(null), default);
+        var stale = await offline.RunAsync(Args(new { value = 1000, from = "JPY", to = "USD" }), new ToolContext(), default);
         Assert.False(stale.Failed, stale.Text);
         Assert.Contains("could not be updated", stale.Text, StringComparison.Ordinal);
         Assert.Equal("1.000,00 JPY son 6,65 USD (cambio del BCE del 22/10/2026).", stale.Reply);
 
-        var nothing = await new ConvertTool(new EcbRates(file + ".none", network)).RunAsync(Args(new { value = 1, from = "USD", to = "EUR" }), new ToolContext(null), default);
+        var nothing = await new ConvertTool(new EcbRates(file + ".none", network)).RunAsync(Args(new { value = 1, from = "USD", to = "EUR" }), new ToolContext(), default);
         Assert.True(nothing.Failed);
         Assert.Contains("internet", nothing.Reply, StringComparison.Ordinal);
     }

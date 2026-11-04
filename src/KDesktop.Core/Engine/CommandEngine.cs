@@ -311,9 +311,9 @@ public sealed partial class CommandEngine
         }
         if (!end && rule.Ask is { IsEmpty: false } ask)
         {
-            Log.Info($"Evento «{rule.Name}» → pide a «{ask.Assistant}»: «{ask.Text.Trim()}»");
+            Log.Info($"Evento «{rule.Name}» → pide al asistente: «{ask.Text.Trim()}»");
             if (ask.IsScheduled) _ui.AskAssistantScheduled(ask);
-            else _ui.AskAssistant(ask.Assistant, ask.Text.Trim());
+            else _ui.AskAssistant(ask.Text.Trim());
         }
     }
 

@@ -26,21 +26,21 @@ internal sealed class FakeUi : IUiServices
     public void RunOnUi(Action action) => action();
     public void RequestExit() { }
 
-    /// <summary>The orders «Asistente: preguntar» gave (assistant, text).</summary>
-    public List<(string Assistant, string Text)> Asked { get; } = [];
+    /// <summary>The orders «Asistente: preguntar» gave.</summary>
+    public List<string> Asked { get; } = [];
 
-    public void AskAssistant(string assistant, string text)
+    public void AskAssistant(string text)
     {
-        lock (Asked) Asked.Add((assistant, text));
+        lock (Asked) Asked.Add(text);
     }
 
-    /// <summary>What «Asistente: preguntar» with an answer gets back (assistant, text → null: not done).</summary>
-    public Func<string, string, Assistant.Pipe.RepliedMessage?> Reply { get; set; } = (_, _) => null;
+    /// <summary>What «Asistente: preguntar» with an answer gets back (text → null: not done).</summary>
+    public Func<string, Assistant.Pipe.RepliedMessage?> Reply { get; set; } = _ => null;
 
-    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string assistant, string text, CancellationToken token)
+    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string text, CancellationToken token)
     {
-        lock (Asked) Asked.Add((assistant, text));
-        return Task.FromResult(Reply(assistant, text));
+        lock (Asked) Asked.Add(text);
+        return Task.FromResult(Reply(text));
     }
 
     /// <summary>The tools «Usar una herramienta» used (tool, arguments, run by itself).</summary>
@@ -64,20 +64,20 @@ internal sealed class FakeUi : IUiServices
         return true;
     }
 
-    /// <summary>The answers shown on a reading sheet (assistant, text).</summary>
-    public List<(string Assistant, string Text)> Sheets { get; } = [];
+    /// <summary>The answers shown on a reading sheet.</summary>
+    public List<string> Sheets { get; } = [];
 
-    public void ShowAnswerSheet(string assistant, string markdown)
+    public void ShowAnswerSheet(string markdown)
     {
-        lock (Sheets) Sheets.Add((assistant, markdown));
+        lock (Sheets) Sheets.Add(markdown);
     }
 
-    /// <summary>What «Asistente: decir» said (assistant, text).</summary>
-    public List<(string Assistant, string Text)> Said { get; } = [];
+    /// <summary>What «Asistente: decir» said.</summary>
+    public List<string> Said { get; } = [];
 
-    public void AssistantSay(string assistant, string text)
+    public void AssistantSay(string text)
     {
-        lock (Said) Said.Add((assistant, text));
+        lock (Said) Said.Add(text);
     }
 
     public List<AssistantBrainOp> Brain { get; } = [];

@@ -33,7 +33,7 @@ public partial class App
     /// Where the answers to the orders from the phone sound (<see cref="HeardMessage.Speak"/>): set by the web
     /// app just before it sends the order (written or said).
     /// </summary>
-    internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> PhoneSpeak = new(StringComparer.Ordinal);
+    internal volatile string? PhoneSpeak;
 
     /// <summary>Starts or stops the module after a settings change (and at start-up).</summary>
     private void ApplyAssistant()
@@ -108,7 +108,7 @@ public partial class App
             ForgetAssistantBench();
             ForgetAssistantVoice();
             AbandonAssistantQuestions();
-            CloseReadingSheets(AssistantTargeting.KDesktop);
+            CloseReadingSheets();
             Log.Info("Asistente: módulo desactivado");
             ResetAssistantInput();
             _ = running.DisposeAsync().AsTask();
@@ -157,7 +157,7 @@ public partial class App
             AssistantConnectedAt = DateTime.Now;
             AssistantStatus = null;
             ResetAssistantInput();
-            SendPendingOrders(AssistantTargeting.KDesktop);
+            SendPendingOrders();
             if (Config.Settings.AssistantDisabled) FreeDisabledModels();
             // Which voice speaks: it was forgotten when the process went (a new language restarts it).
             AskAssistantVoice("state");
@@ -180,8 +180,8 @@ public partial class App
             case ListenMessage listen:
                 OnAssistantListen(listen);
                 break;
-            case DictateMessage dictate:
-                OnAssistantDictate(dictate);
+            case DictateMessage:
+                OnAssistantDictate();
                 break;
             case RepliedMessage replied:
                 OnAssistantReplied(replied);
@@ -233,9 +233,6 @@ public partial class App
     /// <summary>The last status of the assistant process itself (null until it sends one).</summary>
     public StatusMessage? AssistantStatus { get; private set; }
 
-    /// <summary>The last status of the assistant (there is one: the process's), or null.</summary>
-    public StatusMessage? AssistantStateOf(string id) => AssistantStatus;
-
     /// <summary>When the process connected the last time (null while it is not running).</summary>
     public DateTime? AssistantConnectedAt { get; private set; }
 
@@ -244,28 +241,11 @@ public partial class App
 
     private void SetAssistantError(string text) => AssistantError = (text, DateTime.Now);
 
-    /// <summary>The name of the assistant: K-Desktop.</summary>
-    public static string AssistantName(string? id) => "K-Desktop";
+    /// <summary>The name of the assistant.</summary>
+    public static string AssistantName => Loc.T("assistant.persona.name");
 
-    /// <summary>An assistant that exists: K-Desktop (<see cref="AssistantTargeting.KDesktop"/>).</summary>
-    public static bool IsAssistant(string id) => AssistantTargeting.IsSystem(id);
-
-    /// <summary>The id the assistant process knows it by: K-Desktop is the one without an id (5.0.112).</summary>
-    internal static string? ProcessIdOf(string? id) => null;
-
-    /// <summary>The assistant of a message of the process: K-Desktop.</summary>
-    internal static string FromProcess(string? id) => AssistantTargeting.KDesktop;
-
-    // ── whether it is there ──────────────────────────────────────────────
-
-    /// <summary>The assistant there is now: K-Desktop while the module is on and it is not disabled, else nobody.</summary>
-    public IReadOnlyList<string> AssistantsOnDesktop => Config.Settings.AssistantActive ? [AssistantTargeting.KDesktop] : [];
-
-    /// <summary>The assistant is K-Desktop's, the module is on and it is not disabled.</summary>
-    public bool IsOnDesktop(string id) => Config.Settings.AssistantActive && AssistantTargeting.IsSystem(id);
-
-    /// <summary>The one K-Desktop turns to by itself: K-Desktop while it is active, else nobody.</summary>
-    public string? PickAssistant() => Config.Settings.AssistantActive ? AssistantTargeting.KDesktop : null;
+    /// <summary>The assistant listens and answers now: the module is on and it is not disabled.</summary>
+    public bool AssistantActive => Config.Settings.AssistantActive;
 
     /// <summary>
     /// Disables the assistant (Panel → Assistant) without turning the module off, or enables it again: disabled, it neither
@@ -279,41 +259,38 @@ public partial class App
         Log.Info(disabled ? "Asistente: deshabilitado (el módulo sigue activo; se liberan el cerebro y la voz)" : "Asistente: habilitado");
         if (disabled)
         {
-            StopAssistant(AssistantTargeting.KDesktop);
+            CancelAssistant();
             FreeDisabledModels();
         }
         RebuildIndex();
         AssistantChanged?.Invoke();
     }
 
-    /// <summary>The key to talk to an assistant (5.0.113), or empty.</summary>
-    public string TalkHotkeyOf(string id) => Config.Settings.AssistantTalkHotkeys.GetValueOrDefault(id) ?? string.Empty;
+    /// <summary>The key to talk to the assistant (5.0.113), or empty.</summary>
+    public string AssistantTalkHotkey => Config.Settings.AssistantTalkHotkey ?? string.Empty;
 
     /// <summary>
     /// Gives the assistant its key to talk (empty: none). Refused, with who has it, when a command for every program or
     /// K-Desktop itself already answers it.
     /// </summary>
-    public IReadOnlyList<string> SetTalkHotkey(string id, string hotkey)
+    public IReadOnlyList<string> SetTalkHotkey(string hotkey)
     {
         var key = Core.Input.Hotkey.Normalize(hotkey);
-        if (key.Length > 0 && Config.HotkeyUsers(key, exceptAssistant: id) is { Count: > 0 } users) return users;
-        var keys = new Dictionary<string, string>(Config.Settings.AssistantTalkHotkeys, StringComparer.Ordinal);
-        if (key.Length == 0) keys.Remove(id);
-        else keys[id] = key;
-        Config.Settings.AssistantTalkHotkeys = keys;
-        Log.Info($"Asistente: tecla para hablar con «{id}»: {(key.Length > 0 ? key : "ninguna")}");
+        if (key.Length > 0 && Config.HotkeyUsers(key, exceptAssistant: true) is { Count: > 0 } users) return users;
+        Config.Settings.AssistantTalkHotkey = key.Length > 0 ? key : null;
+        Log.Info($"Asistente: tecla para hablarle: {(key.Length > 0 ? key : "ninguna")}");
         AssistantChanged?.Invoke();
         return [];
     }
 
     /// <summary>Gives the assistant its wake word (taken from K-Desktop's commands), or none.</summary>
-    public void SetAssistantWakeWord(string assistant, string? wakeWordId)
+    public void SetAssistantWakeWord(string? wakeWordId)
     {
-        Config.Settings.AssistantWakeWords = AssistantTargeting.Assign(Config.Settings.AssistantWakeWords, assistant, wakeWordId);
+        Config.Settings.AssistantWakeWord = wakeWordId;
         // A word has one owner (5.0.109): given to an assistant, it no longer calls K-Desktop's commands.
         if (wakeWordId is not null && Config.Settings.KDesktopWakeWords?.Contains(wakeWordId) == true)
             Config.Settings.KDesktopWakeWords = [.. Config.Settings.KDesktopWakeWords.Where(id => id != wakeWordId)];
-        Log.Info($"Asistente: palabra de activación de «{assistant}»: {wakeWordId ?? "ninguna"}");
+        Log.Info($"Asistente: palabra de activación: {wakeWordId ?? "ninguna"}");
         AssistantChanged?.Invoke();
     }
 

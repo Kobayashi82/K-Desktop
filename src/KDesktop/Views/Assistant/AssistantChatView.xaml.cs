@@ -18,7 +18,6 @@ namespace KDesktop.Views.Assistant;
 public partial class AssistantChatView : UserControl
 {
     private readonly App _app = App.Current;
-    private string _id = Core.Assistant.AssistantTargeting.KDesktop;
     private string? _name;
     private bool _active;
     private bool _thinking;
@@ -71,35 +70,31 @@ public partial class AssistantChatView : UserControl
         if (IsLoaded) _app.Config.Settings.AssistantChatFolded = Expander.IsExpanded != true;
     }
 
-    /// <summary>The conversation with this assistant; it is written to only while it is <paramref name="active"/> (on the desktop).</summary>
-    public void Show(string id, string name, bool active)
+    /// <summary>The conversation with the assistant; it is written to only while it is <paramref name="active"/>.</summary>
+    public void Show(string name, bool active)
     {
-        if (_id == id && _name == name && _active == active) return;
-        _id = id;
+        if (_name == name && _active == active) return;
         _name = name;
         _active = active;
         Input.PlaceholderText = Loc.T("assistantWrite.placeholder", name);
         AutomationProperties.SetName(Input, Input.PlaceholderText);
         HintText.Text = active ? string.Empty
-            : Loc.T(Core.Assistant.AssistantTargeting.IsSystem(id) ? "assistantChat.hintSystemInactive" : "assistantChat.hintInactive", name);
+            : Loc.T("assistantChat.hintSystemInactive", name);
         HintText.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
         Fill();
     }
 
-    private void OnChatChanged(string key)
-    {
-        if (key == _id) Fill();
-    }
+    private void OnChatChanged() => Fill();
 
     private void OnStateChanged()
     {
-        if (_app.IsAssistantThinking(_id) != _thinking) Fill();
+        if (_app.IsAssistantThinking() != _thinking) Fill();
     }
 
     private void Fill()
     {
-        var chat = _app.AssistantChat(_id);
-        _thinking = _app.IsAssistantThinking(_id);
+        var chat = _app.AssistantChat;
+        _thinking = _app.IsAssistantThinking();
         var atEnd = Scroller.VerticalOffset >= Scroller.ScrollableHeight - 4;
         Rows.Children.Clear();
         foreach (var item in chat) Rows.Children.Add(Row(item.IsUser, item.Text, item.Final, item.Written is { Length: > 0 } ? item : null, item.Images));
@@ -158,7 +153,7 @@ public partial class AssistantChatView : UserControl
                     Margin = new Thickness(0, 6, 0, 0),
                 };
                 var turn = written.Turn;
-                open.Click += (_, _) => _app.ShowReadingSheet(_id, turn, markdown);
+                open.Click += (_, _) => _app.ShowReadingSheet(turn, markdown);
                 whole.Children.Add(open);
             }
             content = whole;
@@ -224,12 +219,12 @@ public partial class AssistantChatView : UserControl
     private void Send()
     {
         var text = Input.Text.Trim();
-        if (text.Length == 0 || !_app.SendToAssistant(_id, text, "panel")) return;
+        if (text.Length == 0 || !_app.SendToAssistant(text, "panel")) return;
         Input.Text = string.Empty;
         Dispatcher.BeginInvoke(Scroller.ScrollToEnd, System.Windows.Threading.DispatcherPriority.Background);
     }
 
-    private void OnStop(object sender, RoutedEventArgs e) => _app.StopAssistant(_id);
+    private void OnStop(object sender, RoutedEventArgs e) => _app.CancelAssistant();
 
-    private void OnClear(object sender, RoutedEventArgs e) => _app.ClearAssistantChat(_id);
+    private void OnClear(object sender, RoutedEventArgs e) => _app.ClearAssistantChat();
 }

@@ -19,7 +19,7 @@ public class SystemToolsTests
 
         public EndMessage? End { get; set; } = new("r", "ok", [], "Volumen: 30 %");
 
-        public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, string? assistant, CancellationToken cancellationToken)
+        public Task<EndMessage?> SystemAsync(string group, string op, int? value, string text, CancellationToken cancellationToken)
         {
             Asked.Add($"{group}|{op}|{value}|{text}");
             return Task.FromResult(End);
@@ -27,13 +27,13 @@ public class SystemToolsTests
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     public static TheoryData<string, object, string> Requests() => new()
@@ -69,7 +69,7 @@ public class SystemToolsTests
     public async Task EachToolAsksForItsAction(string tool, object arguments, string expected)
     {
         var desk = new Desk();
-        var result = await Tool(tool, desk).RunAsync(Args(arguments), new ToolContext("lander"), default);
+        var result = await Tool(tool, desk).RunAsync(Args(arguments), new ToolContext(), default);
         Assert.Equal(expected, Assert.Single(desk.Asked));
         Assert.True(result.Acted);
         // Every request is one K-Desktop knows.
@@ -81,9 +81,9 @@ public class SystemToolsTests
     public async Task WhatMakesNoSenseIsNotSent()
     {
         var desk = new Desk();
-        Assert.True((await Tool("set_volume", desk).RunAsync(Args(new { action = "set" }), new ToolContext(null), default)).Failed);
-        Assert.True((await Tool("power_pc", desk).RunAsync(Args(new { action = "explode" }), new ToolContext(null), default)).Failed);
-        Assert.True((await Tool("display", desk).RunAsync(Args(new { action = "projection" }), new ToolContext(null), default)).Failed);
+        Assert.True((await Tool("set_volume", desk).RunAsync(Args(new { action = "set" }), new ToolContext(), default)).Failed);
+        Assert.True((await Tool("power_pc", desk).RunAsync(Args(new { action = "explode" }), new ToolContext(), default)).Failed);
+        Assert.True((await Tool("display", desk).RunAsync(Args(new { action = "projection" }), new ToolContext(), default)).Failed);
         Assert.Empty(desk.Asked);
     }
 
@@ -91,11 +91,11 @@ public class SystemToolsTests
     public async Task KDesktopAsksAndSaysWhy()
     {
         var desk = new Desk { End = new EndMessage("r", "declined", [], "Apagar") };
-        var declined = await Tool("power_pc", desk).RunAsync(Args(new { action = "shutdown" }), new ToolContext(null), default);
+        var declined = await Tool("power_pc", desk).RunAsync(Args(new { action = "shutdown" }), new ToolContext(), default);
         Assert.True(declined.Failed);
         Assert.Contains("said no", declined.Text, StringComparison.Ordinal);
         desk.End = new EndMessage("r", "failed", [], "turbo", "noPlan");
-        var noPlan = await Tool("power_plan", desk).RunAsync(Args(new { plan = "turbo" }), new ToolContext(null), default);
+        var noPlan = await Tool("power_plan", desk).RunAsync(Args(new { plan = "turbo" }), new ToolContext(), default);
         Assert.Contains("no power plan called \"turbo\"", noPlan.Text, StringComparison.Ordinal);
         // The tools never ask themselves: K-Desktop does, by the action's risk.
         Assert.All(SafeHere, name => Assert.Equal(ToolRisk.Safe, Tool(name, desk).Risk));

@@ -21,30 +21,30 @@ public partial class App
     /// The order, answered quietly, and its answer; null when it is not done (the OSD says why), the box to write it was
     /// closed or the process went. Cancelling stops the assistant.
     /// </summary>
-    private async Task<RepliedMessage?> AskForAnswerFromCommand(string id, string text, CancellationToken token)
+    private async Task<RepliedMessage?> AskForAnswerFromCommand(string text, CancellationToken token)
     {
-        if (!CanCommandAssistant(id)) return null;
+        if (!CanCommandAssistant()) return null;
         var reply = Guid.NewGuid().ToString("N")[..12];
         var answered = new TaskCompletionSource<RepliedMessage?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _replies[reply] = answered;
         IDisposable? thinking = null;
         void Send(string order)
         {
-            if (!SendToAssistant(id, order, "command", reply: reply))
+            if (!SendToAssistant(order, "command", reply: reply))
             {
                 EndReply(reply, null);
                 return;
             }
-            thinking = Ui.ShowPersistentOsd(Loc.T("osd.assistantThinking", AssistantName(id)), icon: "ChatBubblesQuestion24");
+            thinking = Ui.ShowPersistentOsd(Loc.T("osd.assistantThinking", AssistantName), icon: "ChatBubblesQuestion24");
         }
         var sent = false;
         if (text.Trim().Length == 0)
-            ShowAssistantWriteBox(id, null, order => { sent = true; Send(order); }, () => { if (!sent) EndReply(reply, null); });
+            ShowAssistantWriteBox(null, order => { sent = true; Send(order); }, () => { if (!sent) EndReply(reply, null); });
         else Send(text);
 
         using var stop = token.Register(() => Dispatcher.BeginInvoke(() =>
         {
-            if (!answered.Task.IsCompleted) StopAssistant(id);
+            if (!answered.Task.IsCompleted) CancelAssistant();
         }));
         try
         {
@@ -60,7 +60,7 @@ public partial class App
     /// <summary><c>replied</c>: the answer the command is waiting for.</summary>
     private void OnAssistantReplied(RepliedMessage replied)
     {
-        Log.Info($"Asistente: respuesta para un comando de «{FromProcess(replied.Assistant)}» ({(replied.Ok ? $"{replied.Text.Length} letras" : "sin respuesta")})");
+        Log.Info($"Asistente: respuesta para un comando ({(replied.Ok ? $"{replied.Text.Length} letras" : "sin respuesta")})");
         EndReply(replied.Id, replied);
     }
 
@@ -76,7 +76,7 @@ public partial class App
         foreach (var reply in _replies.Keys.Where(r => !unsent.Contains(r)).ToList()) EndReply(reply, null);
     }
 
-    /// <summary>«Mostrarla en una hoja»: the answer on its assistant's reading sheet.</summary>
-    private void ShowAnswerSheetFromCommand(string id, string markdown) =>
-        ShowReadingSheet(id, Guid.NewGuid().ToString("N")[..12], markdown);
+    /// <summary>«Mostrarla en una hoja»: the answer on the reading sheet.</summary>
+    private void ShowAnswerSheetFromCommand(string markdown) =>
+        ShowReadingSheet(Guid.NewGuid().ToString("N")[..12], markdown);
 }

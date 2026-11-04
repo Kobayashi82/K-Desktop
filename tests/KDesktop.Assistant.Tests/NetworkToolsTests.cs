@@ -76,11 +76,11 @@ public class NetworkToolsTests
             asked.Add($"{internet}|{ip}|{host}");
             return Task.FromResult(new NetworkReport(Wifi, internet ? new InternetStatus(InternetState.Online, 10, null) : null, ip ? "1.2.3.4" : null, null, ip));
         });
-        await tool.RunAsync(Args(new { }), new ToolContext(null), default);
-        await tool.RunAsync(Args(new { about = "ip" }), new ToolContext(null), default);
-        var host = await tool.RunAsync(Args(new { host = "NAS" }), new ToolContext(null), default);
-        await tool.RunAsync(Args(new { about = "host" }), new ToolContext(null), default);
-        await tool.RunAsync(Args(new { about = "wifi" }), new ToolContext(null), default);
+        await tool.RunAsync(Args(new { }), new ToolContext(), default);
+        await tool.RunAsync(Args(new { about = "ip" }), new ToolContext(), default);
+        var host = await tool.RunAsync(Args(new { host = "NAS" }), new ToolContext(), default);
+        await tool.RunAsync(Args(new { about = "host" }), new ToolContext(), default);
+        await tool.RunAsync(Args(new { about = "wifi" }), new ToolContext(), default);
         Assert.Equal(["True|False|", "False|True|", "False|False|NAS", "True|False|", "True|False|"], asked);
         Assert.True(tool.ReadsOnly);
         Assert.Equal(ToolRisk.Safe, tool.Risk);

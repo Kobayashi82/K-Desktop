@@ -1,6 +1,5 @@
 {
   "t": "system",
-  "assistant": "lander",
   "run": "c-50",
   "group": "volume",
   "op": "set",

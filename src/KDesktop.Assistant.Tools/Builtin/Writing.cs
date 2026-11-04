@@ -9,10 +9,10 @@ namespace KDesktop.Assistant.Tools.Builtin;
 public interface IWriter
 {
     /// <summary>Whether <paramref name="assistant"/> has a model to write with now.</summary>
-    bool CanWrite(string? assistant);
+    bool CanWrite();
 
     /// <summary>The text done as <paramref name="instruction"/> says (English, for the model); null when it did not answer.</summary>
-    Task<string?> RewriteAsync(string? assistant, string instruction, string text, CancellationToken cancellationToken);
+    Task<string?> RewriteAsync(string instruction, string text, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -98,10 +98,10 @@ public sealed class TransformTextTool(ICommandBridge bridge, IWriter? writer) : 
         // «tradúceme al inglés: me duele la cabeza» would have translated whatever was selected or copied.
         if (InOrder(context.Heard) is { } inOrder)
             return ToolResult.Fail($"The text is in the order itself (\"{inOrder}\"), not selected or copied: do it yourself and answer with the result, without tools.");
-        if (writer is null || !writer.CanWrite(context.Assistant)) return ToolResult.Fail("There is no model to write with.");
+        if (writer is null || !writer.CanWrite()) return ToolResult.Fail("There is no model to write with.");
         var intent = Intent(arguments);
 
-        var taken = await bridge.TextAsync("grab", context.Assistant, "auto", string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
+        var taken = await bridge.TextAsync("grab", "auto", string.Empty, string.Empty, 0, cancellationToken).ConfigureAwait(false);
         if (taken is null) return ToolResult.Fail("K-Desktop did not answer.");
         if (!taken.Ok)
         {
@@ -109,7 +109,7 @@ public sealed class TransformTextTool(ICommandBridge bridge, IWriter? writer) : 
             return ToolResult.Fail($"No text to work on ({taken.Reason}). Say so.") with { Reply = why, Done = why };
         }
 
-        var result = await writer.RewriteAsync(context.Assistant, instruction, taken.Text, cancellationToken).ConfigureAwait(false);
+        var result = await writer.RewriteAsync(instruction, taken.Text, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(result)) return ToolResult.Fail("The model gave no text back.");
 
         var deliver = arguments.GetString("deliver")?.Trim().ToLowerInvariant() switch
@@ -120,7 +120,7 @@ public sealed class TransformTextTool(ICommandBridge bridge, IWriter? writer) : 
         };
         if (deliver == "paste" && taken.Hwnd == 0) deliver = "copy";
         // Its figure types into the window the text goes back to.
-        var put = await bridge.TextAsync("put", context.Assistant, string.Empty, result, deliver == "paste" ? "paste" : "copy", taken.Hwnd, cancellationToken).ConfigureAwait(false);
+        var put = await bridge.TextAsync("put", string.Empty, result, deliver == "paste" ? "paste" : "copy", taken.Hwnd, cancellationToken).ConfigureAwait(false);
         if (put is not { Ok: true })
         {
             var why = Loc.T("tool.transform_text.reason." + (put?.Reason is { Length: > 0 } r ? r : "busy"));

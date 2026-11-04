@@ -14,7 +14,7 @@ public sealed class ClipboardHistoryAssistantTests : IDisposable
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
     }
 
-    private static TextMessage Ask(string words) => new("dot", "r1", "history", words);
+    private static TextMessage Ask(string words) => new("r1", "history", words);
 
     [Fact]
     public void OnlyTextsWithEveryWordAndNothingWhenNotAllowed()

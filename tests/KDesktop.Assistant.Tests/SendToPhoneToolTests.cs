@@ -33,13 +33,13 @@ public sealed class SendToPhoneToolTests : IDisposable
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     [Fact]
@@ -47,10 +47,10 @@ public sealed class SendToPhoneToolTests : IDisposable
     {
         var desk = new Desk();
         var tool = new SendToPhoneTool(desk);
-        var result = await tool.RunAsync(Args(new { title = "Fontanero", text = "Luis: 600 123 456", device = "pixel" }), new ToolContext("kobii"), default);
+        var result = await tool.RunAsync(Args(new { title = "Fontanero", text = "Luis: 600 123 456", device = "pixel" }), new ToolContext(), default);
         Assert.True(result.Acted);
         var sent = Assert.Single(desk.Sent);
-        Assert.Equal(("kobii", "Fontanero", "Luis: 600 123 456", "pixel"), (sent.Assistant, sent.Title, sent.Text, sent.Device));
+        Assert.Equal(("Fontanero", "Luis: 600 123 456", "pixel"), (sent.Title, sent.Text, sent.Device));
         Assert.Contains("Pixel 8 · App", result.Reply, StringComparison.Ordinal);
         // It leaves the PC: asked the first time.
         Assert.Equal(ToolRisk.AskOnce, tool.Risk);
@@ -62,25 +62,25 @@ public sealed class SendToPhoneToolTests : IDisposable
     {
         var desk = new Desk();
         var tool = new SendToPhoneTool(desk);
-        var missing = await tool.RunAsync(Args(new { file = Path.Combine(_folder, "no.pdf") }), new ToolContext(null), default);
+        var missing = await tool.RunAsync(Args(new { file = Path.Combine(_folder, "no.pdf") }), new ToolContext(), default);
         Assert.True(missing.Failed);
         Assert.Empty(desk.Sent);
         var file = Path.Combine(_folder, "factura.pdf");
         await File.WriteAllTextAsync(file, "pdf");
-        await tool.RunAsync(Args(new { file }), new ToolContext(null), default);
+        await tool.RunAsync(Args(new { file }), new ToolContext(), default);
         Assert.Equal(file, Assert.Single(desk.Sent).File);
-        Assert.True((await tool.RunAsync(Args(new { }), new ToolContext(null), default)).Failed);
+        Assert.True((await tool.RunAsync(Args(new { }), new ToolContext(), default)).Failed);
     }
 
     [Fact]
     public async Task WithoutADeviceItSaysWhichThereAre()
     {
         var desk = new Desk { Answer = new PhoneSentMessage("x", false, [], "noDevice", ["Pixel 8 · App", "Galaxy Tab · Chrome"]) };
-        var result = await new SendToPhoneTool(desk).RunAsync(Args(new { text = "hola", device = "iphone" }), new ToolContext(null), default);
+        var result = await new SendToPhoneTool(desk).RunAsync(Args(new { text = "hola", device = "iphone" }), new ToolContext(), default);
         Assert.True(result.Failed);
         Assert.Contains("Galaxy Tab · Chrome", result.Text, StringComparison.Ordinal);
         desk.Answer = new PhoneSentMessage("x", false, [], "noDevice");
-        Assert.Contains("pair one", (await new SendToPhoneTool(desk).RunAsync(Args(new { text = "hola" }), new ToolContext(null), default)).Text, StringComparison.Ordinal);
+        Assert.Contains("pair one", (await new SendToPhoneTool(desk).RunAsync(Args(new { text = "hola" }), new ToolContext(), default)).Text, StringComparison.Ordinal);
     }
 
     [Theory]

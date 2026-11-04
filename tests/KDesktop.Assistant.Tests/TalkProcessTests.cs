@@ -57,7 +57,7 @@ public class TalkProcessTests
             Assert.True(server.Send(new HeardMessage("¿Qué hora es?", "panel")));
             await Until(() => Answers(received).Count >= 1);
             Assert.StartsWith("Son las ", Answers(received)[0].Text, StringComparison.Ordinal);
-            Assert.Contains(received.OfType<ChatLineMessage>(), c => c is { Role: "user", Text: "¿Qué hora es?", Assistant: null });
+            Assert.Contains(received.OfType<ChatLineMessage>(), c => c is { Role: "user", Text: "¿Qué hora es?" });
             Assert.Equal(0, ollama.Chats);
             await Until(() => received.OfType<LogMessage>().Any(l => l.Entry.Route == "rule"));
 
@@ -66,7 +66,7 @@ public class TalkProcessTests
             await Until(() => Answers(received).Count >= 2);
             Assert.Equal("Hola, soy Dot y te escucho.", Answers(received)[1].Text);
             Assert.Equal(1, ollama.Chats);
-            Assert.Contains(received.OfType<StatusMessage>(), s => s is { State: "thinking", Assistant: null });
+            Assert.Contains(received.OfType<StatusMessage>(), s => s is { State: "thinking" });
             using (var request = JsonDocument.Parse(ollama.LastRequest))
             {
                 Assert.StartsWith("cuéntame algo\n", request.RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString(), StringComparison.Ordinal);
@@ -76,16 +76,16 @@ public class TalkProcessTests
             }
             Assert.Contains(received.OfType<EmbedMessage>(), e => e.Keep is null && e.Texts.SequenceEqual(["cuéntame algo"]));
             // The second order came while it was still saying the first, which it replaced: one «idle» at the end.
-            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant is null) is { State: "idle" });
+            await Until(() => received.OfType<StatusMessage>().LastOrDefault() is { State: "idle" });
 
             // D1 (5.0.370): «Asistente: preguntar» that keeps the answer: it comes back as «replied», without saying it.
-            var speaking = received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: null });
+            var speaking = received.OfType<StatusMessage>().Count(s => s is { State: "speaking" });
             Assert.True(server.Send(new HeardMessage("cuéntame otra cosa", "command", Reply: "r-1")));
             await Until(() => received.OfType<RepliedMessage>().Any());
-            Assert.Equal(new RepliedMessage("r-1", true, "Hola, soy Dot y te escucho.", null, null), received.OfType<RepliedMessage>().Single());
+            Assert.Equal(new RepliedMessage("r-1", true, "Hola, soy Dot y te escucho.", null), received.OfType<RepliedMessage>().Single());
             Assert.True(ollama.Chats >= 2); // and what it learns from it, in the background
-            await Until(() => received.OfType<StatusMessage>().LastOrDefault(s => s.Assistant is null) is { State: "idle" });
-            Assert.Equal(speaking, received.OfType<StatusMessage>().Count(s => s is { State: "speaking", Assistant: null }));
+            await Until(() => received.OfType<StatusMessage>().LastOrDefault() is { State: "idle" });
+            Assert.Equal(speaking, received.OfType<StatusMessage>().Count(s => s is { State: "speaking" }));
 
             Assert.True(server.Send(new ByeMessage("exit")));
             using var exited = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -117,7 +117,7 @@ public class TalkProcessTests
         var config = new JsonObject
         {
             ["brain"] = new JsonObject { ["model"] = "", ["remotes"] = new JsonArray(new JsonObject { ["id"] = "r1", ["kind"] = "ollama", ["endpoint"] = ollama.Address }) },
-            ["personal"] = new JsonObject { ["kdesktop"] = new JsonObject { ["prompt"] = "You are Zorg, a grumpy little robot." } },
+            ["personal"] = new JsonObject { ["prompt"] = "You are Zorg, a grumpy little robot." },
         };
 
         Process? process = null;

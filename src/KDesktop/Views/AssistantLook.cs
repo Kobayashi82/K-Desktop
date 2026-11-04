@@ -23,15 +23,12 @@ public static class AssistantLook
     /// <summary>K-Desktop's own icon, as the assistant.</summary>
     public static ImageSource? SystemIcon => IconProvider.Asset("KDesktop");
 
-    /// <summary>The icon of the assistant (K-Desktop's).</summary>
-    public static ImageSource? IconOf(string? id) => SystemIcon;
-
     /// <summary>How the module is doing in a few words, and the brush of its colour (status icon, Options and the panel).</summary>
     public static (string Text, string Brush) Summary(App app) =>
         ProcessSummary(app)
         ?? (app.Config.Settings.AssistantDisabled
-            ? (Loc.T("assistantState.disabled", App.AssistantName(AssistantTargeting.KDesktop)), "Kd.Warning")
-            : (Loc.T("assistantState.systemActive", App.AssistantName(AssistantTargeting.KDesktop)), "Kd.Success"));
+            ? (Loc.T("assistantState.disabled", App.AssistantName), "Kd.Warning")
+            : (Loc.T("assistantState.systemActive", App.AssistantName), "Kd.Success"));
 
     /// <summary>How the assistant is doing (the hero of Panel → Assistant).</summary>
     public static (string Text, string Brush) Summary(App app, string id) => Summary(app);
@@ -39,10 +36,9 @@ public static class AssistantLook
     /// <summary>How it is called: «Se le llama «Dot» o con F8», «Sin palabra ni tecla».</summary>
     public static string CallText(App app)
     {
-        var id = AssistantTargeting.KDesktop;
-        var word = app.Config.Settings.AssistantWakeWords.GetValueOrDefault(id) is { } wordId
+        var word = app.Config.Settings.AssistantWakeWord is { } wordId
             ? app.Voice.WakeWords.Words.FirstOrDefault(w => w.Id == wordId)?.Name : null;
-        var key = app.TalkHotkeyOf(id);
+        var key = app.AssistantTalkHotkey;
         return (word, key.Length > 0 ? key : null) switch
         {
             ({ } w, { } k) => Loc.T("assistantOptions.callBoth", w, k),

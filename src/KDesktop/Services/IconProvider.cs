@@ -125,28 +125,11 @@ public static partial class IconProvider
         MagnifierAction => Kd("ZoomIn24", "indigo"),
         DictateAction => Kd("MicSparkle24", "teal"),
         AssistantExtraAction => Kd("Bot24", "gray"),
-        AssistantAskAction x => ForAssistant(x.Assistant) ?? Kd("ChatBubblesQuestion24", "indigo"),
-        AssistantSayAction x => ForAssistant(x.Assistant) ?? Kd("Megaphone24", "indigo"),
+        AssistantAskAction or AssistantSayAction or AssistantChatAction => Views.AssistantLook.SystemIcon,
         AssistantBrainAction => Kd("BrainCircuit24", "purple"),
-        AssistantChatAction x when x.Assistant.Length > 0 => ForAssistant(x.Assistant) ?? Kd("Chat24", "indigo"),
-        AssistantChatAction => Kd("Chat24", "indigo"),
         AssistantToolAction => Kd("Wrench24", "indigo"),
         _ => null,
     };
-
-    /// <summary>
-    /// The icon of the assistant an action talks to (K-Desktop's for the system one), or null when it is not installed.
-    /// Cached with the extras, until <see cref="ForgetAssistantIcons"/>.
-    /// </summary>
-    private static ImageSource? ForAssistant(string assistant) =>
-        Cache.GetOrAdd($"extra:{assistant}", _ => Views.AssistantLook.IconOf(assistant));
-
-    /// <summary>Assistants were installed or removed: the icons of their extras are looked up again.</summary>
-    public static void ForgetAssistantIcons()
-    {
-        foreach (var key in Cache.Keys.Where(k => k.StartsWith("extra:", StringComparison.Ordinal)).ToList()) Cache.TryRemove(key, out _);
-        BumpRevision();
-    }
 
     /// <summary>
     /// Icon stored in the configuration: "kd:Folder24:yellow" (K-Desktop collection), "imageres.dll,109" (icon of a

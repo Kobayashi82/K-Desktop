@@ -37,7 +37,7 @@ public sealed class SendToPhoneTool(ICommandBridge bridge) : ITool
     {
         var file = arguments.GetString("file")?.Trim().Trim('"');
         if (file is { Length: > 0 } && !File.Exists(file)) return ToolResult.Fail($"There is no file \"{file}\": find it first (find_files).");
-        var request = new SendPhoneMessage(string.Empty, context.Assistant, arguments.GetString("title")?.Trim() ?? string.Empty, arguments.GetString("text")?.Trim() ?? string.Empty,
+        var request = new SendPhoneMessage(string.Empty, arguments.GetString("title")?.Trim() ?? string.Empty, arguments.GetString("text")?.Trim() ?? string.Empty,
             arguments.GetString("url"), file is { Length: > 0 } ? file : null, arguments.GetString("device") is { Length: > 0 } device ? device.Trim() : null);
         if (request.Title.Length == 0 && request.Text.Length == 0 && request.Url is null && request.File is null) return ToolResult.Fail("Say what to send (text, url or file).");
         var sent = await bridge.SendToPhoneAsync(request, cancellationToken).ConfigureAwait(false);

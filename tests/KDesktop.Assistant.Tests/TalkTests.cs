@@ -32,13 +32,13 @@ public sealed class TalkTests : IDisposable
         var registry = new ToolRegistry();
         builtin.AddTo(registry);
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), m => { lock (_log) _log.Add(m); }, Path.Combine(_folder, "undo.json"));
-        var talk = new TalkService(_ => _brain ? (_model, "fake:4b") : (null, null), runner, who => who == "lander" ? Lander : AssistantPersona.Module(), new Output(this));
+        var talk = new TalkService(() => _brain ? (_model, "fake:4b") : (null, null), runner, () => Lander, new Output(this));
         return (talk, builtin);
     }
 
     private static readonly string[] Errors = ["Algo ha fallado.", "Vaya, no ha salido."];
 
-    private static HeardMessage Heard(string text, string? who = "lander") => new(text, "panel", who);
+    private static HeardMessage Heard(string text) => new(text, "panel");
 
     private string LastAnswer => _chat.Last(c => c.Role == "assistant" && c.Final).Text;
 
@@ -95,7 +95,6 @@ public sealed class TalkTests : IDisposable
         Assert.Empty(_model.Requests);
         Assert.StartsWith("Son las ", LastAnswer, StringComparison.Ordinal);
         Assert.Equal(["user", "assistant"], _chat.Select(c => c.Role));
-        Assert.All(_chat, c => Assert.Equal("lander", c.Assistant));
         Assert.Equal(_chat[0].Turn, _chat[1].Turn);
         Assert.Equal("rule", Assert.Single(_log).Entry.Route);
         Assert.Equal(["speaking", "idle"], _states);
@@ -144,12 +143,6 @@ public sealed class TalkTests : IDisposable
         // The order with the language reminder; the history without it.
         Assert.StartsWith("pregunta 3\n", last[^1].Content, StringComparison.Ordinal);
 
-        // Each assistant has its own conversation.
-        _model.Answers.Enqueue(_ => Text("Hola."));
-        await talk.HandleAsync(Heard("hola", who: null));
-        var alone = _model.Requests[^1].Messages;
-        Assert.Equal(2, alone.Count);
-        Assert.Contains("Te llamas K-Desktop", alone[0].Content, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -160,7 +153,7 @@ public sealed class TalkTests : IDisposable
         _model.Answers.Enqueue(_ => Text("Vale, lo vigilo."));
         await talk.HandleAsync(Heard("avísame cuando termine la descarga"));
         // The watch happened: the next order sees it was told, not only that it was set.
-        await talk.SayAsync("lander", "Ha terminado la descarga: juego.zip.");
+        await talk.SayAsync("Ha terminado la descarga: juego.zip.");
         _model.Answers.Enqueue(_ => Text("Vale."));
         await talk.HandleAsync(Heard("avísame cuando termine la descarga"));
 
@@ -175,7 +168,7 @@ public sealed class TalkTests : IDisposable
         using var _ = tools;
         var text = string.Join(' ', Enumerable.Range(1, 30).Select(i => $"Esta es la frase número {i} del texto seleccionado."));
 
-        await talk.SayAsync("lander", text);
+        await talk.SayAsync(text);
 
         var line = Assert.Single(_chat);
         Assert.Equal(text, line.Written);
@@ -185,7 +178,7 @@ public sealed class TalkTests : IDisposable
         Assert.Equal(text, Assert.Single(_said));
 
         // A short one, as always: said and shown whole, no sheet.
-        await talk.SayAsync("lander", "Ha terminado la copia.");
+        await talk.SayAsync("Ha terminado la copia.");
         Assert.Null(_chat[^1].Written);
         Assert.Equal("Ha terminado la copia.", _said[^1]);
     }
@@ -348,9 +341,9 @@ public sealed class TalkTests : IDisposable
     {
         var opened = new List<Uri>();
         var web = new OpenWebTool(u => { opened.Add(u); return true; });
-        await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "es.wikipedia.org" }), new ToolContext("lander"), CancellationToken.None);
-        var again = await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "wikipedia.org" }), new ToolContext("lander"), CancellationToken.None);
-        await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "github.com" }), new ToolContext("lander"), CancellationToken.None);
+        await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "es.wikipedia.org" }), new ToolContext(), CancellationToken.None);
+        var again = await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "wikipedia.org" }), new ToolContext(), CancellationToken.None);
+        await web.RunAsync(JsonSerializer.SerializeToElement(new { url = "github.com" }), new ToolContext(), CancellationToken.None);
         Assert.False(again.Failed);
         Assert.Equal(["es.wikipedia.org", "github.com"], opened.Select(u => u.Host));
     }
@@ -365,7 +358,7 @@ public sealed class TalkTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         _brain = false;
         var looked = 0;
-        var talk = new TalkService(_ => _brain ? (_model, "fake:4b") : (null, null), runner, _ => Lander, new Output(this),
+        var talk = new TalkService(() => _brain ? (_model, "fake:4b") : (null, null), runner, () => Lander, new Output(this),
             recheck: () => { looked++; _brain = true; return Task.FromResult(true); });
         _model.Answers.Enqueue(_ => Text("Aquí Lander."));
         await talk.HandleAsync(Heard("cuéntame algo"));
@@ -396,7 +389,7 @@ public sealed class TalkTests : IDisposable
         builtin.AddTo(registry);
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var (freed, loaded, wasLoaded) = (0, 0, true);
-        var talk = new TalkService(_ => (_model, "fake:4b"), runner, _ => Lander, new Output(this),
+        var talk = new TalkService(() => (_model, "fake:4b"), runner, () => Lander, new Output(this),
             freeBrain: () => { freed++; return Task.FromResult(wasLoaded); }, loadBrain: () => { loaded++; return Task.CompletedTask; });
 
         await talk.HandleAsync(Heard("Lander, descarga el cerebro"));
@@ -451,7 +444,7 @@ public sealed class TalkTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var freed = 0;
         var freedWhileAsking = false;
-        var talk = new TalkService(_ => (_model, "fake:4b"), runner, _ => Lander, new Output(this),
+        var talk = new TalkService(() => (_model, "fake:4b"), runner, () => Lander, new Output(this),
             freeBrain: () => { freed++; return Task.FromResult(true); });
         _model.Answers.Enqueue(_ =>
         {
@@ -482,7 +475,7 @@ public sealed class TalkTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var freed = 0;
         var freedWhileAsking = false;
-        var talk = new TalkService(_ => (_model, "fake:4b"), runner, _ => Lander, new Output(this),
+        var talk = new TalkService(() => (_model, "fake:4b"), runner, () => Lander, new Output(this),
             freeBrain: () => { freed++; return Task.FromResult(true); });
         registry.Add(new FreeBrainTool(talk.FreeBrainAfter));
         _model.Answers.Enqueue(_ => Call("free_brain", "{}"));
@@ -536,12 +529,12 @@ public sealed class TalkTests : IDisposable
             lock (test._chat) test._chat.Add(line);
         }
 
-        public void State(string? assistant, string state)
+        public void State(string state)
         {
             lock (test._states) test._states.Add(state);
         }
 
-        public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken)
+        public Task SpeakAsync(string text, CancellationToken cancellationToken)
         {
             lock (test._said) test._said.Add(text);
             return Task.CompletedTask;

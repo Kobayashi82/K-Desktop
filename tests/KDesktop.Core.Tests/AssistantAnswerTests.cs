@@ -9,9 +9,9 @@ namespace KDesktop.Core.Tests;
 public class AssistantAnswerTests
 {
     private static AssistantAskAction Ask(AssistantAnswer answer, string text = "resume esto", string? saveAs = null) =>
-        new() { Assistant = "lander", Text = text, Answer = answer, SaveAs = saveAs };
+        new() { Text = text, Answer = answer, SaveAs = saveAs };
 
-    private static AssistantSayAction Say(string text) => new() { Assistant = "kdesktop", Text = text };
+    private static AssistantSayAction Say(string text) => new() { Text = text };
 
     private static (CommandEngine Engine, FakeUi Ui, Command Command) Make(params CommandAction[] actions)
     {
@@ -27,12 +27,12 @@ public class AssistantAnswerTests
     public async Task TheAnswerIsLeftForTheNextActions()
     {
         var (engine, ui, command) = Make(Ask(AssistantAnswer.Keep, "traduce: hola", "traduccion"), Say("{resultado} / {traduccion}"));
-        ui.Reply = (who, text) => new RepliedMessage("r", true, text == "traduce: hola" ? "hello" : "?", Assistant: who);
+        ui.Reply = text => new RepliedMessage("r", true, text == "traduce: hola" ? "hello" : "?");
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal([("lander", "traduce: hola")], ui.Asked);
-        Assert.Equal("hello / hello", Assert.Single(ui.Said).Text);
+        Assert.Equal(["traduce: hola"], ui.Asked);
+        Assert.Equal("hello / hello", Assert.Single(ui.Said));
         Assert.Empty(ui.Copied);
         Assert.Empty(ui.Sheets);
     }
@@ -41,19 +41,19 @@ public class AssistantAnswerTests
     public async Task ALongAnswerGivesItsWholeText()
     {
         var (engine, ui, command) = Make(Ask(AssistantAnswer.Sheet), Say("{resultado}"));
-        ui.Reply = (who, _) => new RepliedMessage("r", true, "El resumen.", "# Todo\n\nEl texto entero.", who);
+        ui.Reply = _ => new RepliedMessage("r", true, "El resumen.", "# Todo\n\nEl texto entero.");
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal(("lander", "# Todo\n\nEl texto entero."), Assert.Single(ui.Sheets));
-        Assert.Equal("# Todo\n\nEl texto entero.", Assert.Single(ui.Said).Text);
+        Assert.Equal("# Todo\n\nEl texto entero.", Assert.Single(ui.Sheets));
+        Assert.Equal("# Todo\n\nEl texto entero.", Assert.Single(ui.Said));
     }
 
     [Fact]
     public async Task CopyLeavesItCopied()
     {
         var (engine, ui, command) = Make(Ask(AssistantAnswer.Copy));
-        ui.Reply = (who, _) => new RepliedMessage("r", true, "corto", Assistant: who);
+        ui.Reply = _ => new RepliedMessage("r", true, "corto");
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
@@ -75,7 +75,7 @@ public class AssistantAnswerTests
     public async Task AFailedAnswerIsShownAndNotUsed()
     {
         var (engine, ui, command) = Make(Ask(AssistantAnswer.Copy), Say("después"));
-        ui.Reply = (who, _) => new RepliedMessage("r", false, "No tengo cerebro ahora.", Assistant: who);
+        ui.Reply = _ => new RepliedMessage("r", false, "No tengo cerebro ahora.");
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
@@ -88,12 +88,12 @@ public class AssistantAnswerTests
     public async Task SayingItDoesNotWait()
     {
         var (engine, ui, command) = Make(Ask(AssistantAnswer.Say, "hola"), Say("[{resultado}]"));
-        ui.Reply = (_, _) => throw new InvalidOperationException("no debería esperar la respuesta");
+        ui.Reply = _ => throw new InvalidOperationException("no debería esperar la respuesta");
 
         await engine.RunAsync(command, TriggerSource.Manual);
 
-        Assert.Equal([("lander", "hola")], ui.Asked);
-        Assert.Equal("[]", Assert.Single(ui.Said).Text);
+        Assert.Equal(["hola"], ui.Asked);
+        Assert.Equal("[]", Assert.Single(ui.Said));
     }
 
     [Fact]

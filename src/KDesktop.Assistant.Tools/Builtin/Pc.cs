@@ -153,7 +153,7 @@ public sealed class EndProcessTool(ICommandBridge bridge) : ITool
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
         var app = arguments.GetString("app")?.Trim() ?? string.Empty;
-        var end = await bridge.ActAsync("kill", app, null, context.Assistant, cancellationToken).ConfigureAwait(false);
+        var end = await bridge.ActAsync("kill", app, null, cancellationToken).ConfigureAwait(false);
         if (end is null) return ToolResult.Fail("K-Desktop did not answer.");
         var name = end.Name is { Length: > 0 } found ? found : NameOf(app);
         return end.Status switch

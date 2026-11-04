@@ -149,7 +149,7 @@ public sealed class FileTests : IDisposable
         var search = Search();
         var opened = new List<(string Name, bool InFolder)>();
         var open = new OpenFileTool(search, (file, inFolder) => { opened.Add((file.Name, inFolder)); return true; });
-        var context = new ToolContext("lander");
+        var context = new ToolContext();
 
         Assert.True((await open.RunAsync(Args(new { number = 1 }), context, default)).Failed); // no list yet
 
@@ -164,9 +164,6 @@ public sealed class FileTests : IDisposable
         Assert.True(second.Acted);
         Assert.Equal("Abro «Recetas.docx».", second.Reply);
 
-        // Another assistant has no list of its own.
-        Assert.True((await open.RunAsync(Args(new { number = 2 }), new ToolContext("dot"), default)).Failed);
-
         // Words: the best match, shown in its folder when asked.
         await open.RunAsync(Args(new { text = "factura luz", in_folder = true }), context, default);
         Assert.True(opened[^1].InFolder);
@@ -176,7 +173,7 @@ public sealed class FileTests : IDisposable
     [Fact]
     public async Task AFolderThatIsNotThereSaysWhichOnesThereAre()
     {
-        var result = await new FindFilesTool(Search()).RunAsync(Args(new { folder = "mis cosas" }), new ToolContext(null), default);
+        var result = await new FindFilesTool(Search()).RunAsync(Args(new { folder = "mis cosas" }), new ToolContext(), default);
         Assert.True(result.Failed);
         Assert.Contains("downloads", result.Text, StringComparison.Ordinal);
     }
@@ -195,7 +192,7 @@ public sealed class FileTests : IDisposable
     [Fact]
     public async Task WhatIsInAFolderIsItsTopLevelWithItsTotals()
     {
-        var result = await new FindFilesTool(Search()).RunAsync(Args(new { folder = _root, sort = "newest" }), new ToolContext(null), default);
+        var result = await new FindFilesTool(Search()).RunAsync(Args(new { folder = _root, sort = "newest" }), new ToolContext(), default);
         Assert.False(result.Failed);
         // At the top: a, Fotos boda and node_modules, and four files (not what is inside the folders).
         Assert.Contains("3 folder(s) and 4 file(s)", result.Text, StringComparison.Ordinal);
@@ -204,7 +201,7 @@ public sealed class FileTests : IDisposable
 
         // A search that finds more than it shows says how many there are.
         for (var i = 0; i < 12; i++) Make($"nota {i}.txt", days: 0);
-        var many = await new FindFilesTool(Search()).RunAsync(Args(new { text = "nota" }), new ToolContext(null), default);
+        var many = await new FindFilesTool(Search()).RunAsync(Args(new { text = "nota" }), new ToolContext(), default);
         Assert.Contains("12 found, these are the first 8", many.Text, StringComparison.Ordinal);
     }
 

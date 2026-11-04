@@ -22,7 +22,7 @@ public class AssistantSystemTests
     ];
 
     private static AssistantSystem.Plan Build(string group, string op, int? value = null, string text = "") =>
-        AssistantSystem.Build(new SystemMessage("lander", "r-1", group, op, value, text), () => Speakers, () => [], () => Plans);
+        AssistantSystem.Build(new SystemMessage("r-1", group, op, value, text), () => Speakers, () => [], () => Plans);
 
     private static T Action<T>(AssistantSystem.Plan plan) where T : CommandAction => Assert.IsType<T>(Assert.Single(plan.Command!.Actions));
 

@@ -32,10 +32,10 @@ public interface IScreen
 public interface IVision
 {
     /// <summary>Whether the model <paramref name="assistant"/> talks with can see pictures now.</summary>
-    bool CanSee(string? assistant);
+    bool CanSee();
 
     /// <summary>What the model says about <paramref name="jpeg"/> for <paramref name="question"/>; null when it did not answer.</summary>
-    Task<string?> LookAsync(string? assistant, byte[] jpeg, string question, CancellationToken cancellationToken);
+    Task<string?> LookAsync(byte[] jpeg, string question, CancellationToken cancellationToken);
 }
 
 /// <summary>Reading the text of a picture without the model (stage 10.1): the OCR of Windows.</summary>
@@ -83,7 +83,7 @@ public sealed class LookAtScreenTool(IScreen? screen, IVision? vision, IScreenRe
 
     public async Task<ToolResult> RunAsync(JsonElement arguments, ToolContext context, CancellationToken cancellationToken)
     {
-        var sees = vision?.CanSee(context.Assistant) == true;
+        var sees = vision?.CanSee() == true;
         var reads = reader?.CanRead == true;
         if (screen is null || (!sees && !reads))
             return new ToolResult("You cannot see the screen: the model in use has no vision and Windows has no text recognition. Say so: a model that sees can be chosen in Options → Brain.")
@@ -128,7 +128,7 @@ public sealed class LookAtScreenTool(IScreen? screen, IVision? vision, IScreenRe
         // The question quoted and the task said apart: a 4B model given the question bare only repeated it.
         var prompt = $"The user asks about this screenshot of {picture.What}: «{question}». Look at the picture and answer: say what is shown and copy the important visible text word for word.";
         var seeing = System.Diagnostics.Stopwatch.StartNew();
-        var seen = await vision!.LookAsync(context.Assistant, picture.Jpeg, prompt, cancellationToken).ConfigureAwait(false);
+        var seen = await vision!.LookAsync(picture.Jpeg, prompt, cancellationToken).ConfigureAwait(false);
         Log.Info($"Asistente: pantalla ({picture.What}, {picture.Width}×{picture.Height}, {picture.Jpeg.Length / 1024} KB) vista en {seeing.ElapsedMilliseconds} ms");
         if (string.IsNullOrWhiteSpace(seen)) return ToolResult.Fail("The model did not say what it saw.");
         return new ToolResult($"On the screen ({picture.What}): {seen.Trim()}\nAnswer the user from this, in their language.")

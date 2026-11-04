@@ -68,10 +68,9 @@ public partial class App
         var style = invitation ? Core.Calendar.ReminderStyle.Notification : Mail.Settings.NoticeStyle;
         if (style == Core.Calendar.ReminderStyle.Assistant)
         {
-            var id = Mail.Settings.NoticeAssistant ?? Core.Assistant.AssistantTargeting.KDesktop;
-            if (_assistant is not null && IsAssistant(id) && IsOnDesktop(id))
+            if (_assistant is not null && AssistantActive)
             {
-                SayToAssistant(id, Loc.T("mail.notice.say", m.From.Shown, subject));
+                SayFromCommand(Loc.T("mail.notice.say", m.From.Shown, subject));
                 return;
             }
             style = Core.Calendar.ReminderStyle.Osd;
@@ -129,7 +128,7 @@ public partial class App
             {
                 answer = await MailAssistant.HandleAsync(Mail, Calendar, request.Request).ConfigureAwait(false);
                 if (answer.Ok && request.Request.Do is "send" or "draft" or "move")
-                    Log.Info($"Asistente: correo «{request.Request.Do}» ({request.Assistant ?? "módulo"})");
+                    Log.Info($"Asistente: correo «{request.Request.Do}»");
             }
             catch (Exception ex)
             {

@@ -137,7 +137,7 @@ public class AssistantCommandsTests
         var command = Make("Saludo", "¡Hola!");
         store.Config.Commands.Add(command);
         var engine = new CommandEngine(store, new FakeUi());
-        var end = await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-1", command.Id), "Lander", Yes);
+        var end = await AssistantCommands.RunAsync(engine, new RunMessage("r-1", command.Id), "Lander", Yes);
         Assert.Equal(("r-1", "ok"), (end.Run, end.Status));
         var entry = Assert.Single(engine.History.Entries);
         Assert.Equal(TriggerSource.Assistant, entry.Source);
@@ -145,9 +145,9 @@ public class AssistantCommandsTests
         Assert.Equal(command.Id, entry.CommandId);
 
         // Gone, or turned off: failed at once, with why.
-        Assert.Equal("failed", (await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-2", "nope"), "Lander", Yes)).Status);
+        Assert.Equal("failed", (await AssistantCommands.RunAsync(engine, new RunMessage("r-2", "nope"), "Lander", Yes)).Status);
         command.Enabled = false;
-        var off = await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-3", command.Id), "Lander", Yes);
+        var off = await AssistantCommands.RunAsync(engine, new RunMessage("r-3", command.Id), "Lander", Yes);
         Assert.Equal("failed", off.Status);
         Assert.NotEmpty(off.Messages);
     }
@@ -164,7 +164,7 @@ public class AssistantCommandsTests
         try
         {
             // The assistant gets its answer during the countdown, not when it ends.
-            var end = await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-1", command.Id), "Lander", Yes)
+            var end = await AssistantCommands.RunAsync(engine, new RunMessage("r-1", command.Id), "Lander", Yes)
                 .WaitAsync(TimeSpan.FromSeconds(10));
             Assert.Equal(("r-1", "ok"), (end.Run, end.Status));
             Assert.True(engine.HasCancellable);
@@ -186,7 +186,7 @@ public class AssistantCommandsTests
         store.Config.Commands.Add(command);
         store.Config.Settings.Paused = true;
         var engine = new CommandEngine(store, new FakeUi());
-        var end = await AssistantCommands.RunAsync(engine, new RunMessage("", "r-1", command.Id), "K-Desktop", Yes);
+        var end = await AssistantCommands.RunAsync(engine, new RunMessage("r-1", command.Id), "K-Desktop", Yes);
         Assert.Equal("failed", end.Status);
         Assert.Empty(engine.History.Entries);
     }
@@ -209,19 +209,19 @@ public class AssistantCommandsTests
         Func<Command, ToolRisk, Task<string>> no = (c, r) => { asked.Add((c.Name, r)); return Task.FromResult("no"); };
 
         // The first time it asks, and without a «yes» nothing runs.
-        var end = await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-1", greet.Id), "Lander", no);
+        var end = await AssistantCommands.RunAsync(engine, new RunMessage("r-1", greet.Id), "Lander", no);
         Assert.Equal("declined", end.Status);
         Assert.Equal(("Saludo", ToolRisk.AskOnce), asked[^1]);
         Assert.Empty(engine.History.Entries);
 
         // Trusted: it runs without asking.
         store.Config.Settings.AssistantTrustedCommands = [greet.Id];
-        Assert.Equal("ok", (await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-2", greet.Id), "Lander", no)).Status);
+        Assert.Equal("ok", (await AssistantCommands.RunAsync(engine, new RunMessage("r-2", greet.Id), "Lander", no)).Status);
         Assert.Single(asked);
 
         // One that calls a power command always asks, trusted or not.
         store.Config.Settings.AssistantTrustedCommands = [greet.Id, night.Id];
-        Assert.Equal("declined", (await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-3", night.Id), "Lander", no)).Status);
+        Assert.Equal("declined", (await AssistantCommands.RunAsync(engine, new RunMessage("r-3", night.Id), "Lander", no)).Status);
         Assert.Equal(("Buenas noches", ToolRisk.AskAlways), asked[^1]);
     }
 
@@ -239,8 +239,8 @@ public class AssistantCommandsTests
         Func<Command, ToolRisk, Task<string>> no = (c, _) => { asked.Add(c.Name); return Task.FromResult("no"); };
 
         Assert.Equal(AskPolicy.Risky, store.Config.Settings.AssistantAskBefore);
-        Assert.Equal("ok", (await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-1", greet.Id), "Lander", no)).Status);
-        Assert.Equal("declined", (await AssistantCommands.RunAsync(engine, new RunMessage("lander", "r-2", power.Id), "Lander", no)).Status);
+        Assert.Equal("ok", (await AssistantCommands.RunAsync(engine, new RunMessage("r-1", greet.Id), "Lander", no)).Status);
+        Assert.Equal("declined", (await AssistantCommands.RunAsync(engine, new RunMessage("r-2", power.Id), "Lander", no)).Status);
         Assert.Equal(["Apagar"], asked);
 
         // «Never»: not even power asks (it is not run here: only described).

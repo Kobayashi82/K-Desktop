@@ -55,24 +55,22 @@ public static class AssistantSchedule
         }
 
         var (commands, unknown) = FindCommands(config, request.Commands ?? []);
-        var assistant = request.Assistant ?? AssistantTargeting.KDesktop;
         var rule = new EventRule
         {
             Name = order.Length <= NameLength ? order : order[..NameLength].TrimEnd() + "…",
 
             Trigger = trigger,
             Once = repeat is null,
-            CreatedBy = assistant,
+            CreatedBy = AssistantTargeting.KDesktop,
             Ask = new EventAsk
             {
-                Assistant = assistant,
                 Text = order,
                 Tools = [.. (request.Tools ?? []).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal)],
                 Commands = [.. commands.Select(c => c.Id)],
             },
         };
         config.Events.Add(rule);
-        Log.Info($"Asistente: «{assistant}» programa «{order}» ({rule.Summary}); aprobado: {string.Join(", ", rule.Ask.Tools.Concat(commands.Select(c => c.Name)))}"
+        Log.Info($"Asistente: programa «{order}» ({rule.Summary}); aprobado: {string.Join(", ", rule.Ask.Tools.Concat(commands.Select(c => c.Name)))}"
                  + (unknown.Count > 0 ? $"; no existen: {string.Join(", ", unknown)}" : string.Empty));
         return new ScheduleDoneMessage(request.Id, true, [Entry(rule, nowLocal)], Unknown: unknown.Count > 0 ? unknown : null);
     }
@@ -144,7 +142,7 @@ public static class AssistantSchedule
             }
             : null;
         return new ScheduledEntry(rule.Id, rule.Name, next == DateTime.MaxValue ? "-" : next.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-            rule.Ask?.Text ?? string.Empty, rule.CreatedBy, repeat);
+            rule.Ask?.Text ?? string.Empty, Repeat: repeat);
     }
 
     /// <summary>

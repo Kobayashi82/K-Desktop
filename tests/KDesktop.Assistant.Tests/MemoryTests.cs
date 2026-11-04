@@ -104,7 +104,7 @@ public sealed class MemoryTests : IDisposable
     {
         var store = Store();
         var tool = new RememberTool(store);
-        var result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"Trabaja de noche"}"""), new ToolContext("lander"), default);
+        var result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"Trabaja de noche"}"""), new ToolContext(), default);
         Assert.False(result.Failed);
         Assert.NotNull(result.Undo);
         Assert.Single(store.All);
@@ -113,7 +113,7 @@ public sealed class MemoryTests : IDisposable
 
         // Undoing an update brings the old text back.
         store.Remember("Su perro se llama Toby", "fact", 0.5, "said");
-        result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"Su perro se llama Toby y es un beagle"}"""), new ToolContext(null), default);
+        result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"Su perro se llama Toby y es un beagle"}"""), new ToolContext(), default);
         Assert.True(await tool.UndoAsync(result.Undo!, default));
         Assert.Equal("Su perro se llama Toby", Assert.Single(store.All).Text);
     }
@@ -143,7 +143,7 @@ public sealed class MemoryTests : IDisposable
         model.Answers.Enqueue("Cuidado, que eres alérgico al marisco.");
         model.Answers.Enqueue("""{"memories":[{"text":"Esta noche cena en un restaurante","kind":"event","importance":0.4}]}""");
         var memory = new TalkMemory(builtin.Memory, runner, null);
-        var talk = new TalkService(_ => (model, "fake:4b"), runner, _ => AssistantPersona.Module(), new SilentOutput(), memory: memory);
+        var talk = new TalkService(() => (model, "fake:4b"), runner, () => AssistantPersona.Module(), new SilentOutput(), memory: memory);
 
         await talk.HandleAsync(new HeardMessage("esta noche ceno fuera y pediré marisco", "panel"));
         // What it knows went into the instructions.
@@ -171,7 +171,7 @@ public sealed class MemoryTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var model = new ScriptedModel();
         model.Answers.Enqueue("Muy bien, gracias por contármelo.");
-        var talk = new TalkService(_ => (model, "fake:4b"), runner, _ => AssistantPersona.Module(), new SilentOutput(),
+        var talk = new TalkService(() => (model, "fake:4b"), runner, () => AssistantPersona.Module(), new SilentOutput(),
             memory: new TalkMemory(builtin.Memory, runner, null), learn: () => false);
         await talk.HandleAsync(new HeardMessage("mi hermano se llama Pablo y vive en Lisboa", "panel"));
         await Task.Delay(200);
@@ -199,13 +199,13 @@ public sealed class MemoryTests : IDisposable
         store.Remember("Se llama Kobayashi", "fact", 0.9, "said");
         var tool = new ForgetTool(store);
 
-        var result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"la vuelta"}"""), new ToolContext(null), default);
+        var result = await tool.RunAsync(ToolArguments.Parse("""{"fact":"la vuelta"}"""), new ToolContext(), default);
         Assert.False(result.Failed);
         Assert.Equal("Se llama Kobayashi", Assert.Single(store.All).Text);
         Assert.True(await tool.UndoAsync(result.Undo!, default));
         Assert.Equal(2, store.All.Count);
 
-        var none = await tool.RunAsync(ToolArguments.Parse("""{"fact":"mi coche rojo"}"""), new ToolContext(null), default);
+        var none = await tool.RunAsync(ToolArguments.Parse("""{"fact":"mi coche rojo"}"""), new ToolContext(), default);
         Assert.True(none.Failed);
         Assert.Equal(2, store.All.Count);
     }
@@ -309,7 +309,7 @@ public sealed class MemoryTests : IDisposable
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
         var model = new ScriptedModel();
         var output = new SilentOutput();
-        var talk = new TalkService(_ => brain ? (model, "fake:4b") : (null, null), runner, _ => AssistantPersona.Module(), output,
+        var talk = new TalkService(() => brain ? (model, "fake:4b") : (null, null), runner, () => AssistantPersona.Module(), output,
             memory: new TalkMemory(builtin.Memory, runner, null));
         return (talk, builtin, model, output.Said);
     }
@@ -324,9 +324,9 @@ public sealed class MemoryTests : IDisposable
             if (line is { Role: "assistant", Final: true }) Said.Add(line.Text);
         }
 
-        public void State(string? assistant, string state) { }
+        public void State(string state) { }
 
-        public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task SpeakAsync(string text, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     /// <summary>Answers with the texts of a queue, in order, and keeps every request.</summary>

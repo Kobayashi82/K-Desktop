@@ -9,7 +9,7 @@ namespace KDesktop.Assistant.Tests;
 public class TransformTextTests
 {
     private static Task<ToolResult> Transform(TextBridge bridge, Writer writer, string json, string? heard = null) =>
-        new TransformTextTool(bridge, writer).RunAsync(ToolArguments.Parse(json), new ToolContext("lander", heard), default);
+        new TransformTextTool(bridge, writer).RunAsync(ToolArguments.Parse(json), new ToolContext(heard), default);
 
     [Theory]
     [InlineData("tradúceme al inglés: me duele la cabeza", "me duele la cabeza")]
@@ -101,7 +101,7 @@ public class TransformTextTests
 
         public List<string> Asked { get; } = [];
 
-        public Task<TextDoneMessage?> TextAsync(string op, string? assistant, string source, string text, string mode, long hwnd, CancellationToken cancellationToken)
+        public Task<TextDoneMessage?> TextAsync(string op, string source, string text, string mode, long hwnd, CancellationToken cancellationToken)
         {
             Asked.Add(op == "grab" ? "grab:" + source : $"put:{mode}:{hwnd}:{text}");
             return Task.FromResult<TextDoneMessage?>(_answers.TryDequeue(out var next) ? next : new TextDoneMessage("r", true, From: mode == "paste" ? "pasted" : "copied"));
@@ -109,13 +109,13 @@ public class TransformTextTests
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     private sealed class Writer(string result) : IWriter
@@ -124,9 +124,9 @@ public class TransformTextTests
         public string? Instruction { get; private set; }
         public string? Text { get; private set; }
 
-        public bool CanWrite(string? assistant) => Able;
+        public bool CanWrite() => Able;
 
-        public Task<string?> RewriteAsync(string? assistant, string instruction, string text, CancellationToken cancellationToken)
+        public Task<string?> RewriteAsync(string instruction, string text, CancellationToken cancellationToken)
         {
             (Instruction, Text) = (instruction, text);
             return Task.FromResult<string?>(result);

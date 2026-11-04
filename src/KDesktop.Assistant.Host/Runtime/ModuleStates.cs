@@ -8,7 +8,7 @@ using KDesktop.Core.Localization;
 namespace KDesktop.Assistant.Host.Runtime;
 
 /// <summary>
-/// What each assistant shows it is doing (stage 13.4), put together from what tells it: the conversation (listening,
+/// What the assistant shows it is doing (stage 13.4), put together from what tells it: the conversation (listening,
 /// thinking, thinking hard, no brain, speaking, rest), its tools (asking for permission, running: busy with what), its
 /// model loading, and a dictation K-Desktop is doing for it. K-Desktop gets its <c>status</c> (the OSD and the chat show
 /// it), only when it changes. Any thread.
@@ -21,23 +21,23 @@ internal sealed class ModuleStates
 {
     private readonly KDesktopLink _link;
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, Of> _all = new(StringComparer.Ordinal);
+    private readonly Of _of = new();
     private bool _brainLoading;
 
     public ModuleStates(KDesktopLink link) => _link = link;
 
     /// <summary>What the conversation says it is doing (<c>thinking</c>, <c>speaking</c>…, see <see cref="KDesktop.Assistant.Brain.Talk.ITalkOutput.State"/>).</summary>
-    public void Talk(string? assistant, string state) => Change(assistant, of => of.Talk = state);
+    public void Talk(string state) => Change(of => of.Talk = state);
 
     /// <summary>One of its tools asks, starts or is over.</summary>
-    public void Tool(ToolUse use) => Change(use.Assistant, of =>
+    public void Tool(ToolUse use) => Change(of =>
     {
         of.Tools.RemoveAll(t => t.Tool == use.Tool);
         if (use.Phase != ToolPhase.Over) of.Tools.Add(use);
     });
 
     /// <summary>K-Desktop is writing what is said for it, or has stopped.</summary>
-    public void Dictation(string? assistant, bool active) => Change(assistant, of => of.Dictating = active);
+    public void Dictation(bool active) => Change(of => of.Dictating = active);
 
     /// <summary>A model of this PC started or finished loading: whoever is thinking now waits for it.</summary>
     public void BrainLoading(bool loading)
@@ -46,42 +46,33 @@ internal sealed class ModuleStates
         {
             if (_brainLoading == loading) return;
             _brainLoading = loading;
-            foreach (var (key, of) in _all) Publish(key, of);
+            Publish();
         }
     }
 
-    /// <summary>An assistant left the desktop: what it was doing is forgotten (it comes back at rest).</summary>
-    public void Forget(string assistant)
+    /// <summary>What it shows now, and its detail (for the tests).</summary>
+    public (AssistantState State, AssistantActivity Activity, string? Tool) Now()
     {
-        lock (_gate) _all.Remove(assistant);
+        lock (_gate) return Compose(_of, _brainLoading);
     }
 
-    /// <summary>What it shows now, and its detail (for the tests and a newly loaded one).</summary>
-    public (AssistantState State, AssistantActivity Activity, string? Tool) Now(string? assistant)
+    private void Change(Action<Of> change)
     {
-        lock (_gate) return _all.TryGetValue(assistant ?? string.Empty, out var of) ? Compose(of, _brainLoading) : (AssistantState.Idle, AssistantActivity.None, null);
-    }
-
-    private void Change(string? assistant, Action<Of> change)
-    {
-        var key = assistant ?? string.Empty;
         lock (_gate)
         {
-            if (!_all.TryGetValue(key, out var of)) _all[key] = of = new Of();
-            change(of);
-            Publish(key, of);
+            change(_of);
+            Publish();
         }
     }
 
     /// <summary>Tells it (and K-Desktop) when what it shows changed. Inside the lock: the engine gets them in order.</summary>
-    private void Publish(string key, Of of)
+    private void Publish()
     {
-        var now = Compose(of, _brainLoading);
-        if (now == of.Shown) return;
-        of.Shown = now;
+        var now = Compose(_of, _brainLoading);
+        if (now == _of.Shown) return;
+        _of.Shown = now;
         var (state, activity, tool) = now;
-        var assistant = key.Length == 0 ? null : key;
-        _link.Send(new StatusMessage(NameOf(state), Assistant: assistant,
+        _link.Send(new StatusMessage(NameOf(state),
             Activity: activity == AssistantActivity.None ? null : ToolActivities.Id(activity), Tool: tool));
     }
 

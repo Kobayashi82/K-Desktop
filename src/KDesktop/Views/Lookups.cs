@@ -13,12 +13,6 @@ public sealed record Option<T>(T Value, string Key)
     public override string ToString() => Name;
 }
 
-/// <summary>An installed assistant in the editor of «Asistente: preguntar» (empty id: the default one).</summary>
-public sealed record AssistantChoice(string Id, string Name, System.Windows.Media.ImageSource? Icon)
-{
-    public override string ToString() => Name;
-}
-
 /// <summary>A value with a name already worked out (calendars, reminders).</summary>
 public sealed record NamedChoice<T>(T Value, string Name)
 {
@@ -234,10 +228,6 @@ public static class Lookups
 
     /// <summary>«Enviar al móvil»: the names of the paired phones and browsers, read when the editor opens.</summary>
     public static IReadOnlyList<string> PhoneDevicesNow => [.. KDesktop.Core.Remote.Web.PhoneInbox.Current.Targets().Select(d => d.Name).Distinct()];
-
-    /// <summary>The assistant: K-Desktop's.</summary>
-    public static IReadOnlyList<AssistantChoice> AssistantList =>
-        [new(Core.Assistant.AssistantTargeting.KDesktop, "K-Desktop", AssistantLook.SystemIcon)];
 
 
     public static IReadOnlyList<int> MenuSizes { get; } = [0, 1, 2, 3, 4, 5];

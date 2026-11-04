@@ -94,7 +94,6 @@ public sealed record BrainRemote(string Id, RemoteKind Kind, string Endpoint = "
 /// </summary>
 public sealed record BrainConfig(
     string Model = "",
-    IReadOnlyDictionary<string, string>? Models = null,
     IReadOnlyList<string>? Servers = null,
     IReadOnlyList<string>? Folders = null,
     IReadOnlyDictionary<string, string>? ModelArgs = null,
@@ -105,10 +104,7 @@ public sealed record BrainConfig(
     string ThinkModel = "",
     int ThinkTokens = BrainConfig.DefaultThinkTokens,
     bool FreeForGames = true,
-    IReadOnlyDictionary<string, string>? ThinkModels = null,
-    bool ThinkReason = true,
-    IReadOnlyDictionary<string, bool>? ThinkReasons = null,
-    IReadOnlyDictionary<string, int>? ThinkBudgets = null)
+    bool ThinkReason = true)
 {
     /// <summary>Minutes a model stays loaded without use, by default.</summary>
     public const int DefaultKeepMinutes = 30;
@@ -121,18 +117,6 @@ public sealed record BrainConfig(
 
     /// <summary>The user chose never to think harder.</summary>
     public bool ThinkOff => ThinkModel == ModelRefs.None;
-
-    /// <summary>Each assistant's own model (never null).</summary>
-    public IReadOnlyDictionary<string, string> AssistantModels => Models ?? new Dictionary<string, string>();
-
-    /// <summary>Each assistant's own model to think harder with (never null).</summary>
-    public IReadOnlyDictionary<string, string> AssistantThinkModels => ThinkModels ?? new Dictionary<string, string>();
-
-    /// <summary>Whether each assistant with its own model to think harder with reasons with it (never null).</summary>
-    public IReadOnlyDictionary<string, bool> AssistantThinkReasons => ThinkReasons ?? new Dictionary<string, bool>();
-
-    /// <summary>How much each assistant with its own budget may reason when it thinks harder (never null).</summary>
-    public IReadOnlyDictionary<string, int> AssistantThinkBudgets => ThinkBudgets ?? new Dictionary<string, int>();
 
     public IReadOnlyList<string> ServerList => Servers ?? [];
 
@@ -165,7 +149,6 @@ public sealed record BrainConfig(
     public JsonObject ToJson() => new()
     {
         ["model"] = Model,
-        ["models"] = new JsonObject(AssistantModels.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
         ["servers"] = new JsonArray([.. ServerList.Select(s => (JsonNode?)s)]),
         ["folders"] = new JsonArray([.. FolderList.Select(s => (JsonNode?)s)]),
         ["modelArgs"] = ArgsJson(),
@@ -176,51 +159,24 @@ public sealed record BrainConfig(
         ["thinkModel"] = ThinkModel,
         ["thinkTokens"] = ThinkTokens,
         ["freeForGames"] = FreeForGames,
-        ["thinkModels"] = new JsonObject(AssistantThinkModels.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
         ["thinkReason"] = ThinkReason,
-        ["thinkReasons"] = new JsonObject(AssistantThinkReasons.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
-        ["thinkBudgets"] = new JsonObject(AssistantThinkBudgets.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
     };
 
     public static BrainConfig FromJson(JsonObject? json)
     {
         if (json is null) return Default;
-        static Dictionary<string, string> PerAssistant(JsonNode? node)
-        {
-            var models = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (node is JsonObject own)
-                foreach (var (id, model) in own)
-                    if (Text(model) is { Length: > 0 } name) models[id] = name;
-            return models;
-        }
-        static Dictionary<string, bool> Reasons(JsonNode? node)
-        {
-            var reasons = new Dictionary<string, bool>(StringComparer.Ordinal);
-            if (node is JsonObject own)
-                foreach (var (id, value) in own)
-                    if (value is JsonValue v && v.TryGetValue<bool>(out var reason)) reasons[id] = reason;
-            return reasons;
-        }
-        static Dictionary<string, int> Budgets(JsonNode? node)
-        {
-            var budgets = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (node is JsonObject own)
-                foreach (var (id, value) in own)
-                    if (value is JsonValue v && v.TryGetValue<int>(out var tokens)) budgets[id] = Math.Max(LeastThinkTokens, tokens);
-            return budgets;
-        }
         var args = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (json["modelArgs"] is JsonObject perModel)
             foreach (var (path, line) in perModel)
                 if (Text(line) is { Length: > 0 } text) args[path] = text;
         static List<string> Texts(JsonNode? node) => node is JsonArray list ? [.. list.Select(Text).Where(t => t.Length > 0)] : [];
         var keep = json["keepMinutes"] is JsonValue k && k.TryGetValue<int>(out var minutes) ? Math.Max(0, minutes) : DefaultKeepMinutes;
-        return new BrainConfig(Text(json["model"]), PerAssistant(json["models"]), Texts(json["servers"]), Texts(json["folders"]), args, keep,
+        return new BrainConfig(Text(json["model"]), Texts(json["servers"]), Texts(json["folders"]), args, keep,
             Flag(json["oneAtATime"], true), Flag(json["vision"], true),
             json["remotes"] is JsonArray remotes ? [.. remotes.Select(BrainRemote.FromJson).OfType<BrainRemote>()] : [],
             Text(json["thinkModel"]),
             json["thinkTokens"] is JsonValue t && t.TryGetValue<int>(out var tokens) ? Math.Max(LeastThinkTokens, tokens) : DefaultThinkTokens,
-            Flag(json["freeForGames"], true), PerAssistant(json["thinkModels"]), Flag(json["thinkReason"], true), Reasons(json["thinkReasons"]), Budgets(json["thinkBudgets"]));
+            Flag(json["freeForGames"], true), Flag(json["thinkReason"], true));
     }
 
     internal static string Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : string.Empty;

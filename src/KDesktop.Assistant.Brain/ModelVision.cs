@@ -14,12 +14,12 @@ public sealed partial class ModelVision(BrainService brain) : IVision
 {
     private const string Looking = "You see screenshots of the user's PC and describe what is really in them, reading the visible text exactly. Never repeat the question. At most 8 short lines.";
 
-    public bool CanSee(string? assistant) =>
-        brain.ModelFor(assistant) is { } model && brain.State.Models?.FirstOrDefault(m => string.Equals(m.Name, model, StringComparison.OrdinalIgnoreCase)) is { Vision: true };
+    public bool CanSee() =>
+        brain.ModelFor() is { } model && brain.State.Models?.FirstOrDefault(m => string.Equals(m.Name, model, StringComparison.OrdinalIgnoreCase)) is { Vision: true };
 
-    public async Task<string?> LookAsync(string? assistant, byte[] jpeg, string question, CancellationToken cancellationToken)
+    public async Task<string?> LookAsync(byte[] jpeg, string question, CancellationToken cancellationToken)
     {
-        if (brain.Client is not { } client || brain.ModelFor(assistant) is not { } model) return null;
+        if (brain.Client is not { } client || brain.ModelFor() is not { } model) return null;
         var request = new ChatRequest(model, [ChatMessage.System(Looking), ChatMessage.UserWithImage(question, jpeg)], []) { Temperature = 0.2, MaxTokens = 350 };
         var said = new StringBuilder();
         await foreach (var chunk in client.StreamAsync(request, cancellationToken).ConfigureAwait(false))

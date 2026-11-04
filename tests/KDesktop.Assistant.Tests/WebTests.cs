@@ -79,7 +79,7 @@ public sealed class WebTests
             ["https://html.duckduckgo.com/html/"] = (HttpStatusCode.OK, Results),
             ["https://eclipses.ign.es/"] = (HttpStatusCode.OK, Article),
         });
-        var result = await new LookUpWebTool(new WebReader(internet)).RunAsync(Args(new { query = "próximo eclipse España" }), new ToolContext("lander"), default);
+        var result = await new LookUpWebTool(new WebReader(internet)).RunAsync(Args(new { query = "próximo eclipse España" }), new ToolContext(), default);
         Assert.False(result.Failed, result.Text);
         Assert.Contains("1. Eclipses & más - IGN — eclipses.ign.es", result.Text, StringComparison.Ordinal);
         Assert.Contains("el primero desde 1905", result.Text, StringComparison.Ordinal);
@@ -91,7 +91,7 @@ public sealed class WebTests
     public async Task NothingFoundSaysSo()
     {
         var internet = new FakeInternet(new() { ["https://html.duckduckgo.com/html/"] = (HttpStatusCode.OK, "<html><body>No results.</body></html>") });
-        var result = await new LookUpWebTool(new WebReader(internet)).RunAsync(Args(new { query = "zzqx" }), new ToolContext(null), default);
+        var result = await new LookUpWebTool(new WebReader(internet)).RunAsync(Args(new { query = "zzqx" }), new ToolContext(), default);
         Assert.True(result.Failed);
     }
 

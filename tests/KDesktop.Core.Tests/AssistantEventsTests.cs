@@ -30,7 +30,7 @@ public class AssistantEventsTests
     };
 
     private static MadeEventMessage Make(AppConfig config, EventSpec spec) =>
-        AssistantEvents.Handle(config, new MakeEventMessage("e-1", "add", "kobii", spec), Now, Process);
+        AssistantEvents.Handle(config, new MakeEventMessage("e-1", "add", spec), Now, Process);
 
     [Fact]
     public void WhenAProgramOpensItRunsCommandsAndAnOrder()
@@ -41,7 +41,7 @@ public class AssistantEventsTests
         Assert.True(made.Ok);
         var rule = Assert.Single(config.Events);
         Assert.Equal(made.EventId, rule.Id);
-        Assert.Equal("kobii", rule.CreatedBy);
+        Assert.Equal(AssistantTargeting.KDesktop, rule.CreatedBy);
         Assert.True(rule.Enabled);
         Assert.False(rule.Once);
         Assert.Equal(["fallguys_client"], Assert.IsType<ProcessStartTrigger>(rule.Trigger).Processes);

@@ -1,47 +1,29 @@
-using KDesktop.Core.Assistant;
-
 namespace KDesktop.Core.Voice;
 
+/// <summary>Whose a recorded wake word is (5.0.109): K-Desktop's commands, the assistant or nobody.</summary>
+public enum WakeOwner { Nobody, Commands, Assistant }
+
 /// <summary>
-/// Whose each recorded wake word is (5.0.109): the recorded words are a pool and each one has one owner —K-Desktop (its
-/// commands), an assistant (K-Desktop too, <see cref="AssistantTargeting.KDesktop"/>) or nobody. A word nobody has, or an
-/// assistant's while it is not on the desktop, is not listened to.
+/// Whose each recorded wake word is (5.0.109): the recorded words are a pool and each one has one owner —K-Desktop's
+/// commands, the assistant or nobody. A word nobody has, or the assistant's while it is not active, is not listened to.
 /// </summary>
 public static class WakeOwners
 {
-    /// <summary>
-    /// The owner «K-Desktop's commands» (not an id: <see cref="AssistantTargeting.KDesktop"/> is K-Desktop the assistant,
-    /// 5.0.112, which has a word of its own like any other).
-    /// </summary>
-    public const string Commands = "@commands";
+    /// <summary>Its owner.</summary>
+    public static WakeOwner Of(string wordId, string? assistantWord, IReadOnlyCollection<string>? kdesktopWords) =>
+        wordId == assistantWord ? WakeOwner.Assistant : kdesktopWords?.Contains(wordId) == true ? WakeOwner.Commands : WakeOwner.Nobody;
 
-    /// <summary>Its owner: <see cref="Commands"/>, an assistant's id or null.</summary>
-    public static string? Of(string wordId, IReadOnlyDictionary<string, string> assistantWords, IReadOnlyCollection<string>? kdesktopWords)
-    {
-        foreach (var (assistant, word) in assistantWords)
-            if (word == wordId) return assistant;
-        return kdesktopWords?.Contains(wordId) == true ? Commands : null;
-    }
-
-    /// <summary>
-    /// The words that are not listened to now: those of nobody, and those of the assistants when the module is off or (an
-    /// assistant's own) it is not on the desktop.
-    /// </summary>
-    public static HashSet<string> Asleep(IEnumerable<string> words, IReadOnlyDictionary<string, string> assistantWords, IReadOnlyCollection<string>? kdesktopWords,
-        bool moduleOn, IReadOnlyCollection<string> onDesktop) =>
-        [.. words.Where(id => Of(id, assistantWords, kdesktopWords) switch
+    /// <summary>The words that are not listened to now: those of nobody, and the assistant's while it is not active.</summary>
+    public static HashSet<string> Asleep(IEnumerable<string> words, string? assistantWord, IReadOnlyCollection<string>? kdesktopWords, bool assistantActive) =>
+        [.. words.Where(id => Of(id, assistantWord, kdesktopWords) switch
         {
-            null => true,
-            Commands => false,
-            var assistant => !moduleOn || !onDesktop.Contains(assistant),
+            WakeOwner.Commands => false,
+            WakeOwner.Assistant => !assistantActive,
+            _ => true,
         })];
 
     /// <summary>
-    /// The words of before 5.0.109 for K-Desktop: those no assistant had (until then every such word called its commands).
+    /// The words of before 5.0.109 for K-Desktop: those the assistant did not have (until then every such word called its commands).
     /// </summary>
-    public static List<string> Migrated(IEnumerable<string> words, IReadOnlyDictionary<string, string> assistantWords)
-    {
-        var taken = assistantWords.Values.ToHashSet(StringComparer.Ordinal);
-        return [.. words.Where(id => !taken.Contains(id))];
-    }
+    public static List<string> Migrated(IEnumerable<string> words, string? assistantWord) => [.. words.Where(id => id != assistantWord)];
 }

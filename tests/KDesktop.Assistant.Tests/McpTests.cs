@@ -101,14 +101,14 @@ public sealed class McpTests : IDisposable
         mcp.Start();
         await Until(() => registry.Find("mcp_fake_echo") is not null);
 
-        var outcome = await runner.RunAsync("mcp_fake_echo", ToolArguments.Parse("""{"text":"hola"}"""), new ToolContext("lander"), "eco", "ai", default);
+        var outcome = await runner.RunAsync("mcp_fake_echo", ToolArguments.Parse("""{"text":"hola"}"""), new ToolContext(), "eco", "ai", default);
         Assert.Equal("echo: hola (secret •••)", outcome.Result!.Text);
         Assert.False(outcome.Result.Acted);
         Assert.Empty(_asked);
         Assert.Equal(McpRunState.Running, mcp.Servers[0].State);
 
         // A tool that may change things asks first (🟡); an error result is a failure.
-        var failed = await runner.RunAsync("mcp_fake_fail", ToolArguments.Parse("{}"), new ToolContext("lander"), "falla", "ai", default);
+        var failed = await runner.RunAsync("mcp_fake_fail", ToolArguments.Parse("{}"), new ToolContext(), "falla", "ai", default);
         Assert.True(failed.Result!.Failed);
         Assert.Contains("it went wrong", failed.Result.Text, StringComparison.Ordinal);
         Assert.Single(_asked);
@@ -125,7 +125,7 @@ public sealed class McpTests : IDisposable
         mcp.Start();
         await Until(() => registry.Find("mcp_fake_slow") is not null);
         var started = DateTime.UtcNow;
-        var outcome = await runner.RunAsync("mcp_fake_slow", ToolArguments.Parse("{}"), new ToolContext(null), "lento", "ai", default);
+        var outcome = await runner.RunAsync("mcp_fake_slow", ToolArguments.Parse("{}"), new ToolContext(), "lento", "ai", default);
         Assert.True(outcome.Result!.Failed);
         Assert.Contains("5 s", outcome.Result.Text, StringComparison.Ordinal);
         Assert.InRange((DateTime.UtcNow - started).TotalSeconds, 4.5, 15);
@@ -157,11 +157,11 @@ public sealed class McpTests : IDisposable
         Assert.Null(registry.Find("mcp_fake_echo"));
         Assert.DoesNotContain(registry.All, t => t.Name == "mcp_fake_echo");
         Assert.Contains(registry.Everything, t => t.Name == "mcp_fake_echo");
-        var off = await runner.RunAsync("mcp_fake_echo", ToolArguments.Parse("""{"text":"x"}"""), new ToolContext(null), "eco", "ai", default);
+        var off = await runner.RunAsync("mcp_fake_echo", ToolArguments.Parse("""{"text":"x"}"""), new ToolContext(), "eco", "ai", default);
         Assert.False(off.Ran);
         Assert.Contains("apagada", off.Entry.Did, StringComparison.Ordinal);
         // «Safe» by the user's choice: it no longer asks.
-        await runner.RunAsync("mcp_fake_fail", ToolArguments.Parse("{}"), new ToolContext(null), "falla", "ai", default);
+        await runner.RunAsync("mcp_fake_fail", ToolArguments.Parse("{}"), new ToolContext(), "falla", "ai", default);
         Assert.Empty(_asked);
 
         // The whole server switched off in mcp.json: its tools go.

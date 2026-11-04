@@ -25,13 +25,13 @@ public sealed class TranscribeAudioTests
 
         public Task<MatchedMessage?> MatchAsync(string text, CancellationToken cancellationToken) => Task.FromResult<MatchedMessage?>(null);
 
-        public Task<EndMessage?> RunAsync(string command, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunAsync(string command, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<EndMessage?> MediaAsync(string order, int? value, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
 
         public Task<DescribedMessage?> DescribeAsync(string command, CancellationToken cancellationToken) => Task.FromResult<DescribedMessage?>(null);
 
-        public Task<EndMessage?> RunEventAsync(string name, string? assistant, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
+        public Task<EndMessage?> RunEventAsync(string name, CancellationToken cancellationToken) => Task.FromResult<EndMessage?>(null);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class TranscribeAudioTests
         var desk = new Desk();
         var tool = new TranscribeAudioTool(desk);
 
-        var result = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var result = await tool.RunAsync(Json("{}"), new ToolContext(), default);
 
         Assert.Equal(string.Empty, Assert.Single(desk.Asked));
         Assert.Contains("latest recording", result.Text, StringComparison.Ordinal);
@@ -53,8 +53,8 @@ public sealed class TranscribeAudioTests
         var desk = new Desk();
         var tool = new TranscribeAudioTool(desk);
 
-        await tool.RunAsync(Json("{}"), new ToolContext("dot") { Files = [@"C:\nota de voz.m4a"] }, default);
-        await tool.RunAsync(Json("{}"), new ToolContext("dot") { Files = [@"C:\factura.pdf"] }, default);
+        await tool.RunAsync(Json("{}"), new ToolContext() { Files = [@"C:\nota de voz.m4a"] }, default);
+        await tool.RunAsync(Json("{}"), new ToolContext() { Files = [@"C:\factura.pdf"] }, default);
 
         Assert.Equal([@"C:\nota de voz.m4a", string.Empty], desk.Asked);
     }
@@ -66,17 +66,17 @@ public sealed class TranscribeAudioTests
         var desk = new Desk { Answer = file => new TranscribedMessage("r", true, long_, @"C:\Música\larga.opus") };
         var tool = new TranscribeAudioTool(desk);
 
-        var result = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var result = await tool.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.Contains("is long", result.Text, StringComparison.Ordinal);
         Assert.True(result.Text.Length < ReadFileTool.MaxText + 1000, result.Text.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
         desk.Answer = file => new TranscribedMessage("r", true, File: @"C:\Música\música.mp3", Reason: "noSpeech");
-        var silent = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var silent = await tool.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.False(silent.Failed);
         Assert.Contains("Nobody speaks", silent.Text, StringComparison.Ordinal);
 
         desk.Answer = file => new TranscribedMessage("r", false, Reason: "notFound");
-        var none = await tool.RunAsync(Json("{}"), new ToolContext("dot"), default);
+        var none = await tool.RunAsync(Json("{}"), new ToolContext(), default);
         Assert.True(none.Failed);
         Assert.Contains("no recording", none.Text, StringComparison.Ordinal);
     }
@@ -89,7 +89,7 @@ public sealed class TranscribeAudioTests
         {
             var audio = Path.Combine(folder, "nota.mp3");
             await File.WriteAllBytesAsync(audio, [1, 2, 3]);
-            var result = await new ReadFileTool().RunAsync(Json(JsonSerializer.Serialize(new { path = audio })), new ToolContext("dot"), default);
+            var result = await new ReadFileTool().RunAsync(Json(JsonSerializer.Serialize(new { path = audio })), new ToolContext(), default);
             Assert.True(result.Failed);
             Assert.Contains("transcribe_audio", result.Text, StringComparison.Ordinal);
         }

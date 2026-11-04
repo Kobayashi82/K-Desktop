@@ -74,17 +74,6 @@ public partial class AccountsSection
     {
         var telegram = Telegram;
         var card = CalendarUi.Card(Root, Loc.T("telegram.talk.title"), Loc.T("telegram.talk.intro"));
-        var who = new ComboBox
-        {
-            DisplayMemberPath = "Name", SelectedValuePath = "Id",
-            ItemsSource = TelegramAssistantChoices(Loc.T("telegram.talk.onScreen")),
-            SelectedValue = telegram.Settings.Assistant ?? string.Empty,
-        };
-        who.SelectionChanged += (_, _) =>
-        {
-            if (who.SelectedValue is string id) telegram.Update(s => s.Assistant = id.Length == 0 ? null : id);
-        };
-        card.Children.Add(CalendarUi.Row(Loc.T("telegram.talk.who"), Loc.T("telegram.talk.whoHint"), who, 240));
         // Text, its voice as a voice note, or both (telegram, phase 5.2).
         var answer = new ComboBox
         {
@@ -109,10 +98,6 @@ public partial class AccountsSection
     /// <summary>How the assistant may answer by Telegram (as it was written to, text, voice, both).</summary>
     internal static IReadOnlyList<NamedChoice<TelegramAnswerKind>> TelegramAnswerChoices() =>
         [.. Enum.GetValues<TelegramAnswerKind>().Select(k => new NamedChoice<TelegramAnswerKind>(k, Loc.T("telegram.answer." + k)))];
-
-    /// <summary>The assistants that may answer by Telegram, after a first choice with an empty id.</summary>
-    internal static IReadOnlyList<AssistantChoice> TelegramAssistantChoices(string first) =>
-        [new(string.Empty, first, null), .. Lookups.AssistantList];
 
     private void BuildBot()
     {

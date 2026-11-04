@@ -41,8 +41,6 @@ public enum AssistantAnswer
 /// </summary>
 public partial class AssistantAskAction : CommandAction
 {
-    /// <summary>The assistant's id (K-Desktop when new); empty, from before 5.0.113: none, and it is not run.</summary>
-    [ObservableProperty] private string _assistant = global::KDesktop.Core.Assistant.AssistantTargeting.KDesktop;
 
     /// <summary>The order; empty: the box to write it opens.</summary>
     [ObservableProperty] private string _text = string.Empty;
@@ -88,8 +86,6 @@ public partial class AssistantBrainAction : CommandAction
 /// </summary>
 public partial class AssistantSayAction : CommandAction
 {
-    /// <summary>The assistant's id (K-Desktop when new); empty, from before 5.0.113: none, and it is not run.</summary>
-    [ObservableProperty] private string _assistant = global::KDesktop.Core.Assistant.AssistantTargeting.KDesktop;
 
     [ObservableProperty] private string _text = string.Empty;
 
@@ -149,8 +145,6 @@ public partial class AssistantChatAction : CommandAction
 {
     [ObservableProperty] private AssistantChatMode _mode;
 
-    /// <summary>The assistant it opens with; empty: the last one used in the window.</summary>
-    [ObservableProperty] private string _assistant = string.Empty;
 
     public override ActionKind Kind => ActionKind.AssistantChat;
 

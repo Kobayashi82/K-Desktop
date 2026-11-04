@@ -31,7 +31,7 @@ public sealed class LongAnswerTests : IDisposable
         var registry = new ToolRegistry();
         new BuiltinTools(_folder).AddTo(registry);
         var runner = new ToolRunner(registry, () => new HashSet<string>(), (_, _) => Task.FromResult("yes"), _ => { }, Path.Combine(_folder, "undo.json"));
-        return new TalkService(_ => (_model, "fake:4b"), runner, _ => Lander, new Output(this));
+        return new TalkService(() => (_model, "fake:4b"), runner, () => Lander, new Output(this));
     }
 
     private ChatLineMessage Final => _chat.Last(c => c is { Role: "assistant", Final: true });
@@ -109,12 +109,12 @@ public sealed class LongAnswerTests : IDisposable
         // D1 (5.0.370): «Asistente: preguntar» that pastes, copies, shows or keeps the answer.
         var talk = Make();
         _model.Answers.Enqueue(_ => Chunks("Para tomates hacen falta sol, agua y paciencia.", "\n---\n", Body));
-        await talk.HandleAsync(new HeardMessage("Explícame en detalle cómo plantar tomates", "command", "lander", Reply: "r-1"));
+        await talk.HandleAsync(new HeardMessage("Explícame en detalle cómo plantar tomates", "command", Reply: "r-1"));
 
         Assert.Empty(_said);
         Assert.Empty(_ahead);
         var reply = Assert.Single(_replied);
-        Assert.Equal(("r-1", true, "lander"), (reply.Id, reply.Ok, reply.Assistant));
+        Assert.Equal(("r-1", true), (reply.Id, reply.Ok));
         Assert.Equal("Para tomates hacen falta sol, agua y paciencia.", reply.Text);
         Assert.Equal(Body, reply.Written);
         // The chat has it, as always.
@@ -122,7 +122,7 @@ public sealed class LongAnswerTests : IDisposable
 
         // Without an answer (the brain fails), it still goes back, not done.
         _replied.Clear();
-        await talk.HandleAsync(new HeardMessage("Cuéntame algo de los volcanes de Marte", "command", "lander", Reply: "r-2"));
+        await talk.HandleAsync(new HeardMessage("Cuéntame algo de los volcanes de Marte", "command", Reply: "r-2"));
         Assert.Equal(("r-2", false), (Assert.Single(_replied).Id, _replied[0].Ok));
         Assert.Empty(_said);
     }
@@ -132,7 +132,7 @@ public sealed class LongAnswerTests : IDisposable
     {
         var talk = Make();
         _model.Answers.Enqueue(_ => Chunks("Para tomates hacen falta sol, agua y paciencia.", "\n---\n", Body));
-        await talk.HandleAsync(new HeardMessage("Explícame en detalle cómo plantar tomates", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("Explícame en detalle cómo plantar tomates", "panel"));
 
         var request = Assert.Single(_model.Requests);
         Assert.True(request.MaxTokens >= TalkMind.LongTokens);
@@ -144,7 +144,7 @@ public sealed class LongAnswerTests : IDisposable
         Assert.All(_ahead, a => Assert.DoesNotContain("tierra", a, StringComparison.Ordinal));
         // The next order knows what it wrote.
         _model.Answers.Enqueue(_ => Chunks("El cuarto: regar sin mojar las hojas."));
-        await talk.HandleAsync(new HeardMessage("¿y el cuarto paso?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿y el cuarto paso?", "panel"));
         Assert.Contains(_model.Requests[1].Messages, m => m.Role == ChatRole.Assistant && m.Content.Contains("mojar las hojas", StringComparison.Ordinal));
         Assert.Null(Final.Written);
     }
@@ -155,7 +155,7 @@ public sealed class LongAnswerTests : IDisposable
         var talk = Make();
         _model.Answers.Enqueue(_ => Cut("Bueno, hay muchas cosas que contar sobre los tomates y"));
         _model.Answers.Enqueue(_ => Chunks("Los tomates quieren sol y agua.", "\n---\n", Body));
-        await talk.HandleAsync(new HeardMessage("¿Cómo se plantan los tomates?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿Cómo se plantan los tomates?", "panel"));
 
         Assert.Equal(2, _model.Requests.Count);
         Assert.Contains(Loc.T("assistant.prompt.longer"), _model.Requests[1].Messages[^1].Content, StringComparison.Ordinal);
@@ -163,7 +163,7 @@ public sealed class LongAnswerTests : IDisposable
         Assert.Equal(Body, Final.Written);
         // What only steered it is not kept.
         _model.Answers.Enqueue(_ => Chunks("Vale."));
-        await talk.HandleAsync(new HeardMessage("gracias", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("gracias", "panel"));
         Assert.DoesNotContain(_model.Requests[2].Messages, m => m.Content.Contains(Loc.T("assistant.prompt.longer"), StringComparison.Ordinal));
     }
 
@@ -172,7 +172,7 @@ public sealed class LongAnswerTests : IDisposable
     {
         var talk = Make();
         _model.Answers.Enqueue(_ => Chunks("Aquí tienes los pasos. Son sencillos.\n\n", Body));
-        await talk.HandleAsync(new HeardMessage("¿Cómo se plantan los tomates?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿Cómo se plantan los tomates?", "panel"));
 
         Assert.Single(_model.Requests);
         Assert.Equal("Aquí tienes los pasos. Son sencillos. Te lo dejo por escrito.", Final.Text);
@@ -185,7 +185,7 @@ public sealed class LongAnswerTests : IDisposable
     {
         var talk = Make();
         _model.Answers.Enqueue(_ => Chunks("Hoy hace sol. Sal a pasear. Y lleva agua."));
-        await talk.HandleAsync(new HeardMessage("¿qué hago hoy?", "panel", "lander"));
+        await talk.HandleAsync(new HeardMessage("¿qué hago hoy?", "panel"));
         Assert.Equal("Hoy hace sol. Sal a pasear. Y lleva agua.", Final.Text);
         Assert.Null(Final.Written);
         Assert.Equal("Hoy hace sol. Sal a pasear. Y lleva agua.", Assert.Single(_said));
@@ -218,16 +218,16 @@ public sealed class LongAnswerTests : IDisposable
             lock (test._chat) test._chat.Add(line);
         }
 
-        public void State(string? assistant, string state)
+        public void State(string state)
         {
         }
 
-        public void SpeakAhead(string? assistant, string turn, string textSoFar)
+        public void SpeakAhead(string turn, string textSoFar)
         {
             lock (test._ahead) test._ahead.Add(textSoFar);
         }
 
-        public Task SpeakAsync(string? assistant, string text, CancellationToken cancellationToken)
+        public Task SpeakAsync(string text, CancellationToken cancellationToken)
         {
             lock (test._said) test._said.Add(text);
             return Task.CompletedTask;

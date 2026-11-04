@@ -37,7 +37,7 @@ public class AssistantActsTests
     private static readonly OpenWindow[] Windows = [Chrome, ChromeMail, Steam];
 
     private static AssistantActs.Plan Build(string op, string app, ForegroundWindow? foreground = null, Func<string, string?>? process = null) =>
-        AssistantActs.Build(new ActMessage("lander", "a-1", op, app), Windows, process ?? (_ => null), foreground ?? new ForegroundWindow(Steam.Hwnd, Steam.Pid, Steam.Process));
+        AssistantActs.Build(new ActMessage("a-1", op, app), Windows, process ?? (_ => null), foreground ?? new ForegroundWindow(Steam.Hwnd, Steam.Pid, Steam.Process));
 
     [Fact]
     public void WindowsAreNamedAsTheUserSeesThem()
@@ -86,7 +86,7 @@ public class AssistantActsTests
     [Fact]
     public void TheVolumeOfAProgram()
     {
-        var plan = AssistantActs.Build(new ActMessage("", "a", "volume", "Steam", 140), Windows, _ => null, new ForegroundWindow(0, 0, ""));
+        var plan = AssistantActs.Build(new ActMessage("a", "volume", "Steam", 140), Windows, _ => null, new ForegroundWindow(0, 0, ""));
         var volume = Assert.IsType<VolumeAction>(plan.Command!.Actions[0]);
         Assert.Equal((VolumeTarget.App, "steamwebhelper", VolumeMode.Set, 100), (volume.Target, volume.ProcessName, volume.Mode, volume.Value));
     }
@@ -110,10 +110,10 @@ public class AssistantActsTests
     public void WithoutAProgramTheOneThatHangsIsEnded()
     {
         var front = new ForegroundWindow(Chrome.Hwnd, Chrome.Pid, Chrome.Process);
-        var hung = AssistantActs.Build(new ActMessage("", "a", "kill", ""), Windows, _ => null, front, hwnd => hwnd == Steam.Hwnd);
+        var hung = AssistantActs.Build(new ActMessage("a", "kill", ""), Windows, _ => null, front, hwnd => hwnd == Steam.Hwnd);
         Assert.Equal("steamwebhelper", Assert.IsType<AppControlAction>(hung.Command!.Actions[0]).ProcessName);
         Assert.Equal("Steam", hung.Name);
-        var none = AssistantActs.Build(new ActMessage("", "a", "kill", "lo que se ha colgado"), Windows, _ => null, front, _ => false);
+        var none = AssistantActs.Build(new ActMessage("a", "kill", "lo que se ha colgado"), Windows, _ => null, front, _ => false);
         Assert.Equal("chrome", Assert.IsType<AppControlAction>(none.Command!.Actions[0]).ProcessName);
     }
 

@@ -242,8 +242,8 @@ public partial class SettingsPage : UserControl
 
     // ── wake words ───────────────────────────────────────────────────────
 
-    /// <summary>Who a word can be for (5.0.109): K-Desktop, each installed assistant, any assistant or nobody.</summary>
-    public sealed record WakeOwnerOption(string? Owner, string Name)
+    /// <summary>Who a word can be for (5.0.109): K-Desktop's commands, the assistant or nobody.</summary>
+    public sealed record WakeOwnerOption(WakeOwner Owner, string Name)
     {
         public override string ToString() => Name;
     }
@@ -264,18 +264,11 @@ public partial class SettingsPage : UserControl
         _fillingWake = true;
         List<WakeOwnerOption> owners =
         [
-            new(WakeOwners.Commands, Loc.T("settings.wakeOwnerKDesktop")),
-            new(Core.Assistant.AssistantTargeting.KDesktop, Loc.T("settings.wakeOwnerKDesktopAssistant")),
-            new(null, Loc.T("settings.wakeOwnerNone")),
+            new(WakeOwner.Commands, Loc.T("settings.wakeOwnerKDesktop")),
+            new(WakeOwner.Assistant, Loc.T("settings.wakeOwnerKDesktopAssistant")),
+            new(WakeOwner.Nobody, Loc.T("settings.wakeOwnerNone")),
         ];
-        WakeList.ItemsSource = _app.Voice.WakeWords.Words.Select(w =>
-        {
-            var owner = _app.WakeOwnerOf(w.Id);
-            // An assistant that is no longer installed still has it until it is given to someone else.
-            if (owners.FirstOrDefault(o => o.Owner == owner) is { } known) return new WakeRow(w, owners, known);
-            var gone = new WakeOwnerOption(owner, App.AssistantName(owner!));
-            return new WakeRow(w, [.. owners.SkipLast(1), gone, owners[^1]], gone);
-        }).ToList();
+        WakeList.ItemsSource = _app.Voice.WakeWords.Words.Select(w => new WakeRow(w, owners, owners.First(o => o.Owner == _app.WakeOwnerOf(w.Id)))).ToList();
         WakeNone.Visibility = _app.Voice.WakeWords.Words.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         _fillingWake = false;
     }
@@ -284,7 +277,7 @@ public partial class SettingsPage : UserControl
     private void OnAddWakeWord(object sender, RoutedEventArgs e)
     {
         if (Dialogs.WakeWordDialog.Record(Window.GetWindow(this)) is not { } word) return;
-        _app.SetWakeOwner(word.Id, WakeOwners.Commands);
+        _app.SetWakeOwner(word.Id, WakeOwner.Commands);
         UpdateWakeWords();
     }
 

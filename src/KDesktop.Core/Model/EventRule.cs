@@ -152,7 +152,6 @@ public partial class EventRule : ObservableObject
 /// </summary>
 public partial class EventAsk : ObservableObject
 {
-    [ObservableProperty] private string _assistant = global::KDesktop.Core.Assistant.AssistantTargeting.KDesktop;
     [ObservableProperty] private string _text = string.Empty;
 
     /// <summary>
@@ -164,7 +163,7 @@ public partial class EventAsk : ObservableObject
     /// <summary>With <see cref="Tools"/>: the ids of the user's commands it may run without asking.</summary>
     public IReadOnlyList<string>? Commands { get; set; }
 
-    [JsonIgnore] public bool IsEmpty => Assistant.Length == 0 || Text.Trim().Length == 0;
+    [JsonIgnore] public bool IsEmpty => Text.Trim().Length == 0;
 
     /// <summary>Programmed by an assistant, with what was approved then.</summary>
     [JsonIgnore] public bool IsScheduled => Tools is not null || Commands is not null;

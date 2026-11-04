@@ -32,29 +32,29 @@ public partial class App
                 return true;
             case RunMessage run:
                 if (RefusedRemote(supervisor, run.Origin, run.Run)) return true;
-                RunForAssistant(supervisor, run.Assistant, run.Shared ?? RemoteWho(run.Origin, run.Assistant), run.Run,
-                    who => AssistantCommands.RunAsync(Engine, run, who, (command, risk) => AskCommandAsync(run.Run, run.Assistant, command, risk, remember: true, run.Origin),
+                RunForAssistant(supervisor, run.Shared ?? RemoteWho(run.Origin), run.Run,
+                    who => AssistantCommands.RunAsync(Engine, run, who, (command, risk) => AskCommandAsync(run.Run, command, risk, remember: true, run.Origin),
                         CommandPermit(run.Scheduled, act: false), RemoteOf(run.Origin, userCommands: true)));
                 return true;
             case ActMessage act:
                 // A command made for the occasion (stage 8.1): nothing to trust for next time.
                 if (RefusedRemote(supervisor, act.Origin, act.Run)) return true;
-                RunForAssistant(supervisor, act.Assistant, act.Shared ?? RemoteWho(act.Origin, act.Assistant), act.Run,
-                    who => AssistantActs.ActAsync(Engine, act, who, (command, risk) => AskCommandAsync(act.Run, act.Assistant, command, risk, remember: false, act.Origin),
+                RunForAssistant(supervisor, act.Shared ?? RemoteWho(act.Origin), act.Run,
+                    who => AssistantActs.ActAsync(Engine, act, who, (command, risk) => AskCommandAsync(act.Run, command, risk, remember: false, act.Origin),
                         CommandPermit(act.Scheduled, act: true), RemoteOf(act.Origin, userCommands: false)));
                 return true;
             case SystemMessage system:
                 // One action of the catalogue for one group of tools (B9), made for the occasion: nothing to trust for next time.
                 if (RefusedRemote(supervisor, system.Origin, system.Run)) return true;
-                RunForAssistant(supervisor, system.Assistant, system.Shared ?? RemoteWho(system.Origin, system.Assistant), system.Run,
-                    who => AssistantSystem.RunAsync(Engine, system, who, (command, risk) => AskCommandAsync(system.Run, system.Assistant, command, risk, remember: false, system.Origin),
+                RunForAssistant(supervisor, system.Shared ?? RemoteWho(system.Origin), system.Run,
+                    who => AssistantSystem.RunAsync(Engine, system, who, (command, risk) => AskCommandAsync(system.Run, command, risk, remember: false, system.Origin),
                         CommandPermit(system.Scheduled, act: true), RemoteOf(system.Origin, userCommands: false)));
                 return true;
             case TelegramMessage telegram:
                 OnTelegramTool(supervisor, telegram);
                 return true;
             case SendPhoneMessage phone:
-                _ = Task.Run(() => supervisor.Send(AssistantPhone.Handle(phone, AssistantName(phone.Assistant))));
+                _ = Task.Run(() => supervisor.Send(AssistantPhone.Handle(phone, AssistantName)));
                 return true;
             case ScheduleMessage schedule:
                 OnSchedule(supervisor, schedule);
@@ -132,13 +132,13 @@ public partial class App
                 if (RefusedRemote(supervisor, runEvent.Origin, runEvent.Run, events: true)) return true;
                 _ = Task.Run(async () =>
                 {
-                    var who = runEvent.Shared ?? RemoteWho(runEvent.Origin, runEvent.Assistant) ?? AssistantName(runEvent.Assistant);
+                    var who = runEvent.Shared ?? RemoteWho(runEvent.Origin) ?? AssistantName;
                     // An order programmed by an assistant: events run only if run_event was approved for it.
                     bool? allowed = runEvent.Scheduled is null ? null : PermitOf(runEvent.Scheduled)?.Tools.Contains("run_event") == true;
                     var end = await AssistantCommands.RunEventAsync(Engine, runEvent, who,
                         (rule, risk) => runEvent.Origin is { } origin
-                            ? AskForTelegramAsync(origin, "event-" + runEvent.Run, runEvent.Assistant, Loc.T("assistantCommand.askEvent", rule.Name))
-                            : Dispatcher.InvokeAsync(() => AskUserAsync("event-" + runEvent.Run, runEvent.Assistant, Loc.T("assistantCommand.askEvent", rule.Name), false, CommandAskSeconds)).Task.Unwrap(),
+                            ? AskForTelegramAsync(origin, "event-" + runEvent.Run, Loc.T("assistantCommand.askEvent", rule.Name))
+                            : Dispatcher.InvokeAsync(() => AskUserAsync("event-" + runEvent.Run, Loc.T("assistantCommand.askEvent", rule.Name), false, CommandAskSeconds)).Task.Unwrap(),
                         allowed, RemoteOf(runEvent.Origin, userCommands: false)).ConfigureAwait(false);
                     supervisor.Send(end);
                 });
@@ -160,11 +160,11 @@ public partial class App
 
     /// <summary>Runs something for the assistant off the pipe's thread and sends its <c>end</c>.</summary>
     /// <param name="shared">The program that asked through the MCP server (its name goes in the history), or null.</param>
-    private static void RunForAssistant(AssistantSupervisor supervisor, string assistant, string? shared, string runId,
+    private static void RunForAssistant(AssistantSupervisor supervisor, string? shared, string runId,
         Func<string, Task<EndMessage>> run) =>
         _ = Task.Run(async () =>
         {
-            var who = shared ?? AssistantName(assistant);
+            var who = shared ?? AssistantName;
             try
             {
                 supervisor.Send(await run(who).ConfigureAwait(false));
@@ -190,11 +190,11 @@ public partial class App
     /// makes the command trusted.
     /// </summary>
     /// <param name="origin">Asked in an order from Telegram: the owner answers (on the PC if they are there, else by Telegram), and nothing becomes trusted.</param>
-    private Task<string> AskCommandAsync(string run, string assistant, Core.Model.Command command, Core.Assistant.ToolRisk risk, bool remember, string? origin = null) =>
-        origin is not null ? AskForTelegramAsync(origin, "run-" + run, assistant, Loc.T("assistantCommand.ask", command.Name)) :
+    private Task<string> AskCommandAsync(string run, Core.Model.Command command, Core.Assistant.ToolRisk risk, bool remember, string? origin = null) =>
+        origin is not null ? AskForTelegramAsync(origin, "run-" + run, Loc.T("assistantCommand.ask", command.Name)) :
         Dispatcher.InvokeAsync(async () =>
         {
-            var choice = await AskUserAsync("run-" + run, assistant, Loc.T("assistantCommand.ask", command.Name), remember && risk == Core.Assistant.ToolRisk.AskOnce, CommandAskSeconds);
+            var choice = await AskUserAsync("run-" + run, Loc.T("assistantCommand.ask", command.Name), remember && risk == Core.Assistant.ToolRisk.AskOnce, CommandAskSeconds);
             if (remember && choice == "always" && !Config.Settings.AssistantTrustedCommands.Contains(command.Id))
                 Config.Settings.AssistantTrustedCommands = [.. Config.Settings.AssistantTrustedCommands, command.Id];
             return choice;
