@@ -4484,7 +4484,7 @@
   "toolsOptions.tileRunning": "{0} en marcha",
   "toolsOptions.tileMissing": "faltan {0}",
   "toolsOptions.tileAllKept": "todos guardados",
-  "toolsOptions.allOn": "todas encendidas",
+  "toolsOptions.tileOn": "{0} encendida(s)",
   "toolsOptions.searchTitle": "Buscar una herramienta",
   "toolsOptions.searchIntro": "Entre todas: las incluidas, las tuyas y las de cada servidor.",
   "toolsOptions.searchMore": "Y {0} más: escribe algo más concreto.",

@@ -190,14 +190,14 @@ public partial class AssistantToolsSection : UserControl
         var card = Card(Loc.T("toolsOptions.summary"), Loc.T("toolsOptions.summaryIntro"));
         var tiles = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 4, -4, 0) };
         // The three count alike (5.0.493): big, what they are in (subjects, folders and files on their own, servers); under it,
-        // how many tools; under that, how they are.
+        // how many tools; under that, how many are on (5.0.494).
         var files = state?.Files ?? [];
         var entries = files.Count(f => GroupOf(f.File) is null) + files.Select(f => GroupOf(f.File)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Count();
         var ownOff = files.Count(f => IsOff(f, own));
         tiles.Children.Add(Tile(SymbolRegular.Toolbox24, Loc.T("settings.nav.toolBuiltin"), SubjectsIn(builtin.Select(t => t.Name)).Count(),
-            Loc.T("toolsOptions.tileTools", builtin.Count), Off(builtin), "tools/builtin"));
+            Loc.T("toolsOptions.tileTools", builtin.Count), Loc.T("toolsOptions.tileOn", builtin.Count(t => t.Enabled)), "tools/builtin"));
         tiles.Children.Add(Tile(SymbolRegular.DocumentData24, Loc.T("settings.nav.toolFiles"), entries, Loc.T("toolsOptions.tileTools", files.Count),
-            broken > 0 ? Loc.T("toolsOptions.tileBroken", broken) : ownOff > 0 ? Loc.T("toolsOptions.groupOff", ownOff) : Loc.T("toolsOptions.allOn"), "tools/files", broken > 0));
+            broken > 0 ? Loc.T("toolsOptions.tileBroken", broken) : Loc.T("toolsOptions.tileOn", files.Count - ownOff), "tools/files", broken > 0));
         tiles.Children.Add(Tile(SymbolRegular.PlugConnected24, Loc.T("settings.nav.toolServers"), servers.Count,
             Loc.T("toolsOptions.tileTools", mcp.Count), Loc.T("toolsOptions.tileRunning", running), "tools/servers"));
         tiles.Children.Add(Tile(SymbolRegular.Key24, Loc.T("settings.nav.toolSecrets"), secrets.Count,
@@ -250,9 +250,6 @@ public partial class AssistantToolsSection : UserControl
         }
         Body.Children.Add(search.Border);
     }
-
-    private static string? Off(IReadOnlyCollection<ToolInfo> tools) =>
-        tools.Count(t => !t.Enabled) is var off and > 0 ? Loc.T("toolsOptions.groupOff", off) : Loc.T("toolsOptions.allOn");
 
     private static bool Matches(ToolInfo tool, string search) =>
         tool.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || TitleOf(tool).Contains(search, StringComparison.OrdinalIgnoreCase)

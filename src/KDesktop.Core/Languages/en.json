@@ -4484,7 +4484,7 @@
   "toolsOptions.tileRunning": "{0} running",
   "toolsOptions.tileMissing": "{0} missing",
   "toolsOptions.tileAllKept": "all kept",
-  "toolsOptions.allOn": "all on",
+  "toolsOptions.tileOn": "{0} on",
   "toolsOptions.searchTitle": "Find a tool",
   "toolsOptions.searchIntro": "Among all of them: built-in, yours and each server's.",
   "toolsOptions.searchMore": "And {0} more: type something more specific.",
