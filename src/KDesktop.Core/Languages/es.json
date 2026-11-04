@@ -4480,7 +4480,7 @@
   "toolsOptions.summary": "Herramientas",
   "toolsOptions.summaryIntro": "Lo que puede hacer el asistente cuando le pides algo. Entra en cada grupo para apagar las que no quieras, elegir cuándo pregunta antes o probarlas.",
   "toolsOptions.tileBroken": "{0} con errores",
-  "toolsOptions.tileTools": "{0} herramientas",
+  "toolsOptions.tileTools": "con {0} herramientas en total",
   "toolsOptions.tileRunning": "{0} en marcha",
   "toolsOptions.tileMissing": "faltan {0}",
   "toolsOptions.tileAllKept": "todos guardados",

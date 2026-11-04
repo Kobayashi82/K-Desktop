@@ -4480,7 +4480,7 @@
   "toolsOptions.summary": "Tools",
   "toolsOptions.summaryIntro": "What the assistant can do when you ask it something. Open each group to switch off the ones you don't want, choose when it asks first or try them.",
   "toolsOptions.tileBroken": "{0} with errors",
-  "toolsOptions.tileTools": "{0} tools",
+  "toolsOptions.tileTools": "with {0} tools in all",
   "toolsOptions.tileRunning": "{0} running",
   "toolsOptions.tileMissing": "{0} missing",
   "toolsOptions.tileAllKept": "all kept",
