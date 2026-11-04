@@ -8,13 +8,12 @@ using KDesktop.Core.Voice;
 namespace KDesktop.Views.Assistant;
 
 /// <summary>
-/// Options → Assistant → how it is called: its wake word (a word has one owner: choosing one of K-Desktop's commands takes
-/// it) and its key to talk (refused while a command or K-Desktop answers it).
+/// Options → Assistant → how it is called: its wake words (5.0.486: several; a word has one owner: adding one of K-Desktop's
+/// commands takes it) and its key to talk (refused while a command or K-Desktop answers it).
 /// </summary>
 public partial class AssistantGeneralView : UserControl
 {
     private readonly App _app = App.Current;
-    private bool _filling;
     private string? _capturing;
     /// <summary>The key last refused, with who has it (shown until another one is chosen).</summary>
     private string? _refused;
@@ -22,12 +21,26 @@ public partial class AssistantGeneralView : UserControl
     public AssistantGeneralView()
     {
         InitializeComponent();
+        void OnWords() => Dispatcher.BeginInvoke(Refresh);
+        void OnSetting(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(Core.Model.AppSettings.VoiceWakeListen) or nameof(Core.Model.AppSettings.AssistantWakeWordIds)
+                or nameof(Core.Model.AppSettings.KDesktopWakeWords))
+                Dispatcher.BeginInvoke(Refresh);
+        }
         Loaded += (_, _) =>
         {
             _app.AssistantChanged += Refresh;
+            _app.Voice.WakeWords.Changed += OnWords;
+            _app.Config.Settings.PropertyChanged += OnSetting;
             Refresh();
         };
-        Unloaded += (_, _) => _app.AssistantChanged -= Refresh;
+        Unloaded += (_, _) =>
+        {
+            _app.AssistantChanged -= Refresh;
+            _app.Voice.WakeWords.Changed -= OnWords;
+            _app.Config.Settings.PropertyChanged -= OnSetting;
+        };
     }
 
     private static string WhoName => App.AssistantName;
@@ -38,8 +51,8 @@ public partial class AssistantGeneralView : UserControl
     private string Shown()
     {
         var s = _app.Config.Settings;
-        return string.Join('|', string.Join(',', _app.Voice.WakeWords.Words.Select(w => $"{w.Id}:{w.Name}:{_app.WakeOwnerOf(w.Id)}")),
-            s.AssistantWakeWord, _app.AssistantTalkHotkey);
+        return string.Join('|', string.Join(',', _app.Voice.WakeWords.Words.Select(w => $"{w.Id}:{w.Name}:{w.Enabled}:{_app.WakeOwnerOf(w.Id)}")),
+            string.Join(',', _app.AssistantWakeWords), s.VoiceWakeListen, _app.AssistantTalkHotkey);
     }
 
     private void Refresh()
@@ -48,38 +61,47 @@ public partial class AssistantGeneralView : UserControl
         var shown = Shown();
         if (shown == _shown) return;
         _shown = shown;
-        _filling = true;
         CallIntro.Text = Loc.T("assistantGeneral.callIntro", WhoName);
         FillWake();
         ShowTalkKey();
-        _filling = false;
     }
 
-    // ── its word ─────────────────────────────────────────────────────────
+    // ── its words ────────────────────────────────────────────────────────
 
     private void FillWake()
     {
-        List<WakeOption> options = [new(null, Loc.T("assistantOptions.wakeNone"))];
-        foreach (var word in _app.Voice.WakeWords.Words)
-        {
-            // A word of another owner says whose it is: choosing it here takes it from that one.
-            var owner = _app.WakeOwnerOf(word.Id);
-            options.Add(new(word.Id, owner == WakeOwner.Commands ? Loc.T("assistantOptions.wakeOfKDesktop", word.Name) : word.Name));
-        }
+        var words = _app.Voice.WakeWords.Words;
+        var mine = _app.AssistantWakeWords.Select(id => words.FirstOrDefault(w => w.Id == id)).OfType<WakeWord>().ToList();
+        WakeChips.ItemsSource = mine.Select(w => new WakeChip(w.Id, w.Name, Loc.T("assistantGeneral.wakeRemove", w.Name))).ToList();
+        WakeNoneText.Visibility = mine.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // The others: a word of the commands says so (adding it here takes it from them).
+        var before = (WakeBox.SelectedItem as WakeOption)?.Id;
+        List<WakeOption> options = [.. words.Where(w => !mine.Contains(w)).Select(w =>
+            new WakeOption(w.Id, _app.WakeOwnerOf(w.Id) == WakeOwner.Commands ? Loc.T("assistantOptions.wakeOfKDesktop", w.Name) : w.Name))];
         WakeBox.ItemsSource = options;
-        var mine = _app.Config.Settings.AssistantWakeWord;
-        WakeBox.SelectedItem = options.FirstOrDefault(o => o.Id == mine) ?? options[0];
+        WakeBox.SelectedItem = options.FirstOrDefault(o => o.Id == before) ?? options.FirstOrDefault();
+        WakeBox.Visibility = WakeAddButton.Visibility = options.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        RecordWakeButton.Margin = new Thickness(options.Count > 0 ? 8 : 0, 0, 0, 0);
+
+        // Why one of its words would not be heard.
+        List<string> warnings = [];
+        if (mine.Count > 0 && !_app.Config.Settings.VoiceWakeListen) warnings.Add(Loc.T("assistantGeneral.wakeListenOff"));
+        warnings.AddRange(mine.Where(w => !w.Enabled).Select(w => Loc.T("assistantGeneral.wakeOff", w.Name)));
+        WakeWarning.Text = string.Join("\n", warnings);
+        WakeWarning.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void OnWakeChanged(object sender, SelectionChangedEventArgs e)
+    private void OnAddWake(object sender, RoutedEventArgs e)
     {
-        if (_filling || WakeBox.SelectedItem is not WakeOption option || option.Id == _app.Config.Settings.AssistantWakeWord) return;
-        // After this event: the box is filled again when it changes.
-        Dispatcher.BeginInvoke(() =>
-        {
-            if (option.Id is null) _app.SetAssistantWakeWord(null);
-            else _app.SetWakeOwner(option.Id, WakeOwner.Assistant);
-        });
+        if (WakeBox.SelectedItem is not WakeOption { Id: { } id }) return;
+        _app.SetWakeOwner(id, WakeOwner.Assistant);
+    }
+
+    /// <summary>✕ on one of its words: it becomes nobody's (Options → Wake words gives it to the commands).</summary>
+    private void OnRemoveWake(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string id }) _app.SetWakeOwner(id, WakeOwner.Nobody);
     }
 
     /// <summary>Records a new wake word (with the name the assistant suggests) and gives it to this one.</summary>
@@ -91,7 +113,7 @@ public partial class AssistantGeneralView : UserControl
             return;
         }
         if (Dialogs.WakeWordDialog.Record(Window.GetWindow(this), suggestedName: WhoName) is { } recorded)
-            _app.SetAssistantWakeWord(recorded.Id);
+            _app.SetWakeOwner(recorded.Id, WakeOwner.Assistant);
     }
 
     // ── its key to talk ──────────────────────────────────────────────────

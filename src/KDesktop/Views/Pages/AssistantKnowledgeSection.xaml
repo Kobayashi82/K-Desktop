@@ -6,10 +6,19 @@
     <!-- Options → Assistant → «Lo que sabe» (stage 19.4): the folders of documents the assistants know, how far they are read,
          what was read of each one, a search to try; read it all again or forget it (DataContext: the settings). The assistant
          process reads them and keeps the index; this asks and shows. -->
+    <UserControl.Resources>
+        <!-- A part of the panel under the one before (the files of a folder, a search to try): a line on top -->
+        <Style x:Key="SubBlock" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+            <Setter Property="Padding" Value="0,16,0,0" />
+        </Style>
+    </UserControl.Resources>
     <StackPanel>
-        <Border Style="{StaticResource Card}">
+        <!-- Inside its panel of «Lo que sabe» (5.0.486), which has the title -->
+        <Border>
             <StackPanel>
-                <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr knowledgeOptions.title}" />
                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr knowledgeOptions.intro}" />
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,12">
                     <ui:Button MinHeight="36" Appearance="Primary" Icon="{ui:SymbolIcon FolderAdd24}" Content="{l:Tr knowledgeOptions.add}" Click="OnAdd" />
@@ -85,7 +94,7 @@
         </Border>
 
         <!-- The files of a folder («Ver archivos»): a search, a filter, and the list in its own scroll -->
-        <Border x:Name="FilesCard" Style="{StaticResource Card}" Visibility="Collapsed">
+        <Border x:Name="FilesCard" Style="{StaticResource SubBlock}" Visibility="Collapsed">
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -113,7 +122,7 @@
         </Border>
 
         <!-- A search to try: what an assistant would get -->
-        <Border x:Name="TryCard" Style="{StaticResource Card}">
+        <Border x:Name="TryCard" Style="{StaticResource SubBlock}">
             <StackPanel>
                 <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,2" Text="{l:Tr knowledgeOptions.tryTitle}" />
                 <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" Text="{l:Tr knowledgeOptions.tryHint}" />

@@ -42,6 +42,7 @@ public partial class MainWindow : FluentWindow
         App.Current.AssistantChanged += UpdateStatus;
         App.Current.AssistantBrainChanged += OnBrainChanged;
         App.Current.Calendar.Changed += OnCalendarChanged;
+        App.Current.Config.Settings.PropertyChanged += OnSettingChanged;
         Services.ThemeService.Changed += OnThemeChanged;
         SourceInitialized += (_, _) => FileDrop.Attach(this, OnFilesDropped);
         // A QuickMenu open over this window (Probar, or its hotkey) closes with a click here, as it does anywhere else.
@@ -56,6 +57,7 @@ public partial class MainWindow : FluentWindow
             App.Current.AssistantChanged -= UpdateStatus;
             App.Current.AssistantBrainChanged -= OnBrainChanged;
             App.Current.Calendar.Changed -= OnCalendarChanged;
+            App.Current.Config.Settings.PropertyChanged -= OnSettingChanged;
             Services.ThemeService.Changed -= OnThemeChanged;
             foreach (var page in _pages.Values.OfType<IDisposable>()) page.Dispose();
         };
@@ -197,10 +199,18 @@ public partial class MainWindow : FluentWindow
 
     private void OnCalendarChanged() => Dispatcher.BeginInvoke(UpdateAgendaNav);
 
-    /// <summary>The Agenda in the list only while some calendar is shown in it (Opciones › Calendario › Mostrar en la agenda).</summary>
+    private void OnSettingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Core.Model.AppSettings.ShowAgenda)) Dispatcher.BeginInvoke(UpdateAgendaNav);
+    }
+
+    /// <summary>
+    /// The Agenda in the list only while some calendar is shown in it (Opciones › Calendario › Mostrar en la agenda) and it is
+    /// not hidden (Opciones › Calendario › Agenda).
+    /// </summary>
     private void UpdateAgendaNav()
     {
-        var shown = App.Current.Calendar.Calendars.Any(c => c.Visible);
+        var shown = App.Current.Config.Settings.ShowAgenda && App.Current.Calendar.Calendars.Any(c => c.Visible);
         AgendaNav.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         if (!shown && _current == "agenda") Navigate("commands");
     }

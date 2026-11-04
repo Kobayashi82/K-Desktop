@@ -32,7 +32,8 @@ veces y un poco de habla normal para que aprenda lo que *no* es la palabra.
 
 ![Grabar una palabra de activación](../../images/es/wake-wizard-recording.png)
 
-- Cada palabra es de **K-Desktop** (tus comandos), de **un asistente**, o de nadie (no se escucha).
+- **Para**: cada palabra es de tus **Comandos**, del **Asistente** (puede tener varias; solo se ofrece con su módulo
+  encendido, y la que ya es suya se queda así) o de **Nadie** (no se escucha). Dársela a uno se la quita al otro.
 - **Sensibilidad**: más a la derecha la pilla con más facilidad, pero también puede saltar sin que la digas. **Probar** te
   dice qué tal va.
 - *Responder más rápido*: si el detector no tiene dudas, contesta sin comprobarlo con Parakeet.

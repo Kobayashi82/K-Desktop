@@ -15,7 +15,8 @@ public class AssistantTargetingTests
               "assistantPersonal": { "lander": { "prompt": "Soy Lander" }, "kdesktop": { "prompt": " Eres Zorg. ", "language": "en" } } } }
             """)!;
         Assert.True(config.Upgrade());
-        Assert.Equal("w2", config.Settings.AssistantWakeWord);
+        Assert.Equal(["w2"], config.Settings.AssistantWakeWordIds);
+        Assert.Null(config.Settings.AssistantWakeWord);
         Assert.Equal("F8", config.Settings.AssistantTalkHotkey);
         Assert.Equal("Eres Zorg.", config.Settings.AssistantPrompt);
         var saved = Json.Serialize(config);
@@ -50,12 +51,24 @@ public class AssistantTargetingTests
     public void TheWordKeyAndPromptAreSaved()
     {
         var config = new AppConfig();
-        config.Settings.AssistantWakeWord = "w1";
+        config.Settings.AssistantWakeWordIds = ["w1", "w3"];
         config.Settings.AssistantTalkHotkey = "F9";
         config.Settings.AssistantPrompt = "Eres Zorg.";
         var back = Json.Deserialize<AppConfig>(Json.Serialize(config))!;
-        Assert.Equal("w1", back.Settings.AssistantWakeWord);
+        Assert.Equal(["w1", "w3"], back.Settings.AssistantWakeWordIds);
         Assert.Equal("F9", back.Settings.AssistantTalkHotkey);
         Assert.Equal("Eres Zorg.", back.Settings.AssistantPrompt);
+    }
+
+    /// <summary>Until 5.0.485 the assistant had one word: it becomes the first of its list.</summary>
+    [Fact]
+    public void TheOneWordOfBeforeBecomesAList()
+    {
+        var config = Json.Deserialize<AppConfig>("""{ "schemaVersion": 3, "settings": { "assistantWakeWord": "w1" } }""")!;
+        Assert.True(config.Upgrade());
+        Assert.Equal(["w1"], config.Settings.AssistantWakeWordIds);
+        var saved = Json.Serialize(config);
+        Assert.DoesNotContain("\"assistantWakeWord\"", saved, StringComparison.Ordinal);
+        Assert.False(Json.Deserialize<AppConfig>(saved)!.Upgrade());
     }
 }

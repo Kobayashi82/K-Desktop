@@ -6,7 +6,7 @@ abrir reuniones, y el asistente puede mirar y cambiar tu agenda.
 
 ## La Agenda
 
-**Agenda**, en el menú lateral encima de *Registro*, sale mientras algún calendario tenga **Mostrar en la agenda**. Enseña
+**Agenda**, en el menú lateral encima de *Registro*, sale mientras algún calendario tenga **Mostrar en la agenda** (y *Opciones → Calendario → Mostrar la Agenda* esté encendido). Enseña
 las citas, cada una del color de su calendario, de dos formas:
 
 - **Lista**: los días desde hoy, con hoy siempre arriba (aunque no tengas nada). La cita que está pasando lleva **Ahora**

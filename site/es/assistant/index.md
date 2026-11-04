@@ -17,7 +17,7 @@ y en *Panel → Asistente*. Va en un proceso aparte, sin permisos de administrad
 2. La primera vez, K-Desktop pregunta si descarga su voz (por defecto Paradee, unos pocos megas). Si dices que no, no se
    descarga nada: contesta por escrito hasta que descargues una voz en [Voz](voice.md).
 3. En [Cerebro](brain.md), elige el modelo con el que piensa (o descarga uno).
-4. En *Opciones → Asistente → Cómo le hablas*, dale una **palabra de activación** y una **tecla para hablarle**.
+4. En *Opciones → Asistente → Cómo le hablas*, dale una o varias **palabras de activación** y una **tecla para hablarle**.
 
 ## Opciones → Asistente
 
@@ -26,12 +26,15 @@ y en *Panel → Asistente*. Va en un proceso aparte, sin permisos de administrad
 - **Activar el módulo Asistente**, y cómo está.
 - **Dónde estás**: para el tiempo cuando no se dice el sitio.
 - **Preguntar antes de hacer algo**: nunca, solo lo arriesgado (energía, scripts…) o también la primera vez.
-- **Cómo le hablas**: su palabra de activación y su tecla para hablarle. Una palabra grabada es de un solo dueño: los
-  comandos de K-Desktop, el asistente o nadie. Con la voz de K-Desktop apagada, el asistente tampoco escucha.
-- **Personalidad → Editar prompt…**: las instrucciones que recibe su IA, en una ventana propia. *Restablecer* vuelve a
+- **Cómo le hablas**: sus palabras de activación y su tecla para hablarle. Puede tener varias: **Añadir** una de las
+  grabadas (una de tus comandos dice *(Comandos de K-Desktop)* y pasa al asistente) o grabar una nueva; la ✕ de cada una
+  la deja para nadie. Una palabra grabada es de un solo dueño: tus comandos, el asistente o nadie. Si una de sus palabras
+  está apagada en *Palabras de activación*, o la escucha continua está apagada, lo avisa. Con la voz de K-Desktop
+  apagada, el asistente tampoco escucha.
+- **Personalidad → Editar**: las instrucciones que recibe su IA, en una ventana propia. *Restablecer* vuelve a
   poner el de K-Desktop; *Guardar* se queda con el tuyo.
 
-Cerebro, voz, herramientas, memoria, notas y documentos tienen su propia página en el mismo grupo.
+Cerebro, voz, *Lo que sabe* (memoria, notas y documentos) y herramientas tienen su propia página en el mismo grupo.
 
 ## Panel → Asistente
 
@@ -50,7 +53,7 @@ Cerebro, voz, herramientas, memoria, notas y documentos tienen su propia página
 
 | Cómo | |
 |---|---|
-| **Su palabra** | Dila y después la orden |
+| **Sus palabras** | Di una y después la orden |
 | **Su tecla** | Mantenla pulsada y habla |
 | **Escribiendo** | El chat de *Panel → Asistente*, la ventana de chat, o la caja que abre *Asistente: preguntar* sin texto |
 | **Móvil** | La pestaña *Asistente* de la app web, escrito o hablado |

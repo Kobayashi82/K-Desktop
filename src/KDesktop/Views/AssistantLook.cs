@@ -11,6 +11,9 @@ public sealed record WakeOption(string? Id, string Name)
     public override string ToString() => Name;
 }
 
+/// <summary>One of the assistant's wake words, as a chip with its ✕ (<paramref name="RemoveText"/>: its tooltip).</summary>
+public sealed record WakeChip(string Id, string Name, string RemoveText);
+
 /// <summary>A model to think with (stage 3.2): <paramref name="Value"/> empty is the general one.</summary>
 public sealed record ModelOption(string Value, string Name)
 {
@@ -36,8 +39,9 @@ public static class AssistantLook
     /// <summary>How it is called: «Se le llama «Dot» o con F8», «Sin palabra ni tecla».</summary>
     public static string CallText(App app)
     {
-        var word = app.Config.Settings.AssistantWakeWord is { } wordId
-            ? app.Voice.WakeWords.Words.FirstOrDefault(w => w.Id == wordId)?.Name : null;
+        var names = app.AssistantWakeWords.Select(id => app.Voice.WakeWords.Words.FirstOrDefault(w => w.Id == id)?.Name)
+            .OfType<string>().Select(n => $"«{n}»").ToList();
+        var word = names.Count > 0 ? string.Join(", ", names) : null;
         var key = app.AssistantTalkHotkey;
         return (word, key.Length > 0 ? key : null) switch
         {

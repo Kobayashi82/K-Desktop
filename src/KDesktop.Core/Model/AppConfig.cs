@@ -143,6 +143,13 @@ public sealed class AppConfig
             Settings.AssistantWakeWords = null;
             changed = true;
         }
+        // Until 5.0.485 the assistant had one word: now it can have several.
+        if (Settings.AssistantWakeWord is { } word)
+        {
+            Settings.AssistantWakeWordIds = [.. (Settings.AssistantWakeWordIds ?? []).Append(word).Distinct()];
+            Settings.AssistantWakeWord = null;
+            changed = true;
+        }
         if (Settings.AssistantTalkHotkeys is { } talkKeys)
         {
             if (talkKeys.GetValueOrDefault(kdesktop) is { Length: > 0 } key) Settings.AssistantTalkHotkey = key;
@@ -687,6 +694,12 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _snippetOptionsOpen;
     [ObservableProperty] private bool _snippetNotesFolded;
 
+    /// <summary>
+    /// The panels of Options folded away (5.0.486; «voice.hotkeys», «knowledge.notes»…: <c>OptionsFold</c> in the window); the
+    /// rest are open. Replaced whole.
+    /// </summary>
+    [ObservableProperty] private List<string> _foldedOptions = [];
+
     /// <summary>Disposiciones: «Zonas» and «Notas» folded away, and «Opciones» unfolded.</summary>
     [ObservableProperty] private bool _arrangementZonesFolded;
     [ObservableProperty] private bool _arrangementOptionsOpen;
@@ -889,10 +902,15 @@ public partial class AppSettings : ObservableObject
     [JsonIgnore] public bool AssistantActive => AssistantEnabled && !AssistantDisabled;
 
     /// <summary>
-    /// The wake word of the assistant: the id of a recorded wake word (null: none). A word belongs to one owner at most
-    /// (<see cref="Voice.WakeOwners"/>).
+    /// The wake words of the assistant (5.0.486): ids of recorded wake words (null or empty: none). A word belongs to one
+    /// owner at most (<see cref="Voice.WakeOwners"/>). Replaced whole.
     /// </summary>
-    [ObservableProperty] private string? _assistantWakeWord;
+    [ObservableProperty] private List<string>? _assistantWakeWordIds;
+
+    /// <summary>Until 5.0.485, its one wake word: only read, to keep it (<see cref="AppConfig.Upgrade"/>).</summary>
+    [ObservableProperty]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    private string? _assistantWakeWord;
 
     /// <summary>Until 5.0.484, the word of each assistant by id: only read, to keep K-Desktop's (<see cref="AppConfig.Upgrade"/>).</summary>
     [ObservableProperty]
@@ -1130,6 +1148,9 @@ public partial class AppSettings : ObservableObject
 
     /// <summary>The section of Options shown last ("appearance", "brain"…); null: the first.</summary>
     [ObservableProperty] private string? _settingsSection;
+
+    /// <summary>The Agenda in the list on the left (Options › Calendario, 5.0.486), while some calendar is shown in it.</summary>
+    [ObservableProperty] private bool _showAgenda = true;
 
     /// <summary>The commands (ids) an assistant runs without asking first («yes, and don't ask again»). Replaced whole on every change.</summary>
     [ObservableProperty] private List<string> _assistantTrustedCommands = [];

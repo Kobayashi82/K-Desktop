@@ -118,6 +118,8 @@ public partial class App
         {
             // Language and theme reach the assistant in its welcome: a new process takes them.
             _assistantLook = (AssistantLanguage, ThemeService.IsDark);
+            // The voice of the process before (another language) no longer speaks: the new one says which does.
+            ForgetAssistantVoice();
             current.Restart();
         }
         if (_assistant is { IsRunning: true })
@@ -283,16 +285,8 @@ public partial class App
         return [];
     }
 
-    /// <summary>Gives the assistant its wake word (taken from K-Desktop's commands), or none.</summary>
-    public void SetAssistantWakeWord(string? wakeWordId)
-    {
-        Config.Settings.AssistantWakeWord = wakeWordId;
-        // A word has one owner (5.0.109): given to an assistant, it no longer calls K-Desktop's commands.
-        if (wakeWordId is not null && Config.Settings.KDesktopWakeWords?.Contains(wakeWordId) == true)
-            Config.Settings.KDesktopWakeWords = [.. Config.Settings.KDesktopWakeWords.Where(id => id != wakeWordId)];
-        Log.Info($"Asistente: palabra de activación: {wakeWordId ?? "ninguna"}");
-        AssistantChanged?.Invoke();
-    }
+    /// <summary>The assistant's wake words (5.0.486: it can have several), in the order they were given.</summary>
+    public IReadOnlyList<string> AssistantWakeWords => Config.Settings.AssistantWakeWordIds ?? [];
 
     /// <summary>
     /// The tray's «Assistant» submenu, only while the module is on: freeing the brain and the way to the panel.

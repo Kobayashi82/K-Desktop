@@ -1,18 +1,18 @@
 # Memoria, notas y documentos
 
-El asistente guarda tres cosas distintas, cada una con su página en *Opciones → Asistente*:
+El asistente guarda tres cosas distintas, cada una en un panel de *Opciones → Asistente → Lo que sabe* (cada uno se pliega):
 
 | | Qué es | Dices |
 |---|---|---|
-| **Memoria** | Lo que saben de **ti**: tu nombre, lo que te gusta, fechas importantes | «recuerda que mi jefe se llama Luis» |
-| **Notas** | Lo que les pides que te **apunten** | «apunta que tengo que comprar leche» |
-| **Lo que sabe** | Tus **documentos**: carpetas y archivos que leen para contestarte con lo que dicen | «¿qué dice mi contrato sobre la fianza?» |
+| **Memoria** | Lo que sabe de **ti**: tu nombre, lo que te gusta, fechas importantes | «recuerda que mi jefe se llama Luis» |
+| **Notas** | Lo que le pides que te **apunte** | «apunta que tengo que comprar leche» |
+| **Tus documentos** | Carpetas y archivos que lee para contestarte con lo que dicen | «¿qué dice mi contrato sobre la fianza?» |
 
 Todo se queda en tu PC.
 
 ## Memoria
 
-![Opciones → Memoria](../../images/es/memory.png)
+![Opciones → Lo que sabe → Memoria](../../images/es/memory.png)
 
 - «Recuerda que…», «acuérdate de que…» lo guarda al momento, sin depender de la IA.
 - «¿Qué tienes en la memoria?» te dice lo más importante.
@@ -25,7 +25,7 @@ una orden encaja con algo que recuerdan, lo usan: «cuando diga "lo de siempre",
 
 ## Notas
 
-![Opciones → Notas](../../images/es/notes.png)
+![Opciones → Lo que sabe → Notas](../../images/es/notes.png)
 
 «Apunta que…», «anota…», «apúntame…» guarda una nota; «¿qué tenía apuntado?» o «¿qué tenía que comprar?» las busca. También las cambian
 hablando: «quita la leche de la lista de la compra», «añade huevos a la lista» (una lista por líneas o en una sola,
@@ -34,9 +34,9 @@ deshacer desde la actividad). En la
 página se pueden añadir, editar y borrar. Una respuesta larga de la hoja de lectura se puede guardar como nota con *Guardar
 como nota* (ver [Respuestas largas](voice.md#respuestas-largas)).
 
-## Lo que sabe (tus documentos)
+## Tus documentos
 
-![Opciones → Lo que sabe](../../images/es/knowledge.png)
+![Opciones → Lo que sabe → Tus documentos](../../images/es/knowledge.png)
 
 Añade **carpetas** (*Añadir carpeta…*) o **archivos** sueltos (*Añadir archivos…*) con tus documentos —apuntes, manuales,
 contratos, facturas…— y el asistente te contesta con lo que dicen y te dicen de dónde sale. Se leen una vez en este PC y

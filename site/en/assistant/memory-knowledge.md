@@ -1,18 +1,18 @@
 # Memory, notes and documents
 
-The assistant keeps three different things, each with its page in *Settings → Assistant*:
+The assistant keeps three different things, each in a panel of *Settings → Assistant → What it knows* (each one folds):
 
 | | What it is | You say |
 |---|---|---|
-| **Memory** | What they know about **you**: your name, what you like, important dates | «remember that my boss is called Luis» |
-| **Notes** | What you ask them to **note down** for you | «note that I have to buy milk» |
-| **What it knows** | Your **documents**: folders and files they read so they can answer with what they say | «what does my contract say about the deposit?» |
+| **Memory** | What it knows about **you**: your name, what you like, important dates | «remember that my boss is called Luis» |
+| **Notes** | What you ask it to **note down** for you | «note that I have to buy milk» |
+| **Your documents** | Folders and files it reads so it can answer with what they say | «what does my contract say about the deposit?» |
 
 All of it stays on your PC.
 
 ## Memory
 
-![Settings → Memory](../../images/en/memory.png)
+![Settings → What it knows → Memory](../../images/en/memory.png)
 
 - «Remember that…», «keep in mind that…», «don't forget that…» saves it at once, without depending on the AI.
 - «What do you know about me?» / «What do you remember about me?» tells you the most important things.
@@ -25,7 +25,7 @@ When an order fits something they remember, they use it: «when I say "the usual
 
 ## Notes
 
-![Settings → Notes](../../images/en/notes.png)
+![Settings → What it knows → Notes](../../images/en/notes.png)
 
 «Note that…», «write down…», «make a note to…» saves a note; «what did I write down?» or «read me the shopping list» finds
 them. They also change them by voice: «take the milk off the shopping list», «add eggs to the list» (a list one per line or
@@ -33,9 +33,9 @@ all in one line, «Shopping: milk, eggs and bread», keeps its shape), «delete 
 ask which one; anything can be undone from the activity). On the page you can add, edit and delete them. A long answer on the reading sheet can be kept as a note with *Save
 as a note* (see [Long answers](voice.md#long-answers)).
 
-## What it knows (your documents)
+## Your documents
 
-![Settings → What it knows](../../images/en/knowledge.png)
+![Settings → What it knows → Your documents](../../images/en/knowledge.png)
 
 Add **folders** (*Add folder…*) or single **files** (*Add files…*) with your documents —notes, manuals, contracts,
 invoices…— and the assistant answers with what they say and tell you where it comes from. They are read once on this PC

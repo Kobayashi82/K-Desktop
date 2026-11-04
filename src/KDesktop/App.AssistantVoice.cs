@@ -25,29 +25,29 @@ public partial class App
         // Until 5.0.108 every word no assistant had was K-Desktop's.
         if (s.KDesktopWakeWords is null)
         {
-            s.KDesktopWakeWords = WakeOwners.Migrated(words, s.AssistantWakeWord);
+            s.KDesktopWakeWords = WakeOwners.Migrated(words, AssistantWakeWords);
             Log.Info($"Voz: palabras de K-Desktop: {string.Join(", ", Voice.WakeWords.Words.Where(w => s.KDesktopWakeWords.Contains(w.Id)).Select(w => $"«{w.Name}»"))}");
         }
-        Voice.WakeWords.Asleep = WakeOwners.Asleep(words, s.AssistantWakeWord, s.KDesktopWakeWords, AssistantActive);
+        Voice.WakeWords.Asleep = WakeOwners.Asleep(words, AssistantWakeWords, s.KDesktopWakeWords, AssistantActive);
     }
 
     /// <summary>Whose a recorded word is.</summary>
-    public WakeOwner WakeOwnerOf(string wordId) => WakeOwners.Of(wordId, Config.Settings.AssistantWakeWord, Config.Settings.KDesktopWakeWords);
+    public WakeOwner WakeOwnerOf(string wordId) => WakeOwners.Of(wordId, AssistantWakeWords, Config.Settings.KDesktopWakeWords);
 
-    /// <summary>Gives a recorded word to K-Desktop's commands, the assistant or nobody; it stops being anyone else's.</summary>
+    /// <summary>
+    /// Gives a recorded word to K-Desktop's commands, the assistant or nobody; it stops being anyone else's (given to the
+    /// assistant, it no longer calls the commands, and the other way round).
+    /// </summary>
     public void SetWakeOwner(string wordId, WakeOwner owner)
     {
         var s = Config.Settings;
-        if (owner == WakeOwner.Assistant)
-        {
-            SetAssistantWakeWord(wordId);
-            return;
-        }
-        if (s.AssistantWakeWord == wordId) s.AssistantWakeWord = null;
+        var assistant = AssistantWakeWords.Where(id => id != wordId).ToList();
+        if (owner == WakeOwner.Assistant) assistant.Add(wordId);
+        s.AssistantWakeWordIds = assistant;
         var kdesktop = (s.KDesktopWakeWords ?? []).Where(id => id != wordId).ToList();
         if (owner == WakeOwner.Commands) kdesktop.Add(wordId);
         s.KDesktopWakeWords = kdesktop;
-        Log.Info($"Voz: la palabra {wordId} es ahora {(owner == WakeOwner.Nobody ? "de nadie" : "de K-Desktop")}");
+        Log.Info($"Voz: la palabra {wordId} es ahora {owner switch { WakeOwner.Nobody => "de nadie", WakeOwner.Assistant => "del asistente", _ => "de los comandos" }}");
         AssistantChanged?.Invoke();
     }
 
@@ -56,15 +56,15 @@ public partial class App
     {
         var s = Config.Settings;
         if (s.KDesktopWakeWords?.Contains(wordId) == true) s.KDesktopWakeWords = [.. s.KDesktopWakeWords.Where(id => id != wordId)];
-        if (s.AssistantWakeWord == wordId) s.AssistantWakeWord = null;
+        if (AssistantWakeWords.Contains(wordId)) s.AssistantWakeWordIds = [.. AssistantWakeWords.Where(id => id != wordId)];
     }
 
     /// <summary>
-    /// Who an order called with a wake word is for (any thread): the assistant's word, the assistant (only listened to while
-    /// it is active: <see cref="UpdateSleepingWakeWords"/>). Null: it is K-Desktop's commands.
+    /// Who an order called with a wake word is for (any thread): one of the assistant's words, the assistant (only listened
+    /// to while it is active: <see cref="UpdateSleepingWakeWords"/>). Null: it is K-Desktop's commands.
     /// </summary>
     private VoiceAddressee? VoiceAddresseeOf(string wakeWordId) =>
-        Config.Settings.AssistantEnabled && Config.Settings.AssistantWakeWord == wakeWordId ? AddresseeFor() : null;
+        Config.Settings.AssistantEnabled && AssistantWakeWords.Contains(wakeWordId) ? AddresseeFor() : null;
 
     /// <summary>
     /// The assistant as the one an order is for: it gets the text and shows that it listens; the other programs stay turned

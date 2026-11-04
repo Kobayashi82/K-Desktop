@@ -32,7 +32,8 @@ a bit of normal speech so it learns what is *not* the word.
 
 ![Recording a wake word](../../images/en/wake-wizard-recording.png)
 
-- Each word belongs to **K-Desktop** (your commands), to **an assistant**, or to nobody (not listened to).
+- **For**: each word is for your **Commands**, the **Assistant** (it can have several; offered only while its module is
+  on, and one that is already its stays so) or **Nobody** (not listened to). Giving a word to one takes it from the other.
 - **Sensitivity**: further right catches it more easily, but it may also go off without you saying it. **Try** tells you
   how it does.
 - *Answer faster*: when the detector has no doubt, it answers without checking with Parakeet.

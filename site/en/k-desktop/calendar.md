@@ -6,7 +6,7 @@ events and join meetings, and the assistant can check and change your agenda.
 
 ## The Agenda
 
-**Agenda**, in the side menu above *History*, is there while some calendar has **Show in the agenda**. It shows the events,
+**Agenda**, in the side menu above *History*, is there while some calendar has **Show in the agenda** (and *Settings → Calendar → Show the Agenda* is on). It shows the events,
 each in its calendar's colour, in two ways:
 
 - **List**: the days from today on, with today always at the top (even with nothing on it). The event going on now has

@@ -56,6 +56,7 @@ public partial class CalendarsSection : UserControl
         try
         {
             Root.Children.Clear();
+            BuildAgenda();
             BuildCalendars();
             BuildReminders();
         }
@@ -63,6 +64,16 @@ public partial class CalendarsSection : UserControl
         {
             _building = false;
         }
+    }
+
+    /// <summary>Whether the Agenda is in the list on the left (5.0.486; it still needs a calendar shown in it).</summary>
+    private void BuildAgenda()
+    {
+        var card = CalendarUi.Card(Root, Loc.T("nav.agenda"));
+        var show = new ToggleSwitch { IsChecked = App.Current.Config.Settings.ShowAgenda };
+        System.Windows.Automation.AutomationProperties.SetName(show, Loc.T("calendars.showAgenda"));
+        show.Click += (_, _) => App.Current.Config.Settings.ShowAgenda = show.IsChecked == true;
+        card.Children.Add(CalendarUi.Row(Loc.T("calendars.showAgenda"), Loc.T("calendars.showAgendaHint"), show, 0));
     }
 
     // ── calendars ────────────────────────────────────────────────────────

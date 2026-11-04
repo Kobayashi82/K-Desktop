@@ -12,17 +12,46 @@
                 <TextBlock Style="{StaticResource CardTitle}" Margin="0,0,0,2" Text="{l:Tr assistantGeneral.callTitle}" />
                 <TextBlock x:Name="CallIntro" Style="{StaticResource Caption}" TextWrapping="Wrap" />
 
+                <!-- Its words (it can have several): chips with ✕, as K-Board's apps; a word of the commands chosen here moves to it -->
                 <Grid Style="{StaticResource SettingRow}" Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,0,8">
                         <TextBlock Text="{l:Tr assistantOptions.wakeWord}" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr assistantGeneral.wakeHint}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ComboBox x:Name="WakeBox" MinWidth="220" MaxWidth="300" VerticalAlignment="Center" DisplayMemberPath="Name"
-                                  SelectionChanged="OnWakeChanged" AutomationProperties.Name="{l:Tr assistantOptions.wakeWord}" />
-                        <ui:Button MinHeight="36" x:Name="RecordWakeButton" Margin="6,0,0,0" VerticalAlignment="Stretch" Icon="{ui:SymbolIcon Record24}" Click="OnRecordWake"
-                                   ToolTip="{l:Tr assistantOptions.wakeRecord}" AutomationProperties.Name="{l:Tr assistantOptions.wakeRecord}" />
+                    <StackPanel Grid.Row="1">
+                        <TextBlock x:Name="WakeNoneText" Style="{StaticResource Caption}" Margin="0,0,0,8" Text="{l:Tr assistantOptions.wakeNone}" />
+                        <ItemsControl x:Name="WakeChips" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Chip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource ChipText}" />
+                                            <ui:Button Style="{StaticResource IconButton}" Padding="4" Margin="4,0,0,0" Click="OnRemoveWake" Tag="{Binding Id}"
+                                                       ToolTip="{Binding RemoveText}" AutomationProperties.Name="{Binding RemoveText}">
+                                                <ui:SymbolIcon Symbol="Dismiss24" FontSize="12" />
+                                            </ui:Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <ComboBox x:Name="WakeBox" Width="320" VerticalAlignment="Center" DisplayMemberPath="Name"
+                                      AutomationProperties.Name="{l:Tr assistantOptions.wakeWord}" />
+                            <ui:Button x:Name="WakeAddButton" Appearance="Primary" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="{l:Tr common.add}"
+                                       Icon="{ui:SymbolIcon Add24}" Click="OnAddWake" />
+                            <ui:Button MinHeight="36" x:Name="RecordWakeButton" Margin="8,0,0,0" VerticalAlignment="Stretch" Icon="{ui:SymbolIcon Record24}" Click="OnRecordWake"
+                                       ToolTip="{l:Tr assistantOptions.wakeRecord}" AutomationProperties.Name="{l:Tr assistantOptions.wakeRecord}" />
+                        </StackPanel>
+                        <!-- A word of its switched off, or no listening at all: it would not be heard -->
+                        <TextBlock x:Name="WakeWarning" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Kd.Warning}" Visibility="Collapsed" />
                     </StackPanel>
                 </Grid>
 
@@ -33,7 +62,7 @@
                         <TextBlock x:Name="TalkHint" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- As tall as the word's combo above, and without a key as wide as it with its record button -->
+                        <!-- As tall as the word's combo above -->
                         <ui:Button v:TrimmedTip.IsEnabled="True" x:Name="TalkKeyButton" VerticalAlignment="Stretch" MinHeight="{Binding ActualHeight, ElementName=WakeBox}" MinWidth="264"
                                    Click="OnCaptureTalkKey" AutomationProperties.Name="{l:Tr assistantGeneral.talkKey}" />
                         <ui:Button MinHeight="36" VerticalAlignment="Stretch" x:Name="TalkKeyClear" Margin="8,0,0,0" Icon="{ui:SymbolIcon Dismiss24}" ToolTip="{l:Tr common.remove}"

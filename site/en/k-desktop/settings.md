@@ -1,7 +1,8 @@
 # Settings, data and privacy
 
 *Settings* is organised in foldable groups, with a search box at the top (Ctrl+F): type «volume» or «backup» and it goes
-there.
+there. In the sections with several panels (*Appearance*, *General*, *Voice*, *Magnifier* and the assistant's *What it
+knows*) each panel folds, and stays as you left it.
 
 ![Settings → Appearance](../../images/en/settings-appearance.png)
 

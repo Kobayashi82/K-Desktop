@@ -95,6 +95,8 @@ internal sealed class AssistantSession : IDisposable
                 Tools?.Configure(welcome.Config?["tools"] as JsonObject);
                 Personal.Configure(welcome.Config?["personal"] as JsonObject);
                 Voice?.Configure(welcome.Config?["voice"] as JsonObject);
+                // Which voice speaks now, unasked: K-Desktop may still have the one of the process before (another language).
+                if (Voice is { } voice) link.Send(voice.State());
                 Tools?.Start();
                 if (Talk is { } ready) _ = ready.WarmAsync();
             };

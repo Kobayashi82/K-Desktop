@@ -50,6 +50,9 @@ public partial class SettingsPage : UserControl
         void OnSetting(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName is nameof(AppSettings.UdpScope) or nameof(AppSettings.UdpKey)) UpdateUdpScopeHint();
+            // Whose each word is (also given from Options → Assistant), and whether «Asistente» can be chosen.
+            if (e.PropertyName is nameof(AppSettings.AssistantEnabled) or nameof(AppSettings.AssistantWakeWordIds) or nameof(AppSettings.KDesktopWakeWords))
+                Dispatcher.BeginInvoke(UpdateWakeWords);
             // Trying the magnifier: a new zoom shows at once (shape and size come with the settings being applied).
             if (e.PropertyName is nameof(AppSettings.ZoomLevel) && _zoomTesting && _app.Engine.Magnifier.IsOn)
                 _app.Engine.Magnifier.On(_app.Config.Settings.ZoomLevel);
@@ -126,6 +129,8 @@ public partial class SettingsPage : UserControl
     internal static string CurrentKey(string key) => key switch
     {
         "bodiless" or "assistants" or "catalog" => "assistant",
+        // Until 5.0.485 the memory and the notes had a section each.
+        "memory" or "notes" => "knowledge",
         _ when key.StartsWith("assistants/", StringComparison.Ordinal) => "assistant",
         _ when key.StartsWith("speech/", StringComparison.Ordinal) => "speech",
         _ => key,
@@ -262,13 +267,19 @@ public partial class SettingsPage : UserControl
     private void UpdateWakeWords()
     {
         _fillingWake = true;
-        List<WakeOwnerOption> owners =
-        [
-            new(WakeOwner.Commands, Loc.T("settings.wakeOwnerKDesktop")),
-            new(WakeOwner.Assistant, Loc.T("settings.wakeOwnerKDesktopAssistant")),
-            new(WakeOwner.Nobody, Loc.T("settings.wakeOwnerNone")),
-        ];
-        WakeList.ItemsSource = _app.Voice.WakeWords.Words.Select(w => new WakeRow(w, owners, owners.First(o => o.Owner == _app.WakeOwnerOf(w.Id)))).ToList();
+        var moduleOn = _app.Config.Settings.AssistantEnabled;
+        var rows = new List<WakeRow>();
+        foreach (var word in _app.Voice.WakeWords.Words)
+        {
+            var owner = _app.WakeOwnerOf(word.Id);
+            // «Asistente» only while the module is on; a word that is already its stays so (it is not listened to meanwhile).
+            List<WakeOwnerOption> owners = [new(WakeOwner.Commands, Loc.T("settings.wakeOwnerKDesktop"))];
+            if (moduleOn || owner == WakeOwner.Assistant)
+                owners.Add(new(WakeOwner.Assistant, Loc.T(moduleOn ? "settings.wakeOwnerKDesktopAssistant" : "settings.wakeOwnerAssistantOff")));
+            owners.Add(new(WakeOwner.Nobody, Loc.T("settings.wakeOwnerNone")));
+            rows.Add(new WakeRow(word, owners, owners.First(o => o.Owner == owner)));
+        }
+        WakeList.ItemsSource = rows;
         WakeNone.Visibility = _app.Voice.WakeWords.Words.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         _fillingWake = false;
     }

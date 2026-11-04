@@ -1,7 +1,8 @@
 # Opciones, datos y privacidad
 
 *Opciones* está organizada en grupos plegables, con un buscador arriba (Ctrl+F): escribe «volumen» o «copia» y te lleva
-allí.
+allí. En las secciones con varios paneles (*Apariencia*, *General*, *Voz*, *Lupa* y *Lo que sabe* del asistente) cada
+panel se pliega, y se queda como lo dejaste.
 
 ![Opciones → Apariencia](../../images/es/settings-appearance.png)
 

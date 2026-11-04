@@ -172,7 +172,7 @@ del idioma), no habla: no hay voz de reserva.
 | `t` | Dir. | Campos | Qué es |
 |---|---|---|---|
 | `voice` | K→A | `op` (`state`, `test`, `stop`, `unload`, `render`), `text` (para `test` y `render`), `turn` (para `render`, desde 5.0.439) | Preguntar cómo está la voz, decir una frase de prueba (suena aunque haya algo a pantalla completa), pararla o soltar los modelos de voz de la memoria (antes de borrar sus archivos, o al deshabilitar el asistente). Con `render` (Telegram, fase 5.2), `text` con la voz del asistente vuelve en `speechAudio` y `speechEnd` con ese `turn`, sin sonar: K-Desktop hace con ella una nota de voz; `speechEnd` con `stopped` si no hay voz |
-| `voiceState` | A→K | `engine` (el que habla de verdad: `paradee`, `kokoro`, `piper` u `off` si no puede), `kokoroLoaded`, `piperLoaded` (la clave de la voz de Piper en memoria, o nada) | Tras cada `voice` `state` y cada cambio de la sección `voice` |
+| `voiceState` | A→K | `engine` (el que habla de verdad: `paradee`, `kokoro`, `piper` u `off` si no puede), `kokoroLoaded`, `piperLoaded` (la clave de la voz de Piper en memoria, o nada) | Al conectar (tras el `welcome`, 5.0.486), tras cada `voice` `state` y cada cambio de la sección `voice` |
 
 ### Lo que sabe (fase 19)
 

@@ -6,7 +6,7 @@
                  xmlns:core="clr-namespace:KDesktop.Core;assembly=KDesktop.Core"
                  Title="{x:Static core:AppPaths.AppName}"
                  Width="1340" Height="860"
-                 MinWidth="1180" MinHeight="713"
+                 MinWidth="1180" MinHeight="800"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
@@ -139,16 +139,16 @@
                             <TextBlock Text="{l:Tr nav.snippets}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
-                    <ListBoxItem Tag="arrangements">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="WindowApps24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
-                            <TextBlock Text="{l:Tr nav.arrangements}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </ListBoxItem>
                     <ListBoxItem Tag="panels">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="DesktopPulse24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
                             <TextBlock Text="{l:Tr nav.panels}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="arrangements">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="WindowApps24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
+                            <TextBlock Text="{l:Tr nav.arrangements}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
                     <ListBoxItem x:Name="AssistantNav" Tag="assistant" Visibility="Collapsed">

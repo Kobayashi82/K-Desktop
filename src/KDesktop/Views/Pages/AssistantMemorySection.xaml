@@ -5,12 +5,12 @@
              xmlns:l="clr-namespace:KDesktop.Localization">
     <!-- Options → Assistant → Memory (stage 3.7): what the assistants know about the user, to see, add, edit and delete
          (DataContext: the settings, from the options page). The assistant process keeps it; this asks and shows. -->
-    <Border Style="{StaticResource Card}">
+    <!-- Inside its panel of «Lo que sabe» (5.0.486), which has the title -->
+    <Border>
         <StackPanel>
             <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,16,0">
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr memoryOptions.title}" />
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr memoryOptions.intro}" />
                 </StackPanel>
                 <ui:Button MinHeight="36" x:Name="ClearButton" Grid.Column="1" VerticalAlignment="Center" Icon="{ui:SymbolIcon Delete24}"

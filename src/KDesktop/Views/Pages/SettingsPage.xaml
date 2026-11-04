@@ -289,9 +289,11 @@
             </StackPanel.RenderTransform>
 
             <!-- Appearance -->
-            <Border Style="{StaticResource Card}" Tag="appearance">
+            <ui:CardExpander Tag="appearance" Margin="0,0,0,12" Icon="{ui:SymbolIcon Color24}" v:OptionsFold.Key="appearance.look" AutomationProperties.Name="{l:Tr settings.appearance}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.appearance}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.appearance}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -329,12 +331,14 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- Appearance: translating K-Desktop -->
-            <Border Style="{StaticResource Card}" Tag="appearance">
+            <ui:CardExpander Tag="appearance" Margin="0,0,0,12" Icon="{ui:SymbolIcon Translate24}" v:OptionsFold.Key="appearance.translate" AutomationProperties.Name="{l:Tr settings.translate}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.translate}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.translate}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -355,12 +359,14 @@
                         </Grid>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- General: pause -->
-            <Border Style="{StaticResource Card}" Tag="general">
+            <ui:CardExpander Tag="general" Margin="0,0,0,12" Icon="{ui:SymbolIcon Pause24}" v:OptionsFold.Key="general.pause" AutomationProperties.Name="{l:Tr settings.pauseTitle}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.pauseTitle}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.pauseTitle}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -403,12 +409,14 @@
                         <v:SoundPicker Grid.Column="1" Sound="{Binding ResumeSound}" />
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- General -->
-            <Border Style="{StaticResource Card}" Tag="general">
+            <ui:CardExpander Tag="general" Margin="0,0,0,12" Icon="{ui:SymbolIcon Settings24}" v:OptionsFold.Key="general.main" AutomationProperties.Name="{l:Tr settings.general}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.general}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.general}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -449,12 +457,14 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- General: hotkeys and sounds -->
-            <Border Style="{StaticResource Card}" Tag="general">
+            <ui:CardExpander Tag="general" Margin="0,0,0,12" Icon="{ui:SymbolIcon Keyboard24}" v:OptionsFold.Key="general.hotkeys" AutomationProperties.Name="{l:Tr settings.hotkeysSounds}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.hotkeysSounds}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.hotkeysSounds}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -512,7 +522,7 @@
                         <ui:TextBox Grid.Column="1" Text="{Binding StartupMessage, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" PlaceholderText="{l:Tr settings.startupMessageNone}" />
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- OSD -->
             <Border Style="{StaticResource Card}" Tag="osd" MinWidth="560">
@@ -1235,9 +1245,11 @@
             </Border>
 
             <!-- Voice: the switch, the models and the microphone -->
-            <Border Style="{StaticResource Card}" Tag="voice">
+            <ui:CardExpander Tag="voice" Margin="0,0,0,12" Icon="{ui:SymbolIcon Mic24}" v:OptionsFold.Key="voice.main" AutomationProperties.Name="{l:Tr settings.voice}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.voice}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.voice}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -1278,12 +1290,14 @@
                         </Grid>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- Voice: the hotkeys to talk and to dictate, and how they are used -->
-            <Border Style="{StaticResource Card}" Tag="voice" IsEnabled="{Binding VoiceEnabled}">
+            <ui:CardExpander Tag="voice" IsEnabled="{Binding VoiceEnabled}" Margin="0,0,0,12" Icon="{ui:SymbolIcon Keyboard24}" v:OptionsFold.Key="voice.hotkeys" AutomationProperties.Name="{l:Tr settings.voiceHotkeys}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.voiceHotkeys}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.voiceHotkeys}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -1336,12 +1350,14 @@
                         </Grid>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- Voice: what happens while it listens -->
-            <Border Style="{StaticResource Card}" Tag="voice" IsEnabled="{Binding VoiceEnabled}">
+            <ui:CardExpander Tag="voice" IsEnabled="{Binding VoiceEnabled}" Margin="0,0,0,12" Icon="{ui:SymbolIcon Speaker224}" v:OptionsFold.Key="voice.listening" AutomationProperties.Name="{l:Tr settings.voiceWhileListening}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.voiceWhileListening}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.voiceWhileListening}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -1378,7 +1394,7 @@
                         </Grid>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- Wake words: recorded with the user's voice, as many as wanted (their own section since 5.0.237) -->
             <Border Style="{StaticResource Card}" Tag="wake" IsEnabled="{Binding VoiceEnabled}">
@@ -2067,9 +2083,11 @@
             </Border>
 
             <!-- Magnifier (5.0.262: a section of its own) -->
-            <Border Style="{StaticResource Card}" Tag="zoom">
+            <ui:CardExpander Tag="zoom" Margin="0,0,0,12" Icon="{ui:SymbolIcon ZoomIn24}" v:OptionsFold.Key="zoom.main" AutomationProperties.Name="{l:Tr settings.zoom}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.zoom}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.zoom}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="270" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -2152,12 +2170,14 @@
                     </Grid>
                     <ui:Button x:Name="ZoomTestButton" MinHeight="36" Margin="0,12,0,0" HorizontalAlignment="Left" Content="{l:Tr settings.zoomTest}" Icon="{ui:SymbolIcon ZoomIn24}" Click="OnZoomTest" />
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- How the lupa looks -->
-            <Border Style="{StaticResource Card}" Tag="zoom">
+            <ui:CardExpander Tag="zoom" Margin="0,0,0,12" Icon="{ui:SymbolIcon Eye24}" v:OptionsFold.Key="zoom.look" AutomationProperties.Name="{l:Tr settings.zoomLook}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.zoomLook}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.zoomLook}" />
                     <Grid Style="{StaticResource LensOnlyRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="360" /></Grid.ColumnDefinitions>
                         <TextBlock VerticalAlignment="Center" Margin="0,0,24,0" Text="{l:Tr settings.zoomBorder}" />
@@ -2301,12 +2321,14 @@
                         <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding ZoomSmooth}" AutomationProperties.Name="{l:Tr settings.zoomSmooth}" />
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- How the lupa behaves -->
-            <Border Style="{StaticResource Card}" Tag="zoom">
+            <ui:CardExpander Tag="zoom" Margin="0,0,0,12" Icon="{ui:SymbolIcon Options24}" v:OptionsFold.Key="zoom.behaviour" AutomationProperties.Name="{l:Tr settings.zoomBehaviour}">
+                <ui:CardExpander.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.zoomBehaviour}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </ui:CardExpander.Header>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr settings.zoomBehaviour}" />
                     <Grid Style="{StaticResource SettingRow}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
@@ -2337,7 +2359,7 @@
                         </Grid>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ui:CardExpander>
 
             <!-- Data -->
             <Border Style="{StaticResource Card}" Tag="data">
@@ -2471,9 +2493,27 @@
             <local:AssistantGeneralSection Tag="assistant" />
             <local:AssistantBrainSection Tag="brain" />
             <local:AssistantVoiceSection Tag="speech" />
-            <local:AssistantMemorySection Tag="memory" />
-            <local:AssistantNotesSection Tag="notes" />
-            <local:AssistantKnowledgeSection Tag="knowledge" />
+            <!-- What it knows (5.0.486): its memory, its notes and your documents, each one folding -->
+            <StackPanel Tag="knowledge">
+                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon BookInformation24}" v:OptionsFold.Key="knowledge.memory" AutomationProperties.Name="{l:Tr settings.nav.memory}">
+                    <ui:CardExpander.Header>
+                        <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.nav.memory}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </ui:CardExpander.Header>
+                    <local:AssistantMemorySection />
+                </ui:CardExpander>
+                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon Note24}" v:OptionsFold.Key="knowledge.notes" AutomationProperties.Name="{l:Tr settings.nav.notes}">
+                    <ui:CardExpander.Header>
+                        <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.nav.notes}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </ui:CardExpander.Header>
+                    <local:AssistantNotesSection />
+                </ui:CardExpander>
+                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon DocumentSearch24}" v:OptionsFold.Key="knowledge.documents" AutomationProperties.Name="{l:Tr knowledgeOptions.documents}">
+                    <ui:CardExpander.Header>
+                        <TextBlock FontWeight="SemiBold" Text="{l:Tr knowledgeOptions.documents}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </ui:CardExpander.Header>
+                    <local:AssistantKnowledgeSection />
+                </ui:CardExpander>
+            </StackPanel>
             <local:AssistantToolsSection Tag="tools" Part="tools" />
             <local:AssistantToolsSection Tag="tools/builtin" Part="tools/builtin" />
             <local:AssistantToolsSection x:Name="SubjectSection" Tag="tools/subject" Part="tools/subject" />

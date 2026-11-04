@@ -72,10 +72,9 @@ public partial class SettingsPage
             new("assistant", "Bot24", "settings.nav.assistant"),
             new("brain", "BrainCircuit24", "settings.nav.brain"),
             new("speech", "PersonVoice24", "settings.nav.assistantVoice"),
-            new("tools", "Wrench24", "settings.nav.tools"),
-            new("memory", "BookInformation24", "settings.nav.memory"),
-            new("notes", "Note24", "settings.nav.notes"),
+            // Its memory, its notes and your documents, as three panels (5.0.486)
             new("knowledge", "Library24", "settings.nav.knowledge"),
+            new("tools", "Wrench24", "settings.nav.tools"),
         ]),
     ];
 

@@ -16,7 +16,7 @@ It has no character on the desktop: what it is doing (listening, thinking, runni
 2. The first time, K-Desktop asks whether to download its voice (by default Paradee, a few megabytes). If you say no,
    nothing is downloaded: it answers in writing until you download a voice in [Voice](voice.md).
 3. In [Brain](brain.md), choose the model it thinks with (or download one).
-4. In *Settings → Assistant → How you talk to it*, give it a **wake word** and a **key to talk**.
+4. In *Settings → Assistant → How you talk to it*, give it one or more **wake words** and a **key to talk**.
 
 ## Settings → Assistant
 
@@ -25,12 +25,15 @@ It has no character on the desktop: what it is doing (listening, thinking, runni
 - **Turn on the assistant module**, and how it is doing.
 - **Where you are**: for the weather when no place is said.
 - **Ask before doing something**: never, only risky things (power, scripts…), or also the first time.
-- **How you talk to it**: its wake word and its key to talk. A recorded word belongs to one owner: K-Desktop's commands,
-  the assistant or nobody. With K-Desktop's voice turned off, the assistant does not listen either.
-- **Personality → Edit prompt…**: the instructions its AI gets, in a window of their own. *Reset* brings back
+- **How you talk to it**: its wake words and its key to talk. It can have several words: **Add** one of the recorded
+  ones (one of your commands' says *(K-Desktop commands)* and moves to the assistant) or record a new one; the ✕ of each
+  one leaves it for nobody. A recorded word belongs to one owner: your commands, the assistant or nobody. If one of its
+  words is switched off in *Wake words*, or always-on listening is off, it says so. With K-Desktop's voice turned off,
+  the assistant does not listen either.
+- **Personality → Edit**: the instructions its AI gets, in a window of their own. *Reset* brings back
   K-Desktop's; *Save* keeps yours.
 
-Brain, voice, tools, memory, notes and documents have their own pages in the same group.
+Brain, voice, *What it knows* (memory, notes and documents) and tools have their own pages in the same group.
 
 ## Panel → Assistant
 
@@ -49,7 +52,7 @@ Brain, voice, tools, memory, notes and documents have their own pages in the sam
 
 | How | |
 |---|---|
-| **Its wake word** | Say it and then the order |
+| **Its wake words** | Say one and then the order |
 | **Its key to talk** | Hold it and speak |
 | **Writing** | The chat in *Panel → Assistant*, the chat window, or the box that *Assistant: ask* without text opens |
 | **Phone** | The *Assistant* tab of the web app, written or spoken |
