@@ -67,6 +67,7 @@ public sealed class JsonToolsTests : IDisposable
                     (200, $$"""[{"entity_id":"light.salon","state":"{{(path.EndsWith("on", StringComparison.Ordinal) ? "on" : "off")}}"}]"""),
                 "/api/states/sensor.salon_temperatura" => (200, """{"entity_id":"sensor.salon_temperatura","state":"21.5","attributes":{"unit_of_measurement":"°C"}}"""),
                 "/echo" => (200, "Me llegó: " + request.Headers["Authorization"]),
+                "/torrents" => (200, """[{"hash":"a1","name":"Peli","state":"downloading","progress":0.5,"extra":1},{"hash":"b2","Name":"Serie","state":"stoppedDL","progress":1}]"""),
                 _ => (500, "base caída"),
             };
             var bytes = Encoding.UTF8.GetBytes(answer);
@@ -196,6 +197,47 @@ public sealed class JsonToolsTests : IDisposable
         Assert.Contains("ha_token", result.Text, StringComparison.Ordinal);
         Assert.Equal("La base no responde.", result.Reply);
         Assert.Empty(Requests());
+    }
+
+    /// <summary>«pick» with «{…}»: only those fields of each item of a list (a long answer fits for the model).</summary>
+    [Fact]
+    public async Task APickWithFieldsKeepsOnlyThoseOfEachItem()
+    {
+        Write("torrents.json", $$$"""
+            {
+              "name": "torrents",
+              "type": "http",
+              "description": "Lists the torrents.",
+              "readsOnly": true,
+              "request": { "url": "{{{_address}}}torrents", "pick": "{name,state,progress}" }
+            }
+            """);
+        var (runner, _, _) = Make();
+        var result = (await runner.RunAsync("torrents", Args("{}"), Lander, "torrents", "ai", default)).Result!;
+        Assert.False(result.Failed, result.Text);
+        Assert.Equal("""[{"name":"Peli","state":"downloading","progress":0.5},{"Name":"Serie","state":"stoppedDL","progress":1}]""", result.Text);
+        Assert.Equal("downloading", JsonTemplate.Pick(System.Text.Json.Nodes.JsonNode.Parse("""[{"state":"downloading","x":1}]"""), "0.{state}.state")!.GetValue<string>());
+    }
+
+    /// <summary>A form body (qBittorrent's): each value goes encoded, so a magnet's «&amp;» does not split it; plain text stays as it is.</summary>
+    [Theory]
+    [InlineData("application/x-www-form-urlencoded", "urls=magnet%3A%3Fxt%3Durn%3Abtih%3Aabc%26dn%3DLa%20peli&category=movies")]
+    [InlineData("text/plain", "urls=magnet:?xt=urn:btih:abc&dn=La peli&category=movies")]
+    public async Task AFormBodyEncodesEachValue(string contentType, string sent)
+    {
+        Write("descargar.json", $$$"""
+            {
+              "name": "descargar",
+              "type": "http",
+              "description": "Adds a torrent.",
+              "parameters": { "url": { "type": "string" } },
+              "request": { "method": "POST", "url": "{{{_address}}}echo", "contentType": "{{{contentType}}}", "bodyText": "urls={{url}}&category=movies" }
+            }
+            """);
+        var (runner, _, _) = Make();
+        var result = (await runner.RunAsync("descargar", Args("""{"url":"magnet:?xt=urn:btih:abc&dn=La peli"}"""), Lander, "descarga", "ai", default)).Result!;
+        Assert.False(result.Failed, result.Text);
+        Assert.Equal($"POST /echo |  | {sent}", Assert.Single(Requests()));
     }
 
     [Fact]

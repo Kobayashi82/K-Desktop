@@ -83,6 +83,12 @@ public sealed partial class JsonTemplate(IReadOnlyDictionary<string, JsonNode?> 
         if (string.IsNullOrWhiteSpace(path)) return node;
         foreach (var part in path.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
+            // «{name,state}»: only those fields (of each item, in a list), so a long answer fits for the model (5.0.489).
+            if (part is ['{', .., '}'])
+            {
+                node = Keep(node, [.. part[1..^1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)]);
+                continue;
+            }
             node = node switch
             {
                 JsonObject obj => obj.TryGetPropertyValue(part, out var child) ? child
@@ -95,6 +101,17 @@ public sealed partial class JsonTemplate(IReadOnlyDictionary<string, JsonNode?> 
         }
         return node;
     }
+
+    /// <summary>An object with only <paramref name="fields"/> (in that order), or a list of them; anything else as it is.</summary>
+    private static JsonNode? Keep(JsonNode? node, string[] fields) => node switch
+    {
+        JsonObject obj => new JsonObject(fields
+            .Select(f => obj.FirstOrDefault(p => string.Equals(p.Key, f, StringComparison.OrdinalIgnoreCase)))
+            .Where(p => p.Key is not null)
+            .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
+        JsonArray array => new JsonArray([.. array.Select(item => Keep(item, fields))]),
+        _ => node?.DeepClone(),
+    };
 
     [GeneratedRegex(@"\{\{\s*([^{}]+?)\s*\}\}")]
     private static partial Regex Placeholder();

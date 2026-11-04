@@ -93,7 +93,7 @@
         "body": { "description": "JSON; a string that is only \"{{parameter}}\" is replaced keeping its type (number, true/false)" },
         "bodyText": { "type": "string", "description": "The body as text, instead of body" },
         "contentType": { "type": "string" },
-        "pick": { "type": "string", "description": "The part of the JSON answer given to the model: state, attributes.temperature, items.0.name" }
+        "pick": { "type": "string", "description": "The part of the JSON answer given to the model: state, attributes.temperature, items.0.name; {name,state} keeps only those fields (of each item, in a list)" }
       },
       "not": { "required": ["body", "bodyText"] }
     },

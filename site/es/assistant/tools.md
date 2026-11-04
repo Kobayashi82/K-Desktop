@@ -108,7 +108,7 @@ mandarte un Telegram, ejecutar uno de tus comandos con frases propias, encadenar
 
 - Están en `%APPDATA%\K-Desktop 5\Assistant\Tools\`, un `.json` por herramienta (*Herramientas → Personalizadas → Abrir
   carpeta*, o **Nueva** a partir de una plantilla). Se recargan un momento después de guardar, añadir o quitar una.
-- Esquema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Packages/Schemas/tool.schema.json).
+- Esquema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Schemas/tool.schema.json).
   Con `"$schema"` apuntando a él, tu editor te enseña los errores mientras escribes. Un archivo con errores no se carga y
   K-Desktop te dice por qué.
 - [Ejemplos](https://github.com/Kobayashi82/K-Desktop/tree/main/samples/Tools) de cada tipo.
@@ -164,7 +164,7 @@ En un `body` JSON, un texto que es **solo** `"{{parámetro}}"` conserva su tipo:
 
 | Tipo | Qué hace |
 |---|---|
-| **`http`** | Cualquier API web: `request` con `method` (GET por defecto), `url`, `headers`, `query`, `body` (o `bodyText` con `contentType`) y `pick` (la parte de la respuesta que se le da al modelo). Un código de error (4xx, 5xx) es un fallo |
+| **`http`** | Cualquier API web: `request` con `method` (GET por defecto), `url`, `headers`, `query`, `body` (o `bodyText` con `contentType`) y `pick` (la parte de la respuesta que se le da al modelo: `attributes.temperature`, `items.0.name`; `{name,state}` deja solo esos campos, de cada elemento si es una lista, para que una respuesta larga le quepa). Con `contentType` `application/x-www-form-urlencoded`, cada valor de `bodyText` va codificado (`urls={{url}}&category=movies`). Un código de error (4xx, 5xx) es un fallo |
 | **`kdesktop`** | Uno de tus comandos con frases propias: `"command": "Modo cine"`, por su nombre exacto (nunca uno parecido). Los comandos arriesgados preguntan como siempre |
 | **`routine`** | Varios `steps`: otra herramienta (incluida o JSON, nunca otra rutina) con sus `arguments`, uno de tus comandos (`"command"`) o una espera (`"wait": 1`, hasta 30 s). Un paso que falla para la rutina, salvo con `continueOnError` |
 | **`script`** | Uno de tus scripts: `"script": { "file": "comprobar.ps1", "args": ["{{host}}"], "env": { "API_KEY": "{{secret:mi_clave}}" } }`. `.ps1` (Windows PowerShell), `.bat`/`.cmd`, `.py` (con `uv run --script` si tienes uv; si no, `py` o `python`), `.js` (Node.js) o `.exe`. Van como tu usuario normal (nunca como administrador), sin ventana, 30 s como mucho; lo que escriben es la respuesta y un código de salida distinto de 0 es un fallo |

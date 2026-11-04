@@ -223,7 +223,11 @@ public sealed class HttpJsonTool(JsonToolDefinition definition, string file, Jso
         if (request.Body is { } body)
             message.Content = new StringContent(template.Fill(body)?.ToJsonString() ?? "null", Encoding.UTF8, MediaTypeHeaderValue.Parse(contentType ?? "application/json"));
         else if (request.BodyText is { } text)
-            message.Content = new StringContent(template.Fill(text), Encoding.UTF8, MediaTypeHeaderValue.Parse(contentType ?? "text/plain"));
+        {
+            // A form («urls={{url}}&category=…», as qBittorrent's): each value encoded, so a magnet's «&» stays in it (5.0.489).
+            var form = contentType?.StartsWith("application/x-www-form-urlencoded", StringComparison.OrdinalIgnoreCase) == true;
+            message.Content = new StringContent(template.Fill(text, form ? Uri.EscapeDataString : null), Encoding.UTF8, MediaTypeHeaderValue.Parse(contentType ?? "text/plain"));
+        }
 
         using var response = await Environment.Http.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         template.Status = (int)response.StatusCode;

@@ -108,7 +108,7 @@ you a Telegram message, run one of your commands with phrases of its own, chain 
 
 - They are in `%APPDATA%\K-Desktop 5\Assistant\Tools\`, one `.json` per tool (*Tools → Custom → Open folder*, or **New**
   from a template). They reload a moment after you save, add or remove one.
-- Schema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Packages/Schemas/tool.schema.json).
+- Schema: [`tool.schema.json`](https://github.com/Kobayashi82/K-Desktop/blob/main/src/KDesktop.Core/Assistant/Schemas/tool.schema.json).
   With `"$schema"` pointing to it your editor shows the mistakes as you type. A file with errors is not loaded and
   K-Desktop tells you why.
 - [Examples](https://github.com/Kobayashi82/K-Desktop/tree/main/samples/Tools) of every type.
@@ -162,7 +162,7 @@ In a JSON `body`, a text that is **only** `"{{parameter}}"` keeps its type: a nu
 
 | Type | What it does |
 |---|---|
-| **`http`** | Any web API: `request` with `method` (GET by default), `url`, `headers`, `query`, `body` (or `bodyText` with `contentType`) and `pick` (the part of the answer given to the model). An error status (4xx, 5xx) is a failure |
+| **`http`** | Any web API: `request` with `method` (GET by default), `url`, `headers`, `query`, `body` (or `bodyText` with `contentType`) and `pick` (the part of the answer given to the model: `attributes.temperature`, `items.0.name`; `{name,state}` keeps only those fields, of each item in a list, so a long answer fits). With `contentType` `application/x-www-form-urlencoded`, each value in `bodyText` is encoded (`urls={{url}}&category=movies`). An error status (4xx, 5xx) is a failure |
 | **`kdesktop`** | One of your commands with phrases of its own: `"command": "Cinema mode"`, by its exact name (never a similar one). Risky commands ask as always |
 | **`routine`** | Several `steps`: another tool (built-in or JSON, never another routine) with its `arguments`, one of your commands (`"command"`), or a wait (`"wait": 1`, up to 30 s). A failing step stops the routine unless it has `continueOnError` |
 | **`script`** | One of your scripts: `"script": { "file": "check.ps1", "args": ["{{host}}"], "env": { "API_KEY": "{{secret:my_key}}" } }`. `.ps1` (Windows PowerShell), `.bat`/`.cmd`, `.py` (with `uv run --script` if you have uv, otherwise `py` or `python`), `.js` (Node.js) or `.exe`. They run as your normal user (never as administrator), without a window, 30 s at most; what they print is the answer and an exit code other than 0 is a failure |
