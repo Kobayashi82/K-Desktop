@@ -309,12 +309,6 @@ public sealed partial class CommandEngine
             Log.Info($"Evento «{rule.Name}»{(end ? " (al terminar)" : "")} → «{command.Name}»");
             await RunAsync(command, source, foreground, false, depth, variables).ConfigureAwait(false);
         }
-        if (!end && rule.Ask is { IsEmpty: false } ask)
-        {
-            Log.Info($"Evento «{rule.Name}» → pide al asistente: «{ask.Text.Trim()}»");
-            if (ask.IsScheduled) _ui.AskAssistantScheduled(ask);
-            else _ui.AskAssistant(ask.Text.Trim());
-        }
     }
 
     private IEnumerable<Command> EventCommands(EventRule rule, bool end)

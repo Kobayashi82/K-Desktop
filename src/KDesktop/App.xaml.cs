@@ -132,23 +132,18 @@ public partial class App : Application
         });
         Favicons.Prefetch(Config.Commands.SelectMany(c => c.Actions));
 
-        Ui = new UiServices(Dispatcher, () => Config.Settings, () => ShowMainWindow(), () => _ = ExitAsync(Config.Settings.ExitSound)) { AssistantAsk = AskAssistantFromCommand, AssistantAskFor = AskForAnswerFromCommand, AnswerSheet = ShowAnswerSheetFromCommand, AssistantAskScheduled = AskScheduledFromEvent, AssistantSayer = SayFromCommand, AssistantBrainer = BrainFromCommand, AssistantChatter = ChatWindowFromCommand, AssistantToolUser = UseToolFromCommandAsync, Dictator = mode => _ = Voice.DictateAsync(mode) };
+        Ui = new UiServices(Dispatcher, () => Config.Settings, () => ShowMainWindow(), () => _ = ExitAsync(Config.Settings.ExitSound)) { Dictator = mode => _ = Voice.DictateAsync(mode) };
         Engine = new CommandEngine(Store, Ui, new ExecutionHistory(ExecutionHistory.DefaultFile));
         Events = new Core.Engine.Events.EventService(Engine, Ui, () => Config);
-        CreateCalendar();
-        CreateTelegram();
-        Events.Calendar = Calendar;
-        Engine.Calendar = Calendar;
         Voice = new Core.Voice.VoiceService(Ui, () => Config, cmd => Engine.RunAsync(cmd, TriggerSource.Voice),
             action => Engine.TestActionAsync(action, new Command { Name = Loc.T("settings.nav.media") }));
         Voice.History = Engine.History;
         Engine.SpeechToText = Voice.SpeechToText;
-        Voice.AddresseeOf = VoiceAddresseeOf;
         UpdateSleepingWakeWords();
-        AssistantChanged += UpdateSleepingWakeWords;
         Store.Changed += (_, _) => Dispatcher.BeginInvoke(UpdateSleepingWakeWords);
-        // A word just recorded with an assistant's name is given to it.
         Voice.WakeWords.Changed += () => Dispatcher.BeginInvoke(UpdateSleepingWakeWords);
+        // What «Decir en voz alta» says, heard back after a wake word, is K-Desktop's own voice, not an order.
+        Core.Speech.Speaker.Shared.Speaking += text => Voice.OwnVoices.Said("say", text, DateTime.Now);
         Engine.Recording.Changed += () => Dispatcher.BeginInvoke(ApplyTrayIcon);
         Engine.VideoChanged += () => Dispatcher.BeginInvoke(ApplyTrayIcon);
         Engine.Awake.Changed += () => Dispatcher.BeginInvoke(UpdateAwakeTray);
@@ -198,7 +193,6 @@ public partial class App : Application
         Ui.Notifier = Notifier.ShowCustom;
         Achievements.Unlocked += def => Dispatcher.BeginInvoke(() => Notifier.Show(def));
         Achievements.Load();
-        WireAccountAchievements();
 
         // Launcher (search box): its window is created now so the first opening is instant.
         Launcher = new LauncherController(() => Config, Engine, Achievements, Ui);
@@ -244,10 +238,9 @@ public partial class App : Application
         Router.HasCancellable = () => Engine.HasCancellable || Voice.IsListening;
         Router.CancelRequested += Engine.CancelAll;
         Router.CancelRequested += Voice.Cancel;
-        Router.VoiceRequested += (held, toAssistant) =>
+        Router.VoiceRequested += (held, to) =>
         {
-            if (toAssistant == HotkeyIndex.Dictation) _ = Voice.DictateAsync(held);
-            else if (toAssistant == HotkeyIndex.Assistant) Dispatcher.BeginInvoke(() => TalkToAssistant(held));
+            if (to == HotkeyIndex.Dictation) _ = Voice.DictateAsync(held);
             else _ = Voice.ListenAsync(held);
         };
         Router.DisabledInToggleRequested += window =>
@@ -321,9 +314,8 @@ public partial class App : Application
         SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.BeginInvoke(RememberMonitors);
 
         // Remote control
-        var assistants = new WebAssistants(this);
-        Udp = new UdpServer(Engine, Ui) { Assistants = assistants, OnUi = f => Dispatcher.CheckAccess() ? f() : Dispatcher.Invoke(f) };
-        Web = new WebServer(new WebHost(Dispatcher, Engine, Achievements, Voice) { Assistants = assistants, Ui = Ui });
+        Udp = new UdpServer(Engine, Ui);
+        Web = new WebServer(new WebHost(Dispatcher, Engine, Achievements, Voice) { Ui = Ui });
         Web.Devices.Paired += _ => Achievements.Unlock("pair");
         Web.PointerMoved += () => Achievements.Unlock("touchpad");
         Web.StateChanged += () => Dispatcher.BeginInvoke(() => _main?.UpdateStatus());
@@ -353,8 +345,6 @@ public partial class App : Application
 
         // Startup feedback and the «Al iniciar K-Desktop» events; a restart after an update is not a new start.
         Events.Start(afterUpdate: UpdatedFrom is not null);
-        StartCalendar();
-        StartTelegram();
         var s = Config.Settings;
         if (UpdatedFrom is null)
         {
@@ -550,8 +540,6 @@ public partial class App : Application
         Ui.ShowOsd(Loc.T(paused ? "pause.osdOn" : "pause.osdOff"), look: OsdLook.Of(paused ? "Pause24" : "Play24"));
         Sounds.Play(paused ? Config.Settings.PauseSound : Config.Settings.ResumeSound);
         if (_tray is not null) _tray.ToolTipText = TrayTooltip();
-        _assistant?.Send(new Core.Assistant.Pipe.PauseMessage(paused));
-        UpdateAssistantInput();
         PausedChanged?.Invoke();
     }
 
@@ -615,7 +603,7 @@ public partial class App : Application
         _main?.UpdateStatus(); // e.g. the voice hotkey shown in its tooltip
 
         if (s.UdpEnabled && !UdpDisabled)
-            Udp.Start(new UdpOptions(s.UdpPort, s.UdpScope, UdpKey, s.UdpAllowKeys, s.UdpAllowHidden, s.UdpAllowEvents, s.UdpAllowAssistants));
+            Udp.Start(new UdpOptions(s.UdpPort, s.UdpScope, UdpKey, s.UdpAllowKeys, s.UdpAllowHidden, s.UdpAllowEvents));
         else Udp.Stop();
 
         if (s.WebEnabled && !WebDisabled)
@@ -624,7 +612,6 @@ public partial class App : Application
         Web.InputAllowed = s.WebInput;
         Web.PowerAllowed = s.WebPower;
         Web.RunPower ??= (mode, device) => WebServer.RunPowerAsync(Engine, mode, device);
-        ApplyAssistant();
     }
 
     // ── tray ─────────────────────────────────────────────────────────────
@@ -662,8 +649,6 @@ public partial class App : Application
         clipboardPause.Click += (_, _) => Config.Settings.ClipboardPaused = clipboardPause.IsChecked;
         menu.Items.Add(clipboardPause);
         menu.Items.Add(new Separator());
-        var assistant = new MenuItem { Header = Loc.T("nav.assistant") };
-        menu.Items.Add(assistant);
         var events = new MenuItem { Header = Loc.T("nav.events") };
         menu.Items.Add(events);
         var kboard = new MenuItem { Header = Loc.T("nav.kboard") };
@@ -682,7 +667,6 @@ public partial class App : Application
             pause.Header = Loc.T(Config.Settings.Paused ? "pause.resume" : "pause.pause");
             clipboard.Visibility = clipboardPause.Visibility = Config.Settings.ClipboardHistory ? Visibility.Visible : Visibility.Collapsed;
             clipboardPause.IsChecked = Config.Settings.ClipboardPaused;
-            FillAssistantTrayMenu(assistant);
             FillToggleTrayMenu(events, Config.Events.Select(e => (e.Name, e.Enabled, (Action<bool>)(on => e.Enabled = on))));
             FillToggleTrayMenu(kboard, Config.KBoards.Select(k => (k.Name, k.Active, (Action<bool>)(on => k.Active = on))));
             FillToggleTrayMenu(panels, Config.Panels.Select(p => (p.Name, p.Enabled, (Action<bool>)(on => p.Enabled = on))));
@@ -836,12 +820,7 @@ public partial class App : Application
     {
         _hookRefresh.Stop();
         _backupTimer.Stop();
-        StopAssistant();
         Events?.Dispose();
-        Calendar?.Dispose();
-        Mail?.Dispose();
-        Telegram?.Dispose();
-        TelegramAccount?.Dispose();
         ClipboardUi?.Dispose();
         InfoPanels?.Dispose();
         Router.Dispose();

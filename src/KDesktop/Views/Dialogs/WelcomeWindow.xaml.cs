@@ -34,7 +34,7 @@ public partial class WelcomeWindow : FluentWindow
     private WelcomeWindow()
     {
         InitializeComponent();
-        _steps = [Step0, Step1, Step2, Step3, Step4, Step5];
+        _steps = [Step0, Step1, Step2, Step3, Step4];
         for (var i = 0; i < _steps.Length; i++)
             StepDots.Children.Add(new Ellipse { Width = 8, Height = 8, Margin = new Thickness(5, 0, 0, 0) });
 
@@ -44,7 +44,6 @@ public partial class WelcomeWindow : FluentWindow
             pill.IsChecked = (string)pill.Tag == s.Theme.ToString();
         StartupToggle.IsChecked = s.StartWithWindows;
         VoiceToggle.IsChecked = s.VoiceEnabled;
-        AssistantToggle.IsChecked = s.AssistantEnabled;
         UpdateHotkeys();
         UpdateVoice();
 
@@ -283,13 +282,5 @@ public partial class WelcomeWindow : FluentWindow
     {
         _app.Voice.Models.Cancel();
         UpdateVoice();
-    }
-
-    // ── 4 · assistants ───────────────────────────────────────────────────
-
-    private void OnAssistantToggle(object sender, RoutedEventArgs e)
-    {
-        _app.Config.Settings.AssistantEnabled = AssistantToggle.IsChecked == true;
-        _app.ApplySettings();
     }
 }

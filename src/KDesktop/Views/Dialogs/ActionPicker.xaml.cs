@@ -60,9 +60,7 @@ public partial class ActionPicker : FluentWindow
     /// <summary>Lets the user choose an action; null when closed without choosing.</summary>
     public static ActionInfo? Pick(Window? owner)
     {
-        // The assistant module's actions only while it is on (off, K-Desktop is the one of always).
-        var assistant = App.Current.Config.Settings.AssistantEnabled;
-        var categories = ActionCatalog.All.Where(a => assistant || !a.NeedsAssistant).GroupBy(a => a.CategoryKey)
+        var categories = ActionCatalog.All.GroupBy(a => a.CategoryKey)
             .Select(g => new ActionCategory(g.Key, g.First().Category, CategorySymbol(g.Key),
                 g.Select(a => new ActionChoice(a.Name, a.Description, a.Symbol, a)).ToList()))
             .ToList();
@@ -84,12 +82,12 @@ public partial class ActionPicker : FluentWindow
     /// <summary>The kinds of event by what they watch (every kind in one of them).</summary>
     private static readonly (string Key, SymbolRegular Symbol, EventKind[] Kinds)[] EventGroups =
     [
-        ("kdesktop", SymbolRegular.Flash24, [EventKind.AppStart, EventKind.AppExit, EventKind.RemoteCall, EventKind.Telegram]),
-        ("time", SymbolRegular.Clock24, [EventKind.Time, EventKind.Interval, EventKind.Calendar, EventKind.Sun, EventKind.Idle]),
+        ("kdesktop", SymbolRegular.Flash24, [EventKind.AppStart, EventKind.AppExit, EventKind.RemoteCall]),
+        ("time", SymbolRegular.Clock24, [EventKind.Time, EventKind.Interval, EventKind.Sun, EventKind.Idle]),
         ("programs", SymbolRegular.WindowApps24, [EventKind.ProcessStart, EventKind.Foreground]),
         ("system", SymbolRegular.Settings24, [EventKind.Session, EventKind.PowerSource, EventKind.Battery, EventKind.Load, EventKind.Network]),
         ("devices", SymbolRegular.UsbStick24, [EventKind.Gadget, EventKind.AudioDevice, EventKind.Display, EventKind.Device]),
-        ("files", SymbolRegular.Document24, [EventKind.File, EventKind.Mail]),
+        ("files", SymbolRegular.Document24, [EventKind.File]),
     ];
 
     private static SymbolRegular CategorySymbol(string key) => key switch

@@ -1,5 +1,3 @@
-using KDesktop.Core.Assistant;
-using KDesktop.Core.Assistant.Pipe;
 using KDesktop.Core.Remote.Web;
 
 namespace KDesktop.Core.Tests;
@@ -71,18 +69,6 @@ public sealed class PhoneInboxTests : IDisposable
         Assert.NotNull(inbox.FileOf(message.Id, Phone.Id));
 
         Assert.Equal("fileMissing", inbox.Send("", "", null, Path.Combine(_folder, "no.pdf"), "K-Desktop").Reason);
-    }
-
-    [Fact]
-    public void TheAssistantsAreToldWhatThereIs()
-    {
-        var inbox = Inbox(Phone, Tablet);
-        var ok = AssistantPhone.Handle(new SendPhoneMessage("c-1", "", "hola"), "Kobii", inbox);
-        Assert.True(ok.Ok);
-        Assert.Equal(2, ok.Names.Count);
-        var none = AssistantPhone.Handle(new SendPhoneMessage("c-2", "", "hola", Device: "iphone"), "Kobii", inbox);
-        Assert.Equal(("noDevice", false), (none.Reason, none.Ok));
-        Assert.Equal([Phone.Name, Tablet.Name], none.Devices);
     }
 
     [Fact]

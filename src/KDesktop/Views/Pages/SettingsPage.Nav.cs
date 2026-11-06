@@ -50,12 +50,6 @@ public partial class SettingsPage
             new("screen", "Video24", "settings.nav.screen"),
             new("recording", "Record24", "settings.nav.recording"),
         ]),
-        new("calendar", "settings.nav.group.calendar",
-        [
-            new("accounts", "PersonAccounts24", "settings.nav.accounts"),
-            new("mail", "Mail24", "settings.nav.mail"),
-            new("calendars", "CalendarLtr24", "settings.nav.calendars"),
-        ]),
         new("connections", "settings.nav.group.connections",
         [
             new("remote", "PlugConnected24", "settings.nav.remote"),
@@ -68,15 +62,6 @@ public partial class SettingsPage
             new("data", "Database24", "settings.nav.data"),
             new("updates", "ArrowSync24", "settings.nav.updates"),
         ]),
-        new("assistant", "settings.nav.assistantGroup",
-        [
-            new("assistant", "Bot24", "settings.nav.assistant"),
-            new("brain", "BrainCircuit24", "settings.nav.brain"),
-            new("speech", "PersonVoice24", "settings.nav.assistantVoice"),
-            // Its memory, its notes and your documents, as three panels (5.0.486)
-            new("knowledge", "Library24", "settings.nav.knowledge"),
-            new("tools", "Wrench24", "settings.nav.tools"),
-        ]),
     ];
 
     /// <summary>The section shown last, for when the window opens again (saved when it closes); null: none yet.</summary>
@@ -84,36 +69,7 @@ public partial class SettingsPage
 
     private readonly List<NavItem> _groups = [];
     private NavItem? _current;
-    private NavItem? _toolsItem;
-    private NavItem? _accountsItem;
 
-    /// <summary>
-    /// The pages inside «Herramientas» (stage 9.3; 5.0.133): the built-in tools, the user's JSON ones, the MCP servers —with
-    /// one row per server inside— and the secrets. «Herramientas» itself is the summary.
-    /// </summary>
-    private static readonly SectionDef[] ToolParts =
-    [
-        new("tools/builtin", "Toolbox24", "settings.nav.toolBuiltin"),
-        new("tools/files", "DocumentData24", "settings.nav.toolFiles"),
-        new("tools/servers", "PlugConnected24", "settings.nav.toolServers"),
-        new("tools/secrets", "Key24", "settings.nav.toolSecrets"),
-        new("tools/share", "Share24", "settings.nav.toolShare"),
-    ];
-
-    /// <summary>
-    /// The pages of «Herramientas» that fold, with one row per thing inside (the subjects, the user's files, the MCP
-    /// servers; 5.0.134), and the page that shows one of them.
-    /// </summary>
-    private sealed record ToolFolder(string Key, string Part);
-
-    private static readonly ToolFolder[] ToolFolders =
-    [
-        new("tools/builtin", "tools/subject"),
-        new("tools/files", "tools/file"),
-        new("tools/servers", "tools/server"),
-    ];
-
-    private readonly Dictionary<string, NavItem> _toolFolders = new(StringComparer.Ordinal);
     private bool _building;
     private bool _byMouse;
     private bool _searching;
@@ -140,40 +96,21 @@ public partial class SettingsPage
                 foreach (var section in group.Sections)
                 {
                     var item = new NavItem(NavKind.Section, section.Key) { Style = (Style)FindResource("NavItem") };
-                    item.Header = SectionHeader(item, section.Icon, section.Text, folds: section.Key is "tools" or "accounts");
+                    item.Header = SectionHeader(item, section.Icon, section.Text, folds: false);
                     SpeakAs(item, section.Text);
                     groupItem.Items.Add(item);
-                    if (section.Key == "tools") _toolsItem = item;
-                    if (section.Key == "accounts") _accountsItem = item;
                 }
                 groupItem.Expanded += OnNavExpanded;
                 groupItem.Collapsed += OnNavExpanded;
                 _groups.Add(groupItem);
                 NavTree.Items.Add(groupItem);
             }
-            FillTools();
-            FillAccounts();
-            _toolsItem!.Expanded += OnNavExpanded;
-            _toolsItem.Collapsed += OnNavExpanded;
-            _accountsItem!.Expanded += OnNavExpanded;
-            _accountsItem.Collapsed += OnNavExpanded;
-            foreach (var folder in _toolFolders.Values)
-            {
-                folder.Expanded += OnNavExpanded;
-                folder.Collapsed += OnNavExpanded;
-            }
             ApplyAvailability();
 
             // As it was left: the groups open (none the first time) and the section shown, even inside a folded group.
             var start = Find(CurrentKey(LastSection ?? _app.Config.Settings.SettingsSection ?? "appearance")) is { } last && IsShown(last) ? last : Find("appearance")!;
             foreach (var group in _groups) group.IsExpanded = open?.Contains(group.Key) == true;
-            _toolsItem.IsExpanded = open?.Contains("tools") == true;
-            _accountsItem.IsExpanded = open?.Contains("accounts") == true;
-            foreach (var (key, folder) in _toolFolders) folder.IsExpanded = open?.Contains(key) == true;
             foreach (var group in _groups) UpdateChevron(group, animate: false);
-            UpdateChevron(_toolsItem, animate: false);
-            UpdateChevron(_accountsItem, animate: false);
-            foreach (var folder in _toolFolders.Values) UpdateChevron(folder, animate: false);
             Select(start);
         }
         finally
@@ -182,25 +119,7 @@ public partial class SettingsPage
         }
 
         Loc.Instance.Changed += () => _searchIndex = null;
-        _app.Config.Settings.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(Core.Model.AppSettings.AssistantEnabled)) Dispatcher.BeginInvoke(ApplyAvailability);
-        };
-        Loaded += (_, _) =>
-        {
-            _app.AssistantChanged += OnAssistantsChanged;
-            _app.AssistantToolsChanged += OnToolsChanged;
-            App.McpServersChanged += OnToolsChanged;
-        };
-        Unloaded += (_, _) =>
-        {
-            _app.AssistantChanged -= OnAssistantsChanged;
-            _app.AssistantToolsChanged -= OnToolsChanged;
-            App.McpServersChanged -= OnToolsChanged;
-        };
     }
-
-    private void OnAssistantsChanged() => Dispatcher.BeginInvoke(ApplyAvailability);
 
     // ── rows ─────────────────────────────────────────────────────────────
 
@@ -314,213 +233,24 @@ public partial class SettingsPage
         return row;
     }
 
-    /// <summary>The pages inside «Herramientas».</summary>
-    private void FillTools()
-    {
-        foreach (var part in ToolParts)
-        {
-            var item = new NavItem(NavKind.Sub, part.Key)
-            {
-                Style = (Style)FindResource("NavItem"),
-                SearchText = Fold(Loc.T(part.Text) + " " + Loc.T(part.Text + ".hint")),
-            };
-            var folds = ToolFolders.Any(f => f.Key == part.Key);
-            item.Header = SubHeader(part.Icon, Loc.T(part.Text), folds ? item : null);
-            AutomationProperties.SetName(item, Loc.T(part.Text));
-            _toolsItem!.Items.Add(item);
-            if (folds) _toolFolders[part.Key] = item;
-        }
-        FillToolFolders();
-    }
-
-    /// <summary>
-    /// The pages inside «Cuentas» (5.0.430): one per kind of account (Google, Telegram with a number, Telegram Bot); «Cuentas»
-    /// itself lists the connected ones.
-    /// </summary>
-    private void FillAccounts()
-    {
-        var item = new NavItem(NavKind.Sub, "accounts/google")
-        {
-            Style = (Style)FindResource("NavItem"),
-            SearchText = Fold(Loc.T("settings.nav.accountsGoogle") + " " + Loc.T("settings.nav.accountsGoogle.hint") + " Gmail Client ID OAuth " + Loc.T("accounts.connectTitle")),
-        };
-        item.Header = SubHeader("Globe24", Loc.T("settings.nav.accountsGoogle"));
-        AutomationProperties.SetName(item, Loc.T("settings.nav.accountsGoogle"));
-        _accountsItem!.Items.Add(item);
-        var account = new NavItem(NavKind.Sub, "accounts/telegram")
-        {
-            Style = (Style)FindResource("NavItem"),
-            SearchText = Fold(Loc.T("settings.nav.accountsTelegramAccount") + " " + Loc.T("settings.nav.accountsTelegramAccount.hint") + " Telegram api_id api_hash my.telegram.org " + Loc.T("telegram.account.phone") + " " + Loc.T("telegram.add.title")),
-        };
-        account.Header = SubHeader("Phone24", Loc.T("settings.nav.accountsTelegramAccount"));
-        AutomationProperties.SetName(account, Loc.T("settings.nav.accountsTelegramAccount"));
-        _accountsItem.Items.Add(account);
-        var telegram = new NavItem(NavKind.Sub, "accounts/telegrambot")
-        {
-            Style = (Style)FindResource("NavItem"),
-            SearchText = Fold(Loc.T("settings.nav.accountsTelegram") + " " + Loc.T("settings.nav.accountsTelegram.hint") + " Telegram BotFather bot token " + Loc.T("telegram.owner.title")),
-        };
-        telegram.Header = SubHeader("Send24", Loc.T("settings.nav.accountsTelegram"));
-        AutomationProperties.SetName(telegram, Loc.T("settings.nav.accountsTelegram"));
-        _accountsItem.Items.Add(telegram);
-    }
-
-    private void FillToolFolders()
-    {
-        FillSubjects();
-        FillToolFiles();
-        FillServers();
-    }
-
-    /// <summary>A row inside one of those pages: its key, its name and what else finds it.</summary>
-    private sealed record InnerRow(string Id, string Name, string Search);
-
-    /// <summary>Puts those rows inside the page (only when they change); returns its rows, to give them their look.</summary>
-    private List<NavItem> FillInner(NavItem folder, IReadOnlyList<InnerRow> rows)
-    {
-        var prefix = folder.Key + "/";
-        var keys = rows.Select(r => prefix + r.Id).ToList();
-        var current = _current?.Key;
-        if (!folder.Children.Select(c => c.Key).SequenceEqual(keys))
-        {
-            folder.Items.Clear();
-            foreach (var key in keys)
-            {
-                var item = new NavItem(NavKind.Sub, key) { Style = (Style)FindResource("NavItem") };
-                folder.Items.Add(item);
-                if (item.Key == current) MarkCurrent(item);
-            }
-            if (_current is { } gone && gone.Key.StartsWith(prefix, StringComparison.Ordinal) && !keys.Contains(gone.Key)) MarkCurrent(folder);
-        }
-        var items = folder.Children.ToList();
-        for (var i = 0; i < items.Count; i++)
-        {
-            items[i].SearchText = Fold(rows[i].Name + " " + rows[i].Search);
-            AutomationProperties.SetName(items[i], rows[i].Name);
-        }
-        if (folder.Chevron is { } chevron) chevron.Visibility = folder.Items.Count > 0 ? Visibility.Visible : Visibility.Hidden;
-        return items;
-    }
-
-    /// <summary>The subjects inside «Incluidas», in alphabetical order (all of them until the process says which it has).</summary>
-    private void FillSubjects()
-    {
-        var folder = _toolFolders["tools/builtin"];
-        var tools = _app.AssistantTools?.Tools;
-        if (tools is null && folder.Items.Count > 0) return;
-        var subjects = tools is null ? AssistantToolsSection.AllSubjects
-            : AssistantToolsSection.SubjectsIn(tools.Where(t => t.Group == "builtin").Select(t => t.Name));
-        var rows = subjects.Select(s => new InnerRow(s, Loc.T("toolsOptions.subject." + s), Loc.T("settings.nav.toolBuiltin"))).ToList();
-        var items = FillInner(folder, rows);
-        for (var i = 0; i < items.Count; i++) items[i].Header = InnerHeader(AssistantToolsSection.SubjectIcon(rows[i].Id), "Kd.AccentText", rows[i].Name, off: false);
-    }
-
-    /// <summary>
-    /// The user's files inside «Tus herramientas», by their tool's name, and one row per folder of them (a group, 5.0.490);
-    /// the files in the folder until the process says.
-    /// </summary>
-    private void FillToolFiles()
-    {
-        var folder = _toolFolders["tools/files"];
-        var state = _app.AssistantTools;
-        if (state is null && folder.Items.Count > 0) return;
-        var tools = (state?.Tools ?? []).Where(t => t.Group == "json").ToList();
-        var files = state?.Files ?? (System.IO.Directory.Exists(App.ToolsFolder)
-            ? System.IO.Directory.GetFiles(App.ToolsFolder, "*.json")
-                .Concat(System.IO.Directory.GetDirectories(App.ToolsFolder).SelectMany(d => System.IO.Directory.GetFiles(d, "*.json")))
-                .Select(f => new Core.Assistant.Pipe.ToolFileInfo(f, true, [], [])).ToList()
-            : []);
-        var single = files.Where(f => AssistantToolsSection.GroupOf(f.File) is null).Select(f =>
-        {
-            var broken = f.Errors.Count > 0;
-            var name = System.IO.Path.GetFileName(f.File);
-            return (Row: new InnerRow(name, AssistantToolsSection.FileTitle(f, tools), name + " " + Loc.T("settings.nav.toolFiles")),
-                Icon: broken ? SymbolRegular.ErrorCircle24 : AssistantToolsSection.TypeIcon(f.Type), Brush: broken ? "Kd.Danger" : "Kd.AccentText",
-                Off: AssistantToolsSection.IsOff(f, tools));
-        });
-        var groups = files.Where(f => AssistantToolsSection.GroupOf(f.File) is not null).GroupBy(f => AssistantToolsSection.GroupOf(f.File)!, StringComparer.OrdinalIgnoreCase).Select(g =>
-        {
-            var broken = g.Any(f => f.Errors.Count > 0);
-            var search = string.Join(" ", g.Select(f => AssistantToolsSection.FileTitle(f, tools) + " " + System.IO.Path.GetFileName(f.File)));
-            return (Row: new InnerRow(g.Key, g.Key, search + " " + Loc.T("settings.nav.toolFiles")),
-                Icon: broken ? SymbolRegular.ErrorCircle24 : SymbolRegular.Folder24, Brush: broken ? "Kd.Danger" : "Kd.AccentText",
-                Off: !broken && g.All(f => AssistantToolsSection.IsOff(f, tools)));
-        });
-        var shown = single.Concat(groups).OrderBy(s => s.Row.Name, AssistantToolsSection.Alphabetical).ToList();
-        var items = FillInner(folder, [.. shown.Select(s => s.Row)]);
-        for (var i = 0; i < items.Count; i++) items[i].Header = InnerHeader(shown[i].Icon, shown[i].Brush, shown[i].Row.Name, off: shown[i].Off);
-    }
-
-    /// <summary>One row per MCP server inside «Servidores MCP», with a dot of how it is (in use, stopped, failing, off).</summary>
-    private void FillServers()
-    {
-        var servers = App.ReadMcpServers(out _).OrderBy(s => s.Id, AssistantToolsSection.Alphabetical).ToList();
-        var states = (_app.AssistantTools?.Servers ?? []).ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
-        var items = FillInner(_toolFolders["tools/servers"], servers.Select(s => new InnerRow(s.Id, s.Id, "mcp " + Loc.T("settings.nav.toolServers"))).ToList());
-        for (var i = 0; i < items.Count; i++)
-        {
-            var server = servers[i];
-            var state = states.GetValueOrDefault(server.Id);
-            var brush = server.Disabled ? "TextFillColorDisabledBrush" : state?.State switch
-            {
-                "running" => "Kd.Success",
-                "failed" => "Kd.Danger",
-                "starting" => "Kd.AccentText",
-                _ => "TextFillColorTertiaryBrush",
-            };
-            items[i].Header = InnerHeader(null, brush, server.Id, server.Disabled);
-        }
-    }
-
-    /// <summary>A row one level further in: a symbol (or, without one, a dot of its state) and its name.</summary>
-    private static FrameworkElement InnerHeader(SymbolRegular? symbol, string brush, string name, bool off)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(symbol is null ? 76 : 74, 0, 0, 0) };
-        if (symbol is { } glyph)
-        {
-            var icon = new SymbolIcon { Symbol = glyph, FontSize = 14, Width = 16, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            icon.SetResourceReference(ForegroundProperty, brush);
-            if (off) icon.Opacity = 0.5;
-            row.Children.Add(icon);
-        }
-        else
-        {
-            var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-            dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brush);
-            row.Children.Add(dot);
-        }
-        var text = new TextBlock { Text = name, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        text.SetResourceReference(TextBlock.ForegroundProperty, off ? "TextFillColorTertiaryBrush" : "TextFillColorPrimaryBrush");
-        row.Children.Add(text);
-        return row;
-    }
-
-    private void OnToolsChanged() => Dispatcher.BeginInvoke(FillToolFolders);
-
-    /// <summary>With the module off, its group only has «General» (where it is turned on); counts and chevrons follow.</summary>
+    /// <summary>The number of sections on each group's row.</summary>
     private void ApplyAvailability()
     {
         if (_searching) return;
-        var on = _app.Config.Settings.AssistantEnabled;
         foreach (var group in _groups)
-        {
-            foreach (var section in group.Children)
-                section.Visibility = group.Key != "assistant" || on || section.Key == "assistant" ? Visibility.Visible : Visibility.Collapsed;
             ((TextBlock)((Border)group.CountChip!).Child).Text = group.Children.Count(s => s.Visibility == Visibility.Visible).ToString(CultureInfo.CurrentCulture);
-        }
-        _toolsItem!.Chevron!.Visibility = Visibility.Visible;
     }
 
     // ── choosing ─────────────────────────────────────────────────────────
 
-    // Exact, else in any case: --page comes in lowercase, a folder of tools («AIMP») may not.
+    // Exact, else in any case: --page comes in lowercase.
     private NavItem? Find(string key) => _groups.SelectMany(Everything).FirstOrDefault(i => i.Key == key)
         ?? _groups.SelectMany(Everything).FirstOrDefault(i => string.Equals(i.Key, key, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The rows inside a row, at every level (a server inside «Servidores MCP» inside «Herramientas»).</summary>
+    /// <summary>The rows inside a row, at every level.</summary>
     private static IEnumerable<NavItem> Everything(NavItem item) => item.Children.SelectMany(c => Everything(c).Prepend(c));
 
-    /// <summary>Neither it nor what holds it is hidden (the module's sections are, with the module off).</summary>
+    /// <summary>Neither it nor what holds it is hidden.</summary>
     private static bool IsShown(NavItem item)
     {
         for (NavItem? i = item; i is not null; i = i.Owner)
@@ -528,7 +258,7 @@ public partial class SettingsPage
         return true;
     }
 
-    /// <summary>Opens what holds it (its group, «Asistentes» for an assistant).</summary>
+    /// <summary>Opens what holds it (its group).</summary>
     private static void Reveal(NavItem item)
     {
         for (var owner = item.Owner; owner is not null; owner = owner.Owner) owner.IsExpanded = true;
@@ -568,20 +298,6 @@ public partial class SettingsPage
         var same = _current == item;
         MarkCurrent(item);
         if (same && item.Kind == NavKind.Section) return;
-        // One subject, file or MCP server («Herramientas → Servidores MCP → ft42»): its page, showing that one.
-        if (ToolFolders.FirstOrDefault(f => item.Key.StartsWith(f.Key + "/", StringComparison.Ordinal)) is { } folder)
-        {
-            var section = folder.Part switch
-            {
-                "tools/subject" => SubjectSection,
-                "tools/file" => FileSection,
-                _ => ServerSection,
-            };
-            section.ShowItem(item.Key[(folder.Key.Length + 1)..]);
-            ShowCard(folder.Part, animate: !same);
-            return;
-        }
-        // A page of its own inside a section («Herramientas → Secretos»).
         ShowCard(item.Key, animate: !same);
     }
 
@@ -641,9 +357,6 @@ public partial class SettingsPage
         UpdateChevron(item, animate: !_building);
         if (_building || _searching) return;
         var open = _groups.Where(g => g.IsExpanded).Select(g => g.Key).ToList();
-        if (_toolsItem!.IsExpanded) open.Add("tools");
-        if (_accountsItem!.IsExpanded) open.Add("accounts");
-        open.AddRange(_toolFolders.Where(f => f.Value.IsExpanded).Select(f => f.Key));
         _app.Config.Settings.SettingsNavOpen = open;
     }
 
@@ -779,37 +492,31 @@ public partial class SettingsPage
         if (!_searching)
         {
             _openBeforeSearch = [.. _groups.Where(g => g.IsExpanded).Select(g => g.Key)];
-            if (_toolsItem!.IsExpanded) _openBeforeSearch.Add("tools");
-            if (_accountsItem!.IsExpanded) _openBeforeSearch.Add("accounts");
-            _openBeforeSearch.UnionWith(_toolFolders.Where(f => f.Value.IsExpanded).Select(f => f.Key));
             _searching = true;
         }
         var index = SearchIndex();
-        var moduleOn = _app.Config.Settings.AssistantEnabled;
         var any = false;
         foreach (var group in _groups)
         {
             var groupHas = false;
             foreach (var section in group.Children)
             {
-                var available = group.Key != "assistant" || moduleOn || section.Key == "assistant";
                 var subsHit = false;
                 foreach (var sub in section.Children)
                 {
-                    // A server inside «Servidores MCP».
                     var innerHit = false;
                     foreach (var inner in sub.Children)
                     {
-                        var found = available && words.All(inner.SearchText.Contains);
+                        var found = words.All(inner.SearchText.Contains);
                         inner.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
                         innerHit |= found;
                     }
-                    var hit = available && (words.All(sub.SearchText.Contains) || innerHit);
+                    var hit = words.All(sub.SearchText.Contains) || innerHit;
                     sub.Visibility = hit ? Visibility.Visible : Visibility.Collapsed;
                     if (sub.Items.Count > 0) sub.IsExpanded = innerHit;
                     subsHit |= hit;
                 }
-                var sectionHit = available && (words.All(index.GetValueOrDefault(section.Key, string.Empty).Contains) || subsHit);
+                var sectionHit = words.All(index.GetValueOrDefault(section.Key, string.Empty).Contains) || subsHit;
                 section.Visibility = sectionHit ? Visibility.Visible : Visibility.Collapsed;
                 if (section.Items.Count > 0) section.IsExpanded = subsHit;
                 groupHas |= sectionHit;
@@ -832,9 +539,6 @@ public partial class SettingsPage
             foreach (var item in Everything(group)) item.Visibility = Visibility.Visible;
             group.IsExpanded = _openBeforeSearch?.Contains(group.Key) == true;
         }
-        _toolsItem!.IsExpanded = _openBeforeSearch?.Contains("tools") == true;
-        _accountsItem!.IsExpanded = _openBeforeSearch?.Contains("accounts") == true;
-        foreach (var (key, folder) in _toolFolders) folder.IsExpanded = _openBeforeSearch?.Contains(key) == true;
         ApplyAvailability();
         if (_current is { } current) Reveal(current);
     }

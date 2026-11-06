@@ -2,32 +2,23 @@ using KDesktop.Core.Voice;
 
 namespace KDesktop.Core.Tests;
 
-/// <summary>5.0.109: the recorded wake words are a pool and each one has one owner; nobody's are not listened to.</summary>
+/// <summary>5.0.109: the recorded wake words are a pool and each one calls the commands or nobody; nobody's are not listened to.</summary>
 public class WakeOwnersTests
 {
-    private static readonly List<string> AssistantWord = ["w-assistant", "w-assistant2"];
-
     [Fact]
     public void EachWordHasOneOwner()
     {
         List<string> kdesktop = ["w-kd"];
-        Assert.Equal(WakeOwner.Assistant, WakeOwners.Of("w-assistant", AssistantWord, kdesktop));
-        Assert.Equal(WakeOwner.Assistant, WakeOwners.Of("w-assistant2", AssistantWord, kdesktop));
-        Assert.Equal(WakeOwner.Commands, WakeOwners.Of("w-kd", AssistantWord, kdesktop));
-        Assert.Equal(WakeOwner.Nobody, WakeOwners.Of("w-loose", AssistantWord, kdesktop));
+        Assert.Equal(WakeOwner.Commands, WakeOwners.Of("w-kd", kdesktop));
+        Assert.Equal(WakeOwner.Nobody, WakeOwners.Of("w-loose", kdesktop));
+        Assert.Equal(WakeOwner.Nobody, WakeOwners.Of("w-kd", null));
     }
 
-    /// <summary>The assistant's word only while it can answer (the module on and it not disabled); nobody's, never.</summary>
     [Fact]
-    public void OnlyWordsOfSomeoneThatCanAnswerAreListenedTo()
+    public void OnlyTheCommandsWordsAreListenedTo()
     {
-        string[] words = ["w-assistant", "w-assistant2", "w-kd", "w-loose"];
-        List<string> kdesktop = ["w-kd"];
-        Assert.Equal(["w-loose"], WakeOwners.Asleep(words, AssistantWord, kdesktop, assistantActive: true).Order());
-        Assert.Equal(["w-assistant", "w-assistant2", "w-loose"], WakeOwners.Asleep(words, AssistantWord, kdesktop, assistantActive: false).Order());
+        string[] words = ["w-kd", "w-loose", "w-other"];
+        Assert.Equal(["w-loose", "w-other"], WakeOwners.Asleep(words, ["w-kd"]).Order());
+        Assert.Equal(words.Order(), WakeOwners.Asleep(words, null).Order());
     }
-
-    [Fact]
-    public void BeforeEveryWordTheAssistantDidNotHaveWasKDesktops() =>
-        Assert.Equal(["w-kd", "w-loose"], WakeOwners.Migrated(["w-assistant", "w-assistant2", "w-kd", "w-loose"], AssistantWord));
 }

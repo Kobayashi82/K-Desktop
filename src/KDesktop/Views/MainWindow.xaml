@@ -89,15 +89,6 @@
                         <Button x:Name="VoiceStatus" Style="{StaticResource StatusButton}" Click="OnVoiceStatus">
                             <ui:SymbolIcon x:Name="VoiceIcon" Symbol="MicOff24" FontSize="18" />
                         </Button>
-                        <!-- Only while the assistant module is on -->
-                        <Button x:Name="AssistantStatus" Style="{StaticResource StatusButton}" Click="OnAssistantStatus" Visibility="Collapsed">
-                            <Grid>
-                                <ui:SymbolIcon x:Name="AssistantIcon" Symbol="Bot24" FontSize="18" />
-                                <!-- A model of the brain in the graphics card: a dot on its corner -->
-                                <Ellipse x:Name="BrainBadge" Width="6" Height="6" Margin="0,-2,-4,0" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                         Fill="{DynamicResource Kd.Accent}" Visibility="Collapsed" />
-                            </Grid>
-                        </Button>
                     </UniformGrid>
                 </Border>
 
@@ -149,19 +140,6 @@
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="WindowApps24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
                             <TextBlock Text="{l:Tr nav.arrangements}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem x:Name="AssistantNav" Tag="assistant" Visibility="Collapsed">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="Bot24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
-                            <TextBlock Text="{l:Tr nav.assistant}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <!-- Only while some calendar is shown in the agenda (Opciones › Calendario) -->
-                    <ListBoxItem x:Name="AgendaNav" Tag="agenda" Visibility="Collapsed">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="CalendarLtr24" FontSize="18" Foreground="{DynamicResource Kd.AccentText}" />
-                            <TextBlock Text="{l:Tr nav.agenda}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
                     <ListBoxItem Tag="history">

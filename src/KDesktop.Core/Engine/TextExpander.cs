@@ -16,6 +16,9 @@ public sealed class TextExpander : IDisposable
 
     public const string CursorMark = "{cursor}";
 
+    /// <summary>How long a program may take to read the clipboard after Ctrl+V, before it is put back.</summary>
+    private static readonly TimeSpan PasteSettle = TimeSpan.FromMilliseconds(600);
+
     private readonly SemaphoreSlim _one = new(1, 1);
 
     /// <summary>Whether the box with the focus is for a password (the app asks UI Automation). Null: never.</summary>
@@ -79,7 +82,7 @@ public sealed class TextExpander : IDisposable
         InputSimulator.SendCombo("CTRL + V", releaseModifiers: false);
         await Task.Delay(120).ConfigureAwait(false);
         Back(back);
-        await Task.Delay(Assistant.AssistantText.PasteSettle).ConfigureAwait(false);
+        await Task.Delay(PasteSettle).ConfigureAwait(false);
         saved?.Restore();
     }
 

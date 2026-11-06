@@ -50,8 +50,8 @@ public partial class SettingsPage : UserControl
         void OnSetting(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName is nameof(AppSettings.UdpScope) or nameof(AppSettings.UdpKey)) UpdateUdpScopeHint();
-            // Whose each word is (also given from Options → Assistant), and whether «Asistente» can be chosen.
-            if (e.PropertyName is nameof(AppSettings.AssistantEnabled) or nameof(AppSettings.AssistantWakeWordIds) or nameof(AppSettings.KDesktopWakeWords))
+            // Whose each word is.
+            if (e.PropertyName is nameof(AppSettings.KDesktopWakeWords))
                 Dispatcher.BeginInvoke(UpdateWakeWords);
             // Trying the magnifier: a new zoom shows at once (shape and size come with the settings being applied).
             if (e.PropertyName is nameof(AppSettings.ZoomLevel) && _zoomTesting && _app.Engine.Magnifier.IsOn)
@@ -125,14 +125,11 @@ public partial class SettingsPage : UserControl
         Select(item);
     }
 
-    /// <summary>A key of Options as it is now («assistants/kdesktop» was the assistant's own settings: «assistant» now).</summary>
+    /// <summary>A key of Options as it is now (until 5.1.0 the assistant's voice was «speech»: K-Desktop's own voice now).</summary>
     internal static string CurrentKey(string key) => key switch
     {
-        "bodiless" or "assistants" or "catalog" => "assistant",
-        // Until 5.0.485 the memory and the notes had a section each.
-        "memory" or "notes" => "knowledge",
-        _ when key.StartsWith("assistants/", StringComparison.Ordinal) => "assistant",
-        _ when key.StartsWith("speech/", StringComparison.Ordinal) => "speech",
+        "speech" => "speaking",
+        _ when key.StartsWith("speech/", StringComparison.Ordinal) => "speaking",
         _ => key,
     };
 
@@ -267,16 +264,11 @@ public partial class SettingsPage : UserControl
     private void UpdateWakeWords()
     {
         _fillingWake = true;
-        var moduleOn = _app.Config.Settings.AssistantEnabled;
         var rows = new List<WakeRow>();
         foreach (var word in _app.Voice.WakeWords.Words)
         {
             var owner = _app.WakeOwnerOf(word.Id);
-            // «Asistente» only while the module is on; a word that is already its stays so (it is not listened to meanwhile).
-            List<WakeOwnerOption> owners = [new(WakeOwner.Commands, Loc.T("settings.wakeOwnerKDesktop"))];
-            if (moduleOn || owner == WakeOwner.Assistant)
-                owners.Add(new(WakeOwner.Assistant, Loc.T(moduleOn ? "settings.wakeOwnerKDesktopAssistant" : "settings.wakeOwnerAssistantOff")));
-            owners.Add(new(WakeOwner.Nobody, Loc.T("settings.wakeOwnerNone")));
+            List<WakeOwnerOption> owners = [new(WakeOwner.Commands, Loc.T("settings.wakeOwnerKDesktop")), new(WakeOwner.Nobody, Loc.T("settings.wakeOwnerNone"))];
             rows.Add(new WakeRow(word, owners, owners.First(o => o.Owner == owner)));
         }
         WakeList.ItemsSource = rows;
@@ -552,7 +544,7 @@ public partial class SettingsPage : UserControl
     private async void OnNewUdpKey(object sender, RoutedEventArgs e)
     {
         if (_app.UdpKey is not null && !await Confirm(Loc.T("settings.udpKeyNewConfirm"))) return;
-        var key = Core.Assistant.Sharing.McpShare.NewKey();
+        var key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         SaveUdpKey(key);
         try
         {

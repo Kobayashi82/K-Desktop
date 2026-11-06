@@ -19,12 +19,6 @@ public sealed record NamedChoice<T>(T Value, string Name)
     public override string ToString() => Name;
 }
 
-/// <summary>A calendar in the editor of «Cita del calendario» (empty value: any).</summary>
-public sealed record CalendarChoice(string Value, string Name)
-{
-    public override string ToString() => Name;
-}
-
 /// <summary>Item sources for the editors (all display names are translated).</summary>
 public static class Lookups
 {
@@ -50,9 +44,6 @@ public static class Lookups
     public static IReadOnlyList<Option<ProjectionMode>> Projections { get; } = Enum<ProjectionMode>("enum.projection");
     public static IReadOnlyList<Option<LevelChange>> LevelChanges { get; } = Enum<LevelChange>("enum.levelChange");
     public static IReadOnlyList<Option<PowerPlanMode>> PowerPlanModes { get; } = Enum<PowerPlanMode>("enum.powerPlan");
-    public static IReadOnlyList<Option<AssistantBrainOp>> AssistantBrainOps { get; } = Enum<AssistantBrainOp>("enum.assistantBrain");
-    public static IReadOnlyList<Option<AssistantAnswer>> AssistantAnswers { get; } = Enum<AssistantAnswer>("enum.assistantAnswer");
-    public static IReadOnlyList<Option<AssistantChatMode>> AssistantChatModes { get; } = Enum<AssistantChatMode>("enum.assistantChatMode");
     public static IReadOnlyList<Option<ThemeChoice>> ThemeChoices { get; } = Enum<ThemeChoice>("enum.themeChoice");
     public static IReadOnlyList<Option<RadioDevice>> RadioDevices { get; } = Enum<RadioDevice>("enum.radio");
     public static IReadOnlyList<Option<SwitchMode>> SwitchModes { get; } = Enum<SwitchMode>("enum.switchMode");
@@ -64,32 +55,7 @@ public static class Lookups
     public static IReadOnlyList<Option<VariableTest>> VariableTests { get; } = Enum<VariableTest>("enum.variableTest");
     public static IReadOnlyList<Option<FileChange>> FileChanges { get; } = Enum<FileChange>("enum.fileChange");
     public static IReadOnlyList<Option<SunEvent>> SunEvents { get; } = Enum<SunEvent>("enum.sunEvent");
-    public static IReadOnlyList<Option<CalendarMoment>> CalendarMoments { get; } = Enum<CalendarMoment>("enum.calendarMoment");
-    public static IReadOnlyList<Option<CalendarWhen>> CalendarWhens { get; } = Enum<CalendarWhen>("enum.calendarWhen");
-    public static IReadOnlyList<Option<CalendarJoinWhich>> CalendarJoinWhichs { get; } = Enum<CalendarJoinWhich>("enum.calendarJoin");
 
-    /// <summary>«Calendario por defecto» and the calendars citas can be added to.</summary>
-    public static IReadOnlyList<CalendarChoice> WritableCalendars =>
-        [new(string.Empty, Loc.T("event.calendarDefault")), .. App.Current.Calendar.Calendars
-            .Where(c => !c.ReadOnly && App.Current.Calendar.Source(c.SourceId)?.Capabilities.HasFlag(Core.Calendar.CalendarCapabilities.Write) == true)
-            .Select(c => new CalendarChoice(c.SourceId + "/" + c.Id, c.Name))];
-
-    /// <summary>«Cualquier cuenta» (or «la primera» to send) and the mail accounts.</summary>
-    public static IReadOnlyList<CalendarChoice> MailAccountsAny =>
-        [new(string.Empty, Loc.T("event.mailAnyAccount")), .. App.Current.Mail.Accounts.Select(a => new CalendarChoice(a.Id, a.Display))];
-
-    public static IReadOnlyList<CalendarChoice> MailAccountsSend =>
-        [new(string.Empty, Loc.T("editor.mailFirstAccount")), .. App.Current.Mail.Accounts.Select(a => new CalendarChoice(a.Id, a.Display))];
-
-    private static readonly int[] ReminderMinutes = [5, 10, 15, 30, 60, 1440];
-
-    /// <summary>Reminder choices of «Crear cita» (-1: none).</summary>
-    public static IReadOnlyList<NamedChoice<int>> ReminderChoices =>
-        [new(-1, Loc.T("agenda.reminder.none")), new(0, Loc.T("agenda.reminder.atStart")), .. ReminderMinutes.Select(m => new NamedChoice<int>(m, Loc.T("agenda.reminder.before", CalendarText.Minutes(m))))];
-
-    /// <summary>«Cualquier calendario» and every calendar (read when the editor opens: accounts and subscriptions change).</summary>
-    public static IReadOnlyList<CalendarChoice> CalendarChoices =>
-        [new(string.Empty, Loc.T("event.calendarAny")), .. App.Current.Calendar.Calendars.Select(c => new CalendarChoice(c.SourceId + "/" + c.Id, c.Name))];
     public static IReadOnlyList<Option<DisplayEvent>> DisplayEvents { get; } = Enum<DisplayEvent>("enum.displayEvent");
     public static IReadOnlyList<Option<LoadResource>> LoadResources { get; } = Enum<LoadResource>("enum.loadResource");
     public static IReadOnlyList<Option<LoadComparison>> LoadComparisons { get; } = Enum<LoadComparison>("enum.loadComparison");
@@ -179,22 +145,7 @@ public static class Lookups
     public static IReadOnlyList<Option<FileExists>> FileExistsChoices { get; } = Enum<FileExists>("enum.fileExists");
     public static IReadOnlyList<Option<BackupMode>> BackupModes { get; } = Enum<BackupMode>("enum.backupMode");
     public static IReadOnlyList<Option<MacroStepKind>> MacroStepKinds { get; } = Enum<MacroStepKind>("enum.stepKind");
-    public static IReadOnlyList<Option<TelegramSendWhat>> TelegramSendWhats { get; } = Enum<TelegramSendWhat>("enum.telegramSend");
-    public static IReadOnlyList<Option<TelegramSendVia>> TelegramSendVias { get; } = Enum<TelegramSendVia>("enum.telegramVia");
-    public static IReadOnlyList<Option<TelegramMessageKind>> TelegramMessageKinds { get; } = Enum<TelegramMessageKind>("event.telegramKind");
 
-    /// <summary>
-    /// Who «Enviar por Telegram» can write to: you, and the contacts K-Desktop may write to, of the account and of the bot
-    /// (each person once; read when the editor opens).
-    /// </summary>
-    public static IReadOnlyList<CalendarChoice> TelegramRecipients =>
-    [
-        new(string.Empty, Loc.T("editor.telegramOwner")),
-        .. new[] { App.Current.TelegramAccount, App.Current.Telegram }
-            .SelectMany(t => t.Read(s => s.Contacts.Where(c => c.MayWrite && c.Level != Core.Remote.Telegram.TelegramLevel.Ignore).Select(c => (c.Id, c.Shown)).ToList()))
-            .DistinctBy(c => c.Id)
-            .Select(c => new CalendarChoice(c.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), c.Shown)),
-    ];
     public static IReadOnlyList<Option<KDesktop.Core.Input.MouseButton>> MouseButtons { get; } =
         [.. Enum<KDesktop.Core.Input.MouseButton>("macro.button").Where(o => o.Value != KDesktop.Core.Input.MouseButton.None)];
 

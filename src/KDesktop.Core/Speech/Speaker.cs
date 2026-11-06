@@ -31,6 +31,12 @@ public sealed class Speaker : IDisposable
     public bool IsSpeaking => _turn.CurrentCount == 0;
 
     /// <summary>
+    /// A sentence is about to sound (any thread): the voice orders take it for K-Desktop's own voice, not an order, if a
+    /// wake word hears it back (<see cref="SelfEcho"/>).
+    /// </summary>
+    public event Action<string>? Speaking;
+
+    /// <summary>
     /// Says the text and completes when it has been said (true), or when it could not (Paradee not downloaded, nothing
     /// speakable, a failure) or was stopped (false).
     /// </summary>
@@ -55,6 +61,7 @@ public sealed class Speaker : IDisposable
             {
                 var audio = await next.ConfigureAwait(false);
                 if (i + 1 < sentences.Count) next = Make(sentences[i + 1]);
+                Speaking?.Invoke(sentences[i]);
                 await PlayAsync(Shape(audio, options.Volume), token).ConfigureAwait(false);
             }
             return true;

@@ -239,7 +239,6 @@ public sealed class AchievementService : IDisposable
                 break;
             case AudioOutputAction { IsInput: false }: stats.Add(Stat.AudioSwitched); break;
             case KBoardAction: stats.Add(Stat.KBoardToggled); break;
-            case CalendarJoinAction: stats.Add(Stat.MeetingsJoined); break;
         }
 
         List<AchievementDef> unlocked = [];

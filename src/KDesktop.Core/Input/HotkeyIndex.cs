@@ -90,8 +90,6 @@ public sealed class HotkeyIndex
         VoiceHotkey = !listens || string.IsNullOrWhiteSpace(settings.VoiceHotkey) ? string.Empty : Hotkey.Normalize(settings.VoiceHotkey);
         _talkKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (listens && Hotkey.Normalize(settings.DictationHotkey) is { Length: > 0 } dictation) _talkKeys[dictation] = Dictation;
-        if (listens && settings.AssistantActive && Hotkey.Normalize(settings.AssistantTalkHotkey ?? string.Empty) is { Length: > 0 } talk)
-            _talkKeys.TryAdd(talk, Assistant);
         DisabledInHotkey = paused || string.IsNullOrWhiteSpace(settings.DisabledInHotkey) ? string.Empty : Hotkey.Normalize(settings.DisabledInHotkey);
         PauseHotkey = string.IsNullOrWhiteSpace(settings.PauseHotkey) ? string.Empty : Hotkey.Normalize(settings.PauseHotkey);
         LauncherHotkey = paused || string.IsNullOrWhiteSpace(settings.LauncherHotkey) ? string.Empty : Hotkey.Normalize(settings.LauncherHotkey);

@@ -17,10 +17,14 @@ public static class LegacyJson
     };
 
     /// <summary>Actions that no longer exist: they leave their command (the command stays).</summary>
-    private static readonly HashSet<string> RemovedActions = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> RemovedActions = new(StringComparer.Ordinal)
+    {
+        "assistantExtra", "assistantAsk", "assistantBrain", "assistantChat", "assistantTool",
+        "calendarAdd", "calendarJoin", "mailSend", "telegramSend",
+    };
 
     /// <summary>Event triggers that no longer exist: the event goes (it could never fire).</summary>
-    private static readonly HashSet<string> RemovedTriggers = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> RemovedTriggers = new(StringComparer.Ordinal) { "calendar", "mail", "telegram" };
 
     /// <summary>The JSON as K-Desktop reads it now; the same text when there was nothing to change (or it is not JSON).</summary>
     public static string Clean(string json)

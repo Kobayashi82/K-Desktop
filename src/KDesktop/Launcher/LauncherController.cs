@@ -4,7 +4,6 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
-using KDesktop.Assistant.Tools.Builtin;
 using KDesktop.Core;
 using KDesktop.Core.Achievements;
 using KDesktop.Core.Engine;

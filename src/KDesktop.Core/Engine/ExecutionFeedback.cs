@@ -105,18 +105,7 @@ internal sealed class FeedbackUiServices(IUiServices inner) : IUiServices
     public void ShowQuickMenu(string menuId, ForegroundWindow previousForeground) => inner.ShowQuickMenu(menuId, previousForeground);
     public void BlankMonitors(IReadOnlyCollection<string> devices) => inner.BlankMonitors(devices);
     public void ShowMainWindow() => inner.ShowMainWindow();
-    public void AskAssistant(string text) => inner.AskAssistant(text);
-    public Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string text, CancellationToken token) =>
-        inner.AskAssistantForAsync(text, token);
-
-    public Task<Assistant.Pipe.ToolTestMessage?> UseAssistantToolAsync(string tool, string arguments, string command, bool unattended, CancellationToken token) =>
-        inner.UseAssistantToolAsync(tool, arguments, command, unattended, token);
-    public void ShowAnswerSheet(string markdown) => inner.ShowAnswerSheet(markdown);
-    public void AskAssistantScheduled(EventAsk ask) => inner.AskAssistantScheduled(ask);
-    public void AssistantSay(string text) => inner.AssistantSay(text);
-    public void AssistantBrain(Model.AssistantBrainOp op) => inner.AssistantBrain(op);
     public void Dictate(Model.SwitchMode mode) => inner.Dictate(mode);
-    public void AssistantChat(Model.AssistantChatMode mode) => inner.AssistantChat(mode);
     public void RunOnUi(Action action) => inner.RunOnUi(action);
     public void RequestExit() => inner.RequestExit();
     public bool SetClipboardText(string text) => inner.SetClipboardText(text);

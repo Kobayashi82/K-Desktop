@@ -69,10 +69,10 @@ public sealed partial class VoiceService : IDisposable
     public Func<string, VoiceAddressee?>? AddresseeOf { get; set; }
 
     /// <summary>
-    /// What the assistants are saying aloud (stage 5.7): heard after a wake word, it is their own voice, not an order (the
+    /// What K-Desktop is saying aloud («Decir en voz alta»): heard after a wake word, it is its own voice, not an order (the
     /// app tells it what they say).
     /// </summary>
-    public Assistant.SelfEcho OwnVoices { get; } = new();
+    public Speech.SelfEcho OwnVoices { get; } = new();
 
     /// <summary>Frees the recognizer and removes the model files.</summary>
     public void DeleteModels()

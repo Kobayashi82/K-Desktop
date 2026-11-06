@@ -43,7 +43,6 @@ public sealed partial class EventsPage : UserControl, IDisposable
         WhenExpander.IsExpanded = !Config.Settings.EventsWhenFolded;
         OptionsExpander.IsExpanded = Config.Settings.EventsOptionsOpen;
         RunExpander.IsExpanded = !Config.Settings.EventsRunFolded;
-        AskCard.IsExpanded = !Config.Settings.EventsAskFolded;
         EndCard.IsExpanded = !Config.Settings.EventsEndFolded;
         NotesExpander.IsExpanded = !Config.Settings.EventsNotesFolded;
         EventList.ItemsSource = Config.Events;
@@ -133,7 +132,7 @@ public sealed partial class EventsPage : UserControl, IDisposable
 
     private void OnSelectedChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(EventRule.Trigger) or nameof(EventRule.Icon) or nameof(EventRule.HasEnd) or nameof(EventRule.Enabled) or nameof(EventRule.Ask)) RefreshAll();
+        if (e.PropertyName is nameof(EventRule.Trigger) or nameof(EventRule.Icon) or nameof(EventRule.HasEnd) or nameof(EventRule.Enabled)) RefreshAll();
         if (e.PropertyName is nameof(EventRule.Conditions) && _selected is not null)
             _selected.Conditions.PropertyChanged += OnConditionsChanged;
     }
@@ -156,23 +155,6 @@ public sealed partial class EventsPage : UserControl, IDisposable
         WhenSummary.Text = info.Name;
         NoCommands.Visibility = rule.Commands.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ExitNote.Visibility = rule.Trigger is AppExitTrigger ? Visibility.Visible : Visibility.Collapsed;
-        // On exit there is no time to ask anyone.
-        AskCard.Visibility = rule.Trigger is AppExitTrigger && rule.Ask is null ? Visibility.Collapsed : Visibility.Visible;
-        var asks = rule.Ask is not null;
-        AddAskButton.Visibility = asks ? Visibility.Collapsed : Visibility.Visible;
-        RemoveAskButton.Visibility = asks ? Visibility.Visible : Visibility.Collapsed;
-        NoAsk.Visibility = asks ? Visibility.Collapsed : Visibility.Visible;
-        AskEditor.Visibility = asks ? Visibility.Visible : Visibility.Collapsed;
-        // Programmed by an assistant: who, and what it may do then without asking.
-        ScheduledInfo.Visibility = rule.Ask is { IsScheduled: true } ? Visibility.Visible : Visibility.Collapsed;
-        if (rule.Ask is { IsScheduled: true } scheduled)
-        {
-            var approved = (scheduled.Tools ?? []).Where(t => t != "run_command").Select(ToolTitle)
-                .Concat((scheduled.Commands ?? []).Select(id => Config.FindCommand(id)?.Name).OfType<string>().Select(n => $"«{n}»"))
-                .ToList();
-            ScheduledText.Text = Loc.T("event.scheduledBy", App.AssistantName)
-                + " " + (approved.Count > 0 ? Loc.T("event.scheduledApproved", string.Join(", ", approved)) : Loc.T("event.scheduledNothing"));
-        }
         EndHint.Text = rule.HasEnd ? Loc.T($"event.endHint.{rule.Trigger.Kind}") : string.Empty;
         ConditionsBadge.Visibility = rule.Conditions.IsEmpty ? Visibility.Collapsed : Visibility.Visible;
         NoConditions.Visibility = rule.Conditions.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -363,14 +345,13 @@ public sealed partial class EventsPage : UserControl, IDisposable
         (Window.GetWindow(this) as MainWindow)?.OpenCommand(cmd.Id);
     }
 
-    /// <summary>«Cuando», «Ejecutar», «Pedir a un asistente», «Al terminar», «Opciones» and «Notas» stay as they were left, from one event to the next.</summary>
+    /// <summary>«Cuando», «Ejecutar», «Al terminar», «Opciones» and «Notas» stay as they were left, from one event to the next.</summary>
     private void OnSectionFolded(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
         Config.Settings.EventsWhenFolded = WhenExpander.IsExpanded != true;
         Config.Settings.EventsOptionsOpen = OptionsExpander.IsExpanded == true;
         Config.Settings.EventsRunFolded = RunExpander.IsExpanded != true;
-        Config.Settings.EventsAskFolded = AskCard.IsExpanded != true;
         Config.Settings.EventsEndFolded = EndCard.IsExpanded != true;
         Config.Settings.EventsNotesFolded = NotesExpander.IsExpanded != true;
     }
@@ -452,30 +433,6 @@ public sealed partial class EventsPage : UserControl, IDisposable
     private void OnOpenCommand(object sender, ExecutedRoutedEventArgs e)
     {
         if (e.Parameter is string id && Config.FindCommand(id) is not null) (Window.GetWindow(this) as MainWindow)?.OpenCommand(id);
-    }
-
-    // ── «Pedir a un asistente» ───────────────────────────────────────────
-
-    private void OnAddAsk(object sender, RoutedEventArgs e)
-    {
-        if (_selected is not { } rule) return;
-        rule.Ask = new EventAsk();
-        AskCard.IsExpanded = true;
-        Dispatcher.BeginInvoke(() => AskEditor.Children.OfType<Wpf.Ui.Controls.TextBox>().FirstOrDefault()?.Focus(),
-            System.Windows.Threading.DispatcherPriority.Input);
-    }
-
-    /// <summary>A tool's name for people (its title in Options → Tools, when it has one).</summary>
-    private static string ToolTitle(string tool)
-    {
-        var key = "tool." + tool + ".title";
-        var title = Loc.T(key);
-        return title == key ? tool : title;
-    }
-
-    private void OnRemoveAsk(object sender, RoutedEventArgs e)
-    {
-        if (_selected is { } rule) rule.Ask = null;
     }
 
     /// <summary>The inner lists don't scroll: the wheel goes to the editor.</summary>

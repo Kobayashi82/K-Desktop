@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using KDesktop.Assistant.Host;
 using KDesktop.Core;
 using KDesktop.Core.Platform;
 using KDesktop.Services;
@@ -44,14 +43,6 @@ public static class Program
 
         // Alternative data folder (tests, portable copies). Must be set before anything reads AppPaths.
         if (ValueOf(args, "--data") is { } dataDir) AppPaths.UseDataDir(dataDir);
-
-        // The assistant process: a mode of its own, with nothing of the normal instance (and the other way round).
-        // (Plain strings here: naming a type of KDesktop.Assistant.Host in Main would load that assembly every time.)
-        if (args.Any(a => a.Equals("--assistant", StringComparison.OrdinalIgnoreCase))) return RunAssistant(args);
-
-        // Another program using the assistants' tools (an MCP server over stdio): only a bridge to the assistant process,
-        // never elevated nor a second instance.
-        if (args.Any(a => a.Equals("--mcp", StringComparison.OrdinalIgnoreCase))) return McpBridge();
 
         // Voice diagnostics: transcribe / match and exit, without touching the running instance.
         var voiceTest = Array.FindIndex(args, a => a.Equals("--voice-test", StringComparison.OrdinalIgnoreCase));
@@ -104,21 +95,6 @@ public static class Program
         };
         app.InitializeComponent();
         return app.Run();
-    }
-
-    /// <summary>Kept apart so the assistant's assembly is only loaded in that mode.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int RunAssistant(string[] args) => AssistantProcess.Run(args);
-
-    /// <summary><c>--mcp</c>: stdin and stdout of the program that started us, to the assistant's tools (see <see cref="Core.Assistant.Sharing.McpShare"/>).</summary>
-    private static int McpBridge()
-    {
-        Core.Localization.Loc.Instance.Load(null);
-        using var input = Console.OpenStandardInput();
-        using var output = Console.OpenStandardOutput();
-        using var errors = new System.IO.StreamWriter(Console.OpenStandardError()) { AutoFlush = true };
-        return Core.Assistant.Sharing.McpShare.BridgeAsync(input, output, Environment.GetEnvironmentVariable(Core.Assistant.Sharing.McpShare.KeyVariable),
-            errors, CancellationToken.None).GetAwaiter().GetResult();
     }
 
     private static int VoiceTest(string[] inputs, bool open)

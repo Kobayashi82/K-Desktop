@@ -100,7 +100,7 @@ public sealed partial class EventService : IDisposable
         _state = state ?? new EventState(EventState.DefaultFile);
         _engine.EventFired += OnEventFired;
         _engine.RemoteCall = FireRemoteCall;
-        HomeLocation.DefaultPlace = () => _config().Settings.AssistantHomePlace;
+        HomeLocation.DefaultPlace = () => _config().Settings.HomePlace;
     }
 
     /// <summary>
@@ -140,7 +140,6 @@ public sealed partial class EventService : IDisposable
             ConfigureLoad();
             ConfigureBattery();
             ConfigureDisplays();
-            ConfigureCalendar();
             ConfigureWatcher();
             _initial = false;
         }
@@ -163,7 +162,6 @@ public sealed partial class EventService : IDisposable
         _loadState.Remove(id);
         _batteryActive.Remove(id);
         _displays.Remove(id);
-        _calendarStarted.Remove(id);
         _guard.Reset(id);
     }
 
@@ -440,14 +438,12 @@ public sealed partial class EventService : IDisposable
 
     /// <summary>
     /// «Solo una vez» on a day whose time went by unseen (K-Desktop closed, the PC asleep): it is not run late (it might
-    /// turn the PC off as it starts), it goes, and one an assistant programmed says so.
+    /// turn the PC off as it starts), it goes.
     /// </summary>
     private void Missed(EventRule rule)
     {
         Log.Info($"Evento «{rule.Name}»: era de una sola vez y su hora ya pasó sin poder ejecutarse; se borra");
         Remove(rule);
-        if (rule.CreatedBy is not null)
-            _ui.ShowOsd(Loc.T("event.missedOnce", rule.Name), OsdKind.Warning, TimeSpan.FromSeconds(10), OsdLook.Of("CalendarClock24"));
     }
 
     // ── «Al abrir un programa» ───────────────────────────────────────────
@@ -1229,7 +1225,6 @@ public sealed partial class EventService : IDisposable
             _load?.Dispose();
             _batteryTimer?.Dispose();
             _displayTimer?.Dispose();
-            _calendarTimer?.Dispose();
             foreach (var w in _fileWatchers.Values) w.Dispose();
             _networkTimer?.Dispose();
             if (_networkWatching) System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= OnNetworkChanged;

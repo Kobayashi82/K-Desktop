@@ -77,45 +77,8 @@ public interface IUiServices
 
     void ShowMainWindow();
 
-    /// <summary>«Asistente: preguntar»: an order for the assistant; without text, the box to write it.</summary>
-    void AskAssistant(string text) { }
-
-    /// <summary>
-    /// «Asistente: preguntar» with something to do with the answer (D1): the order, answered quietly (no voice nor bubble;
-    /// without text, the box to write it), and its answer; null when it is not done (the OSD says why) or the box was
-    /// closed. Cancelling the token stops the assistant.
-    /// </summary>
-    Task<Assistant.Pipe.RepliedMessage?> AskAssistantForAsync(string text, CancellationToken token) =>
-        Task.FromResult<Assistant.Pipe.RepliedMessage?>(null);
-
-    /// <summary>
-    /// «Usar una herramienta» (G1): runs one of the assistants' tools in their process, without the AI; what it gave back,
-    /// or null when it was not done (the module is off or its process is not there: the OSD says so).
-    /// <paramref name="unattended"/>: run by itself (an event), so what would ask is not done.
-    /// </summary>
-    Task<Assistant.Pipe.ToolTestMessage?> UseAssistantToolAsync(string tool, string arguments, string command, bool unattended, CancellationToken token) =>
-        Task.FromResult<Assistant.Pipe.ToolTestMessage?>(null);
-
-    /// <summary>An answer of «Asistente: preguntar» on its assistant's reading sheet.</summary>
-    void ShowAnswerSheet(string markdown) { }
-
-    /// <summary>
-    /// An event's «Pedir a un asistente» that an assistant programmed: its order with what was approved then (see
-    /// <see cref="Assistant.ScheduledPermit"/>).
-    /// </summary>
-    void AskAssistantScheduled(EventAsk ask) => AskAssistant(ask.Text);
-
-    /// <summary>«Asistente: decir»: the assistant says this, without the AI.</summary>
-    void AssistantSay(string text) { }
-
-    /// <summary>«Asistente: cerebro»: the assistants' model out of the graphics card, or into it.</summary>
-    void AssistantBrain(Model.AssistantBrainOp op) { }
-
     /// <summary>«Dictar»: starts writing what is said where the cursor is, or stops it.</summary>
     void Dictate(Model.SwitchMode mode) { }
-
-    /// <summary>«Asistente: chat»: the chat window with the assistant opened, closed or toggled.</summary>
-    void AssistantChat(Model.AssistantChatMode mode) { }
 
     /// <summary>Runs <paramref name="action"/> on the UI thread (needed to modify bound collections).</summary>
     void RunOnUi(Action action);

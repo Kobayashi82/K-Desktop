@@ -5,7 +5,6 @@
              xmlns:v="clr-namespace:KDesktop.Views"
              xmlns:l="clr-namespace:KDesktop.Localization"
              xmlns:local="clr-namespace:KDesktop.Views.Pages"
-             xmlns:assistant="clr-namespace:KDesktop.Views.Assistant"
              xmlns:m="clr-namespace:KDesktop.Core.Model;assembly=KDesktop.Core">
     <UserControl.Resources>
         <!-- A tile to click (size, kinds of messages): what it holds is drawn in its colour, gold when chosen -->
@@ -955,14 +954,6 @@
                             <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding ClipboardImages}" AutomationProperties.Name="{l:Tr settings.clipboardImages}" />
                         </Grid>
                         <Grid Style="{StaticResource SettingRow}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                                <TextBlock Text="{l:Tr settings.clipboardAssistants}" />
-                                <TextBlock Style="{StaticResource Caption}" Text="{l:Tr settings.clipboardAssistantsHint}" />
-                            </StackPanel>
-                            <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding ClipboardAssistants}" AutomationProperties.Name="{l:Tr settings.clipboardAssistants}" />
-                        </Grid>
-                        <Grid Style="{StaticResource SettingRow}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="170" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
                                 <TextBlock Text="{l:Tr settings.clipboardMaxItems}" />
@@ -1065,14 +1056,6 @@
                                 <TextBlock Style="{StaticResource Caption}" Text="{l:Tr settings.udpAllowEventsHint}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding UdpAllowEvents}" />
-                        </Grid>
-                        <Grid Style="{StaticResource SettingRow}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                                <TextBlock Text="{l:Tr settings.udpAllowAssistants}" />
-                                <TextBlock Style="{StaticResource Caption}" Text="{l:Tr settings.udpAllowAssistantsHint}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding UdpAllowAssistants}" />
                         </Grid>
                         <!-- How to talk to it -->
                         <Border Style="{StaticResource InfoBox}">
@@ -2525,49 +2508,8 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <!-- Calendar and accounts -->
-            <local:AccountsSection Tag="accounts" Part="accounts" />
-            <local:AccountsSection Tag="accounts/google" Part="accounts/google" />
-            <local:AccountsSection Tag="accounts/telegram" Part="accounts/telegram" />
-            <local:AccountsSection Tag="accounts/telegrambot" Part="accounts/telegrambot" />
-            <local:MailSection Tag="mail" />
-            <local:CalendarsSection Tag="calendars" />
-
-            <!-- Assistant -->
+            <!-- Voice to speak («Decir en voz alta») -->
             <local:SpeechSection Tag="speaking" />
-            <local:AssistantGeneralSection Tag="assistant" />
-            <local:AssistantBrainSection Tag="brain" />
-            <local:AssistantVoiceSection Tag="speech" />
-            <!-- What it knows (5.0.486): its memory, its notes and your documents, each one folding -->
-            <StackPanel Tag="knowledge">
-                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon BookInformation24}" v:OptionsFold.Key="knowledge.memory" AutomationProperties.Name="{l:Tr settings.nav.memory}">
-                    <ui:CardExpander.Header>
-                        <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.nav.memory}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </ui:CardExpander.Header>
-                    <local:AssistantMemorySection />
-                </ui:CardExpander>
-                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon Note24}" v:OptionsFold.Key="knowledge.notes" AutomationProperties.Name="{l:Tr settings.nav.notes}">
-                    <ui:CardExpander.Header>
-                        <TextBlock FontWeight="SemiBold" Text="{l:Tr settings.nav.notes}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </ui:CardExpander.Header>
-                    <local:AssistantNotesSection />
-                </ui:CardExpander>
-                <ui:CardExpander Margin="0,0,0,12" Icon="{ui:SymbolIcon DocumentSearch24}" v:OptionsFold.Key="knowledge.documents" AutomationProperties.Name="{l:Tr knowledgeOptions.documents}">
-                    <ui:CardExpander.Header>
-                        <TextBlock FontWeight="SemiBold" Text="{l:Tr knowledgeOptions.documents}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </ui:CardExpander.Header>
-                    <local:AssistantKnowledgeSection />
-                </ui:CardExpander>
-            </StackPanel>
-            <local:AssistantToolsSection Tag="tools" Part="tools" />
-            <local:AssistantToolsSection Tag="tools/builtin" Part="tools/builtin" />
-            <local:AssistantToolsSection x:Name="SubjectSection" Tag="tools/subject" Part="tools/subject" />
-            <local:AssistantToolsSection Tag="tools/files" Part="tools/files" />
-            <local:AssistantToolsSection x:Name="FileSection" Tag="tools/file" Part="tools/file" />
-            <local:AssistantToolsSection Tag="tools/servers" Part="tools/servers" />
-            <local:AssistantToolsSection x:Name="ServerSection" Tag="tools/server" Part="tools/server" />
-            <local:AssistantToolsSection Tag="tools/secrets" Part="tools/secrets" />
-            <local:AssistantToolsSection Tag="tools/share" Part="tools/share" />
         </StackPanel>
     </ScrollViewer>
     </Grid>

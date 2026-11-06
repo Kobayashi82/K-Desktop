@@ -67,16 +67,6 @@ public sealed class AppConfig
             Log.Info($"La acción «Lanzador» de «{cmd.Name}» pasa a Opciones › Lanzador");
             if (cmd.Actions.Count == 0 && !IsReferenced(cmd.Id)) Commands.Remove(cmd);
         }
-        // Until the simplification an assistant's extras («Asistente: acción») were actions: they go (there are no extras now).
-        foreach (var cmd in Commands.ToList())
-        {
-            var extras = cmd.Actions.OfType<AssistantExtraAction>().ToList();
-            if (extras.Count == 0) continue;
-            foreach (var extra in extras) cmd.Actions.Remove(extra);
-            Log.Info($"La acción «Asistente: acción» de «{cmd.Name}» se quita (ya no hay extras de asistentes)");
-            if (cmd.Actions.Count == 0 && !IsReferenced(cmd.Id)) Commands.Remove(cmd);
-            changed = true;
-        }
         // Until 5.0.296 some built-in sounds were Windows' own files renamed («Tada», «Notification 1»…): now they are the
         // Windows files themselves.
         string? WindowsSound(string? sound)
@@ -116,18 +106,6 @@ public sealed class AppConfig
             Settings.UpdateUrl = AppSettings.DefaultUpdateUrl;
             changed = true;
         }
-        // Until the simplification the voice could be automatic, Windows' or beeps, and each assistant had its own: now one
-        // voice (Paradee, Kokoro or Piper) or none, and if it cannot speak it does not.
-        if (MigrateVoice()) changed = true;
-        // Since 5.1.0 K-Desktop speaks by itself («Decir en voz alta», with Paradee): it starts with the assistant's voice.
-        if (!Settings.SpeechMigrated)
-        {
-            Settings.SpeechMigrated = true;
-            if (Speech.ParadeeModels.Voices.Contains(Settings.AssistantVoiceParadee)) Settings.SpeechVoice = Settings.AssistantVoiceParadee;
-            Settings.SpeechSpeed = Math.Clamp(Settings.AssistantVoiceSpeed, 0.5, 2);
-            Settings.SpeechVolume = Math.Clamp(Settings.AssistantVoiceVolume, 0, 100);
-            changed = true;
-        }
         // Since the simplification K-Desktop is in Spanish and English only: French, German and Italian become English
         // (unless the user has a language file of their own for it).
         static bool Gone(string? code) => code is "fr" or "de" or "it" && !Localization.Loc.Available().Any(l => l.Code == code);
@@ -135,42 +113,6 @@ public sealed class AppConfig
         {
             Log.Info($"El idioma «{Settings.Language}» ya no está: pasa a inglés");
             Settings.Language = Localization.Loc.Fallback;
-            changed = true;
-        }
-        if (Gone(Settings.AssistantLanguage))
-        {
-            Log.Info($"El idioma del asistente «{Settings.AssistantLanguage}» ya no está: pasa a inglés");
-            Settings.AssistantLanguage = Localization.Loc.Fallback;
-            changed = true;
-        }
-        // Until 5.0.484 the assistant's word, key and prompt were kept by assistant id (there were several): now they are
-        // K-Desktop's own values (in 5.0.111 its own things went under the empty key).
-        const string kdesktop = Assistant.AssistantTargeting.KDesktop;
-        if (Settings.AssistantWakeWords is { } words)
-        {
-            Settings.AssistantWakeWord ??= words.GetValueOrDefault(kdesktop);
-            Settings.AssistantWakeWords = null;
-            changed = true;
-        }
-        // Until 5.0.485 the assistant had one word: now it can have several.
-        if (Settings.AssistantWakeWord is { } word)
-        {
-            Settings.AssistantWakeWordIds = [.. (Settings.AssistantWakeWordIds ?? []).Append(word).Distinct()];
-            Settings.AssistantWakeWord = null;
-            changed = true;
-        }
-        if (Settings.AssistantTalkHotkeys is { } talkKeys)
-        {
-            if (talkKeys.GetValueOrDefault(kdesktop) is { Length: > 0 } key) Settings.AssistantTalkHotkey = key;
-            Settings.AssistantTalkHotkeys = null;
-            changed = true;
-        }
-        if (Settings.AssistantPersonal is { } personal)
-        {
-            var own = personal.GetValueOrDefault(kdesktop) ?? personal.GetValueOrDefault(string.Empty);
-            if (own?["prompt"] is System.Text.Json.Nodes.JsonValue prompt && prompt.TryGetValue<string>(out var text) && text.Trim().Length > 0)
-                Settings.AssistantPrompt ??= text.Trim();
-            Settings.AssistantPersonal = null;
             changed = true;
         }
         // Until 5.0.246 the remote control had «Aceptar desde otros dispositivos» and the web app took any address
@@ -182,7 +124,6 @@ public sealed class AppConfig
             Settings.UdpAllowRemote = null;
             changed = true;
         }
-        changed |= MigrateBrain();
         changed |= MigrateStartupAndExit();
         // 5.0.340: «Solo si» of the events is a list of checks like «Si…».
         foreach (var rule in Events) changed |= rule.Conditions.Migrate();
@@ -197,50 +138,6 @@ public sealed class AppConfig
             changed = true;
         }
         return changed;
-    }
-
-    /// <summary>
-    /// Until 5.0.106 the assistants' brain was one provider; since 5.0.107 the assistant process starts its own llama-servers
-    /// and the other servers are a list. The llama-server goes to the list of servers; Ollama, llama-swap or an OpenAI-compatible
-    /// one becomes the other server «r1» (Ollama only if something of it was set: it was the default) and its models get its
-    /// id in front; «none» is the model «none».
-    /// </summary>
-    private bool MigrateBrain()
-    {
-        var s = Settings;
-        if (s.AssistantBrainProvider is not { } provider) return false;
-        if (s.AssistantBrainServer is { Length: > 0 } server && !s.AssistantBrainServers.Contains(server, StringComparer.OrdinalIgnoreCase))
-        {
-            s.AssistantBrainServers = [server, .. s.AssistantBrainServers];
-            // Its models were looked for around it; now only in the folders: the one next to it goes there.
-            if (Assistant.Brain.GgufFiles.ModelsFolderNear(server) is { } folder && !s.AssistantBrainFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
-                s.AssistantBrainFolders = [.. s.AssistantBrainFolders, folder];
-        }
-        var endpoint = s.AssistantBrainEndpoint ?? string.Empty;
-        if (provider == Assistant.Brain.BrainProvider.None)
-        {
-            s.AssistantBrainModel = Assistant.Brain.ModelRefs.None;
-        }
-        else if (provider != Assistant.Brain.BrainProvider.LlamaServer
-                 && (provider != Assistant.Brain.BrainProvider.Ollama || endpoint.Length > 0 || s.AssistantBrainModel.Length > 0))
-        {
-            const string id = "r1";
-            var kind = provider switch
-            {
-                Assistant.Brain.BrainProvider.LlamaSwap => Assistant.Brain.RemoteKind.LlamaSwap,
-                Assistant.Brain.BrainProvider.OpenAICompatible => Assistant.Brain.RemoteKind.OpenAI,
-                _ => Assistant.Brain.RemoteKind.Ollama,
-            };
-            s.AssistantBrainRemotes = [new Assistant.Brain.BrainRemote(id, kind, endpoint, s.AssistantBrainApiKey ?? string.Empty), .. s.AssistantBrainRemotes];
-            string Prefixed(string model) => model.Length == 0 || Assistant.Brain.ModelRefs.IsLocal(model) ? model : Assistant.Brain.ModelRefs.Remote(id, model);
-            s.AssistantBrainModel = Prefixed(s.AssistantBrainModel);
-        }
-        Log.Info($"Cerebro de los asistentes: «{provider}» pasa al cerebro propio ({s.AssistantBrainServers.Count} llama-server, {s.AssistantBrainRemotes.Count} servidores más)");
-        s.AssistantBrainProvider = null;
-        s.AssistantBrainEndpoint = null;
-        s.AssistantBrainApiKey = null;
-        s.AssistantBrainServer = null;
-        return true;
     }
 
     /// <summary>
@@ -322,41 +219,10 @@ public sealed class AppConfig
     }
 
     /// <summary>
-    /// The voice from before the simplification: <c>auto</c> (the first natural voice downloaded), Windows' voices and beeps
-    /// are now the natural voice downloaded for the language (Kokoro, then Paradee, then Piper) or none. True when it changed.
-    /// </summary>
-    private bool MigrateVoice()
-    {
-        var s = Settings;
-        // The voices turned off before (5.0.479) were never used, not even as a fallback.
-        bool paradeeOn = s.AssistantParadeeOn != false, kokoroOn = s.AssistantKokoroOn != false, piperOn = s.AssistantPiperOn != false;
-        var flags = s.AssistantParadeeOn is not null || s.AssistantKokoroOn is not null || s.AssistantPiperOn is not null;
-        s.AssistantParadeeOn = s.AssistantKokoroOn = s.AssistantPiperOn = null;
-        var engine = s.AssistantVoiceEngine;
-        if (engine == "pocket") engine = "kokoro";
-        if (engine is "paradee" or "kokoro" or "piper" or "off")
-        {
-            if (engine == s.AssistantVoiceEngine) return flags;
-            s.AssistantVoiceEngine = engine;
-            return true;
-        }
-        var language = s.AssistantLanguage is { Length: > 0 } chosen ? chosen : Localization.Loc.Instance.Language;
-        var now =
-            kokoroOn && Assistant.Voice.KokoroModels.Supports(language) && Assistant.Voice.KokoroModels.Installed(language, Assistant.Voice.KokoroModels.VoiceOrDefault(language, s.AssistantVoiceKokoro)) ? "kokoro"
-            : paradeeOn && Speech.ParadeeModels.Supports(language) && Speech.ParadeeModels.Installed ? "paradee"
-            : piperOn && Assistant.Voice.PiperModels.Installed(language, Assistant.Voice.PiperModels.VoiceOrDefault(language, s.AssistantVoicePiper)) ? "piper"
-            : "off";
-        Log.Info($"Voz del asistente: «{engine}» pasa a ser «{now}»");
-        s.AssistantVoiceEngine = now;
-        return true;
-    }
-
-    /// <summary>
     /// Who else answers <paramref name="hotkey"/> for every program: the names of the enabled commands with it that are
-    /// not limited to some programs (but <paramref name="except"/>), «K-Desktop» when it is one of its own hotkeys, and the
-    /// assistant if it is its key to talk (unless <paramref name="exceptAssistant"/>).
+    /// not limited to some programs (but <paramref name="except"/>), and «K-Desktop» when it is one of its own hotkeys.
     /// </summary>
-    public IReadOnlyList<string> HotkeyUsers(string hotkey, Command? except = null, bool exceptAssistant = false)
+    public IReadOnlyList<string> HotkeyUsers(string hotkey, Command? except = null)
     {
         var key = Input.Hotkey.Normalize(hotkey);
         if (key.Length == 0) return [];
@@ -366,8 +232,6 @@ public sealed class AppConfig
             .Select(c => c.Name)
             .ToList();
         if (Settings.BuiltInHotkeys.Any(Same)) users.Add("K-Desktop");
-        if (!exceptAssistant && Settings.AssistantTalkHotkey is { Length: > 0 } talk && Same(talk))
-            users.Add(Localization.Loc.T("assistant.persona.name"));
         return users;
     }
 
@@ -416,7 +280,7 @@ public enum AppTheme { System, Dark, Light }
 /// <summary>What K-Desktop does about new versions.</summary>
 public enum UpdateMode { Off, Notify, Auto }
 
-/// <summary>How often new versions are looked for (K-Desktop's and the assistants'); a check that is due also runs at startup.</summary>
+/// <summary>How often new versions are looked for; a check that is due also runs at startup.</summary>
 public enum UpdateCheck { Startup, Hours6, Daily, Weekly }
 
 /// <summary>What «pon música» / «quita la música» do: the default (resume / pause), a command, or a player.</summary>
@@ -535,11 +399,11 @@ public partial class AppSettings : ObservableObject
     /// <summary>Open the main window when K-Desktop is started by hand (never when Windows starts it).</summary>
     [ObservableProperty] private bool _showWindowOnStart = true;
     [ObservableProperty] private bool _showTrayIcon = true;
-    /// <summary>K-Desktop's own hotkeys (show the window, exit, voice, «Desactivar en», pause, launcher, the assistants' keys to talk); unset ones are empty.</summary>
+    /// <summary>K-Desktop's own hotkeys (show the window, exit, voice, dictation, «Desactivar en», pause, launcher, clipboard); unset ones are empty.</summary>
     [JsonIgnore]
-    public IEnumerable<string> OwnHotkeys => [.. BuiltInHotkeys, .. AssistantEnabled && AssistantTalkHotkey is { Length: > 0 } talk ? [talk] : Enumerable.Empty<string>()];
+    public IEnumerable<string> OwnHotkeys => BuiltInHotkeys;
 
-    /// <summary>K-Desktop's own hotkeys but the assistants' keys to talk.</summary>
+    /// <summary>The same as <see cref="OwnHotkeys"/>.</summary>
     [JsonIgnore]
     public IEnumerable<string> BuiltInHotkeys => [ShowWindowHotkey, ExitHotkey, VoiceHotkey, DictationHotkey, DisabledInHotkey, PauseHotkey, LauncherHotkey, ClipboardHotkey];
 
@@ -639,9 +503,6 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private int _clipboardMaxItems = 200;
     [ObservableProperty] private int _clipboardMaxDays;
 
-    /// <summary>The assistants may read its texts (clipboard_history: «¿qué copié antes?»); never pictures nor files.</summary>
-    [ObservableProperty] private bool _clipboardAssistants = true;
-
     /// <summary>For a while nothing new is kept (the tray's «Pausar el historial»); it stays across restarts.</summary>
     [ObservableProperty] private bool _clipboardPaused;
 
@@ -736,9 +597,6 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _kBoardNotesFolded;
     [ObservableProperty] private bool _kBoardKeyboardFolded;
 
-    /// <summary>Agenda: shown as a month instead of the list by days.</summary>
-    [ObservableProperty] private bool _agendaMonthView;
-
     /// <summary>Comandos: «Opciones» unfolded (it stays as left, from one command to the next).</summary>
     [ObservableProperty] private bool _commandsOptionsOpen;
 
@@ -751,19 +609,10 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _eventsWhenFolded;
     [ObservableProperty] private bool _eventsOptionsOpen;
 
-    /// <summary>Eventos: «Ejecutar», «Pedir a un asistente», «Al terminar» and «Notas» folded away.</summary>
+    /// <summary>Eventos: «Ejecutar», «Al terminar» and «Notas» folded away.</summary>
     [ObservableProperty] private bool _eventsRunFolded;
-    [ObservableProperty] private bool _eventsAskFolded;
     [ObservableProperty] private bool _eventsEndFolded;
     [ObservableProperty] private bool _eventsNotesFolded;
-
-    /// <summary>Panel → Assistant: «Conversación» folded away.</summary>
-    [ObservableProperty] private bool _assistantChatFolded;
-
-    /// <summary>The chat window (D3): where it was («x,y,w,h», like <see cref="WindowBounds"/>) and pinned on top.</summary>
-    [ObservableProperty] private string? _assistantChatWindowBounds;
-
-    [ObservableProperty] private bool _assistantChatWindowPinned;
 
     /// <summary>K-Board: «Opciones» (the apps it works in) unfolded.</summary>
     [ObservableProperty] private bool _kBoardOptionsOpen;
@@ -781,7 +630,6 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _udpAllowKeys;
     [ObservableProperty] private bool _udpAllowHidden;
     [ObservableProperty] private bool _udpAllowEvents = true;
-    [ObservableProperty] private bool _udpAllowAssistants;
 
     /// <summary>Only read from configurations before 5.0.247: <see cref="AppConfig.Upgrade"/> turns it into <see cref="UdpScope"/>.</summary>
     [ObservableProperty]
@@ -897,9 +745,6 @@ public partial class AppSettings : ObservableObject
     /// <summary>How far <see cref="SpeechDuck"/> turns them down: % of their volume.</summary>
     [ObservableProperty] private int _speechDuckLevel = 35;
 
-    /// <summary>The assistant's voice was taken as K-Desktop's own (<see cref="AppConfig.Upgrade"/>, 5.1.0); only once.</summary>
-    public bool SpeechMigrated { get; set; }
-
     // Multimedia (built-in voice orders: pause, next, volume…)
     [ObservableProperty] private bool _voiceMedia = true;
 
@@ -918,228 +763,16 @@ public partial class AppSettings : ObservableObject
     /// <summary>The process «quita la música» closes; empty: the player of «pon música».</summary>
     [ObservableProperty] private string _voiceMusicOffProcess = string.Empty;
 
-    // Assistant module (off: K-Desktop starts nothing of it)
-    [ObservableProperty] private bool _assistantEnabled;
-
     /// <summary>
-    /// The assistant disabled from Panel → Assistant, with the module still on: it neither listens (its word, its key) nor
-    /// answers (chat, commands, phone, Telegram) until it is enabled again. Its process, brain and voice stay.
-    /// </summary>
-    [ObservableProperty] private bool _assistantDisabled;
-
-    /// <summary>The module is on and the assistant is not disabled: it listens and answers.</summary>
-    [JsonIgnore] public bool AssistantActive => AssistantEnabled && !AssistantDisabled;
-
-    /// <summary>
-    /// The wake words of the assistant (5.0.486): ids of recorded wake words (null or empty: none). A word belongs to one
-    /// owner at most (<see cref="Voice.WakeOwners"/>). Replaced whole.
-    /// </summary>
-    [ObservableProperty] private List<string>? _assistantWakeWordIds;
-
-    /// <summary>Until 5.0.485, its one wake word: only read, to keep it (<see cref="AppConfig.Upgrade"/>).</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private string? _assistantWakeWord;
-
-    /// <summary>Until 5.0.484, the word of each assistant by id: only read, to keep K-Desktop's (<see cref="AppConfig.Upgrade"/>).</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private Dictionary<string, string>? _assistantWakeWords;
-
-    /// <summary>
-    /// The wake words that call K-Desktop's commands (5.0.109): every recorded word has one owner —K-Desktop's commands, the
-    /// assistant (<see cref="AssistantWakeWord"/>) or nobody, and then it is not listened to. Null until moved from before (all the
-    /// words no assistant had). Replaced whole.
+    /// The wake words that call K-Desktop's commands (5.0.109): ids of recorded wake words; a recorded word that is not
+    /// here is not listened to. Null until moved from before (all the words). Replaced whole.
     /// </summary>
     [ObservableProperty] private List<string>? _kDesktopWakeWords;
 
-    /// <summary>Hold to talk to the assistant (Options → Assistant); null or empty: none.</summary>
-    [ObservableProperty] private string? _assistantTalkHotkey;
-
-    /// <summary>Until 5.0.484, the key of each assistant by id: only read, to keep K-Desktop's (<see cref="AppConfig.Upgrade"/>).</summary>
+    /// <summary>Where the user is («Málaga»), for «Amanecer o atardecer» when no place is said; empty: Windows' location, if allowed.</summary>
     [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private Dictionary<string, string>? _assistantTalkHotkeys;
-
-    /// <summary>
-    /// Who says the assistant's answers aloud (Options → Assistant → Voz): <c>paradee</c> (the default, English only),
-    /// <c>kokoro</c>, <c>piper</c> or <c>off</c> (only the text). One that cannot speak now (not downloaded, not of the
-    /// language) does not speak.
-    /// </summary>
-    [ObservableProperty] private string _assistantVoiceEngine = "paradee";
-
-    /// <summary>
-    /// The voice of Kokoro for the interface language, or a mix of two («ef_dora:0.7,em_alex:0.3»); empty or not of the
-    /// language: its first one. Downloaded when chosen.
-    /// </summary>
-    [ObservableProperty] private string _assistantVoiceKokoro = string.Empty;
-
-    /// <summary>
-    /// The Piper voice for the language the assistants speak in («es_ES-davefx-medium», or «key#speaker» for one with several);
-    /// empty or not of the language: its default one (5.0.110).
-    /// </summary>
-    [ObservableProperty] private string _assistantVoicePiper = string.Empty;
-
-    /// <summary>The Paradee voice (English only: <c>af_heart</c>…, 5.0.479); empty: its first one.</summary>
-    [ObservableProperty] private string _assistantVoiceParadee = string.Empty;
-
-    /// <summary>
-    /// Until the simplification each voice could be turned off (5.0.479): only read, so the voice of before is the one that
-    /// spoke (<see cref="AppConfig.Upgrade"/>).
-    /// </summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private bool? _assistantParadeeOn;
-
-    /// <inheritdoc cref="AssistantParadeeOn"/>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private bool? _assistantKokoroOn;
-
-    /// <inheritdoc cref="AssistantParadeeOn"/>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private bool? _assistantPiperOn;
-
-    /// <summary>How fast it speaks: 1 = normal (0.5 … 2).</summary>
-    [ObservableProperty] private double _assistantVoiceSpeed = 1;
-
-    /// <summary>Volume of its voice, 0–100.</summary>
-    [ObservableProperty] private int _assistantVoiceVolume = 100;
-
-    /// <summary>Until 5.0.106, where the assistants' AI ran: only read, to move it to the brain of 5.0.107 (see <see cref="AppConfig.Upgrade"/>).</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private Assistant.Brain.BrainProvider? _assistantBrainProvider;
-
-    /// <summary>Until 5.0.106, the address of that provider: only read, to move it.</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private string? _assistantBrainEndpoint;
-
-    /// <summary>Until 5.0.106, its API key (DPAPI): only read, to move it.</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private string? _assistantBrainApiKey;
-
-    /// <summary>Until 5.0.106, the one llama-server.exe: only read, to move it to <see cref="AssistantBrainServers"/>.</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private string? _assistantBrainServer;
-
-    /// <summary>
-    /// The general model (a <see cref="Assistant.Brain.ModelRefs">reference</see>: a .gguf's path or «id/name» of another
-    /// server); empty: chosen automatically; «none»: no AI.
-    /// </summary>
-    [ObservableProperty] private string _assistantBrainModel = string.Empty;
-
-    /// <summary>The llama-server.exe the assistant process starts (the first one is the usual; a model near another one opens with that one). Replaced whole.</summary>
-    [ObservableProperty] private List<string> _assistantBrainServers = [];
-
-    /// <summary>Folders where the .gguf models are looked for, besides the downloads one. Replaced whole.</summary>
-    [ObservableProperty] private List<string> _assistantBrainFolders = [];
-
-    /// <summary>Where the models downloaded from Hugging Face go; empty: <c>Models\llm</c> in the data folder.</summary>
-    [ObservableProperty] private string _assistantBrainDownloads = string.Empty;
-
-    /// <summary>Each model's own options for llama-server, added to the usual ones (its path → «-c 32768»…). Replaced whole.</summary>
-    [ObservableProperty] private Dictionary<string, string> _assistantBrainModelArgs = [];
-
-    /// <summary>Minutes a model stays in the graphics card without use; 0: it stays.</summary>
-    [ObservableProperty] private int _assistantBrainKeepMinutes = Assistant.Brain.BrainConfig.DefaultKeepMinutes;
-
-    /// <summary>Loading one model unloads the others (without it they stay while they fit in the graphics card).</summary>
-    [ObservableProperty] private bool _assistantBrainOneAtATime = true;
-
-    /// <summary>A vision projector (mmproj) next to a model is loaded with it.</summary>
-    [ObservableProperty] private bool _assistantBrainVision = true;
-
-    /// <summary>
-    /// The model that thinks harder when an order needs it (stage 12): empty, the same one with its reasoning on;
-    /// <c>none</c>, never; otherwise a model as <see cref="Assistant.Brain.ModelRefs"/> names it.
-    /// </summary>
-    [ObservableProperty] private string _assistantBrainThinkModel = string.Empty;
-
-    /// <summary>How much it may think then, in tokens of reasoning.</summary>
-    [ObservableProperty] private int _assistantBrainThinkTokens = Assistant.Brain.BrainConfig.DefaultThinkTokens;
-
-    /// <summary>
-    /// Whether the model of «Para pensar más» reasons before answering (5.0.289): off, another model answers as it is (a
-    /// bigger one without reasoning). The same model always reasons (otherwise it would be the same as usual).
-    /// </summary>
-    [ObservableProperty] private bool _assistantBrainThinkReason = true;
-
-    /// <summary>Folders of the user's own with Piper voices (stage 12): they count as downloaded. Replaced whole.</summary>
-    [ObservableProperty] private List<string> _assistantPiperFolders = [];
-
-    /// <summary>Folders of the user's own with Kokoro voices (.pt or .bin, 5.0.282): they count as downloaded. Replaced whole.</summary>
-    [ObservableProperty] private List<string> _assistantKokoroFolders = [];
-
-    /// <summary>A game on the whole screen takes the brain's models out of the graphics card (stage 12).</summary>
-    [ObservableProperty] private bool _assistantBrainFreeForGames = true;
-
-    /// <summary>Other servers with models (Ollama, llama-swap, OpenAI compatible), their keys protected with DPAPI. Replaced whole.</summary>
-    [ObservableProperty] private List<Assistant.Brain.BrainRemote> _assistantBrainRemotes = [];
-
-    /// <summary>The assistants learn what is worth remembering about the user from what they talk about (stage 3.7).</summary>
-    [ObservableProperty] private bool _assistantMemoryLearn = true;
-
-    /// <summary>
-    /// The folders of the user's documents (and single files) the assistants know (stage 19, Options → Assistant → «Lo que
-    /// sabe»): read once, watched, searched with search_knowledge. Never a whole disk. Replaced whole.
-    /// </summary>
-    [ObservableProperty] private List<string> _assistantKnowledgeFolders = [];
-
-    /// <summary>Pictures and scanned PDF of those folders are read with the OCR of Windows (stage 19.2).</summary>
-    [ObservableProperty] private bool _assistantKnowledgeOcr = true;
-
-    /// <summary>
-    /// How fast those folders are read: <c>gentle</c> (rests twice as long as it works), <c>normal</c> (as long: half a
-    /// core at most) or <c>fast</c> (no rest).
-    /// </summary>
-    [ObservableProperty] private string _assistantKnowledgeSpeed = "normal";
-
-    /// <summary>The user stopped the reading of those folders (what was read is still searched; changes wait).</summary>
-    [ObservableProperty] private bool _assistantKnowledgePaused;
-
-    /// <summary>Files of those folders the user took out of «Lo que sabe» (not read, forgotten). Replaced whole.</summary>
-    [ObservableProperty] private List<string> _assistantKnowledgeSkipped = [];
-
-    /// <summary>The assistant's instructions for the AI, written by the user (Options → Assistant → «Editar prompt…»); null: the module's.</summary>
-    [ObservableProperty] private string? _assistantPrompt;
-
-    /// <summary>Until 5.0.484, what each assistant had of its own by id: only read, to keep K-Desktop's prompt (<see cref="AppConfig.Upgrade"/>).</summary>
-    [ObservableProperty]
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    private Dictionary<string, System.Text.Json.Nodes.JsonObject?>? _assistantPersonal;
-
-    /// <summary>
-    /// Before doing something, an assistant asks: <c>never</c>, <c>risky</c> (only power, scripts…; the default) or
-    /// <c>first</c> (also the first time, until «yes, and don't ask again»). <see cref="Assistant.AskPolicy"/>.
-    /// </summary>
-    [ObservableProperty] private string _assistantAskBefore = Assistant.AskPolicy.Risky;
-
-    /// <summary>
-    /// The language the assistant speaks in (its answers, its voice, its texts), whatever the user speaks to it in: the one
-    /// chosen with its voice (Options → Assistant → Voz). Empty: K-Desktop's. English by default, Paradee's. The assistant
-    /// process runs in it.
-    /// </summary>
-    [ObservableProperty] private string _assistantLanguage = "en";
-
-    /// <summary>Where the user is («Málaga»), for the weather when no place is said; empty: Windows' location, if allowed.</summary>
-    [ObservableProperty] private string _assistantHomePlace = string.Empty;
-
-    /// <summary>The tools that no longer ask before doing something («yes, and don't ask again»). Replaced whole on every change.</summary>
-    [ObservableProperty] private List<string> _assistantTrustedTools = [];
-
-    /// <summary>
-    /// Each tool's own choices in Options → Tools (stage 9.3): switched off, or asking otherwise than it says. Replaced
-    /// whole on every change.
-    /// </summary>
-    [ObservableProperty] private Dictionary<string, global::KDesktop.Core.Assistant.ToolPreference> _assistantToolSettings = [];
-
-    /// <summary>Where Options → Tools → «Importar…» looked last (null: Documents).</summary>
-    [ObservableProperty] private string? _assistantMcpImportFolder;
+    [property: JsonPropertyName("assistantHomePlace")]
+    private string _homePlace = string.Empty;
 
     /// <summary>Where «Exportar…» / «Importar…» of a command, macro, profile, event or menu looked last (null: Documents).</summary>
     [ObservableProperty] private string? _transferFolder;
@@ -1148,41 +781,11 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private string? _annotateColor = "red";
     [ObservableProperty] private double _annotateWidth = 5;
 
-    /// <summary>
-    /// The assistants' tools for other programs, as an MCP server (phase 12, <c>KDesktop.exe --mcp</c>). Off by default:
-    /// the user turns it on and gives the program the key.
-    /// </summary>
-    [ObservableProperty] private bool _assistantShareTools;
-
-    /// <summary>What they may use: <c>read</c> (only what reads) or <c>all</c> (the rest asks on the PC first).</summary>
-    [ObservableProperty] private string _assistantShareScope = Assistant.Sharing.McpShare.ScopeRead;
-
-    /// <summary>The key the programs give (DPAPI, see <see cref="Platform.Secrets"/>); made the first time sharing is turned on.</summary>
-    [ObservableProperty] private string? _assistantShareKey;
-
-    /// <summary>
-    /// Whether the programs must give the key. Without it, any program of this user on this PC gets in (the pipe is the
-    /// user's alone, never from another PC or user); what is not only reading still asks on the PC first.
-    /// </summary>
-    [ObservableProperty] private bool _assistantShareNeedsKey = true;
-
-    /// <summary>
-    /// The download of the assistant's voice was offered already (the first time the module was on with its model missing):
-    /// it is never offered again by itself, whatever the answer. Nothing is downloaded without asking.
-    /// </summary>
-    [ObservableProperty] private bool _assistantVoiceOffered;
-
     /// <summary>The groups of Options left open (and «assistants» when its assistants are shown); null: never folded yet.</summary>
     [ObservableProperty] private List<string>? _settingsNavOpen;
 
     /// <summary>The section of Options shown last ("appearance", "brain"…); null: the first.</summary>
     [ObservableProperty] private string? _settingsSection;
-
-    /// <summary>The Agenda in the list on the left (Options › Calendario, 5.0.486), while some calendar is shown in it.</summary>
-    [ObservableProperty] private bool _showAgenda = true;
-
-    /// <summary>The commands (ids) an assistant runs without asking first («yes, and don't ask again»). Replaced whole on every change.</summary>
-    [ObservableProperty] private List<string> _assistantTrustedCommands = [];
 
     // OSD
     [ObservableProperty] private OsdPosition _osdPosition = OsdPosition.BottomCenter;

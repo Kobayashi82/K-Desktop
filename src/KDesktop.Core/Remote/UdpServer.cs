@@ -21,16 +21,15 @@ public sealed record UdpOptions(
     string? Key = null,
     bool AllowKeys = false,
     bool AllowHidden = false,
-    bool AllowEvents = true,
-    bool AllowAssistants = false);
+    bool AllowEvents = true);
 
 /// <summary>
 /// UDP remote control (default port 2501). One order per datagram, in two forms (protocol in the documentation, «Control
 /// remoto»):
 /// <list type="bullet">
 /// <item>Text, for people and simple senders (netcat, Tasker…): <c>[key ]order</c>, the reply starts with <c>OK</c> or
-/// <c>ERROR</c>. Orders: <c>list</c>, <c>help</c>, <c>assistants</c>, a remote command's name or number, <c>run</c>,
-/// <c>event</c>, <c>ask</c>, <c>keys</c>, <c>type</c>, <c>media</c>, <c>volume</c>, <c>show</c>, also in K-Desktop's
+/// <c>ERROR</c>. Orders: <c>list</c>, <c>help</c>, a remote command's name or number, <c>run</c>,
+/// <c>events</c>, <c>event</c>, <c>keys</c>, <c>type</c>, <c>media</c>, <c>volume</c>, <c>show</c>, also in K-Desktop's
 /// language («lista», «teclas»…); a remote command called exactly like the whole text wins.</item>
 /// <item>JSON, for programs: <c>{"cmd":"run","arg":"…"}</c>, signed as <c>&lt;hex HMAC-SHA256 of the JSON&gt;.&lt;JSON&gt;</c>
 /// with <c>"t"</c> (Unix seconds) and a one-time <c>"id"</c> when there is a key. The reply is JSON.</item>
@@ -67,12 +66,6 @@ public sealed partial class UdpServer : IDisposable
 
     /// <summary>Started, stopped or failed.</summary>
     public event Action? StateChanged;
-
-    /// <summary>The active assistants, for <c>ask</c> and <c>assistants</c> (null: the module is not there).</summary>
-    public IWebAssistants? Assistants { get; set; }
-
-    /// <summary>Runs on the UI thread (the assistants live there).</summary>
-    public Func<Func<object?>, object?> OnUi { get; set; } = f => f();
 
     /// <summary>Internet without a key is not allowed: it stays on the local network until there is one.</summary>
     private RemoteScope Scope => Options.Scope == RemoteScope.Internet && Options.Key is null ? RemoteScope.LocalNetwork : Options.Scope;
@@ -290,10 +283,10 @@ public sealed partial class UdpServer : IDisposable
 
     // ── orders ───────────────────────────────────────────────────────────
 
-    /// <summary>An order: what (<c>run</c>, <c>list</c>…), its argument and, for <c>ask</c>, the assistant.</summary>
+    /// <summary>An order: what (<c>run</c>, <c>list</c>…) and its argument.</summary>
     internal sealed record Request(string Cmd, string Arg = "", long? Time = null, string? Id = null);
 
-    private static readonly string[] Words = ["list", "help", "assistants", "run", "events", "event", "ask", "keys", "type", "media", "volume", "show"];
+    private static readonly string[] Words = ["list", "help", "run", "events", "event", "keys", "type", "media", "volume", "show"];
     private static readonly string[] MediaWords = ["play", "pause", "next", "previous", "stop"];
     private static readonly string[] VolumeWords = ["up", "down", "mute"];
 
@@ -360,11 +353,6 @@ public sealed partial class UdpServer : IDisposable
                 return (_engine.RemoteCall?.Invoke(request.Arg, "UDP") ?? 0) > 0
                     ? Reply.Done(Loc.T("udp.eventFired", request.Arg))
                     : Reply.Error("noEvent", Loc.T("udp.noEvent", request.Arg));
-            case "ask":
-                return Ask(request.Arg);
-            case "assistants":
-                if (Assistants is not { } a || !(bool)OnUi(() => a.Enabled)!) return Reply.Error("assistantsOff", Loc.T("udp.assistantsOff"));
-                return Reply.Assistants((IReadOnlyList<WebAssistantInfo>)OnUi(a.List)!);
             case "keys":
             case "type":
                 if (!o.AllowKeys) return Reply.Error("off", Loc.T("udp.off"));
@@ -433,40 +421,16 @@ public sealed partial class UdpServer : IDisposable
         return Reply.Done(Loc.T("udp.ran", command.Name));
     }
 
-    private const string Sent = "sent:";
-
-    private Reply Ask(string text)
-    {
-        if (!Options.AllowAssistants) return Reply.Error("off", Loc.T("udp.off"));
-        if (text.Length == 0) return Reply.Error("badRequest", Loc.T("udp.missing", "ask"));
-        if (text.Length > 2000) return Reply.Error("badRequest", Loc.T("udp.tooLong"));
-        if (Assistants is not { } assistants) return Reply.Error("assistantsOff", Loc.T("udp.assistantsOff"));
-        var result = (string?)OnUi(() =>
-        {
-            if (!assistants.Enabled) return "assistantsOff";
-            if (assistants.List() is not [var who, ..]) return "noAssistant";
-            return assistants.Send(who.Id, text) is { } error ? error : Sent + who.Name;
-        });
-        if (result?.StartsWith(Sent, StringComparison.Ordinal) == true) return Reply.Done(Loc.T("udp.asked", result[Sent.Length..]));
-        return result switch
-        {
-            "assistantsOff" => Reply.Error("assistantsOff", Loc.T("udp.assistantsOff")),
-            "notRunning" => Reply.Error("notRunning", Loc.T("udp.assistantStarting")),
-            _ => Reply.Error("noAssistant", Loc.T("udp.noAssistant")),
-        };
-    }
-
     private static bool SameName(string a, string b) =>
         CultureInfo.InvariantCulture.CompareInfo.Compare(a.Trim(), b.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0;
 
     /// <summary>What goes back: as text (<c>OK …</c> / <c>ERROR …</c>) or as JSON, the way the order came.</summary>
     internal sealed record Reply(bool Ok, string Message, string? Code = null, IReadOnlyList<string>? Commands = null,
-        IReadOnlyList<WebAssistantInfo>? Active = null, IReadOnlyList<string>? Events = null)
+        IReadOnlyList<string>? Events = null)
     {
         public static Reply Done(string message) => new(true, message);
         public static Reply Error(string code, string message) => new(false, message, code);
         public static Reply List(IReadOnlyList<string> commands) => new(true, string.Empty, Commands: commands);
-        public static Reply Assistants(IReadOnlyList<WebAssistantInfo> active) => new(true, string.Empty, Active: active);
         public static Reply EventNames(IReadOnlyList<string> events) => new(true, string.Empty, Events: events);
 
         public string ToText()
@@ -477,8 +441,6 @@ public sealed partial class UdpServer : IDisposable
                 for (var i = 0; i < Commands.Count; i++) sb.Append(CultureInfo.InvariantCulture, $"\n{i + 1}. {Commands[i]}");
             if (Events is not null)
                 foreach (var e in Events) sb.Append('\n').Append(e);
-            if (Active is not null)
-                foreach (var a in Active) sb.Append(CultureInfo.InvariantCulture, $"\n{a.Name} ({a.Id})");
             return sb.ToString();
         }
 
@@ -489,8 +451,6 @@ public sealed partial class UdpServer : IDisposable
             if (Message.Length > 0) node["message"] = Message;
             if (Commands is not null) node["commands"] = new System.Text.Json.Nodes.JsonArray([.. Commands.Select(c => (System.Text.Json.Nodes.JsonNode?)c)]);
             if (Events is not null) node["events"] = new System.Text.Json.Nodes.JsonArray([.. Events.Select(e => (System.Text.Json.Nodes.JsonNode?)e)]);
-            if (Active is not null)
-                node["assistants"] = new System.Text.Json.Nodes.JsonArray([.. Active.Select(a => (System.Text.Json.Nodes.JsonNode?)new System.Text.Json.Nodes.JsonObject { ["id"] = a.Id, ["name"] = a.Name })]);
             return node.ToJsonString();
         }
     }

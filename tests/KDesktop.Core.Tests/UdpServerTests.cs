@@ -139,7 +139,6 @@ public sealed class UdpServerTests
         Assert.StartsWith("ERROR", udp.Receive("keys ctrl+c", ThisPc));
         Assert.StartsWith("ERROR", udp.Receive("type hola", ThisPc));
         Assert.StartsWith("ERROR", udp.Receive("event puerta", ThisPc));
-        Assert.StartsWith("ERROR", udp.Receive("ask lander hola", ThisPc));
     }
 
     [Fact]
@@ -154,7 +153,7 @@ public sealed class UdpServerTests
     [Fact]
     public void TextOrdersAreParsed()
     {
-        Assert.Equal(new UdpServer.Request("ask", "qué hora es"), UdpServer.ParseText("ask qué hora es"));
+        Assert.Equal(new UdpServer.Request("event", "puerta"), UdpServer.ParseText("event puerta"));
         Assert.Equal(new UdpServer.Request("run", "Abrir Chrome"), UdpServer.ParseText("Abrir Chrome"));
         Assert.Equal(new UdpServer.Request("media", "next"), UdpServer.ParseText("MEDIA next"));
         Assert.Null(UdpServer.ParseJson("{\"cmd\":\"format c:\"}"));

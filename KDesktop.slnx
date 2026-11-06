@@ -1,16 +1,9 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/KDesktop.Assistant.Brain/KDesktop.Assistant.Brain.csproj" />
-    <Project Path="src/KDesktop.Assistant.Host/KDesktop.Assistant.Host.csproj" />
-    <Project Path="src/KDesktop.Assistant.Tools/KDesktop.Assistant.Tools.csproj" />
-    <Project Path="src/KDesktop.Assistant.Voice/KDesktop.Assistant.Voice.csproj" />
     <Project Path="src/KDesktop.Core/KDesktop.Core.csproj" />
     <Project Path="src/KDesktop/KDesktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/KDesktop.Assistant.Tests/KDesktop.Assistant.Tests.csproj">
-      <Platform Project="x64" />
-    </Project>
     <Project Path="tests/KDesktop.Core.Tests/KDesktop.Core.Tests.csproj">
       <Platform Project="x64" />
     </Project>

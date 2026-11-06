@@ -57,10 +57,6 @@ public static class ActionCatalog
         new(ActionKind.Radio, "network", "Wifi124", () => new RadioAction()),
         new(ActionKind.SendToPhone, "network", "Phone24", () => new SendToPhoneAction()),
 
-        new(ActionKind.CalendarAdd, "calendar", "CalendarAdd24", () => new CalendarAddAction()),
-        new(ActionKind.CalendarJoin, "calendar", "Video24", () => new CalendarJoinAction()),
-        new(ActionKind.MailSend, "network", "Mail24", () => new MailSendAction()),
-        new(ActionKind.TelegramSend, "network", "Send24", () => new TelegramSendAction()),
 
         new(ActionKind.Files, "system", "DocumentCopy24", () => new FilesAction()),
         new(ActionKind.HiddenFiles, "system", "EyeOff24", () => new HiddenFilesAction()),
@@ -75,11 +71,6 @@ public static class ActionCatalog
         new(ActionKind.CommandControl, "kdesktop", "Flash24", () => new CommandControlAction()),
         new(ActionKind.OpenQuickMenu, "kdesktop", "TextBulletListTree24", () => new OpenQuickMenuAction()),
 
-        new(ActionKind.AssistantAsk, "assistant", "ChatBubblesQuestion24", () => new AssistantAskAction()),
-        new(ActionKind.AssistantSay, "assistant", "Megaphone24", () => new AssistantSayAction()),
-        new(ActionKind.AssistantBrain, "assistant", "BrainCircuit24", () => new AssistantBrainAction()),
-        new(ActionKind.AssistantChat, "assistant", "Chat24", () => new AssistantChatAction()),
-        new(ActionKind.AssistantTool, "assistant", "Wrench24", () => new AssistantToolAction()),
     ];
 
     /// <summary>The actions of K-Desktop itself (without the assistant module's): the ones the achievements count.</summary>

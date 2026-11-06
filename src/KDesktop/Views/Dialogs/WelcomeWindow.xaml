@@ -145,10 +145,10 @@
                     </Border>
                     <Border Style="{StaticResource Feature}">
                         <DockPanel>
-                            <ui:SymbolIcon Symbol="Bot24" Style="{StaticResource FeatureIcon}" />
+                            <ui:SymbolIcon Symbol="ArrowForwardDownLightning24" Style="{StaticResource FeatureIcon}" />
                             <StackPanel>
-                                <TextBlock Style="{StaticResource FeatureName}" Text="{l:Tr welcome.featAssistants}" />
-                                <TextBlock Style="{StaticResource FeatureText}" Text="{l:Tr welcome.featAssistantsText}" />
+                                <TextBlock Style="{StaticResource FeatureName}" Text="{l:Tr welcome.featEvents}" />
+                                <TextBlock Style="{StaticResource FeatureText}" Text="{l:Tr welcome.featEventsText}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -248,28 +248,8 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- 4 · Assistants (optional) -->
+            <!-- 4 · Ready -->
             <StackPanel x:Name="Step4" Visibility="Collapsed">
-                <TextBlock Style="{StaticResource StepText}" Text="{l:Tr welcome.assistantsText}" Margin="0,0,0,8" />
-                <Grid Style="{StaticResource SettingRow}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="{l:Tr welcome.assistantsOn}" />
-                        <TextBlock Style="{StaticResource Caption}" Text="{l:Tr welcome.assistantsOnHint}" />
-                    </StackPanel>
-                    <ui:ToggleSwitch x:Name="AssistantToggle" Grid.Column="1" VerticalAlignment="Center" Click="OnAssistantToggle"
-                                     AutomationProperties.Name="{l:Tr welcome.assistantsOn}" />
-                </Grid>
-                <Border Style="{StaticResource InfoBox}">
-                    <DockPanel>
-                        <ui:SymbolIcon Symbol="AppsAddIn24" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Top" Foreground="{DynamicResource Kd.AccentText}" />
-                        <TextBlock Style="{StaticResource Caption}" Text="{l:Tr welcome.assistantsBrain}" />
-                    </DockPanel>
-                </Border>
-            </StackPanel>
-
-            <!-- 5 · Ready -->
-            <StackPanel x:Name="Step5" Visibility="Collapsed">
                 <ui:SymbolIcon x:Name="DoneIcon" Symbol="CheckmarkCircle24" Filled="True" FontSize="56" HorizontalAlignment="Left"
                                Foreground="{DynamicResource Kd.Success}" Margin="0,0,0,12" RenderTransformOrigin="0.5,0.5">
                     <ui:SymbolIcon.RenderTransform>

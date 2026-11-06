@@ -109,7 +109,6 @@ public sealed class ModelDownloader(Func<IReadOnlyList<ModelFile>>? files = null
             TryDelete(file.Path + ".part");
         }
         TryDelete(SemanticMatcher.CacheFile);
-        TryDelete(Assistant.AssistantMeaning.CacheFile);
         foreach (var dir in new[] { VoiceModels.ParakeetDir, VoiceModels.EmbeddingDir })
         {
             try

@@ -10,7 +10,8 @@ public class CommandVariablesTests
     private static ClipboardAction Copy(string text, string? saveAs = null) =>
         new() { Mode = ClipboardMode.SetText, Text = text, Paste = false, SaveAs = saveAs };
 
-    private static AssistantSayAction Say(string text) => new() { Text = text };
+    /// <summary>«Mostrar mensaje»: what it shows is what the variables gave.</summary>
+    private static ShowMessageAction Say(string text) => new() { Text = text };
 
     private static Command Add(ConfigStore store, string name, params CommandAction[] actions)
     {
@@ -89,7 +90,7 @@ public class CommandVariablesTests
         var command = Add(store, "a");
 
         // Without a run, {seleccion} is empty (nothing is copied from the PC).
-        await engine.TestActionAsync(Say("{seleccion}"), command);
+        await engine.TestActionAsync(new SayAction { Text = "{seleccion}" }, command);
 
         Assert.Empty(ui.Said);
         Assert.Equal(OsdKind.Warning, Assert.Single(ui.Osd).Kind);

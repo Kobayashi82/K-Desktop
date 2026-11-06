@@ -110,7 +110,6 @@ public static partial class IconProvider
         PowerPlanAction => Kd("Battery1024", "lime"),
         KeepAwakeAction => Kd("DrinkCoffee24", "orange"),
         SendToPhoneAction => Kd("Phone24", "blue"),
-        TelegramSendAction => Kd("Send24", "sky"),
         WindowsThemeAction => Kd("DarkTheme24", "purple"),
         RadioAction { Radio: RadioDevice.Bluetooth } => Kd("Bluetooth24", "blue"),
         RadioAction => Kd("Wifi124", "teal"),
@@ -125,10 +124,6 @@ public static partial class IconProvider
         MagnifierAction => Kd("ZoomIn24", "indigo"),
         DictateAction => Kd("MicSparkle24", "teal"),
         SayAction => Kd("Megaphone24", "purple"),
-        AssistantExtraAction => Kd("Bot24", "gray"),
-        AssistantAskAction or AssistantSayAction or AssistantChatAction => Views.AssistantLook.SystemIcon,
-        AssistantBrainAction => Kd("BrainCircuit24", "purple"),
-        AssistantToolAction => Kd("Wrench24", "indigo"),
         _ => null,
     };
 

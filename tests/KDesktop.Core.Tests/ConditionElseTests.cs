@@ -1,4 +1,3 @@
-using KDesktop.Core.Assistant;
 using KDesktop.Core.Engine;
 using KDesktop.Core.Model;
 using KDesktop.Core.Storage;
@@ -10,7 +9,8 @@ public class ConditionElseTests
 {
     private static ClipboardAction Copy(string text) => new() { Mode = ClipboardMode.SetText, Text = text, Paste = false };
 
-    private static AssistantSayAction Say(string text) => new() { Text = text };
+    /// <summary>«Mostrar mensaje»: what it shows is what the variables gave.</summary>
+    private static ShowMessageAction Say(string text) => new() { Text = text };
 
     private static ConditionAction IfResult(VariableTest test, string wanted, ConditionElse otherwise = ConditionElse.Stop, string elseId = "") =>
         new() { Condition = ConditionKind.Variable, Value = "{resultado}", Test = test, Text = wanted, Else = otherwise, ElseCommandId = elseId };
@@ -80,13 +80,12 @@ public class ConditionElseTests
         Assert.Equal(expected, Conditions.Compare(value, test, wanted));
 
     [Fact]
-    public void TheRiskOfACommandIncludesTheOneItRunsInstead()
+    public void TheCommandItRunsInsteadIsInUse()
     {
         var store = new ConfigStore();
         var power = Add(store, "apagar", new PowerAction { Mode = PowerMode.Shutdown });
         var command = Add(store, "a", IfResult(VariableTest.NotEmpty, "", ConditionElse.RunCommand, power.Id), Say("hola"));
 
-        Assert.Equal(ToolRisk.AskAlways, ActionRisk.OfCommand(command, store.Config.FindCommand));
         Assert.True(store.Config.IsReferenced(power.Id));
     }
 

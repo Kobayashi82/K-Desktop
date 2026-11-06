@@ -57,9 +57,7 @@ public sealed partial class WebServer
             await IconAsync(request.Path["/api/icon/".Length..], response).ConfigureAwait(false);
             return;
         }
-        if (await AssistantsAsync(request, context, device).ConfigureAwait(false)) return;
         if (await InboxAsync(request, context, device).ConfigureAwait(false)) return;
-        if (await CalendarAsync(request, context).ConfigureAwait(false)) return;
 
         switch (request.Method, request.Path)
         {
@@ -79,9 +77,6 @@ public sealed partial class WebServer
                     local = trusted,
                     input = InputAllowed,
                     voice = _host.VoiceReady,
-                    assistants = AssistantsOn,
-                    // The agenda tab only with a calendar shown in K-Desktop (Options › Calendar).
-                    agenda = Calendar is { } shownCalendar && shownCalendar.Calendars.Any(c => c.Visible),
                     power = PowerAllowed,
                     wake = WakeInfo(context),
                     addresses = Addresses(),
@@ -226,7 +221,7 @@ public sealed partial class WebServer
         var samples = new float[length / 2];
         for (var i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(bytes, i * 2) / 32768f;
 
-        var result = await VoiceFor(context.Request.QueryString["assistant"], samples, deviceId, context.Request.QueryString["speak"]).ConfigureAwait(false);
+        var result = await _host.VoiceAsync(samples).ConfigureAwait(false);
         var status = result.Kind switch { OsdKind.Success => "ok", OsdKind.Warning => "warning", _ => "info" };
         await WriteJsonAsync(context.Response, new { status, text = result.Text, message = result.Message }).ConfigureAwait(false);
     }
@@ -261,7 +256,7 @@ public sealed partial class WebServer
         await response.OutputStream.WriteAsync(apk.Bytes).ConfigureAwait(false);
     }
 
-    private static readonly string[] WebTextPrefixes = ["pwa.", "agenda.", "calendar.", "common."];
+    private static readonly string[] WebTextPrefixes = ["pwa.", "common."];
 
     /// <summary>The web app's texts ("pwa.*") in the requested language, or in the language of the PC.</summary>
     private static object Texts(string? lang)
@@ -272,7 +267,6 @@ public sealed partial class WebServer
         {
             lang = code,
             languages = available.Select(l => new { l.Code, l.Name }),
-            // The agenda (calendar, phase 9) shares the texts of the PC's.
             strings = WebTextPrefixes.SelectMany(prefix => Loc.Strings(code, prefix)).ToDictionary(p => p.Key, p => p.Value),
         };
     }

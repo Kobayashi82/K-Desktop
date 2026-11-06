@@ -1,4 +1,4 @@
-using KDesktop.Core.Assistant;
+using KDesktop.Core.Speech;
 
 namespace KDesktop.Core.Tests;
 

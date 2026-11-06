@@ -26,18 +26,8 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
     <!-- WMI: the brightness of a laptop's own screen («Pantalla», Platform/DisplayTools.cs). MIT (.NET Foundation). -->
     <PackageReference Include="System.Management" Version="10.0.0" />
-    <!-- JSON Schema: checking the user's own tools and MCP servers (Assistant/ToolSchemas). MIT up to 8.x (9 is not). Its global «Json»
-         namespace would hide K-Desktop's Json class in the projects that use Core: only its runtime goes on. -->
-    <PackageReference Include="JsonSchema.Net" Version="8.0.5" PrivateAssets="compile" />
-    <!-- The mail (Mail/): IMAP with IDLE and SMTP, with XOAUTH2 for Google and Microsoft. MIT (Jeffrey Stedfast). -->
-    <PackageReference Include="MailKit" Version="4.18.2" />
-    <!-- Telegram with an account with a phone number (Remote/Telegram/TelegramUserConnection: MTProto). MIT (Wizou).
-         Only Core sees its types (TL.*): the rest of the projects only get its runtime. -->
-    <PackageReference Include="WTelegramClient" Version="4.4.9" PrivateAssets="compile" />
-  </ItemGroup>
-
-  <!-- Types shared with the assistant process: gestures for the choreography map (Assistant/). -->
-  <ItemGroup>
+    <!-- The Windows Search index: the files of the launcher («?», Platform/FileSearch.cs). MIT (.NET Foundation). -->
+    <PackageReference Include="System.Data.OleDb" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -50,17 +40,6 @@
     <None Remove="Languages\*.json" />
     <EmbeddedResource Include="Languages\*.json" LogicalName="Languages/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Sounds\*.wav" LogicalName="Sounds/%(Filename)%(Extension)" />
-    <!-- «bench.es.json» is not a resource for Spanish culture (a satellite assembly): it goes in like the rest. -->
-    <EmbeddedResource Include="Assistant\Bench\*.json" LogicalName="AssistantBench/%(Filename)%(Extension)" WithCulture="false" />
-    <!-- The files of Kokoro and espeak-ng (pinned commit and package, sizes and hashes): the assistants' voice (5.0.94). -->
-    <EmbeddedResource Include="Assistant\Voice\kokoro.json" LogicalName="AssistantVoice/kokoro.json" />
-    <!-- The Piper voices (pinned commit of rhasspy/piper-voices, sizes and hashes): the second natural voice (5.0.110). -->
-    <EmbeddedResource Include="Assistant\Voice\piper.json" LogicalName="AssistantVoice/piper.json" />
-  </ItemGroup>
-
-  <!-- The schemas of the user's own tools and MCP servers (Assistant\Schemas). -->
-  <ItemGroup>
-    <EmbeddedResource Include="Assistant\Schemas\*.schema.json" LogicalName="AssistantSchemas/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The remote web app (PWA), served by Remote/Web/WebServer. -->

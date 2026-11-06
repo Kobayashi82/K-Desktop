@@ -15,9 +15,8 @@ public enum ActionKind
     PlayMacro, AudioOutput, KBoard, Launcher, HttpRequest,
     Window, Clipboard, WakeOnLan, Display, PowerPlan, WindowsTheme, Radio, Condition,
     Screenshot, AudioRecord, Magnifier, Dictate, ScreenText,
-    AssistantExtra, AssistantAsk, AssistantSay, AssistantBrain,
-    ShowNotification, Files, AudioInput, Media, KeepAwake, SendToPhone, AssistantChat, Arrangement, ColorPicker, Ruler,
-    VideoRecord, AssistantTool, CalendarAdd, CalendarJoin, MailSend, TelegramSend, Panel, Say,
+    ShowNotification, Files, AudioInput, Media, KeepAwake, SendToPhone, Arrangement, ColorPicker, Ruler,
+    VideoRecord, Panel, Say,
 }
 
 public enum WindowMode { Normal, Minimized, Maximized, Hidden }
@@ -55,10 +54,6 @@ public enum ScriptShell { Cmd, PowerShell, VBScript }
 [JsonDerivedType(typeof(ToggleDisabledInAction), "toggleDisabledIn")]
 [JsonDerivedType(typeof(ShowMessageAction), "showMessage")]
 [JsonDerivedType(typeof(ShowNotificationAction), "showNotification")]
-[JsonDerivedType(typeof(CalendarAddAction), "calendarAdd")]
-[JsonDerivedType(typeof(CalendarJoinAction), "calendarJoin")]
-[JsonDerivedType(typeof(MailSendAction), "mailSend")]
-[JsonDerivedType(typeof(TelegramSendAction), "telegramSend")]
 [JsonDerivedType(typeof(FilesAction), "files")]
 [JsonDerivedType(typeof(PowerAction), "power")]
 [JsonDerivedType(typeof(OpenQuickMenuAction), "quickMenu")]
@@ -89,12 +84,6 @@ public enum ScriptShell { Cmd, PowerShell, VBScript }
 [JsonDerivedType(typeof(ScreenTextAction), "screenText")]
 [JsonDerivedType(typeof(ColorPickerAction), "colorPicker")]
 [JsonDerivedType(typeof(RulerAction), "ruler")]
-[JsonDerivedType(typeof(AssistantExtraAction), "assistantExtra")]
-[JsonDerivedType(typeof(AssistantAskAction), "assistantAsk")]
-[JsonDerivedType(typeof(AssistantSayAction), "assistantSay")]
-[JsonDerivedType(typeof(AssistantBrainAction), "assistantBrain")]
-[JsonDerivedType(typeof(AssistantChatAction), "assistantChat")]
-[JsonDerivedType(typeof(AssistantToolAction), "assistantTool")]
 [JsonDerivedType(typeof(ArrangementAction), "arrangement")]
 [JsonDerivedType(typeof(PanelAction), "panel")]
 public abstract partial class CommandAction : ObservableObject

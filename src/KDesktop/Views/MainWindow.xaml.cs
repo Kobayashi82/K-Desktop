@@ -39,10 +39,6 @@ public partial class MainWindow : FluentWindow
         };
         Loc.Instance.Changed += OnLanguageChanged;
         App.Current.PausedChanged += OnPausedChanged;
-        App.Current.AssistantChanged += UpdateStatus;
-        App.Current.AssistantBrainChanged += OnBrainChanged;
-        App.Current.Calendar.Changed += OnCalendarChanged;
-        App.Current.Config.Settings.PropertyChanged += OnSettingChanged;
         Services.ThemeService.Changed += OnThemeChanged;
         SourceInitialized += (_, _) => FileDrop.Attach(this, OnFilesDropped);
         // A QuickMenu open over this window (Probar, or its hotkey) closes with a click here, as it does anywhere else.
@@ -54,10 +50,6 @@ public partial class MainWindow : FluentWindow
         {
             Loc.Instance.Changed -= OnLanguageChanged;
             App.Current.PausedChanged -= OnPausedChanged;
-            App.Current.AssistantChanged -= UpdateStatus;
-            App.Current.AssistantBrainChanged -= OnBrainChanged;
-            App.Current.Calendar.Changed -= OnCalendarChanged;
-            App.Current.Config.Settings.PropertyChanged -= OnSettingChanged;
             Services.ThemeService.Changed -= OnThemeChanged;
             foreach (var page in _pages.Values.OfType<IDisposable>()) page.Dispose();
         };
@@ -175,44 +167,6 @@ public partial class MainWindow : FluentWindow
                   ? Environment.NewLine + Loc.T("status.voiceWake", string.Join(", ", app.Voice.WakeWords.Active.Where(w => w.Detector is not null).Select(w => $"«{w.Name}»")))
                   : ""),
             Loc.T("status.clickOptions"));
-
-        UpdateAgendaNav();
-
-        // The assistant: its page and its icon only while the module is on.
-        var assistantOn = app.Assistant is not null;
-        AssistantNav.Visibility = AssistantStatus.Visibility = assistantOn ? Visibility.Visible : Visibility.Collapsed;
-        StatusGrid.Columns = assistantOn ? 5 : 4;
-        if (assistantOn)
-        {
-            var (text, brush) = AssistantLook.Summary(app);
-            // With a model in the graphics card, which one (and a dot on the icon)
-            var loaded = app.AssistantBrainInMemory && app.AssistantBrain is { } brain
-                ? string.Join(", ", (brain.Loaded ?? []).Concat(brain.Loading is { } l ? [l] : []).Select(app.BrainModelName))
-                : null;
-            BrainBadge.Visibility = loaded is null ? Visibility.Collapsed : Visibility.Visible;
-            SetStatus(AssistantStatus, AssistantIcon, SymbolRegular.Bot24, brush,
-                Loc.T("status.assistant", text) + (loaded is null ? "" : Environment.NewLine + Loc.T("status.brainLoaded", loaded)), Loc.T("status.clickPanel"));
-        }
-    }
-
-    private void OnBrainChanged() => Dispatcher.BeginInvoke(UpdateStatus);
-
-    private void OnCalendarChanged() => Dispatcher.BeginInvoke(UpdateAgendaNav);
-
-    private void OnSettingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(Core.Model.AppSettings.ShowAgenda)) Dispatcher.BeginInvoke(UpdateAgendaNav);
-    }
-
-    /// <summary>
-    /// The Agenda in the list only while some calendar is shown in it (Opciones › Calendario › Mostrar en la agenda) and it is
-    /// not hidden (Opciones › Calendario › Agenda).
-    /// </summary>
-    private void UpdateAgendaNav()
-    {
-        var shown = App.Current.Config.Settings.ShowAgenda && App.Current.Calendar.Calendars.Any(c => c.Visible);
-        AgendaNav.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        if (!shown && _current == "agenda") Navigate("commands");
     }
 
     /// <summary>Icon, colour and tooltip of one status button.</summary>
@@ -232,7 +186,6 @@ public partial class MainWindow : FluentWindow
 
     private void OnVoiceStatus(object sender, RoutedEventArgs e) => OpenSettings("voice");
 
-    private void OnAssistantStatus(object sender, RoutedEventArgs e) => Navigate("assistant");
 
     /// <summary>
     /// Files dropped on the window: exported commands, macros, profiles, events or menus (.kdx) are imported; anything else
@@ -322,7 +275,6 @@ public partial class MainWindow : FluentWindow
             {
                 "quickmenus" => new Pages.QuickMenusPage(),
                 "events" => new Pages.EventsPage(),
-                "agenda" => new Pages.AgendaPage(),
                 "macros" => new Pages.MacrosPage(),
                 "snippets" => new Pages.SnippetsPage(),
                 "arrangements" => new Pages.ArrangementsPage(),
@@ -330,7 +282,6 @@ public partial class MainWindow : FluentWindow
                 "kboard" => new Pages.KBoardPage(),
                 "achievements" => new Pages.AchievementsPage(),
                 "history" => new Pages.HistoryPage(),
-                "assistant" => new Pages.AssistantPage(),
                 "settings" => new Pages.SettingsPage(),
                 "about" => new Pages.AboutPage(),
                 _ => new Pages.CommandsPage(),

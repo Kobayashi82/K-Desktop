@@ -27,22 +27,6 @@ public partial class EventRule : ObservableObject
 
     partial void OnOnceChanged(bool value) => base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(Summary)));
 
-    /// <summary>The assistant that programmed it (the tool <c>schedule</c>); null: the user made it.</summary>
-    [ObservableProperty] private string? _createdBy;
-
-    /// <summary>«Pedir a un asistente»: an order given to an assistant after the commands; null = none.</summary>
-    public EventAsk? Ask
-    {
-        get;
-        set
-        {
-            if (field is not null) field.PropertyChanged -= OnPartChanged;
-            field = value;
-            if (field is not null) field.PropertyChanged += OnPartChanged;
-            OnPropertyChanged();
-        }
-    }
-
     public EventTrigger Trigger
     {
         get;
@@ -144,29 +128,6 @@ public partial class EventRule : ObservableObject
     }
 
     public override string ToString() => Name;
-}
-
-/// <summary>
-/// «Pedir a un asistente» of an event: the order goes to the assistant as if it had been said to it (like «Asistente:
-/// preguntar»), after the event's commands.
-/// </summary>
-public partial class EventAsk : ObservableObject
-{
-    [ObservableProperty] private string _text = string.Empty;
-
-    /// <summary>
-    /// Programmed by an assistant (the tool <c>schedule</c>): the tools it may use for it without asking, approved when it
-    /// was asked for. Null: an order like any other («Asistente: preguntar»), which asks as usual.
-    /// </summary>
-    public IReadOnlyList<string>? Tools { get; set; }
-
-    /// <summary>With <see cref="Tools"/>: the ids of the user's commands it may run without asking.</summary>
-    public IReadOnlyList<string>? Commands { get; set; }
-
-    [JsonIgnore] public bool IsEmpty => Text.Trim().Length == 0;
-
-    /// <summary>Programmed by an assistant, with what was approved then.</summary>
-    [JsonIgnore] public bool IsScheduled => Tools is not null || Commands is not null;
 }
 
 /// <summary>Days of the week as flags; none = every day.</summary>
@@ -313,7 +274,7 @@ public enum EventKind
 {
     AppStart, AppExit, Time, Interval, ProcessStart, Foreground, Idle, Session,
     AudioDevice, Device, Network, PowerSource, File,
-    RemoteCall, Gadget, Load, Battery, Sun, Display, Calendar, Mail, Telegram,
+    RemoteCall, Gadget, Load, Battery, Sun, Display,
 }
 
 /// <summary>«Archivo» (5.0.341): what happens to the file.</summary>
@@ -321,9 +282,6 @@ public enum FileChange { Created, Changed, Deleted, Renamed, Any }
 
 /// <summary>«Amanecer o atardecer».</summary>
 public enum SunEvent { Sunrise, Sunset }
-
-/// <summary>«Cita del calendario»: some minutes before it, when it starts or when it ends.</summary>
-public enum CalendarMoment { Before, Start, End }
 
 /// <summary>«Pantalla»: one is plugged in (or switched on), or taken out.</summary>
 public enum DisplayEvent { Connected, Disconnected }
@@ -363,9 +321,6 @@ public enum AudioDeviceEvent { Connected, BecomesDefault }
 [JsonDerivedType(typeof(BatteryTrigger), "battery")]
 [JsonDerivedType(typeof(SunTrigger), "sun")]
 [JsonDerivedType(typeof(DisplayTrigger), "display")]
-[JsonDerivedType(typeof(CalendarTrigger), "calendar")]
-[JsonDerivedType(typeof(MailTrigger), "mail")]
-[JsonDerivedType(typeof(TelegramTrigger), "telegram")]
 public abstract partial class EventTrigger : ObservableObject
 {
     [JsonIgnore] public abstract EventKind Kind { get; }
@@ -766,130 +721,4 @@ public sealed partial class DisplayTrigger : EventTrigger
 
     /// <summary>Whether a screen called <paramref name="name"/> is one it waits for.</summary>
     public bool Matches(string name) => Filter.Trim().Length == 0 || name.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase);
-}
-
-/// <summary>
-/// «Cita del calendario» (calendar, phase 3): some minutes before a cita, when it starts or when it ends, of any
-/// calendar or one, whose title has a text, only with a place or only online. Works with every source (read-only ones
-/// too). The commands get the cita in {cita}, {cita_hora}, {cita_lugar}, {cita_notas}, {cita_enlace} and
-/// {cita_calendario} (and in English: {appointment}…). «Empieza» ends when the cita ends («Al terminar»).
-/// </summary>
-public sealed partial class CalendarTrigger : EventTrigger
-{
-    [ObservableProperty] private CalendarMoment _moment = CalendarMoment.Before;
-
-    /// <summary>With «Antes»: how many minutes before.</summary>
-    [ObservableProperty] private int _minutes = 10;
-
-    /// <summary>«source/calendar» of one calendar; empty: any.</summary>
-    [ObservableProperty] private string _calendar = string.Empty;
-
-    /// <summary>Only citas whose title has this text (no case, no accents); empty: any.</summary>
-    [ObservableProperty] private string _titleContains = string.Empty;
-
-    /// <summary>Only citas with a place.</summary>
-    [ObservableProperty] private bool _onlyWithPlace;
-
-    /// <summary>Only online meetings (with a link of Teams, Meet, Zoom…).</summary>
-    [ObservableProperty] private bool _onlyOnline;
-
-    /// <summary>Also all-day citas (they start at 0:00): off by default.</summary>
-    [ObservableProperty] private bool _includeAllDay;
-
-    public override EventKind Kind => EventKind.Calendar;
-
-    public override bool HasEnd => Moment == CalendarMoment.Start;
-
-    partial void OnMomentChanged(CalendarMoment value) => OnPropertyChanged(nameof(HasEnd));
-
-    public override string Summary
-    {
-        get
-        {
-            var what = TitleContains.Trim().Length > 0 ? Loc.T("event.summary.calendar.titled", TitleContains.Trim())
-                : OnlyOnline ? Loc.T("event.summary.calendar.online") : Loc.T("event.summary.calendar.any");
-            return Moment switch
-            {
-                CalendarMoment.Start => Loc.T("event.summary.calendar.start", what),
-                CalendarMoment.End => Loc.T("event.summary.calendar.end", what),
-                _ => Loc.T("event.summary.calendar.before", Math.Max(0, Minutes), what),
-            };
-        }
-    }
-
-    /// <summary>Whether a cita is one this event waits for.</summary>
-    public bool Matches(global::KDesktop.Core.Calendar.CalendarOccurrence o)
-    {
-        if (o.AllDay && !IncludeAllDay) return false;
-        if (Calendar.Trim().Length > 0 && Calendar.Trim() != o.Series.SourceId + "/" + o.Series.CalendarId) return false;
-        if (OnlyWithPlace && string.IsNullOrWhiteSpace(o.Event.Location)) return false;
-        if (OnlyOnline && string.IsNullOrWhiteSpace(o.Event.MeetingUrl)) return false;
-        if (TitleContains.Trim().Length > 0)
-        {
-            var folded = new string(o.Event.Title.Select(Engine.FuzzyMatch.Fold).ToArray());
-            if (!Engine.FuzzyMatch.Tokens(TitleContains).All(token => folded.Contains(token, StringComparison.Ordinal))) return false;
-        }
-        return true;
-    }
-
-    /// <summary>The moment it fires for a cita.</summary>
-    public DateTimeOffset MomentOf(global::KDesktop.Core.Calendar.CalendarOccurrence o) => Moment switch
-    {
-        CalendarMoment.Start => o.Start,
-        CalendarMoment.End => o.End > o.Start ? o.End : o.Start,
-        _ => o.Start - TimeSpan.FromMinutes(Math.Max(0, Minutes)),
-    };
-}
-
-/// <summary>
-/// «Llega un correo» (mail, phase 2.4): a mail arrives to an account (or any), from someone, with a text in its subject,
-/// with attachments or only the important ones. It can save the attachments in a folder first (never over another file).
-/// The commands get the mail in {correo_de}, {correo_asunto}, {correo_fragmento}, {correo_adjuntos}, {correo_rutas} and
-/// {correo_cuenta} (and in English: {mail_from}…).
-/// </summary>
-public sealed partial class MailTrigger : EventTrigger
-{
-    /// <summary>The mail account's id; empty: any.</summary>
-    [ObservableProperty] private string _account = string.Empty;
-
-    /// <summary>Part of the sender's name or address («@iberdrola.es»); empty: anyone.</summary>
-    [ObservableProperty] private string _from = string.Empty;
-
-    [ObservableProperty] private string _subjectContains = string.Empty;
-
-    [ObservableProperty] private bool _withAttachments;
-
-    [ObservableProperty] private bool _onlyImportant;
-
-    /// <summary>A folder to save its attachments in before the commands run; empty: not saved.</summary>
-    [ObservableProperty] private string _saveAttachmentsTo = string.Empty;
-
-    /// <summary>Which attachments are saved («*.pdf»; empty or «*»: all).</summary>
-    [ObservableProperty] private string _attachmentFilter = "*";
-
-    public override EventKind Kind => EventKind.Mail;
-
-    public override int DefaultCooldown => 0;
-
-    public override string Summary
-    {
-        get
-        {
-            var who = From.Trim().Length > 0 ? Loc.T("event.summary.mail.from", From.Trim())
-                : OnlyImportant ? Loc.T("event.summary.mail.important") : Loc.T("event.summary.mail.any");
-            return SubjectContains.Trim().Length > 0 ? Loc.T("event.summary.mail.subject", who, SubjectContains.Trim()) : who;
-        }
-    }
-
-    /// <summary>Whether a mail that arrived is one this event waits for.</summary>
-    public bool Matches(global::KDesktop.Core.Mail.MailHeader mail, bool important)
-    {
-        if (Account.Trim().Length > 0 && Account.Trim() != mail.AccountId) return false;
-        if (OnlyImportant && !important) return false;
-        if (WithAttachments && mail.Attachments.Count == 0) return false;
-        static string Fold(string s) => global::KDesktop.Core.Mail.MailRules.Fold(s);
-        if (From.Trim().Length > 0 && !Fold($"{mail.From.Name} <{mail.From.Address}>").Contains(Fold(From), StringComparison.Ordinal)) return false;
-        if (SubjectContains.Trim().Length > 0 && !Fold(SubjectContains).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => Fold(mail.Subject).Contains(w, StringComparison.Ordinal))) return false;
-        return true;
-    }
 }

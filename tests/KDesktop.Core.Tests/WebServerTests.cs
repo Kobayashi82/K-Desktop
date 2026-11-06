@@ -25,46 +25,9 @@ public sealed class WebServerTests : IDisposable
         public IReadOnlyDictionary<string, long> Runs() => new Dictionary<string, long>();
         public bool VoiceReady => false;
         public Task<RemoteVoiceResult> VoiceAsync(float[] samples) => throw new NotSupportedException();
-        public IWebAssistants? Assistants { get; init; }
-    }
-
-    /// <summary>An assistant that only records what the phone asks; its voice comes when the test says.</summary>
-    private sealed class FakeAssistants : IWebAssistants
-    {
-        public List<(string Id, string Text, string? Device, string? Speak)> Sent { get; } = [];
-        public List<IReadOnlyList<string>?> SentFiles { get; } = [];
-        public bool Enabled => true;
-        public IReadOnlyList<WebAssistantInfo> List() => [new WebAssistantInfo("kobii", "Kobii", false, null)];
-        public IReadOnlyList<WebChatLine> Chat(string id) => [];
-
-        /// <summary>The one picture of Kobii's conversation (key «pic»).</summary>
-        public string? Picture { get; set; }
-
-        public string? Image(string id, string key) => id == "kobii" && key == "pic" ? Picture : null;
-        public IReadOnlyList<WebDid> Activity(string id) => [new WebDid("Abrió Spotify", true, DateTimeOffset.Now)];
-        public string? Send(string id, string text, string? device = null, string? speak = null, IReadOnlyList<string>? files = null)
-        {
-            Sent.Add((id, text, device, speak));
-            SentFiles.Add(files);
-            return null;
-        }
-        public void Stop(string id) { }
-        public Task<RemoteVoiceResult> VoiceAsync(string id, float[] samples, string? device = null, string? speak = null) => throw new NotSupportedException();
-        public event Action? Changed;
-        public event Action<string, WebChatLine?>? Line;
-        public event Action<WebSpeech>? Speech;
-        public event Action<string, WebDid>? Did;
-        public void Say(WebSpeech speech) => Speech?.Invoke(speech);
-        public void Quiet()
-        {
-            Changed?.Invoke();
-            Line?.Invoke("kobii", null);
-            Did?.Invoke("kobii", new WebDid("", true, DateTimeOffset.Now));
-        }
     }
 
     private readonly CommandEngine _engine;
-    private readonly FakeAssistants _assistants = new();
     private readonly WebServer _server;
     private readonly HttpClient _http;
     private readonly List<(PowerMode Mode, string Device)> _power = [];
@@ -73,7 +36,7 @@ public sealed class WebServerTests : IDisposable
     {
         Assert.True(Platform.PowerTools.Disabled);
         _engine = new CommandEngine(new ConfigStore(), new FakeUi());
-        _server = new WebServer(new Host(_engine) { Assistants = _assistants }) { NoMediaWatch = true };
+        _server = new WebServer(new Host(_engine)) { NoMediaWatch = true };
         var port = FreePort();
         _server.Start(new WebServerOptions(port, string.Empty));
         Assert.True(_server.IsRunning);
@@ -251,94 +214,6 @@ public sealed class WebServerTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, badOp.StatusCode);
         using var noArt = await _http.SendAsync(Request(HttpMethod.Get, "api/media/art?app=nadie.exe", token));
         Assert.Equal(HttpStatusCode.NotFound, noArt.StatusCode);
-    }
-
-    [Fact]
-    public async Task TheAnswersVoiceGoesOnlyToThePhoneThatAsked()
-    {
-        var asker = await PairAsync("Uno");
-        var other = await PairAsync("Dos");
-        var askerId = _server.Devices.Authenticate(asker, null)!.Id;
-        using (var said = await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", asker, new { id = "kobii", text = "hola", speak = "phone" })))
-            Assert.Equal(HttpStatusCode.OK, said.StatusCode);
-        Assert.Equal(("kobii", "hola", askerId, "phone"), _assistants.Sent.Single());
-        var chat = await ReadAsync(await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/chat?id=kobii", asker)));
-        Assert.Equal("Abrió Spotify", chat.GetProperty("did")[0].GetProperty("text").GetString());
-
-        using var events = await OpenEventsAsync(asker);
-        await Task.Delay(200);
-        _assistants.Say(new WebSpeech(askerId, "kobii", "t1", 0, 24000, [1, 0, 2, 0]));
-        Assert.Contains("event: speech", await ReadUntilAsync(events, "speech"));
-
-        using var wav = await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/audio?turn=t1&n=0", asker));
-        Assert.Equal(HttpStatusCode.OK, wav.StatusCode);
-        var bytes = await wav.Content.ReadAsByteArrayAsync();
-        Assert.Equal("RIFF", Encoding.ASCII.GetString(bytes, 0, 4));
-        Assert.Equal(24000, BitConverter.ToInt32(bytes, 24));
-        Assert.Equal(48, bytes.Length);
-        // Another phone, or another piece: nothing.
-        using var stranger = await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/audio?turn=t1&n=0", other));
-        Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
-        using var missing = await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/audio?turn=t1&n=1", asker));
-        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-
-        _assistants.Say(new WebSpeech(askerId, "kobii", "t1", 0, 0, null, End: true, Stopped: true));
-        var end = await ReadUntilAsync(events, "\"stopped\"");
-        Assert.Contains("event: speechEnd", end);
-        Assert.Contains("\"stopped\":true", end);
-        // Where the PC hears it: anything else than phone or both is the PC.
-        using (await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", asker, new { id = "kobii", text = "otra", speak = "loud" }))) { }
-        Assert.Null(_assistants.Sent[^1].Speak);
-
-        // A picture of the conversation, by its key; nothing else of the PC.
-        var picture = Path.Combine(Path.GetTempPath(), "kd-chat-" + Guid.NewGuid().ToString("N")[..8] + ".png");
-        await File.WriteAllBytesAsync(picture, [0x89, 0x50, 0x4E, 0x47]);
-        try
-        {
-            _assistants.Picture = picture;
-            using (var image = await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/image?id=kobii&k=pic", asker)))
-            {
-                Assert.Equal(HttpStatusCode.OK, image.StatusCode);
-                Assert.Equal("image/png", image.Content.Headers.ContentType?.MediaType);
-                Assert.Equal(4, (await image.Content.ReadAsByteArrayAsync()).Length);
-            }
-            using (var byPath = await _http.SendAsync(Request(HttpMethod.Get, "api/assistants/image?id=kobii&k=" + Uri.EscapeDataString(picture), asker)))
-                Assert.Equal(HttpStatusCode.NotFound, byPath.StatusCode);
-        }
-        finally
-        {
-            File.Delete(picture);
-        }
-    }
-
-    [Fact]
-    public async Task FilesForTheChatGoWithTheOrderOnlyFromThePhoneThatSentThem()
-    {
-        var asker = await PairAsync("Uno");
-        var other = await PairAsync("Dos");
-        var upload = Request(HttpMethod.Post, "api/assistants/file?name=" + Uri.EscapeDataString("nota de prueba.txt"), asker);
-        upload.Content = new ByteArrayContent(Encoding.UTF8.GetBytes("hola"));
-        var key = (await ReadAsync(await _http.SendAsync(upload))).GetProperty("file").GetString()!;
-        try
-        {
-            // Without text: the assistant is told to look at it; the file keeps its name on the PC.
-            using (var said = await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", asker, new { id = "kobii", text = "", files = new[] { key } })))
-                Assert.Equal(HttpStatusCode.OK, said.StatusCode);
-            var path = Assert.Single(_assistants.SentFiles[^1]!);
-            Assert.Equal("nota de prueba.txt", Path.GetFileName(path));
-            Assert.Equal("hola", await File.ReadAllTextAsync(path));
-            Assert.NotEmpty(_assistants.Sent[^1].Text);
-            // Another phone cannot send it, and a made-up key is nothing.
-            using (await _http.SendAsync(Request(HttpMethod.Post, "api/assistants/say", other, new { id = "kobii", text = "y esto", files = new[] { key, "nada" } }))) { }
-            Assert.Null(_assistants.SentFiles[^1]);
-            var noName = Request(HttpMethod.Post, "api/assistants/file", asker);
-            noName.Content = new ByteArrayContent([1]);
-            using (var answer = await _http.SendAsync(noName)) Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
-        }
-        finally
-        {
-            if (_assistants.SentFiles.FirstOrDefault(f => f is not null)?[0] is { } file) Directory.Delete(Path.GetDirectoryName(file)!, true);
-        }
     }
 
     [Fact]

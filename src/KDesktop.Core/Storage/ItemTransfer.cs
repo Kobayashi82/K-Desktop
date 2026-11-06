@@ -389,7 +389,7 @@ public static class ItemTransfer
                     foreach (var remap in profile.Remaps.Where(r => r.Kind == RemapKind.Command)) yield return (TransferKind.Command, remap.CommandId ?? string.Empty);
                     break;
                 case EventRule rule:
-                    foreach (var c in rule.Commands.Concat(rule.EndCommands).Concat(rule.Ask?.Commands ?? [])) yield return (TransferKind.Command, c);
+                    foreach (var c in rule.Commands.Concat(rule.EndCommands)) yield return (TransferKind.Command, c);
                     break;
                 case QuickMenu menu:
                     foreach (var entry in menu.Descendants().Where(i => i.Kind == QuickMenuItemKind.Command)) yield return (TransferKind.Command, entry.CommandId ?? string.Empty);
@@ -434,7 +434,6 @@ public static class ItemTransfer
                 List(rule.EndCommands, Cmd);
                 List(rule.DisabledCommands, Cmd);
                 List(rule.DisabledEndCommands, Cmd);
-                if (rule.Ask?.Commands is { } asked) rule.Ask.Commands = [.. asked.Select(Cmd)];
                 break;
             case QuickMenu menu:
                 foreach (var entry in menu.Descendants().Where(i => i.CommandId is not null)) entry.CommandId = Cmd(entry.CommandId!);

@@ -79,7 +79,7 @@ public static class EspeakFiles
     /// </summary>
     public static void DeleteIfUnused()
     {
-        if (Assistant.Voice.PiperModels.InstalledSize() > 0 || Assistant.Voice.KokoroModels.NeedsEspeakOnDisk() || ParadeeModels.InstalledSize() > 0) return;
+        if (ParadeeModels.InstalledSize() > 0) return;
         try
         {
             if (Directory.Exists(Folder)) Directory.Delete(Folder, recursive: true);
