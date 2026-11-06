@@ -494,7 +494,11 @@ public partial class App : Application
 
     private void LoadConfiguration()
     {
-        if (Store.Load()) return;
+        if (Store.Load())
+        {
+            if (Store.ReadFromDisk) IconCleanup.Sweep(Config, AppPaths.IconsDir);
+            return;
+        }
         // K-Desktop 4's data is imported by a program of its own (importer\), not here.
         _firstRun = true;
         Store.SaveNow();

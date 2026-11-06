@@ -24,6 +24,9 @@ public sealed class ConfigStore : IDisposable
 
     public ConfigStore() => _saveTimer = new Timer(_ => SaveNow(), null, Timeout.Infinite, Timeout.Infinite);
 
+    /// <summary>The configuration of now came from config.json (not a new one, nor an empty one because it could not be read).</summary>
+    public bool ReadFromDisk { get; private set; }
+
     /// <summary>Loads config.json. Returns false when the file did not exist.</summary>
     public bool Load()
     {
@@ -35,6 +38,7 @@ public sealed class ConfigStore : IDisposable
             try
             {
                 config = Json.Deserialize<AppConfig>(LegacyJson.Clean(File.ReadAllText(AppPaths.ConfigFile))) ?? new AppConfig();
+                ReadFromDisk = true;
                 // A configuration of an older version is about to be upgraded: keep it as it was, once.
                 if (config.SchemaVersion < AppConfig.CurrentSchema)
                     TryCopy(AppPaths.ConfigFile, Path.Combine(AppPaths.BackupDir, $"config.schema{config.SchemaVersion}.{DateTime.Now:yyyy-MM-dd}.json"));
