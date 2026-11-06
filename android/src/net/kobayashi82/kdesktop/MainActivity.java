@@ -87,8 +87,6 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private Pcs pcs;
-    /** The assistants' answers said on this phone (phase 6). */
-    private SpeechPlayer speech;
 
     /** The address loaded now (null: the app's own page or nothing yet). */
     private volatile String current;
@@ -142,7 +140,7 @@ public class MainActivity extends Activity {
     private static final int CAMERA_PERMISSION = 9;
     private PermissionRequest pendingCamera;
 
-    /** A page's «choose a file» (files for the assistant's chat): Android's own picker, one or several. */
+    /** A page's «choose a file»: Android's own picker, one or several. */
     private static final int FILE_CHOOSER = 11;
     private android.webkit.ValueCallback<Uri[]> pendingFiles;
 
@@ -981,7 +979,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         // Closed for good: without the background connection nobody keeps the notification up to date.
         if (isFinishing() && !InboxService.enabled(this)) MediaNotice.hide(getApplicationContext());
-        if (isFinishing() && speech != null) speech.stop();
         super.onDestroy();
     }
 
@@ -1055,8 +1052,8 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * «Adjuntar» in the assistant's chat, by what the page asks: a photo with the camera (capture), the gallery
-         * (pictures and videos) or any file.
+         * A page's file input, by what it asks: a photo with the camera (capture), the gallery (pictures and videos) or
+         * any file.
          */
         @Override
         public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -1411,27 +1408,6 @@ public class MainActivity extends Activity {
         public String startVoice() {
             runOnUiThread(MainActivity.this::startVoice);
             return "ok";
-        }
-
-        /** A piece of an assistant's answer to say here (<c>path</c>: api/assistants/audio?…, at the PC on screen). */
-        @JavascriptInterface
-        public void playSpeech(String path, String turn) {
-            if (path == null || !path.startsWith("api/assistants/audio") || current == null || onSetup) return;
-            Pcs.Pc pc = currentPc();
-            if (pc == null) return;
-            if (speech == null) speech = new SpeechPlayer(MainActivity.this, id -> js("window.kdSpeechDone && window.kdSpeechDone(" + JSONObject.quote(id) + ")"));
-            speech.play(current + path, turn, pc.token);
-        }
-
-        /** The PC said all of that turn: kdSpeechDone when it has played. */
-        @JavascriptInterface
-        public void endSpeech(String turn) {
-            if (speech != null) speech.end(turn);
-        }
-
-        @JavascriptInterface
-        public void stopSpeech() {
-            if (speech != null) speech.stop();
         }
 
         /** Done speaking: the recording goes to kdVoiceData (base64, 16-bit PCM, 16 kHz, mono). */

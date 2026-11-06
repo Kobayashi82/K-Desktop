@@ -46,7 +46,6 @@
 .title-row { display: flex; align-items: center; gap: 4px; margin: 4px 0 16px; }
 .big-title { font-size: 33px; font-weight: 750; letter-spacing: -.025em; margin: 0 4px; line-height: 1.1; }
 .title-back { margin-left: -6px; }
-body.chat-typing .title-row { display: none; }
 /* Typing on the pad: the title goes, its buttons stay on that line. */
 body.kb-open .title-row { margin: 0 0 8px; }
 /* Settings is open: the tab bar stays, quieter (a tab goes back to it) */
@@ -71,7 +70,6 @@ body.kb-open .title-row { margin: 0 0 8px; }
   color: var(--text-2); transition: color .3s var(--ease), transform .25s var(--spring);
 }
 .tabbar button:active { transform: scale(.9); }
-/* Six tabs (the assistant's): a little tighter so the bar keeps its margins on a narrow phone. */
 .tabbar button b { font-size: 11px; font-weight: 650; letter-spacing: .01em; }
 .tabbar button.active { color: var(--accent-text); }
 .tabbar button.active svg { animation: tab-pop .45s var(--spring); }
@@ -551,67 +549,6 @@ body.kb-open .tabbar { transform: translateY(110%); opacity: 0; pointer-events: 
 }
 .voice-cancel svg { width: 16px; height: 16px; }
 
-/* ── assistant chat ───────────────────────────────────────────── */
-
-/* Like the pad: the conversation fills the screen between the title and the tab bar, the box to write stays at the bottom. */
-.shell:has(.chat-view.active) { height: 100dvh; min-height: 0; }
-.shell:has(.chat-view.active) .views { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.chat-view.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-body.chat-typing .views { padding-bottom: 10px; }
-body.chat-typing .tabbar { transform: translateY(110%); opacity: 0; pointer-events: none; }
-body.chat-typing .big-title { display: none; }
-
-.chat-view .empty { flex: 1; display: grid; place-items: center; margin: 0 24px 12px; line-height: 1.45; }
-
-.chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px 12px;
-  scrollbar-width: none; overscroll-behavior: contain; }
-.chat::-webkit-scrollbar { display: none; }
-.chat .day { align-self: center; font-size: 12px; color: var(--text-3); margin: 6px 0 2px; }
-.bubble { max-width: min(82%, 560px); padding: 10px 14px; border-radius: 20px; line-height: 1.38; font-size: 15.5px;
-  white-space: pre-wrap; word-break: break-word; animation: bubble-in .35s var(--spring); }
-.bubble.user { align-self: flex-end; background: var(--gold); color: var(--on-accent); border-bottom-right-radius: 7px; }
-.bubble.assistant { align-self: flex-start; background: var(--tile); border: 1px solid var(--line); border-bottom-left-radius: 7px;
-  box-shadow: var(--shadow); }
-.bubble.writing::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%;
-  background: var(--accent); vertical-align: middle; animation: pulse .9s ease-in-out infinite; }
-.bubble.writing:empty::after { margin-left: 0; }
-.bubble small { display: block; margin-top: 3px; font-size: 11px; opacity: .6; text-align: right; }
-.bubble.long { max-width: min(92%, 680px); }
-.bubble .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.bubble .pics:first-child { margin-top: 0; }
-.bubble .pics img { display: block; max-width: min(240px, 100%); max-height: 180px; border-radius: 12px; object-fit: cover;
-  background: var(--line); }
-.bubble .md { white-space: normal; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.bubble .md p { margin: 0 0 8px; }
-.bubble .md h3, .bubble .md h4, .bubble .md h5, .bubble .md h6 { margin: 10px 0 4px; font-size: 1.05em; }
-.bubble .md h3 { font-size: 1.15em; }
-.bubble .md ul, .bubble .md ol { margin: 0 0 8px; padding-left: 22px; }
-.bubble .md li { margin: 2px 0; }
-.bubble .md code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; padding: 1px 4px; border-radius: 4px; background: var(--line); }
-.bubble .md pre { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--line); overflow-x: auto;
-  font-family: ui-monospace, Consolas, monospace; font-size: .88em; white-space: pre; }
-.bubble .md blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--accent); opacity: .85; }
-.bubble .md hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
-.bubble .md table { border-collapse: collapse; margin: 0 0 8px; font-size: .92em; display: block; overflow-x: auto; }
-.bubble .md th, .bubble .md td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
-.bubble .md a { color: var(--accent); }
-@keyframes bubble-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
-
-.chat-bar { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 24px;
-  background: var(--glass-strong); border: 1px solid var(--line); box-shadow: var(--shadow-lift);
-  -webkit-backdrop-filter: saturate(1.8) blur(22px); backdrop-filter: saturate(1.8) blur(22px); }
-.chat-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-lift); }
-.chat-bar textarea { flex: 1; min-width: 0; max-height: 120px; resize: none; border: 0; outline: 0; background: none;
-  padding: 9px 4px 9px 10px; font: inherit; font-size: 16px; line-height: 1.35; color: inherit; }
-.chat-bar .icon-btn { border-radius: 50%; }
-.chat-send, .chat-stop { background: var(--gold); color: var(--on-accent); box-shadow: 0 4px 14px var(--accent-glow); }
-.chat-send:disabled { background: var(--line); color: var(--text-3); box-shadow: none; }
-.chat-stop { background: var(--danger); color: #fff; box-shadow: none; }
-.chat-mic.on { background: var(--accent-soft); color: var(--accent-text); }
-/* «Never speaks»: on, marked like a muted speaker */
-.chat-quiet { color: var(--text-2); }
-.chat-quiet.on { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-
 /* ── toasts ───────────────────────────────────────────────────── */
 
 @media (min-width: 700px) {
@@ -852,121 +789,9 @@ body.pad-full .keys { grid-column: 1 / 3; grid-row: 3; }
   .view[data-view="audio"].active > .now-card { margin-bottom: 0; }
 }
 
-/* ── the chat: the assistant's picture by its answers, and what it did as chips ── */
-
-.chat-row { align-self: flex-start; display: flex; align-items: flex-end; gap: 8px; max-width: 100%; }
-.chat-row .bubble { max-width: min(78vw, 560px); }
-.chat-avatar { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; overflow: hidden; }
-.chat-avatar:not(:empty) { background: var(--accent-soft); }
-.chat-avatar img { width: 24px; height: 24px; object-fit: contain; }
-.did { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.did-chip {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
-  background: var(--accent-soft); color: var(--accent-text); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.did-chip::before { content: "✓"; font-weight: 800; }
-.did-chip.failed { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
-.did-chip.failed::before { content: "✕"; }
-
-/* ── the agenda (calendar, phase 9) ─────────────────────────── */
-
-.agenda-actions { display: flex; justify-content: flex-end; margin: 0 2px 6px; }
-.agenda-row { gap: 10px; }
-.agenda-bar { flex: none; width: 4px; align-self: stretch; border-radius: 4px; }
-.agenda-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
-.agenda-times { display: flex; gap: 10px; }
-.agenda-times[hidden] { display: none; }
-.agenda-times .field { flex: 1; }
-.agenda-field input, .agenda-field select, .agenda-field textarea {
-  width: 100%; max-width: none; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-strong);
-  background: var(--glass-strong); font: inherit; font-size: 16px; color: inherit;
-}
-.agenda-switch { padding: 4px 4px 12px; min-height: 0; }
-#agendaMore { margin: 8px 0 20px; }
-
-/* ── the agenda: list or month, and the calendars seen here ─────── */
-
-.agenda-actions { justify-content: space-between; align-items: center; gap: 10px; }
-.agenda-cals { margin: 4px -14px 10px; }
-.cal-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; opacity: .55; }
-.cal-chip.on { opacity: 1; background: var(--glass-strong); color: var(--text); border-color: var(--line-strong); }
-.cal-dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .12); }
-.cal-chip:not(.on) .cal-dot { opacity: .45; }
-.month { padding: 12px 10px 10px; animation: view-in .3s var(--ease); }
-.month-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-.month-title { flex: 1; font-size: 17px; font-weight: 700; padding: 6px; border-radius: 10px; }
-.month-title:active { background: var(--line); }
-.month-days, .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-.month-days span { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; padding: 4px 0 6px; }
-.month-grid { gap: 3px; touch-action: pan-y; }
-.month-day {
-  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; padding: 6px 0 4px; border-radius: 12px;
-  transition: background-color .2s, transform .2s var(--spring);
-}
-.month-day:active { transform: scale(.92); }
-.month-day b { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.month-day.other { opacity: .38; }
-.month-day.today b { color: var(--accent-text); box-shadow: inset 0 0 0 2px var(--accent); }
-.month-day.picked { background: var(--accent-soft); }
-.month-day.picked b { background: var(--gold); color: var(--on-accent); box-shadow: none; }
-.month-dots { display: flex; align-items: center; gap: 3px; height: 7px; }
-.month-dots i { width: 6px; height: 6px; border-radius: 50%; }
-.month-dots small { font-size: 10px; line-height: 1; font-weight: 800; color: var(--text-2); }
-.agenda-none { margin: 4px 0 12px; }
-
-/* ── the chat: the box just above the tab bar, what goes with an order, the pictures whole ── */
-
-/* The conversation and the box use the whole height down to the tab bar (the pad too). */
-.shell:has(.chat-view.active) .views, .shell:has(.pad-view.active) .views, .shell:has(.view[data-view="audio"].active) .views { padding-bottom: calc(var(--tabbar-h) + 8px); }
-body.chat-typing .shell:has(.chat-view.active) .views, body.kb-open .shell:has(.pad-view.active) .views { padding-bottom: 8px; }
-.chat-bar { align-items: flex-end; }
-.chat-attach { color: var(--text-2); border-radius: 50%; }
-.chat-bar.uploading .chat-send { animation: pulse 1s ease-in-out infinite; }
-.chat-attached { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; }
-.chat-attached::-webkit-scrollbar { display: none; }
-.attached {
-  position: relative; flex: none; display: flex; align-items: center; gap: 6px; height: 64px; max-width: 200px; padding: 0 30px 0 10px;
-  border-radius: 14px; background: var(--tile); border: 1px solid var(--line); animation: bubble-in .3s var(--spring);
-}
-.attached.pic { width: 64px; padding: 0; overflow: hidden; }
-.attached.pic img { width: 100%; height: 100%; object-fit: cover; }
-.attached span { color: var(--accent-text); flex: none; }
-.attached b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.attached-x {
-  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(0, 0, 0, .55); color: #fff;
-}
-.attached-x svg { width: 12px; height: 12px; stroke-width: 2.6; }
-.bubble .pics button { display: block; padding: 0; border-radius: 12px; overflow: hidden; }
-.bubble .pics.one img { max-width: min(280px, 100%); max-height: 300px; object-fit: contain; }
-.chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.chat-file {
-  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px 5px 7px; border-radius: 10px;
-  font-size: 13px; font-weight: 600; background: rgba(0, 0, 0, .12); overflow-wrap: anywhere;
-}
-.chat-file svg { flex: none; width: 17px; height: 17px; }
-.bubble .chat-file:first-child { margin-top: 0; }
-
-/* The viewer: black, the picture fitted, zoomed with two fingers */
-.sheet.viewer {
-  position: relative; width: 100%; max-height: none; height: 100dvh; padding: 0; border: 0; border-radius: 0; overflow: hidden;
-  background: #000; animation: fade .2s var(--ease); -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-.sheet-back.out .sheet.viewer { animation: fade-out .2s ease-in forwards; }
-.viewer-stage { position: absolute; inset: 0; display: grid; place-items: center; touch-action: none; overflow: hidden; }
-.viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; will-change: transform; }
-.viewer-close {
-  position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; width: 42px; height: 42px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #fff;
-}
-.viewer-count { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; color: #fff; font-size: 14px; font-weight: 600; opacity: .8; }
-
-/* The assistant thinking or doing something: its bubble with three dots until the answer starts */
-.bubble.typing { display: flex; align-items: center; gap: 5px; padding: 14px 16px; }
-.bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-2); animation: typing-dot 1.2s ease-in-out infinite; }
-.bubble.typing i:nth-child(2) { animation-delay: .15s; }
-.bubble.typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes typing-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+/* The touchpad and Multimedia use the whole height down to the tab bar. */
+.shell:has(.pad-view.active) .views, .shell:has(.view[data-view="audio"].active) .views { padding-bottom: calc(var(--tabbar-h) + 8px); }
+body.kb-open .shell:has(.pad-view.active) .views { padding-bottom: 8px; }
 
 /* The PC's use in its sheet («Uso del PC»): four small figures with a thin bar */
 .pc-load { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }

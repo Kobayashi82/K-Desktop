@@ -192,47 +192,6 @@
         </div>
       </section>
 
-      <!-- The assistants: the same conversations as Panel → Assistant on the PC; write or talk to one -->
-      <!-- The agenda: as a list of days or as a month; the calendars to see, chosen on this phone -->
-      <section class="view" data-view="agenda">
-        <div class="agenda-actions">
-          <div class="segmented" id="agendaMode">
-            <button data-mode="list" data-i18n="pwa.agenda.list"></button>
-            <button data-mode="month" data-i18n="pwa.agenda.month"></button>
-            <span class="seg-pill"></span>
-          </div>
-          <button class="btn small primary" id="agendaNew"><span data-icon="plus"></span><span data-i18n="agenda.new"></span></button>
-        </div>
-        <nav class="chips agenda-cals" id="agendaCals" hidden></nav>
-        <div class="card month" id="agendaMonth" hidden>
-          <div class="month-head">
-            <button class="icon-btn small" id="monthPrev" data-icon="back" data-i18n-title="pwa.agenda.prev"></button>
-            <button class="month-title" id="monthTitle" data-i18n-title="pwa.agenda.thisMonth"></button>
-            <button class="icon-btn small month-next" id="monthNext" data-icon="chevron" data-i18n-title="pwa.agenda.next"></button>
-          </div>
-          <div class="month-days" id="monthDays"></div>
-          <div class="month-grid" id="monthGrid"></div>
-        </div>
-        <p class="muted center" id="agendaEmpty" data-i18n="agenda.empty" hidden></p>
-        <div id="agendaList"></div>
-        <button class="btn wide" id="agendaMore" data-i18n="agenda.later"></button>
-      </section>
-      <section class="view chat-view" data-view="assistant">
-        <div class="chat" id="chatList" aria-live="polite"></div>
-        <p class="empty" id="chatEmpty" hidden></p>
-        <!-- What goes with the next order: pictures as thumbnails, other files by their name -->
-        <div class="chat-attached" id="chatAttached" hidden></div>
-        <form class="chat-bar" id="chatForm" autocomplete="off">
-          <button type="button" class="icon-btn chat-attach" id="chatAttach" data-icon="attach" data-i18n-title="pwa.chat.attach"></button>
-          <input type="file" id="chatFile" multiple hidden>
-          <button type="button" class="icon-btn chat-quiet" id="chatQuiet" hidden></button>
-          <button type="button" class="icon-btn chat-mic" id="chatMic" data-icon="mic" data-i18n-title="pwa.chat.talk" hidden></button>
-          <textarea id="chatInput" rows="1" maxlength="2000" enterkeyhint="send"></textarea>
-          <button type="submit" class="icon-btn chat-send" id="chatSend" data-icon="send" data-i18n-title="pwa.chat.send"></button>
-          <button type="button" class="icon-btn chat-stop" id="chatStop" data-icon="stop" data-i18n-title="pwa.chat.stop" hidden></button>
-        </form>
-      </section>
-
       <section class="view" data-view="settings">
         <div class="device-hero card">
           <span class="device-avatar" data-icon="phone"></span>
@@ -316,27 +275,6 @@
           </div>
         </div>
 
-        <!-- The assistants: where the answers to this phone's orders sound, and keep listening after them -->
-        <div id="speechSettings" hidden>
-          <h3 class="section-title" data-i18n="pwa.tab.assistant"></h3>
-          <div class="group">
-            <label class="row" id="speakWhereRow">
-              <span class="row-icon" data-icon="speaker"></span>
-              <span class="row-label" data-i18n="pwa.speech.where"></span>
-              <select id="speakWhere">
-                <option value="phone" data-i18n="pwa.speech.phone"></option>
-                <option value="pc" data-i18n="pwa.speech.pc"></option>
-                <option value="both" data-i18n="pwa.speech.both"></option>
-              </select>
-            </label>
-            <label class="row">
-              <span class="row-icon" data-icon="mic"></span>
-              <span class="row-label"><span data-i18n="pwa.speech.follow"></span><small class="row-sub" data-i18n="pwa.speech.followHint"></small></span>
-              <input type="checkbox" class="switch" id="speakFollow">
-            </label>
-          </div>
-        </div>
-
         <div id="mediaNoticeRow" hidden>
           <h3 class="section-title" data-i18n="pwa.tab.audio"></h3>
           <div class="group">
@@ -416,8 +354,6 @@
       <button data-tab="menus"><span data-icon="menus"></span><b data-i18n="pwa.tab.menus"></b></button>
       <button data-tab="pad"><span data-icon="touchpad"></span><b data-i18n="pwa.tab.pad"></b></button>
       <button data-tab="audio"><span data-icon="speaker"></span><b data-i18n="pwa.tab.audio"></b></button>
-      <button data-tab="assistant" hidden><span data-icon="chat"></span><b data-i18n="pwa.tab.assistant"></b></button>
-      <button data-tab="agenda" hidden><span data-icon="calendar"></span><b data-i18n="pwa.tab.agenda"></b></button>
     </nav>
   </div>
 

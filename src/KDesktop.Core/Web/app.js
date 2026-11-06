@@ -2,12 +2,9 @@
 // Every URL is relative, so the app works at the root of a domain or under a path behind the proxy.
 import { searchKey, tokens, score } from './fuzzy.js';
 import { setupPad, padActive, padTexts, padSettings } from './pad.js';
-import { setupVoice, voiceAvailable, startVoiceFor } from './voice.js';
-import { setupChat, chatEnabled, chatVoice, chatActive, chatResync, onAssistants, onChatLine, onDid, chatAsked, chatTexts, chatTalk, chatQuiet } from './chat.js';
+import { setupVoice, voiceAvailable } from './voice.js';
 import { setupInbox, fetchInbox } from './inbox.js';
-import { setupAgenda, agendaActive, onCalendarEvent } from './agenda.js';
 import { setupMedia, mediaActive, onMediaEvent, renderApps } from './media.js';
-import { setupSpeech, speakWhere, speechSettings, onSpeech, onSpeechEnd, stopSpeech } from './speech.js';
 
 const $ = id => document.getElementById(id);
 
@@ -171,7 +168,6 @@ function applyTexts() {
   }
   fillLanguages();
   padTexts();
-  chatTexts();
   setTitles();
 }
 
@@ -262,19 +258,8 @@ function movePill(pill, target) {
 
 // ── tabs ───────────────────────────────────────────────────────────
 
-/** The tab bar: the agenda only with a calendar shown in K-Desktop, the assistant only with the module on. Settings is a page of its own, from the header. */
-const TABS = ['all', 'menus', 'pad', 'audio', 'assistant', 'agenda'];
-
-/** Shows or hides a tab that depends on the PC (agenda, assistant); leaving it if it was open. */
-function showTab(tab, on) {
-  const button = $('tabbar').querySelector(`[data-tab="${tab}"]`);
-  const changed = button.hidden !== !on;
-  button.hidden = !on;
-  if (!on && state.tab === tab) setTab('all');
-  else if (changed) requestAnimationFrame(() => movePill($('tabPill'), $('tabbar').querySelector('button.active')));
-}
-
-const showAssistantTab = on => showTab('assistant', on);
+/** The tab bar. Settings is a page of its own, from the header. */
+const TABS = ['all', 'menus', 'pad', 'audio'];
 
 function setTitles() {
   $('bigTitle').textContent = t('pwa.tab.' + (state.view ?? state.tab));
@@ -300,8 +285,6 @@ function showView(view, back = false) {
   else stopAudio();
   mediaActive(view === 'audio');
   padActive(view === 'pad', state.session?.input !== false);
-  chatActive(view === 'assistant');
-  agendaActive(view === 'agenda');
 }
 
 function setTab(tab) {
@@ -1336,11 +1319,6 @@ function fillSession(s = state.session) {
   $('padSettings').hidden = s.input === false;
   $('keysPad').hidden = s.input === false;
   voiceAvailable(!!s.voice);
-  chatVoice(!!s.voice);
-  chatEnabled(!!s.assistants);
-  // A K-Desktop before 5.0.455 does not say it: the agenda stays.
-  showTab('agenda', s.agenda !== false);
-  speechSettings(!!s.assistants, !!s.local);
   if (state.tab === 'pad') padActive(true, s.input !== false);
   fillAddresses(s);
   fillPowerSettings(s);
@@ -1475,31 +1453,12 @@ function startEvents() {
     setOnline(true);
     // The stream came back: maybe K-Desktop restarted, perhaps as a newer version.
     loadSession();
-    chatResync();
     onMediaEvent();
   });
   events.addEventListener('catalog', () => loadCatalog());
   events.addEventListener('media', () => onMediaEvent());
-  events.addEventListener('did', e => {
-    try { onDid(JSON.parse(e.data)); } catch { /* not for us */ }
-  });
-  events.addEventListener('speech', e => {
-    try { onSpeech(JSON.parse(e.data)); } catch { /* not for us */ }
-  });
-  events.addEventListener('speechEnd', e => {
-    try { onSpeechEnd(JSON.parse(e.data)); } catch { /* not for us */ }
-  });
   events.addEventListener('inbox', () => fetchInbox());
-  events.addEventListener('calendar', () => {
-    onCalendarEvent();
-    // A calendar shown or hidden in K-Desktop: the tab comes or goes.
-    loadSession();
-  });
   events.addEventListener('session', () => loadSession());
-  events.addEventListener('assistants', () => onAssistants());
-  events.addEventListener('chat', e => {
-    try { onChatLine(JSON.parse(e.data)); } catch { /* not for us */ }
-  });
   events.addEventListener('error', () => {
     // A refused stream (unpaired, too many) is not retried by the browser.
     if (events?.readyState === EventSource.CLOSED) events = null;
@@ -1581,8 +1540,6 @@ async function loadSession() {
 function refreshView() {
   if (state.view === 'audio') loadAudio();
   mediaActive(state.view === 'audio');
-  agendaActive(state.view === 'agenda');
-  chatResync();
 }
 
 /** Session and catalog again. <manual>: tapped on the PC name, so say when it is done. */
@@ -1960,37 +1917,8 @@ function wireBar() {
 function wire() {
   for (const e of document.querySelectorAll('[data-icon]')) e.innerHTML = svg(e.dataset.icon);
   setupPad({ t, store, pcStore, svg, toast, openSheet, online: setOnline, onUnpaired: () => showPair() });
-  // Said to an assistant with «never speaks» on: answered in writing only.
-  setupVoice({ t, toast, post: postBinary, updateApp, speak: () => (chatQuiet() ? 'none' : speakWhere()) });
+  setupVoice({ t, toast, post: postBinary, updateApp });
   setupInbox({ $, el, svg, t, api, store, toast, lang: () => state.texts?.lang ?? navigator.language });
-  setupAgenda({ $, el, svg, t, api, store, pcStore, toast, openSheet, lang: () => state.texts?.lang ?? navigator.language });
-  setupSpeech({
-    t, store,
-    local: () => !!state.session?.local,
-    visible: () => document.visibilityState === 'visible',
-    headers: () => {
-      const token = store.get('token');
-      return token ? { 'X-KD': '1', Authorization: 'Bearer ' + token } : { 'X-KD': '1' };
-    },
-    talk: id => {
-      chatAsked(id);
-      startVoiceFor(id);
-    },
-  });
-  setupChat({
-    t, toast, api, store, svg, openSheet,
-    upload: postBinary,
-    speak: () => speakWhere(),
-    stopSpeech,
-    lang: () => state.texts?.lang ?? navigator.language,
-    showTab: showAssistantTab,
-    openTab: () => setTab('assistant'),
-    talk: id => {
-      chatAsked(id);
-      startVoiceFor(id);
-    },
-  });
-
   for (const b of $('tabbar').querySelectorAll('button'))
     b.addEventListener('click', () => {
       navigator.vibrate?.(4);
@@ -2122,10 +2050,9 @@ function wire() {
 async function start() {
   applyTheme(store.get('theme', 'system'));
   wire();
-  // The Android app's shortcuts (holding its icon): a tab, or talking (to the chosen assistant, else to the commands).
+  // The Android app's shortcuts (holding its icon): a tab, or talking to the commands.
   window.kdOpenTab = tab => setTab(tab);
   window.kdTalk = () => {
-    if (state.session?.assistants && chatTalk()) return;
     if (!$('voiceButton').hidden) $('voiceButton').click();
   };
   setupInstall();
