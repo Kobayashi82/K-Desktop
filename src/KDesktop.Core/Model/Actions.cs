@@ -17,7 +17,7 @@ public enum ActionKind
     Screenshot, AudioRecord, Magnifier, Dictate, ScreenText,
     AssistantExtra, AssistantAsk, AssistantSay, AssistantBrain,
     ShowNotification, Files, AudioInput, Media, KeepAwake, SendToPhone, AssistantChat, Arrangement, ColorPicker, Ruler,
-    VideoRecord, AssistantTool, CalendarAdd, CalendarJoin, MailSend, TelegramSend, Panel,
+    VideoRecord, AssistantTool, CalendarAdd, CalendarJoin, MailSend, TelegramSend, Panel, Say,
 }
 
 public enum WindowMode { Normal, Minimized, Maximized, Hidden }
@@ -49,6 +49,7 @@ public enum ScriptShell { Cmd, PowerShell, VBScript }
 [JsonDerivedType(typeof(SendInputAction), "sendInput")]
 [JsonDerivedType(typeof(VolumeAction), "volume")]
 [JsonDerivedType(typeof(PlaySoundAction), "playSound")]
+[JsonDerivedType(typeof(SayAction), "say")]
 [JsonDerivedType(typeof(TopMostAction), "topMost")]
 [JsonDerivedType(typeof(HiddenFilesAction), "hiddenFiles")]
 [JsonDerivedType(typeof(ToggleDisabledInAction), "toggleDisabledIn")]
@@ -434,6 +435,26 @@ public partial class PlaySoundAction : CommandAction
 
     public override ActionKind Kind => ActionKind.PlaySound;
     public override string Summary => Or(System.IO.Path.GetFileNameWithoutExtension(Sound), "summary.noSound") +
+        (Wait ? "  ·  " + Loc.T("summary.wait") : "");
+}
+
+/// <summary>
+/// «Decir en voz alta» (5.1.0): K-Desktop says a text with Paradee (English only), variables expanded: an event («the copy
+/// finished»), a reminder in a command, or what is selected ({seleccion}). Without Paradee downloaded it says nothing.
+/// </summary>
+public partial class SayAction : CommandAction
+{
+    [ObservableProperty] private string _text = string.Empty;
+
+    /// <summary>A Paradee voice (af_heart…); empty: the one of Options › Voz para hablar.</summary>
+    [ObservableProperty] private string _voice = string.Empty;
+
+    /// <summary>The command waits until it has been said.</summary>
+    [ObservableProperty] private bool _wait;
+
+    public override ActionKind Kind => ActionKind.Say;
+
+    public override string Summary => (Text.Trim().Length == 0 ? Loc.T("summary.sayEmpty") : $"«{Text.Trim()}»") +
         (Wait ? "  ·  " + Loc.T("summary.wait") : "");
 }
 

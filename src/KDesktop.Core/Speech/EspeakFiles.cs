@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using KDesktop.Core.Voice;
 
-namespace KDesktop.Core.Assistant.Voice;
+namespace KDesktop.Core.Speech;
 
 /// <summary>
 /// espeak-ng, which turns text into phonemes for Kokoro (English) and for every Piper voice.
@@ -79,7 +79,7 @@ public static class EspeakFiles
     /// </summary>
     public static void DeleteIfUnused()
     {
-        if (PiperModels.InstalledSize() > 0 || KokoroModels.NeedsEspeakOnDisk() || ParadeeModels.InstalledSize() > 0) return;
+        if (Assistant.Voice.PiperModels.InstalledSize() > 0 || Assistant.Voice.KokoroModels.NeedsEspeakOnDisk() || ParadeeModels.InstalledSize() > 0) return;
         try
         {
             if (Directory.Exists(Folder)) Directory.Delete(Folder, recursive: true);

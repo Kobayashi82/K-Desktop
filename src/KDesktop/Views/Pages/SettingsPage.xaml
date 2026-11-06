@@ -2534,6 +2534,7 @@
             <local:CalendarsSection Tag="calendars" />
 
             <!-- Assistant -->
+            <local:SpeechSection Tag="speaking" />
             <local:AssistantGeneralSection Tag="assistant" />
             <local:AssistantBrainSection Tag="brain" />
             <local:AssistantVoiceSection Tag="speech" />

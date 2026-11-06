@@ -119,6 +119,15 @@ public sealed class AppConfig
         // Until the simplification the voice could be automatic, Windows' or beeps, and each assistant had its own: now one
         // voice (Paradee, Kokoro or Piper) or none, and if it cannot speak it does not.
         if (MigrateVoice()) changed = true;
+        // Since 5.1.0 K-Desktop speaks by itself («Decir en voz alta», with Paradee): it starts with the assistant's voice.
+        if (!Settings.SpeechMigrated)
+        {
+            Settings.SpeechMigrated = true;
+            if (Speech.ParadeeModels.Voices.Contains(Settings.AssistantVoiceParadee)) Settings.SpeechVoice = Settings.AssistantVoiceParadee;
+            Settings.SpeechSpeed = Math.Clamp(Settings.AssistantVoiceSpeed, 0.5, 2);
+            Settings.SpeechVolume = Math.Clamp(Settings.AssistantVoiceVolume, 0, 100);
+            changed = true;
+        }
         // Since the simplification K-Desktop is in Spanish and English only: French, German and Italian become English
         // (unless the user has a language file of their own for it).
         static bool Gone(string? code) => code is "fr" or "de" or "it" && !Localization.Loc.Available().Any(l => l.Code == code);
@@ -334,7 +343,7 @@ public sealed class AppConfig
         var language = s.AssistantLanguage is { Length: > 0 } chosen ? chosen : Localization.Loc.Instance.Language;
         var now =
             kokoroOn && Assistant.Voice.KokoroModels.Supports(language) && Assistant.Voice.KokoroModels.Installed(language, Assistant.Voice.KokoroModels.VoiceOrDefault(language, s.AssistantVoiceKokoro)) ? "kokoro"
-            : paradeeOn && Assistant.Voice.ParadeeModels.Supports(language) && Assistant.Voice.ParadeeModels.Installed ? "paradee"
+            : paradeeOn && Speech.ParadeeModels.Supports(language) && Speech.ParadeeModels.Installed ? "paradee"
             : piperOn && Assistant.Voice.PiperModels.Installed(language, Assistant.Voice.PiperModels.VoiceOrDefault(language, s.AssistantVoicePiper)) ? "piper"
             : "off";
         Log.Info($"Voz del asistente: «{engine}» pasa a ser «{now}»");
@@ -870,6 +879,26 @@ public partial class AppSettings : ObservableObject
 
     /// <summary>Sound when it starts listening for the order (built-in name or .wav path); empty for none.</summary>
     [ObservableProperty] private string? _voiceListenSound = "Toc";
+
+    // Voz para hablar (5.1.0): how «Decir en voz alta» speaks, with Paradee (English only)
+
+    /// <summary>The Paradee voice (<c>af_heart</c>, <c>bf_isabella</c>, <c>am_puck</c>, <c>bm_fable</c>).</summary>
+    [ObservableProperty] private string _speechVoice = "af_heart";
+
+    /// <summary>How fast it speaks: 1 = normal (0.5 … 2).</summary>
+    [ObservableProperty] private double _speechSpeed = 1;
+
+    /// <summary>Volume of the voice, 0–100.</summary>
+    [ObservableProperty] private int _speechVolume = 100;
+
+    /// <summary>Turn the other programs down while it speaks.</summary>
+    [ObservableProperty] private bool _speechDuck = true;
+
+    /// <summary>How far <see cref="SpeechDuck"/> turns them down: % of their volume.</summary>
+    [ObservableProperty] private int _speechDuckLevel = 35;
+
+    /// <summary>The assistant's voice was taken as K-Desktop's own (<see cref="AppConfig.Upgrade"/>, 5.1.0); only once.</summary>
+    public bool SpeechMigrated { get; set; }
 
     // Multimedia (built-in voice orders: pause, next, volume…)
     [ObservableProperty] private bool _voiceMedia = true;

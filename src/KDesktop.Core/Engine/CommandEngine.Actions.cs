@@ -20,6 +20,7 @@ public sealed partial class CommandEngine
         SendInputAction a => SendInputAsync(a, ctx),
         VolumeAction a => VolumeAsync(a, ctx),
         PlaySoundAction a => a.Wait ? Sounds.PlayAndWaitAsync(a.Sound, ctx.Token) : Run(() => Sounds.Play(a.Sound)),
+        SayAction a => SayAsync(a, ctx),
         TopMostAction a => Run(() => TopMost(a, ctx)),
         HiddenFilesAction a => Run(() => HiddenFiles(a)),
         ToggleDisabledInAction a => Run(() => ToggleDisabledIn(a, ctx)),

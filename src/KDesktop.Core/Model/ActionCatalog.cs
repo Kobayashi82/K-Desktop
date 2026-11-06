@@ -38,6 +38,7 @@ public static class ActionCatalog
         new(ActionKind.AudioOutput, "sound", "HeadphonesSoundWave24", () => new AudioOutputAction()),
         new(ActionKind.AudioInput, "sound", "Mic24", () => new AudioInputAction()),
         new(ActionKind.PlaySound, "sound", "MusicNote224", () => new PlaySoundAction()),
+        new(ActionKind.Say, "sound", "Megaphone24", () => new SayAction()),
         new(ActionKind.Media, "sound", "PlayCircle24", () => new MediaAction()),
         new(ActionKind.AudioRecord, "sound", "MicPulse24", () => new AudioRecordAction()),
 

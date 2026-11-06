@@ -63,7 +63,7 @@ public static class DataArchive
     {
         using var zip = ZipFile.OpenRead(zipPath);
         var entry = zip.GetEntry("config.json") ?? throw new InvalidDataException("config.json missing");
-        var config = Json.Deserialize<AppConfig>(ReadText(entry)) ?? throw new InvalidDataException("config.json empty");
+        var config = Json.Deserialize<AppConfig>(LegacyJson.Clean(ReadText(entry))) ?? throw new InvalidDataException("config.json empty");
         return new Contents
         {
             Config = config,

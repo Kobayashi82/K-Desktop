@@ -34,7 +34,7 @@ public sealed class ConfigStore : IDisposable
         {
             try
             {
-                config = Json.Deserialize<AppConfig>(File.ReadAllText(AppPaths.ConfigFile)) ?? new AppConfig();
+                config = Json.Deserialize<AppConfig>(LegacyJson.Clean(File.ReadAllText(AppPaths.ConfigFile))) ?? new AppConfig();
                 // A configuration of an older version is about to be upgraded: keep it as it was, once.
                 if (config.SchemaVersion < AppConfig.CurrentSchema)
                     TryCopy(AppPaths.ConfigFile, Path.Combine(AppPaths.BackupDir, $"config.schema{config.SchemaVersion}.{DateTime.Now:yyyy-MM-dd}.json"));

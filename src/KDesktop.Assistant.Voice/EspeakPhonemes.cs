@@ -1,3 +1,4 @@
+using KDesktop.Core.Speech;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;

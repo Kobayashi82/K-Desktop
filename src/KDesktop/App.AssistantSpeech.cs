@@ -1,3 +1,4 @@
+using KDesktop.Core.Speech;
 using System.Text.Json.Nodes;
 using KDesktop.Core;
 using KDesktop.Core.Assistant;

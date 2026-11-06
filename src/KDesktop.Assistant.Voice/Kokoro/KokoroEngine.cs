@@ -1,3 +1,4 @@
+using KDesktop.Core.Speech;
 using KDesktop.Core;
 using KDesktop.Core.Assistant.Voice;
 

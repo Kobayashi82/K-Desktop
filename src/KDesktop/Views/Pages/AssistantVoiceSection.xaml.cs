@@ -1,3 +1,4 @@
+using KDesktop.Core.Speech;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;

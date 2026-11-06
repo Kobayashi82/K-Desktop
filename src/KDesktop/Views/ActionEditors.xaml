@@ -3,6 +3,7 @@
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                     xmlns:m="clr-namespace:KDesktop.Core.Model;assembly=KDesktop.Core"
                     xmlns:v="clr-namespace:KDesktop.Views"
+                    xmlns:p="clr-namespace:KDesktop.Views.Pages"
                     xmlns:l="clr-namespace:KDesktop.Localization">
 
     <!-- Editors for every action type. Each one is picked automatically by its DataType. -->
@@ -619,6 +620,20 @@
             <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.sound}" />
             <v:SoundPicker Margin="0,0,0,12" Sound="{Binding Sound}" />
             <CheckBox Style="{StaticResource EdCheck}" Content="{l:Tr editor.waitSound}" IsChecked="{Binding Wait}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ── Decir en voz alta ───────────────────────────────────────────── -->
+    <DataTemplate DataType="{x:Type m:SayAction}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr editor.sayText}" />
+            <ui:TextBox Margin="0,0,0,8" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" v:VariableHints.IsEnabled="True" PlaceholderText="{l:Tr editor.sayTextHint}"
+                        AutomationProperties.Name="{l:Tr editor.sayText}" MaxLength="2000" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr speech.voice}" />
+            <ComboBox Margin="0,0,0,12" ItemsSource="{x:Static p:SpeechSection.ActionVoices}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                      SelectedValue="{Binding Voice}" AutomationProperties.Name="{l:Tr speech.voice}" />
+            <CheckBox Style="{StaticResource EdCheck}" Content="{l:Tr editor.sayWait}" IsChecked="{Binding Wait}" />
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr editor.sayHint}" />
         </StackPanel>
     </DataTemplate>
 

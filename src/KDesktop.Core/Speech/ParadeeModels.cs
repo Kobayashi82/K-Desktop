@@ -1,6 +1,6 @@
 using KDesktop.Core.Voice;
 
-namespace KDesktop.Core.Assistant.Voice;
+namespace KDesktop.Core.Speech;
 
 /// <summary>
 /// The files of Paradee (Sahil Mahendrakar's Paradee 8M 1.2, Apache 2.0, distilled from Kokoro 82M): a very light voice,

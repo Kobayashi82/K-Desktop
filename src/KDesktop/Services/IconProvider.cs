@@ -124,6 +124,7 @@ public static partial class IconProvider
         VideoRecordAction => Kd("Video24", "red"),
         MagnifierAction => Kd("ZoomIn24", "indigo"),
         DictateAction => Kd("MicSparkle24", "teal"),
+        SayAction => Kd("Megaphone24", "purple"),
         AssistantExtraAction => Kd("Bot24", "gray"),
         AssistantAskAction or AssistantSayAction or AssistantChatAction => Views.AssistantLook.SystemIcon,
         AssistantBrainAction => Kd("BrainCircuit24", "purple"),

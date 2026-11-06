@@ -138,7 +138,7 @@ public static class ItemTransfer
             using var zip = ZipFile.OpenRead(path);
             var entry = zip.GetEntry(ItemEntry) ?? throw new InvalidDataException(ItemEntry + " missing");
             using var reader = new StreamReader(entry.Open());
-            var bundle = Json.Deserialize<TransferBundle>(reader.ReadToEnd()) ?? throw new InvalidDataException(ItemEntry + " empty");
+            var bundle = Json.Deserialize<TransferBundle>(LegacyJson.Clean(reader.ReadToEnd())) ?? throw new InvalidDataException(ItemEntry + " empty");
             if (bundle.Format > TransferBundle.CurrentFormat) throw new InvalidDataException($"Formato {bundle.Format}, de un K-Desktop más nuevo");
             if (Root(bundle) is null) throw new InvalidDataException("Sin el elemento exportado");
             return new Incoming { Bundle = bundle, Path = path };

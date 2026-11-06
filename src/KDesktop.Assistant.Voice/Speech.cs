@@ -1,3 +1,4 @@
+using KDesktop.Core.Speech;
 using KDesktop.Assistant.Voice.Kokoro;
 using KDesktop.Assistant.Voice.Paradee;
 using KDesktop.Assistant.Voice.Piper;
