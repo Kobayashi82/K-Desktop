@@ -33,17 +33,21 @@ public sealed partial class CommandsPage : UserControl, IDisposable
     public CommandsPage()
     {
         InitializeComponent();
+        _menuFilter ??= string.IsNullOrEmpty(Config.Settings.CommandsMenuFilter) ? FilterNone : Config.Settings.CommandsMenuFilter;
         _view = new ListCollectionView(Config.Commands) { Filter = Filter, IsLiveSorting = true, IsLiveFiltering = true };
         _view.SortDescriptions.Add(new SortDescription(nameof(Command.Name), ListSortDirection.Ascending));
         _view.LiveSortingProperties.Add(nameof(Command.Name));
         _view.LiveFilteringProperties.Add(nameof(Command.Hidden));
-        CommandList.ItemsSource = _view;
         ShowHiddenToggle.IsChecked = Config.Settings.ShowHiddenCommands;
+        // Before the list gets the view: it selects the view's current item at once, and the filter keeps the selected
+        // command listed, so the first command of all would stay there even if the filter leaves it out.
+        ApplyMenuFilter();
+        _view.MoveCurrentToFirst();
+        CommandList.ItemsSource = _view;
         OptionsExpander.IsExpanded = Config.Settings.CommandsOptionsOpen;
         HotkeysExpander.IsExpanded = !Config.Settings.CommandsHotkeysFolded;
         ActionsExpander.IsExpanded = !Config.Settings.CommandsActionsFolded;
         NotesExpander.IsExpanded = !Config.Settings.CommandsNotesFolded;
-        _menuFilter ??= string.IsNullOrEmpty(Config.Settings.CommandsMenuFilter) ? FilterNone : Config.Settings.CommandsMenuFilter;
         Config.Commands.CollectionChanged += OnCommandsChanged;
         IconProvider.StaticPropertyChanged += OnIconsChanged;
         _app.Engine.RunningChanged += OnRunningChanged;
@@ -54,6 +58,7 @@ public sealed partial class CommandsPage : UserControl, IDisposable
         {
             // The QuickMenus may have changed on their page meanwhile.
             FillMenuFilter();
+            DropFilteredSelection();
             if (CommandList.SelectedItem is null && !_view.IsEmpty) CommandList.SelectedIndex = 0;
         };
         Unloaded += (_, _) =>
@@ -132,14 +137,19 @@ public sealed partial class CommandsPage : UserControl, IDisposable
         _menuFilter = option.Key;
         Config.Settings.CommandsMenuFilter = option.Key;
         ApplyMenuFilter();
-        // Chosen by hand: the selected command stays listed only while it fits («Prueba» kept showing the one opened
-        // from an event of that name, which is in no menu).
-        if (_selected is { } cmd && !PassesMenuFilter(cmd))
-        {
-            CommandList.SelectedItem = null;
-            _view.Refresh();
-            if (!_view.IsEmpty) CommandList.SelectedIndex = 0;
-        }
+        DropFilteredSelection();
+    }
+
+    /// <summary>
+    /// The selected command stays listed only while it fits the filter («Prueba» kept showing the one opened from an
+    /// event of that name, which is in no menu): for a filter chosen by hand, and when coming back to the page.
+    /// </summary>
+    private void DropFilteredSelection()
+    {
+        if (_selected is not { } cmd || PassesMenuFilter(cmd)) return;
+        CommandList.SelectedItem = null;
+        _view.Refresh();
+        if (!_view.IsEmpty) CommandList.SelectedIndex = 0;
     }
 
     private void ApplyMenuFilter()
