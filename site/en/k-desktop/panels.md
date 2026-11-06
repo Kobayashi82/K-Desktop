@@ -16,7 +16,7 @@ Alt + Tab or on the taskbar. You can have several, each one with its own figures
 | **Network upload** / **Network download** | What the PC sends and receives right now, in kB/s, MB/s or GB/s. |
 | **Processor (CPU)** | How busy the processor is, as Task Manager shows it. |
 | **Memory (RAM)** | The memory in use. |
-| **Graphics card (GPU)** | How busy the graphics card is (games, video, AI). |
+| **Graphics card (GPU)** | How busy the graphics card is (games, video). |
 | **Graphics memory (VRAM)** | The graphics card's own memory in use. |
 | **Graphics card temperature** | In degrees; only with an NVIDIA card. |
 | **Gap** | Nothing: an empty cell, so the columns line up the way you want. |

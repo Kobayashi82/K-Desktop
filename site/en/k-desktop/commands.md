@@ -1,7 +1,7 @@
 # Commands
 
 A **command** is a list of actions with a name. It can be run by a hotkey, from a QuickMenu, the launcher, your voice,
-your phone, the network, an event, another command or an assistant.
+your phone, the network, an event or another command.
 
 ![A command being edited](../../images/en/action-window.png)
 
@@ -14,7 +14,7 @@ A hotkey is any combination of keys, mouse buttons and the wheel: `CTRL + ALT + 
   globally and for one program, the specific one wins inside that program and the global one everywhere else.
 - **Disable in**: in *Settings → Disable in* you list programs (games, remote desktops…) where K-Desktop's hotkeys do
   nothing. The action *Disable in current app* toggles it for the program in front.
-- K-Desktop warns you when a hotkey is already used by another command, by K-Desktop itself or by an assistant.
+- K-Desktop warns you when a hotkey is already used by another command or by K-Desktop itself.
 
 ### Hot corners and mouse gestures
 
@@ -74,7 +74,7 @@ Every condition can be turned around with **The opposite** («isn't», «doesn't
 ## History
 
 *History* lists everything that ran: which command, when, from where (hotkey, menu, launcher, voice, phone, network,
-event, assistant, MCP server, command line…) and whether it went well.
+event, command line…) and whether it went well.
 
 ![History](../../images/en/history.png)
 

@@ -3,8 +3,8 @@
 ## Aplicación web (móvil, tableta, cualquier navegador)
 
 *Opciones → Aplicación web* enciende un pequeño servidor web en tu PC (el puerto 2502 por defecto). Desde un móvil en la
-misma red tienes tus comandos y menús, el volumen y la salida de audio, un touchpad y un teclado, órdenes de voz y el chat
-del asistente. Se puede instalar en el móvil como aplicación (PWA).
+misma red tienes tus comandos y menús, el volumen y la salida de audio, un touchpad y un teclado, y órdenes de voz. Se
+puede instalar en el móvil como aplicación (PWA).
 
 ![Emparejar un dispositivo](../../images/es/pair-qr.png)
 
@@ -20,8 +20,6 @@ Las pestañas de la aplicación (*Ajustes* se abre con el botón de arriba a la 
 | **Menús** | Tus QuickMenus dibujados como en el PC: tocar ejecuta y deja el menú donde está, mantener abre la hoja del comando |
 | **Touchpad** | Mover el ratón, hacer clic, desplazar y escribir en el PC (solo con *Touchpad y teclado* encendido) |
 | **Multimedia** | Lo que suena en el PC (carátula, título, progreso y sus botones), el volumen, el **Volumen por aplicación** y la salida de audio |
-| **Asistente** | El chat con el asistente, por escrito, hablando o con fotos y archivos (solo con el módulo Asistente encendido) |
-| **Agenda** | Las citas de tus calendarios, como **Lista** o por **Mes**, y **Nueva cita** (solo con algún calendario a la vista en *Opciones → Calendario*) |
 
 A tener en cuenta:
 
@@ -54,18 +52,6 @@ Windows). Los botones de reproducir, anterior y siguiente van a lo que suena, no
 muestra como una notificación multimedia (también en la pantalla de bloqueo) y las teclas de volumen del móvil cambian el
 volumen del PC mientras está.
 
-### El asistente en el móvil
-
-Con el clip (en el móvil: **Cámara**, **Galería** o **Archivo**) se mandan fotos y archivos con la orden (100 MB como mucho cada uno): el asistente los recibe como si se los
-soltaras encima en el PC, las fotos salen en el chat y se abren a pantalla completa (con dos dedos se amplían).
-
-Lo que escribes en el móvil se contesta solo por escrito; lo que le dices con el micro, hablando. El botón del altavoz, junto al micro, hace que **no hable nunca** (también cuando le hablas).
-
-Una orden dicha en el móvil puede contestarse allí: en *Ajustes*, **Las respuestas suenan** *En este móvil*, *En
-el PC* o *En los dos*. El PC manda la voz frase a frase según está lista; con *En este móvil* el PC se queda
-en silencio. **Seguir escuchando** vuelve a abrir el micro al acabar de contestar. Bajo cada respuesta, lo que hizo sale
-en pastillas («✓ Abrió Spotify»).
-
 ### El PC de arriba
 
 Arriba sale el PC y cómo va la conexión. Al tocarlo: **Actualizar** (o **Volver a conectar** si no hay conexión), cambiar de
@@ -75,9 +61,8 @@ PC (en la app de Android) y, con
 
 ## Lo que manda el PC
 
-La acción [Enviar al móvil](actions.md) y el asistente («mándame esta dirección al móvil», «avísame en el móvil cuando
-termine la descarga») mandan un texto, un enlace o un archivo pequeño (25 MB como mucho) a tus dispositivos emparejados:
-a todos, o al que nombres. Los navegadores del propio PC no cuentan. Llega al momento si tienes la aplicación abierta, y
+La acción [Enviar al móvil](actions.md) manda un texto, un enlace o un archivo pequeño (25 MB como mucho) a tus dispositivos
+emparejados: a todos, o al que elijas. Los navegadores del propio PC no cuentan. Llega al momento si tienes la aplicación abierta, y
 sale en **Recibido del PC** (el sobre de arriba), con botones para copiar, abrir el enlace o descargar el archivo. Si no está
 abierta, K-Desktop lo guarda hasta una semana y te llega en cuanto la abras. No pasa por ningún servidor de fuera: va directo
 de tu PC a tu móvil.
@@ -97,7 +82,6 @@ conecta un móvil con una versión más antigua, la aplicación ofrece actualiza
 - **Accesos directos**: al mantener el icono de la app salen *Hablar*, *Touchpad* y *Encender el PC*.
 - **Widget** para la pantalla de inicio con tus comandos favoritos (se ejecutan sin abrir la app) y un botón para hablar, y
   **botones de los ajustes rápidos**: hablar, encender el PC y tu primer comando favorito.
-- Las respuestas del asistente suenan en el móvil también en segundo plano o con la pantalla apagada.
 
 En sus *Ajustes*, **Avisos con la app cerrada** mantiene la conexión con el PC aunque cierres la app, y lo que manda el PC te
 llega como una notificación normal (con *Abrir* y *Copiar*); lo que suena en el PC también se mantiene al día en su
@@ -167,8 +151,6 @@ Assistant, un script, otro PC, netcat o una aplicación del móvil.
 | Un número o un nombre (o `run <nombre>`) | Ejecuta ese comando remoto (no importan las mayúsculas ni los acentos) |
 | `events` | Contesta con las llamadas que esperan tus eventos de *Llamada desde fuera* |
 | `event <nombre>` | Lanza los eventos con *Llamada desde fuera* y ese nombre |
-| `ask <texto>` | Le hace una pregunta o le da una orden al asistente |
-| `assistants` | Contesta si el asistente está activo |
 | `keys <teclas>` | Pulsa una combinación de teclas (`ctrl+c`, `alt+f4`, `enter`…) |
 | `type <texto>` | Escribe un texto |
 | `media play` / `next` / `previous` / `stop` | Teclas multimedia |
@@ -178,8 +160,8 @@ Assistant, un script, otro PC, netcat o una aplicación del móvil.
 
 La respuesta empieza por `OK` o `ERROR` y sigue en el idioma de K-Desktop.
 
-Las órdenes también valen en el idioma de K-Desktop (en español: `ayuda`, `lista`, `ejecutar`, `evento`, `preguntar`,
-`eventos`, `asistentes`, `teclas`, `escribir`, `multimedia siguiente`, `volumen subir`, `mostrar`…). Si un comando remoto se llama
+Las órdenes también valen en el idioma de K-Desktop (en español: `ayuda`, `lista`, `ejecutar`, `evento`,
+`eventos`, `teclas`, `escribir`, `multimedia siguiente`, `volumen subir`, `mostrar`…). Si un comando remoto se llama
 exactamente como lo que mandas, gana el comando. En los programas, mejor en inglés: vale siempre, cambies o no el idioma.
 
 Opciones:
@@ -192,7 +174,6 @@ Opciones:
 | **Teclas y texto** | Permite `keys` y `type` (apagado por defecto) |
 | **Comandos ocultos** | Los comandos remotos ocultos también salen en `list` y se pueden ejecutar |
 | **Eventos** | Permite `events` y `event` |
-| **Asistente** | Permite `ask` (apagado por defecto) |
 
 Lo que no está permitido no recibe respuesta, y una dirección que falla la clave varias veces seguidas se ignora unos
 minutos.
@@ -208,13 +189,13 @@ Un programa puede mandar la orden en JSON y recibe la respuesta en JSON:
 {"cmd": "list"}
 {"ok": true, "commands": ["Abrir Chrome", "Apagar"]}
 
-{"cmd": "ask", "assistant": "kdesktop", "arg": "¿qué tiempo hace?"}
+{"cmd": "keys", "arg": "ctrl+c"}
 {"ok": false, "error": "off", "message": "desactivado en las opciones del control remoto"}
 ```
 
-`cmd` es una de las órdenes de la tabla (`run`, `list`, `event`, `ask`, `keys`, `type`, `media`, `volume`…) y `arg`
+`cmd` es una de las órdenes de la tabla (`run`, `list`, `event`, `keys`, `type`, `media`, `volume`…) y `arg`
 lo que va detrás. Los errores llevan un código fijo en `error` (`notFound`, `disabled`, `off`, `badRequest`,
-`noEvent`, `noAssistant`, `assistantsOff`, `notRunning`, `disabledHere`).
+`noEvent`, `disabledHere`).
 
 **Con clave**, el JSON va **firmado**: la clave nunca viaja y un mensaje capturado no se puede repetir. El mensaje es
 `<firma>.<json>`, donde la firma es el HMAC-SHA256 del JSON con la clave, en hexadecimal, y el JSON lleva `t` (la hora en

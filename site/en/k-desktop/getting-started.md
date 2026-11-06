@@ -3,8 +3,6 @@
 ## Requirements
 
 - Windows 10 (1809 or later) or Windows 11, 64-bit.
-- For the assistant's AI (optional): a graphics card with enough memory for the model you choose (a 4B model with vision
-  takes about 5 GB), or another AI server on your network.
 - For the phone remote: the PC and the phone on the same network. The Android app needs Android 5.0 or later.
 
 ## Installing
@@ -13,13 +11,12 @@ Download **KDesktop.exe** from the [releases](https://github.com/Kobayashi82/K-D
 executable: put it wherever you like and open it. .NET does not need to be installed.
 
 - The first time, a **welcome** guides you through the basics: language and theme, starting with Windows, the launcher
-  key, voice (it downloads the speech models) and the assistant. Each step changes the setting at once, and you can
-  skip it. To see it again: *About → Show the welcome*.
+  key and voice (it downloads the speech models). Each step changes the setting at once, and you can skip it. To see it again: *About → Show the welcome*.
 - The first time, K-Desktop registers itself to start with Windows (you can turn that off in *Settings → General*).
 - It runs **as administrator**, so its shortcuts also work over programs that run as administrator. Each action that opens
   something decides whether that program starts as administrator or as a normal user.
 - Your data lives in `%APPDATA%\K-Desktop 5`: settings, commands, menus, macros, history, backups, logs and the
-  assistant.
+  voice models.
 
 ## Your first five minutes
 
@@ -35,9 +32,9 @@ executable: put it wherever you like and open it. .NET does not need to be insta
 
 ## The window
 
-The column on the left has every page: **Commands**, **Events**, **QuickMenu**, **K-Board**, **Macros**, **Assistant**
-(with the assistant module on), **History**, **Settings**, **Achievements** and **About**. At the bottom, the status icons
-(paused, remote control, phone, voice, assistant) can be clicked.
+The column on the left has every page: **Commands**, **Events**, **QuickMenu**, **K-Board**, **Macros**, **Texts**,
+**Panels**, **Layouts**, **History**, **Settings**, **Achievements** and **About**. At the bottom, the status icons
+(paused, remote control, phone, voice) can be clicked.
 
 Closing the window does not close K-Desktop: it stays in the notification area (tray). Right-click its icon to open the
 launcher, pause it, switch K-Board profiles, show the window or exit. While **paused**, no command runs (hotkeys,
@@ -59,7 +56,7 @@ KDesktop.exe --launcher             opens the launcher
 KDesktop.exe --show | --exit        shows the window / closes K-Desktop
 KDesktop.exe --welcome              shows the welcome of the first start
 KDesktop.exe --page macros          opens the window on a page (commands, quickmenus, events, macros, kboard,
-                                    assistant, achievements, stats, settings, about)
+                                    achievements, stats, settings, about)
 KDesktop.exe --data "C:\Folder"     uses another data folder (an independent instance)
 KDesktop.exe --no-hooks --no-udp --no-web --no-elevate   for diagnostics
 ```

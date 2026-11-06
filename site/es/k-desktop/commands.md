@@ -1,7 +1,7 @@
 # Comandos
 
 Un **comando** es una lista de acciones con un nombre. Se lanza con un atajo, desde un QuickMenu, el lanzador, la voz, el
-móvil, la red, un evento, otro comando o un asistente.
+móvil, la red, un evento u otro comando.
 
 ![Editando un comando](../../images/es/action-window.png)
 
@@ -15,7 +15,7 @@ varios.
   en general y para un programa, dentro de ese programa gana el específico y en todos los demás el general.
 - **Desactivar en**: en *Opciones → Desactivar en* pones los programas (juegos, escritorios remotos…) donde los atajos de
   K-Desktop no hacen nada. La acción *Desactivar en la app actual* lo cambia para el programa que está delante.
-- K-Desktop avisa cuando un atajo ya lo usa otro comando, el propio K-Desktop o un asistente.
+- K-Desktop avisa cuando un atajo ya lo usa otro comando o el propio K-Desktop.
 
 ### Esquinas y gestos del ratón
 
@@ -74,7 +74,7 @@ Todas las condiciones se pueden poner **Al revés** («no está», «no responde
 ## Registro
 
 *Registro* enseña todo lo que se ha ejecutado: qué comando, cuándo, desde dónde (atajo, menú, lanzador, voz, móvil, red,
-evento, asistente, servidor MCP, línea de comandos…) y si fue bien.
+evento, línea de comandos…) y si fue bien.
 
 ![Registro](../../images/es/history.png)
 

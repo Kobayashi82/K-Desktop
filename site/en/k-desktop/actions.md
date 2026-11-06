@@ -28,7 +28,7 @@ Every action a command can run. Add them with *Add action* in the command editor
 | **Clipboard** | Copies a text (with date, time…) or changes the one there: plain, upper case, lower case, clean links… and pastes it. Or opens the [clipboard history](clipboard.md). |
 | **Play macro** | Plays a recorded macro (keyboard and mouse with their timing), once or several times. |
 | **K-Board** | Turns a K-Board profile (remapped keys and buttons) on, off, or toggles it. |
-| **Dictate** | Types what you say where the cursor is, without AI. Ends after a few seconds of silence, with Esc or by saying «stop dictating». |
+| **Dictate** | Types what you say where the cursor is. Ends after a few seconds of silence, with Esc or by saying «stop dictating». |
 
 ## Sound
 
@@ -38,8 +38,9 @@ Every action a command can run. Add them with *Add action* in the command editor
 | **Audio output** | Changes the default sound device. With several chosen, each run switches to the next one. |
 | **Audio input** | Changes the default microphone. With several chosen, each run switches to the next one. |
 | **Play sound** | Plays a sound chosen in a panel by kind (alerts, alarms, calls, system and yours) with K-Desktop's and Windows' sounds, which play when clicked, or another file (.wav, .mp3, .wma, .m4a, .aac, .flac). The ones you put in your sounds folder show under «Yours». |
+| **Say out loud** | K-Desktop says a text with its own voice, [Paradee](voice.md#voice-to-speak), which only speaks English. The text can have variables: with `{selection}` it reads what you have selected. You can choose one of its four voices or leave the one of *Settings › Voice to speak*, and the next action can wait until it has finished. Handy in events: «The backup has finished». If the voice is not downloaded, it says so and says nothing. |
 | **Media** | Plays, pauses, skips to the next or previous one, or stops, with Windows' media controls (Spotify, browsers, Media Player…): in what is playing or in a program you choose from the ones that have something now. A player that does not show up gets the media keys. The OSD shows the song that plays. |
-| **Record audio** | Records what the PC plays, the microphone or both, or saves what just played (*Settings → Audio recording*). With *When it ends, transcribe it*, it turns what is said into text (without AI, with the voice model) and saves it in a `.txt` next to the audio; the command waits (Esc stops it) and leaves the text in `{result}`, so an *Assistant: ask* can summarize it. |
+| **Record audio** | Records what the PC plays, the microphone or both, or saves what just played (*Settings → Audio recording*). With *When it ends, transcribe it*, it turns what is said into text (with the voice model) and saves it in a `.txt` next to the audio; the command waits (Esc stops it) and leaves the text in `{result}`. |
 
 ## Screen
 
@@ -47,7 +48,7 @@ Every action a command can run. Add them with *Add action* in the command editor
 |---|---|
 | **Record video** | Records to MP4 a region you pick with the mouse, the active window or the mouse's monitor, with what the PC plays, the microphone, both or no sound. A pill at the top shows the time, **Pause** and **Stop**, and is not in the video; the same hotkey (*Start / stop*) or the tray also stop it. In **Format** it can also be a **GIF** or an **animated WebP** (much lighter): no sound and 30 seconds at most (it stops by itself; the pill says how much is left). When it stops, the file is in `{resultado}`. Frames, quality, pointer, clicks and folder in *Settings → Screen recording*. |
 | **Screenshot** | Captures a region you pick with the mouse, the active window, a monitor or all of them; copies it and saves it. With *Annotate first* an editor comes first: arrow, box, text, highlighter, blur (what is covered cannot be read), crop and **copy text** (drag over some text, or click for the whole picture: the Windows OCR reads it and copies it without closing the editor), with seven colours, a thickness to choose and Undo / Redo (Ctrl+Z / Ctrl+Y; keys 1–7 pick the tool). From there **Copy** or **Save** (what you press counts that time). Esc cancels and the command does not go on. |
-| **Copy text from the screen** | Reads the text of a region you pick with the mouse, the active window or a monitor and copies it. No AI: Windows' text recognition (OCR). If you cancel the region (Esc) or it finds no text, the rest of the command is not run. |
+| **Copy text from the screen** | Reads the text of a region you pick with the mouse, the active window or a monitor and copies it, with Windows' text recognition (OCR). If you cancel the region (Esc) or it finds no text, the rest of the command is not run. |
 | **Colour picker** | Freezes the screen with a magnifier by the mouse; a click copies the pixel's colour as `#1E90FF`, `rgb(30, 144, 255)` or `hsl(210, 100%, 56%)` (your choice). The arrows move the mouse one pixel and the wheel changes the zoom; Esc cancels and the rest of the command is not run. |
 | **Ruler** | Freezes the screen and measures in pixels: moving the mouse, the distance between the edges around it (up to where the colour changes); dragging, a box. A click copies «width × height»; Esc cancels. |
 | **Magnifier** | A lens (rectangular or round) that follows the mouse and enlarges what is around it, or the whole screen it is on. |
@@ -62,9 +63,6 @@ Every action a command can run. Add them with *Add action* in the command editor
 | **Web request** | Sends an HTTP request (GET, POST…) without opening the browser: Home Assistant, APIs, phone notifications… |
 | **Wake a computer** | Turns on another PC or a server over the network (Wake-on-LAN) and, if you want, waits until it answers. |
 | **Wi-Fi and Bluetooth** | Turns the Wi-Fi or the Bluetooth on, off, or toggles it. |
-| **Send mail** | Sends a mail from one of your accounts, with text with variables and attached files, or leaves it as a draft. See [Mail](mail.md). |
-| **Send via Telegram** | Sends you (or a contact), by the bot or the account, a text with variables, a file, a screenshot or what is on the clipboard. See [Telegram](telegram.md). |
-| **Create event** | Adds an event to a calendar, at a time or in a while. See [Calendar](calendar.md). |
 | **Join the meeting** | Opens the Teams, Meet or Zoom link of the current or the next event. |
 | **Send to phone** | A text, a link or a small file to your paired phones or browsers (all, or the one you choose), as a notification. With variables. See [What the PC sends](remote.md#what-the-pc-sends). |
 
@@ -90,18 +88,6 @@ Every action a command can run. Add them with *Add action* in the command editor
 | **Show notification** | A card in a corner with your title, text, picture, colour and sound, for as long as you say. Clicking it can open something (a file, a folder, a web page) or run another command, and the next action can wait until it closes. Its sound can be *Global* (the one of *Settings › Messages and notifications*). With something full screen it does what those settings say. |
 | **Disable in current app (on/off)** | Disables or re-enables K-Desktop hotkeys in the active application (useful in games). |
 
-## Assistant
-
-Only with the [assistant module](../assistant/index.md) on.
-
-| Action | What it does |
-|---|---|
-| **Assistant: ask** | Says something to an assistant, as if you said it out loud. Without text, it opens the box to write to it. **With the answer**: *Say it* (in its bubble and with its voice), *Paste it over the selection*, *Copy it*, *Show it on a sheet* or *Only keep it in {result}*. Except *Say it*, the command waits for the answer (Esc stops it), the assistant neither speaks nor shows its bubble, and the answer is left in `{result}`. With *If it is not on the desktop, it comes out to do it*, it comes out when it is hidden. Example: «Translate into Spanish: {selection}» and *Paste it over the selection*. |
-| **Assistant: say** | The assistant says something aloud and in its chat, without the AI. Handy in events: «The backup has finished». With `{selection}` it reads what you have selected with its voice (a long text, whole). |
-| **Assistant: chat** | Opens, closes or toggles a separate **chat window**, with the same conversation as *Panel → Assistant*. The pin keeps it on top and Esc closes it. It remembers where it was, its size and the pin. |
-| **Assistant: brain** | Takes the AI model out of the graphics card (before a game or a render) or loads it now so the first answer does not wait. |
-| **Assistant: use a tool** | Uses one of the [assistant's tools](../assistant/tools.md) without the AI: a built-in one (the weather, converting, reading a web page, the PC's status…), one of your own in JSON, or one from an [MCP server](../assistant/tools.md#mcp-servers) (sending a Telegram message, putting something in your calendar, pausing downloads…). You pick it from a list, which leaves out the ones that are already a K-Desktop action, and fill in its data in a form or, with *Show as JSON*, by hand; variables work in its texts (`{selection}`, `{result}`…). What it gives back goes to `{result}`. It does not ask first, except for a script of yours that is new or changed, or a tool you set to *Always* in *Settings › Tools*; if the command runs by itself (an event, at startup…), that one is not done. If it fails, the rest of the command is not run. Example: `{selection}` in the text of the Telegram tool to send what is selected. |
-
 ## Variables: passing data from one action to another
 
 The texts of the actions (a message, an address, a text to type, a script…) can have variables. Type `{` in the field
@@ -116,8 +102,7 @@ and the ones you can use show up; choose one with the arrows and put it with Ent
 | `{date}` and `{time}` | Today's date (2026-10-28) and the time (09:30:05). |
 | `{name}` | What an earlier action kept with **Save in a variable** and that name. |
 
-These give something: **Copy text from the screen** (the text read), **Colour picker** (the colour), **Ruler** (the size), **Web request** (the answer), **Assistant: ask** (the
-answer, except with *Say it*), **Assistant: use a tool** (what it gives back), **Record audio** (what is said, with *When it ends, transcribe it*), **Clipboard** (the text
+These give something: **Copy text from the screen** (the text read), **Colour picker** (the colour), **Ruler** (the size), **Web request** (the answer), **Record audio** (what is said, with *When it ends, transcribe it*), **Clipboard** (the text
 it leaves copied), **Screenshot** (the saved file), **Record video** (the video, when it stops) and **Run script** (what it writes, when *Wait until it finishes* is
 ticked and the window is *Hidden*; not in VBScript). These actions have the **Save in a variable** field: with a name
 (letters, digits and `_`), what they give stays available until the command ends, even if another action changes

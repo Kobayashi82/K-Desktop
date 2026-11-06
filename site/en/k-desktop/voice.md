@@ -32,8 +32,7 @@ a bit of normal speech so it learns what is *not* the word.
 
 ![Recording a wake word](../../images/en/wake-wizard-recording.png)
 
-- **For**: each word is for your **Commands**, the **Assistant** (it can have several; offered only while its module is
-  on, and one that is already its stays so) or **Nobody** (not listened to). Giving a word to one takes it from the other.
+- **For**: each word calls your **Commands** or **Nobody** (then it is not listened to).
 - **Sensitivity**: further right catches it more easily, but it may also go off without you saying it. **Try** tells you
   how it does.
 - *Answer faster*: when the detector has no doubt, it answers without checking with Parakeet.
@@ -45,8 +44,7 @@ a bit of normal speech so it learns what is *not* the word.
 
 - **Ignore what the PC is playing**: echo cancellation takes music and films out of the microphone, so it understands you
   even while something plays.
-- **Turn the volume down while you speak**: the other programs go down until the order is over (for an assistant, until it
-  has finished answering).
+- **Turn the volume down while you speak**: the other programs go down until the order is over.
 - **Sound when listening**.
 
 ## Music, videos and volume
@@ -57,8 +55,23 @@ music, the browser, a film («pause the movie»).
 
 ## Dictation
 
-The *Dictate* action (and its own hotkey in *Settings → Voice*) types what you say where the cursor is, without AI. Say
+The *Dictate* action (and its own hotkey in *Settings → Voice*) types what you say where the cursor is. Say
 «new line», «new paragraph», «delete that» or «stop dictating»; it also ends after a few seconds of silence or with Esc.
 
 With *Start dictation by voice* on (*Settings → Voice*, under the dictation hotkey), you can also start it as a voice
 order: «start dictating», «dictation mode», «write what I say».
+
+## Voice to speak
+
+K-Desktop can also say things out loud: the action [Say out loud](actions.md) says a text (with variables) in your
+commands and events. The voice is **Paradee**, a light voice that runs on your PC and only speaks **English**.
+
+In *Settings → Voice to speak*:
+
+- **Download** Paradee the first time (about 17 MB, with espeak-ng, what turns the text into sounds), or **Delete** it.
+- **Voice**: one of its four voices, Heart and Isabella (women) or Puck and Fable (men), American or British. Each *Say
+  out loud* can use another one.
+- **Try** it with a text of your own, and **Stop** it.
+- **Speed**, **Volume** and **Turn the rest down while it speaks** (how far, in %).
+
+What it says is never taken for an order, even if it says your wake word.

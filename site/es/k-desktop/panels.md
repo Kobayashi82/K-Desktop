@@ -16,7 +16,7 @@ ni en la barra de tareas. Puedes tener varios, cada uno con sus datos y su aspec
 | **Subida de red** / **Bajada de red** | Lo que el PC envía y recibe ahora, en kB/s, MB/s o GB/s. |
 | **Procesador (CPU)** | Lo ocupado que está el procesador, como lo enseña el Administrador de tareas. |
 | **Memoria (RAM)** | La memoria en uso. |
-| **Tarjeta gráfica (GPU)** | Lo ocupada que está la gráfica (juegos, vídeo, IA). |
+| **Tarjeta gráfica (GPU)** | Lo ocupada que está la gráfica (juegos, vídeo). |
 | **Memoria de la gráfica (VRAM)** | La memoria propia de la gráfica en uso. |
 | **Temperatura de la gráfica** | En grados; solo con una tarjeta NVIDIA. |
 | **Hueco** | Nada: una casilla vacía, para que las columnas queden como quieras. |

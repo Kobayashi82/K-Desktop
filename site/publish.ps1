@@ -1,5 +1,5 @@
 ﻿<#
-  Publishes the documentation website (site\, DocFX) to GitHub Pages: https://kobayashi82.github.io/K-Desktop
+  Publishes the documentation website (site\, DocFX) to the branch gh-pages of the repository's remote «origin».
 
   What it does:
     1. Builds it (dotnet docfx site\docfx.json), stops if there is any warning, and puts the template's own texts in
@@ -19,7 +19,10 @@ $ErrorActionPreference = 'Continue'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $site = Join-Path $root 'site'
 $output = Join-Path $site '_site'
-$remote = 'https://github.com/Kobayashi82/K-Desktop.git'
+# The repository's own remote (origin: Gitea since November 2026; GitHub before).
+$remote = (& git.exe -C $root remote get-url origin 2>$null | Select-Object -First 1)
+if (-not $remote) { throw 'El repositorio no tiene remoto «origin»' }
+$remote = "$remote".Trim()
 $branch = 'gh-pages'
 
 function Step($text) { Write-Host "-- $text" -ForegroundColor Cyan }
@@ -62,4 +65,4 @@ if ($DryRun) {
 Step "Subiendo a $branch"
 Invoke-Git -C $work push -q -f $remote "${branch}:${branch}" | Out-Null
 cmd /c rmdir /s /q "$work"
-Write-Host 'Publicada: https://kobayashi82.github.io/K-Desktop (GitHub Pages tarda un minuto en ponerla al día)' -ForegroundColor Green
+Write-Host "Publicada en la rama $branch de $remote" -ForegroundColor Green

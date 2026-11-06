@@ -21,6 +21,7 @@ there. Every panel of every section folds with a click on its title, and stays a
 |---|---|
 | **Voice** | Turning voice on or off (off, nothing listens), speech models, microphone, hotkeys to talk and to dictate, and what happens while listening. See [Voice](voice.md) |
 | **Wake words** | Always-on listening and the words recorded with your voice, whose each one is and its sensitivity |
+| **Voice to speak** | The voice of *Say out loud*: download Paradee, its voice, try it, speed, volume and turning the rest down while it speaks. See [Voice](voice.md#voice-to-speak) |
 
 ## Multimedia
 
@@ -48,12 +49,11 @@ there. Every panel of every section folds with a click on its title, and stays a
 | **Data** | The data folder (a link that opens it), export, import and the log; **automatic backups** (every how many days, how many to keep, folder with **Browse** and **Open**, and **Back up now**) and resetting achievements and statistics |
 | **Updates** | Version, **Check now**, what to do when there is a new one, **when to check** (when K-Desktop starts, every 6 hours, once a day or once a week). A new version is told with a notification; clicking it opens this page |
 
-The **assistant module** has its own group: see [The assistant](../assistant/index.md).
 
 ## Backups
 
 - **Export** saves everything of yours to a `.zip`: settings, commands, QuickMenus, macros, K-Board profiles, achievements
-  and statistics, wake words, and your own icons, sounds and languages (and the assistant's data).
+  and statistics, wake words, and your own icons, sounds and languages.
 - **Automatic backups**: the same full backup every N days, keeping the last ones, in the folder you choose (safer on
   another disk, OneDrive or a NAS). Besides, the settings are copied every day.
 - **Import** restores a backup. The current configuration is saved to the Backups folder first.
@@ -75,11 +75,10 @@ Over 100 achievements with animated notifications, and statistics of what you us
 
 ## Privacy
 
-Speech recognition, wake words, voices and the assistant's AI all run **on your PC**. Nothing you say or write is sent
+Speech recognition, wake words and the voice all run **on your PC**. Nothing you say or write is sent
 anywhere. K-Desktop only goes online for what you ask of it:
 
 - web requests in your commands;
-- the assistant's web, weather and currency tools, and the tools and MCP servers you add yourself;
-- checking for updates, and downloading voices or models.
+- checking for updates, and downloading the voice or the models.
 
 The phone remote talks to the PC over your local network and needs pairing, even from the same PC.

@@ -5,16 +5,15 @@
 <h1 align="center">K-Desktop 5</h1>
 
 <p align="center">
-  <b>Keyboard and mouse shortcuts, QuickMenus, macros, events, voice control and a phone remote for Windows,<br>
-  with an optional assistant powered by local AI.</b>
+  <b>Keyboard and mouse shortcuts, QuickMenus, macros, events, voice control and a phone remote for Windows.</b>
 </p>
 
 <p align="center">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF-5C2D91">
-  <img alt="Languages" src="https://img.shields.io/badge/languages-en%20%7C%20es%20%7C%20fr%20%7C%20de%20%7C%20it-F5C542">
-  <img alt="Offline" src="https://img.shields.io/badge/voice%20%26%20AI-100%25%20local-2EA043">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-en%20%7C%20es-F5C542">
+  <img alt="Offline" src="https://img.shields.io/badge/voice-100%25%20local-2EA043">
 </p>
 
 <p align="center">
@@ -28,18 +27,14 @@
 K-Desktop turns any key, mouse button or combination into a sequence of actions: open programs, arrange windows,
 change the volume, take screenshots, call Home Assistant, type text, read text off the screen… The same commands can
 be launched from a menu at the mouse, a search box, your voice, your phone, the network, or automatically when
-something happens on the PC.
-
-On top of that, the optional **Assistant module** lets you talk to K-Desktop in plain language, by voice or in
-writing: "empty the recycle bin, stop the music and open YouTube". It runs on a local AI model, uses your commands, and
-comes with tools for files, the web, the screen, music, timers, notes and your own documents.
+something happens on the PC. And K-Desktop can say things out loud with a voice of its own.
 
 K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF / .NET 10**. The commands, QuickMenus and
 icons of K-Desktop 4 are brought over once with a small program of their own, in `importer/`.
 
 ## Video tutorials
 
-18 short videos on YouTube, one per feature, with English and Spanish subtitles.
+10 short videos on YouTube, one per feature, with English and Spanish subtitles.
 
 <p align="center">
   <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw">
@@ -60,15 +55,7 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 | 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Run commands when something happens on your PC |
 | 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Window layouts, clipboard history and copying text from the screen |
 | 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Spoken orders, dictation and wake words, all on your PC |
-| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Commands, touchpad, media and assistants from your phone |
-| 10 | [Calendar & Mail](https://www.youtube.com/watch?v=_mTWClLzlkU&list=PLQFpXsqJpvkw) | The Agenda, your calendars and mail notices |
-| 11 | [Telegram](https://www.youtube.com/watch?v=nNTdfZWuSNE&list=PLQFpXsqJpvkw) | Run commands and talk to your assistant from anywhere |
-| 12 | [Meet the Assistants](https://www.youtube.com/watch?v=w4GcibTv0MU&list=PLQFpXsqJpvkw) | The Lander, Kobii and Kumo, and how to talk to them |
-| 13 | [The Brain](https://www.youtube.com/watch?v=Cevb4_CD75E&list=PLQFpXsqJpvkw) | The local AI model, other servers and sharing the graphics card |
-| 14 | [Tools](https://www.youtube.com/watch?v=6N5q8aQt54E&list=PLQFpXsqJpvkw) | Built-in tools, your own tools, MCP servers and sharing them |
-| 15 | [Memory & Knowledge](https://www.youtube.com/watch?v=u3Hrl07qXFA&list=PLQFpXsqJpvkw) | What the assistants remember, notes and answers from your documents |
-| 16 | [Voice & Personality](https://www.youtube.com/watch?v=_kQ3h2P0tLA&list=PLQFpXsqJpvkw) | Voices, voice profiles with effects, and personality |
-| 17 | [Create Your Assistant](https://www.youtube.com/watch?v=pJIR9ZfO0NE&list=PLQFpXsqJpvkw) | A character without code, or a .NET project with the SDK |
+| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Commands, touchpad and media from your phone |
 
 ## Contents
 
@@ -79,7 +66,6 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Getting started](#getting-started)
-- [The assistant](#the-assistant)
 - [Command line](#command-line)
 - [Building from source](#building-from-source)
 - [Project structure](#project-structure)
@@ -117,34 +103,13 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 - **Music orders** ("play music", "turn the volume up"…) and echo cancellation of whatever is playing.
 - **Dictation**: hold a key and speak; the text is typed where the cursor is, with spoken line breaks and "delete
   that".
-
-### Calendar, mail and Telegram
-
-- **Agenda**: your appointments by days from your own calendar, `.ics` subscriptions (holidays, a shared calendar,
-  Outlook read-only…) and Google Calendar, each in its colour. Create, edit and delete with repetition (every day, weekdays, the
-  second Tuesday, the last Friday…), reminders and an online-meeting link; "Join" opens Teams, Meet or Zoom. Import and
-  export `.ics`. Also on the phone, in its own tab.
-- **Mail**: IMAP/SMTP accounts (Gmail, iCloud, Yahoo or any other that takes an app password; not Outlook or Hotmail) watched with IDLE; a notice for every new
-  mail, only the important ones or none, as a notification, an on-screen message or said by an assistant; an invitation in
-  a mail goes to the calendar with one click.
-- **Telegram**: a bot of your own and/or an account with its own number, each with its owner and its contacts. Run your
-  commands from Telegram, talk to the assistant (also with voice notes, answered in its own voice), get the important
-  mails, and decide what each person may do: only chat, chosen commands, tools that only read, chosen tools or everything
-  like you. Whatever needs confirming is always asked to you; texts from others are never taken as orders.
-- **Events and actions**: "An appointment" (minutes before, when it starts or ends), "A mail arrives" (by sender,
-  subject or importance) and "A Telegram message arrives" as triggers; "Create appointment", "Join the meeting", "Send
-  mail" and "Send via Telegram" as actions.
-- **Assistant**: "what do I have tomorrow?", "move the dentist to Friday", "do I have any important mail?", "answer
-  Ana that I'll be there". Sending always asks first, and after reading a mail no other tool runs without asking:
-  what a mail says is never taken as an order.
-- **Accounts**: Google connects with OAuth in your browser; the tokens, the bot's token and the Telegram session stay
-  encrypted on your PC.
+- **Say out loud**: K-Desktop says a text in your commands and events ("The backup has finished") with **Paradee**, a
+  very light voice that runs on your PC (English only, four voices).
 
 ### Remote control
 
 - **Phone**: an installable web app (PWA) and an Android app with your commands (favorites, events) and menus, a
-  touchpad with gestures and keyboard, what plays on the PC and the volume of each app, zoom, voice orders, and the
-  assistant, whose answers can play on the phone. Lock, sleep, restart or shut down the PC from the phone, and turn it
+  touchpad with gestures and keyboard, what plays on the PC and the volume of each app, zoom, and voice orders. Lock, sleep, restart or shut down the PC from the phone, and turn it
   on with Wake-on-LAN (also from away, through a URL). The Android app keeps several PCs, shares texts, links and files
   to the PC, and has a widget, Quick Settings tiles and a media notification. Devices pair with a QR code and can be
   revoked one by one.
@@ -152,13 +117,12 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 
 ### Everyday
 
-- **History** of everything that ran, when, and from where (shortcut, menu, voice, web, event, assistant…).
+- **History** of everything that ran, when, and from where (shortcut, menu, voice, web, event…).
 - **Achievements and statistics**: over 100 achievements with animated notifications.
 - **Icons**: a built-in vector set (any Windows 11 symbol in 15 colours), Windows icon libraries, any image or a
   website's favicon.
 - **Modern interface** with light, dark or system theme and animations.
-- **Five languages** (English, Spanish, French, German and Italian) built into the executable. Drop a JSON
-  file in `%APPDATA%\K-Desktop 5\Languages` to add one or change texts.
+- **Two languages** (English and Spanish) built into the executable. Drop a JSON file in `%APPDATA%\K-Desktop 5\Languages` to add one or change texts.
 - **Backups**: daily copies of the settings, full `.zip` backups every N days, export and import.
 - **Automatic updates** of the program and the Android app.
 
@@ -169,6 +133,7 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 | Run application | Control application (activate, close…) | Send keystroke / text | Volume (system, microphone or an app) |
 | Open folder or special location | Window (snap, move, minimise…) | Clipboard | Audio output |
 | Open web page | Always on top | Play macro | Play sound |
+| | | | Say out loud |
 | Run script (CMD / PowerShell) | | K-Board profile | Record audio |
 | | | Dictate | |
 
@@ -180,29 +145,15 @@ icons of K-Desktop 4 are brought over once with a small program of their own, in
 | Display (brightness, projection, off) | | | Open QuickMenu |
 | Windows theme | | | Show message |
 
-| Calendar, mail and Telegram |
-|---|
-| Create appointment |
-| Join the meeting (Teams, Meet, Zoom) |
-| Send mail |
-| Send via Telegram |
-
-With the Assistant module on there are a few more: **ask** the assistant (and paste, copy or keep its answer), make
-it **say** something, **load or free its brain**, open its **chat**, and **use one of its tools** without the AI.
-
 ## Privacy
 
-Speech recognition, wake words, voices and the assistant's AI all run **on your PC**. Nothing you say or write is sent
-anywhere. K-Desktop only goes online for what you ask of it: web requests in your commands, the assistant's web,
-weather and currency tools, the tools and MCP servers you add yourself, the calendars, subscriptions, mail accounts
-and Telegram bot or account you connect, updates, and downloading voices or models. The
-phone remote talks to the PC over your local network and needs pairing, even from the same PC.
+Speech recognition, wake words and the voice all run **on your PC**. Nothing you say is sent anywhere. K-Desktop
+only goes online for what you ask of it: web requests in your commands, updates, and downloading the voice or the
+models. The phone remote talks to the PC over your local network and needs pairing, even from the same PC.
 
 ## Requirements
 
 - Windows 10 (1809 or later) or Windows 11, 64-bit.
-- For the assistant's AI (optional): a GPU with enough memory for the model you choose (a 4B model with vision takes
-  about 5 GB), or another AI server on your network.
 - For the phone remote: the PC and the phone on the same network. The Android app needs Android 5.0 or later.
 
 ## Installation
@@ -226,59 +177,6 @@ is stored in `%APPDATA%\K-Desktop 5`.
 4. **Use your phone**: *Settings → Web app*, scan the QR code with the phone, and the commands are there.
 5. **Automate it**: *Events* runs commands at a time, when a program opens, when you leave the PC…
 
-## The assistant
-
-> [!NOTE]
-> The Assistant module is optional. While it is off, K-Desktop loads nothing from it and behaves exactly as before.
-
-The assistant is K-Desktop itself: you talk or write to it in plain language ("empty the recycle bin, stop the music
-and open YouTube", "what do I have tomorrow?") and it does it, using your commands and its tools. It has no character
-on the desktop: what it is doing shows on the OSD and in *Panel → Assistant*, where its chat, what it did (with undo)
-and its log are. It runs in its own process, without administrator rights. *Disable* in that panel leaves it without
-listening or answering and frees its models (brain and voice) while the module stays on; turning the module off in *Settings → Assistant* stops all of it.
-
-**Brain.** It thinks with a local model. K-Desktop runs GGUF models with `llama-server` itself: it starts them on
-demand, keeps one or several loaded depending on GPU memory, downloads models from Hugging Face, and frees the GPU when
-a full-screen game starts. Ollama, llama-swap and any OpenAI-compatible server work too. It can be asked to "think it
-through" for harder questions.
-
-**What it can do.** Run your commands and control programs and windows, find, open, read, move and delete files,
-search and read the web (with a built-in browser for pages drawn by scripts), look at the screen (vision or Windows
-OCR), tell and control what is playing, set timers, take notes and remember things about you, do maths, dates, unit
-and currency conversions, check the weather, report the PC's status, end a frozen program, warn you when something
-happens ("tell me when the download finishes"), and translate, correct or summarise the text you have selected.
-
-**Your own tools.** A `.json` file in `%APPDATA%\K-Desktop 5\Assistant\Tools\` adds a tool without compiling: a
-request to any API (Home Assistant, a Telegram bot), one of your commands with its own phrases, a routine of several
-steps, or a script (`.ps1`, `.bat`, `.py`, `.js`); there are examples in [`samples/Tools`](samples/Tools). **MCP
-servers** can be added or imported from Claude Desktop or mcpo, and K-Desktop can also share its own tools as an MCP
-server. Secrets are stored encrypted and the model never sees them. Every tool has its own switch and its own setting
-for when to ask first.
-
-**What it knows.** Pick folders or files with your documents (notes, manuals, contracts, invoices…). They are read on
-the PC (text, Markdown, code, Word, PowerPoint, web pages, PDF and, with OCR, images and scanned PDFs), kept up to date
-as they change, and searched by words and by meaning. Answers say which document and page they come from.
-
-**Voice.** It is called by its wake word or its talk key (with K-Desktop's voice off, it does not listen either), and
-answers aloud sentence by sentence while the AI writes. Its voice is chosen in *Settings → Assistant → Voice*: the
-language it speaks in, the voice (**Paradee**, very light and English only, the default; **Kokoro** or **Piper**,
-natural voices that run on the processor; or none), the voice of that model, the speed and the volume. Voices are
-downloaded once and work offline; if the chosen one is not downloaded, it does not speak (only the text). Long answers
-are summarised out loud and shown in full on a reading sheet.
-
-**Its prompt.** *Settings → Assistant → Edit prompt…* opens the instructions its AI gets, to change how it is and how it
-talks. *Restore* puts K-Desktop's back.
-
-### Turning it on
-
-1. *Settings → Assistant →* **Turn on the Assistant module**.
-2. The first time, K-Desktop asks whether to download its voice (Paradee, a few MB). If you say no, nothing is
-   downloaded: it answers in writing until you download a voice in *Settings → Assistant → Voice*.
-3. *Settings → Assistant → Brain* chooses the model it thinks with (or downloads one).
-4. Give it a wake word or a talk key in *Settings → Assistant*, and talk to it.
-
-JSON tools are described in [Tools](https://kobayashi82.github.io/K-Desktop/en/assistant/tools.html).
-
 ## Command line
 
 ```
@@ -287,7 +185,7 @@ KDesktop.exe --run "Name"           runs a command
 KDesktop.exe --event "Name"         runs an event's commands
 KDesktop.exe --launcher             opens the launcher
 KDesktop.exe --show | --exit        shows the window / closes K-Desktop
-KDesktop.exe --page macros          opens the window on a page (commands, quickmenus, events, macros, kboard, assistant,
+KDesktop.exe --page macros          opens the window on a page (commands, quickmenus, events, macros, kboard,
                                     achievements, stats, settings, about)
 KDesktop.exe --data "C:\Folder"     uses another data folder (independent instance)
 KDesktop.exe --no-hooks --no-udp --no-web --no-elevate   diagnostics
@@ -300,8 +198,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 ```powershell
 dotnet build KDesktop.slnx                       # Debug
 dotnet build KDesktop.slnx -c Release            # Release + portable in artifacts\portable\KDesktop.exe
-dotnet test tests\KDesktop.Core.Tests            # core tests
-dotnet test tests\KDesktop.Assistant.Tests       # Assistant module tests (some start the real process)
+dotnet test tests\KDesktop.Core.Tests            # tests
 ```
 
 A Release build also produces the portable executable: a single ReadyToRun `.exe` with languages, sounds and icons
@@ -311,16 +208,11 @@ app (`tools\android\build-apk.ps1`). The build has no warnings, with the .NET an
 ## Project structure
 
 ```
-src/KDesktop.Core             core without UI: model, storage, hooks, action engine, events, voice, web and UDP server; the schemas of the user's tools (Assistant/Schemas)
+src/KDesktop.Core             core without UI: model, storage, hooks, action engine, events, voice (and Paradee), web and UDP server
 src/KDesktop                  WPF application: main window, QuickMenu, launcher, OSD, tray, themes
-src/KDesktop.Assistant.Host   the assistant's process (KDesktop.exe --assistant): the pipe with K-Desktop, sound, what the tools see
-src/KDesktop.Assistant.Brain  the assistant's AI: model servers, order routing, memory, test bench
-src/KDesktop.Assistant.Tools  built-in tools, JSON tools, MCP client and server, document knowledge, permissions
-src/KDesktop.Assistant.Voice  speech: Paradee, Kokoro and Piper on the processor
-samples/Tools                 sample JSON tools for the assistant
 android/                      Android app (WebView of the PC's web app; native microphone, voice, widget, tiles…)
-tests/                        core tests and Assistant module tests
-site/                         documentation website (DocFX), published to GitHub Pages with site/publish.ps1
+tests/                        core tests
+site/                         documentation website (DocFX), published to the gh-pages branch with site/publish.ps1
 tools/                        release scripts, icon, APK
 ```
 

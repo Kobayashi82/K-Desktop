@@ -3,11 +3,7 @@
 K-Desktop convierte cualquier tecla, botón del ratón o combinación en una serie de acciones: abrir programas, colocar
 ventanas, cambiar el volumen, hacer capturas, llamar a Home Assistant, escribir texto, leer el texto de la pantalla… Los
 mismos comandos se lanzan desde un menú junto al ratón, una caja de búsqueda, la voz, el móvil, la red o solos, cuando pasa
-algo en el PC.
-
-Además, el **módulo Asistente** (opcional) te deja hablarle a K-Desktop con naturalidad, de viva voz o por escrito:
-«vacía la papelera, para la música y abre YouTube». Piensa con un modelo de IA local, usa tus comandos y tiene
-herramientas para archivos, internet, la pantalla, la música, temporizadores, notas y tus propios documentos.
+algo en el PC. Y K-Desktop puede decir cosas en voz alta con una voz propia.
 
 ![La ventana principal de K-Desktop](../images/k-desktop-es.png)
 
@@ -16,7 +12,6 @@ herramientas para archivos, internet, la pantalla, la música, temporizadores, n
 | | |
 |---|---|
 | **[K-Desktop](k-desktop/getting-started.md)** | Instalarlo, los comandos y sus acciones, QuickMenus, el lanzador, eventos, macros, K-Board, la voz, el móvil y las opciones |
-| **[Módulo Asistente](assistant/index.md)** | El asistente: activarlo, su cerebro (la IA), sus herramientas, la memoria y los documentos, y su voz |
 
 ## En pocas palabras
 
@@ -25,7 +20,7 @@ herramientas para archivos, internet, la pantalla, la música, temporizadores, n
 - **QuickMenu y lanzador**: un menú junto al ratón y una caja de búsqueda que lo encuentran y lo ejecutan todo.
 - **Eventos**: «cuando pase esto, ejecuta estos comandos» (una hora, abrir un programa, el PC sin usar, un USB…).
 - **Macros y K-Board**: graba teclado y ratón, y cambia lo que hacen teclas y botones en cada programa.
-- **Voz**: tu propia palabra de activación y reconocimiento en tu PC (sin internet), y dictado.
-- **Móvil**: una aplicación web y otra de Android con tus comandos, un touchpad, un teclado y el chat del asistente.
+- **Voz**: tu propia palabra de activación y reconocimiento en tu PC (sin internet), dictado y una voz que dice cosas en voz alta.
+- **Móvil**: una aplicación web y otra de Android con tus comandos, un touchpad, un teclado y el sonido del PC.
 - **Dos idiomas**: español e inglés.
-- **Privado**: el reconocimiento de voz, las voces y la IA van en tu PC. Ver [Privacidad](k-desktop/settings.md#privacidad).
+- **Privado**: el reconocimiento de voz y la voz van en tu PC. Ver [Privacidad](k-desktop/settings.md#privacidad).

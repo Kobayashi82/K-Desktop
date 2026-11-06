@@ -19,7 +19,7 @@ removed…) with its own commands.
 | Lock, sleep… | When the session is locked or unlocked, or the PC sleeps or wakes up |
 | Battery or mains | When a laptop goes on battery or back on mains power |
 | Battery level | When the battery goes below a % (or above it); «When it ends», when it is back on the other side |
-| Sunrise or sunset | At sunrise or sunset where you are, or some minutes before or after (worked out on the PC; *See today* shows today's). Without a place: «Where you are» in the assistant options or Windows' location |
+| Sunrise or sunset | At sunrise or sunset where you are, or some minutes before or after (worked out on the PC; *See today* shows today's). Without a place: Windows' location |
 | File in a folder | When a file appears (as soon as it stops growing), changes, is deleted or renamed. The commands get its path in `{file}` |
 | Screen plugged in or out | When you plug in or take out a monitor or the TV (also a TV plugged in but not in use yet); the commands get its name in `{screen}` |
 | Call from outside | When another computer, Home Assistant or a script asks for it by name, over UDP or the web |
@@ -28,21 +28,13 @@ removed…) with its own commands.
 | Device connected | When a controller, keyboard, headset or USB gadget is connected (and disconnected) |
 | PC usage | When the CPU, the graphics card, the memory or the graphics memory (VRAM) goes above (or below) a % for a while |
 | Audio device | When headphones, a speaker or a microphone are connected, or one becomes the default output or input |
-| Calendar event | Some minutes before an event, when it starts or when it ends. See [Calendar](calendar.md) |
-| Mail arrives | When a mail arrives at one of your accounts, and it can save its attachments. See [Mail](mail.md) |
-| A Telegram message arrives | When yours or a contact's reaches the bot or the account. See [Telegram](telegram.md) |
 
 ## Options
 
 - **Commands**: *Add command* picks commands you already have; *New command* creates a hidden one named after the event,
   adds it and opens it so you can put its actions in.
-- **Ask an assistant**: after the commands, it asks an assistant for something as if you said it (*Check the weather and
-  send it to me on Telegram*). If the assistant is not on the desktop, nothing happens.
 - **Only once**: the event is deleted after it runs (if it has commands in *When it ends*, after those).
   With *At a time* and a *Day*, it is «on Friday at 9, just once».
-- **Programmed by an assistant**: what you ask for later («at 7 empty the recycle bin», see
-  [Tools](../assistant/tools.md)) shows here as one more event, with who programmed it and what you approved when you
-  asked. You can change or delete it like any other.
 - **Conditions** (*Only if*): a list with the same conditions as the [If… action](commands.md#if-conditions) (schedule,
   a program open, the network, the battery, PC usage…), each with *The opposite*. With several you choose whether **all of
   them** must be met or **any of them** is enough. Each one can be switched off without deleting it and tested (▶) to see

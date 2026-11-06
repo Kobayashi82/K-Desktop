@@ -26,23 +26,5 @@
     href: k-desktop/voice.md
   - name: Móvil y control remoto
     href: k-desktop/remote.md
-  - name: Calendario y agenda
-    href: k-desktop/calendar.md
-  - name: Correo
-    href: k-desktop/mail.md
-  - name: Telegram
-    href: k-desktop/telegram.md
   - name: Opciones, datos y privacidad
     href: k-desktop/settings.md
-- name: Módulo Asistente
-  items:
-  - name: El asistente
-    href: assistant/index.md
-  - name: Cerebro (la IA)
-    href: assistant/brain.md
-  - name: Herramientas
-    href: assistant/tools.md
-  - name: Memoria, notas y documentos
-    href: assistant/memory-knowledge.md
-  - name: Voz y conversación
-    href: assistant/voice.md

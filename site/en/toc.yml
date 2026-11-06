@@ -26,23 +26,5 @@
     href: k-desktop/voice.md
   - name: Phone and remote control
     href: k-desktop/remote.md
-  - name: Calendar and agenda
-    href: k-desktop/calendar.md
-  - name: Mail
-    href: k-desktop/mail.md
-  - name: Telegram
-    href: k-desktop/telegram.md
   - name: Settings, data and privacy
     href: k-desktop/settings.md
-- name: Assistant module
-  items:
-  - name: The assistant
-    href: assistant/index.md
-  - name: Brain (the AI)
-    href: assistant/brain.md
-  - name: Tools
-    href: assistant/tools.md
-  - name: Memory, notes and documents
-    href: assistant/memory-knowledge.md
-  - name: Voice and conversation
-    href: assistant/voice.md

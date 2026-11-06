@@ -21,6 +21,7 @@ allí. Cada panel de cada sección se pliega con un clic en su título, y se que
 |---|---|
 | **Voz** | Encender o apagar la voz (apagada, nada escucha), los modelos, el micrófono, los atajos para hablar y para dictar, y qué pasa al escuchar. Ver [Voz](voice.md) |
 | **Palabras de activación** | La escucha continua y las palabras grabadas con tu voz, de quién es cada una y su sensibilidad |
+| **Voz para hablar** | La voz de *Decir en voz alta*: descargar Paradee, su voz, probarla, velocidad, volumen y bajar el resto mientras habla. Ver [Voz](voice.md#voz-para-hablar) |
 
 ## Multimedia
 
@@ -48,12 +49,11 @@ allí. Cada panel de cada sección se pliega con un clic en su título, y se que
 | **Datos** | La carpeta de los datos (un enlace que la abre), exportar, importar y el registro; **copias automáticas** (cada cuántos días, cuántas guardar, carpeta con **Examinar** y **Abrir**, y **Hacer copia ahora**) y reiniciar logros y estadísticas |
 | **Actualizaciones** | La versión, **Buscar ahora**, qué hacer cuando hay una nueva, **cuándo comprobar** (al iniciar K-Desktop, cada 6 horas, una vez al día o una vez a la semana). Una versión nueva se avisa con una notificación; al pulsarla se abre esta página |
 
-El **módulo Asistente** tiene su propio grupo: ver [El asistente](../assistant/index.md).
 
 ## Copias de seguridad
 
 - **Exportar** guarda todo lo tuyo en un `.zip`: opciones, comandos, QuickMenus, macros, perfiles de K-Board, logros y
-  estadísticas, palabras de activación, y tus propios iconos, sonidos e idiomas (y los datos del asistente).
+  estadísticas, palabras de activación, y tus propios iconos, sonidos e idiomas.
 - **Copias automáticas**: la misma copia completa cada N días, guardando las últimas, en la carpeta que elijas (mejor en
   otro disco, OneDrive o un NAS). Además, las opciones se copian cada día.
 - **Importar** restaura una copia. Antes se guarda la configuración actual en la carpeta de copias.
@@ -75,12 +75,10 @@ Más de 100 logros con avisos animados, y estadísticas de lo que más usas.
 
 ## Privacidad
 
-El reconocimiento de voz, las palabras de activación, las voces y la IA del asistente van **en tu PC**. Nada de lo que
+El reconocimiento de voz, las palabras de activación y la voz van **en tu PC**. Nada de lo que
 dices o escribes se manda a ninguna parte. K-Desktop solo sale a internet para lo que le pides:
 
 - las peticiones web de tus comandos;
-- las herramientas de internet, del tiempo y de monedas del asistente, y las herramientas y servidores MCP que añadas
-  tú;
 - buscar actualizaciones, y descargar voces o modelos.
 
 El móvil habla con el PC por tu red local y necesita emparejarse, también desde el mismo PC.
