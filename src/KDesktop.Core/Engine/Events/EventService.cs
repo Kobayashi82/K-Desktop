@@ -100,7 +100,6 @@ public sealed partial class EventService : IDisposable
         _state = state ?? new EventState(EventState.DefaultFile);
         _engine.EventFired += OnEventFired;
         _engine.RemoteCall = FireRemoteCall;
-        HomeLocation.DefaultPlace = () => _config().Settings.HomePlace;
     }
 
     /// <summary>

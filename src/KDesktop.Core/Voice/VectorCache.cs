@@ -3,8 +3,7 @@ using System.Text;
 namespace KDesktop.Core.Voice;
 
 /// <summary>
-/// The vectors of texts that are asked for again and again (command names, the example phrases of the assistant's
-/// tools), kept on disk next to the model so only new texts cost anything. The header names the model's weights and
+/// The vectors of texts that are asked for again and again (command names and their phrases), kept on disk next to the model so only new texts cost anything. The header names the model's weights and
 /// the prompt: another model or prompt starts afresh. Not thread-safe: the owner locks.
 /// </summary>
 public sealed class VectorCache(string file, string magic)

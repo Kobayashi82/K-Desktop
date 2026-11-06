@@ -23,16 +23,13 @@ public static class HomeLocation
     private static (GeoPlace Place, DateTime Until)? _windows;
     private static readonly Lazy<HttpClient> Client = new(() => new HttpClient { Timeout = TimeSpan.FromSeconds(8) });
 
-    /// <summary>The town in the options (the weather's), set by the app; empty: Windows' location.</summary>
-    public static Func<string?> DefaultPlace { get; set; } = () => null;
-
     /// <summary>The last place found (for a quick answer without waiting); null before any.</summary>
     public static GeoPlace? Last { get; private set; }
 
-    /// <summary><paramref name="place"/> or, empty, the default one; null when it cannot be found (no internet, no permission).</summary>
+    /// <summary><paramref name="place"/> or, empty, Windows' location; null when it cannot be found (no internet, no permission).</summary>
     public static async Task<GeoPlace?> FindAsync(string? place, CancellationToken token = default)
     {
-        var town = string.IsNullOrWhiteSpace(place) ? DefaultPlace()?.Trim() : place.Trim();
+        var town = place?.Trim();
         var found = string.IsNullOrEmpty(town) ? await WindowsAsync(token).ConfigureAwait(false) : await TownAsync(town, token).ConfigureAwait(false);
         if (found is not null) Last = found;
         return found;

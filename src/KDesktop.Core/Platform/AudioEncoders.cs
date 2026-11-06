@@ -85,56 +85,6 @@ public static class AudioEncoders
         });
     }
 
-    /// <summary>A voice note's bitrate: speech, mono.</summary>
-    private const int VoiceBitrate = 32_000;
-
-    /// <summary>
-    /// A voice note (telegram, phase 5.2): mono pieces of speech, each at its rate, one after another as Opus in Ogg at
-    /// 48 kHz (what Telegram plays as a voice note and draws its wave of). Returns how long it lasts.
-    /// </summary>
-    public static TimeSpan VoiceNote(IEnumerable<(float[] Samples, int Rate)> pieces, Stream output)
-    {
-        var all = new List<float>();
-        var buffer = new float[4800];
-        foreach (var (samples, rate) in pieces)
-        {
-            if (samples.Length == 0 || rate <= 0) continue;
-            if (rate == 48000)
-            {
-                all.AddRange(samples);
-                continue;
-            }
-            var resampled = new WdlResamplingSampleProvider(new FloatSamples(samples, rate), 48000);
-            int read;
-            while ((read = resampled.Read(buffer)) > 0) all.AddRange(buffer.AsSpan(0, read));
-        }
-        var at = 0;
-        var written = WriteOpus(output, 1, VoiceBitrate, OpusApplication.OPUS_APPLICATION_VOIP, pcm =>
-        {
-            var frames = Math.Min(Frame, all.Count - at);
-            for (var i = 0; i < frames; i++) pcm[i] = (short)Math.Round(Math.Clamp(all[at + i], -1f, 1f) * short.MaxValue);
-            at += frames;
-            return frames;
-        });
-        return TimeSpan.FromSeconds(written / 48000d);
-    }
-
-    /// <summary>Samples in memory as NAudio reads them (to resample them).</summary>
-    private sealed class FloatSamples(float[] samples, int rate) : ISampleProvider
-    {
-        private int _at;
-
-        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(rate, 1);
-
-        public int Read(Span<float> buffer)
-        {
-            var n = Math.Min(buffer.Length, samples.Length - _at);
-            samples.AsSpan(_at, n).CopyTo(buffer);
-            _at += n;
-            return n;
-        }
-    }
-
     /// <summary>
     /// Opus in Ogg (RFC 7845) at 48 kHz: <paramref name="fill"/> gives each 20 ms frame (how many samples per channel it
     /// put; fewer than a frame, the end). Returns the samples per channel written.

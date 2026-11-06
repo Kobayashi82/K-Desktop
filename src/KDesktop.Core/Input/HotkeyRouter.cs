@@ -13,6 +13,9 @@ public sealed record HotkeyTrigger(string Hotkey, IReadOnlyList<Command> Command
 /// </summary>
 public sealed partial class HotkeyRouter : IDisposable
 {
+    /// <summary>Ctrl + wheel (Ctrl alone held), on the hook thread; true swallows it (the lupa's zoom). Keep it cheap.</summary>
+    public Func<int, bool>? CtrlWheel { get; set; }
+
     private readonly InputHook _hook = new();
     private volatile HotkeyIndex _index = HotkeyIndex.Empty;
     private volatile Func<string, bool, bool>? _capture;
@@ -132,7 +135,6 @@ public sealed partial class HotkeyRouter : IDisposable
             return recorder.OnKey(e);
         }
 
-        if (GameKey(e)) return true;
 
         if (KeyNames.IsModifierVk(vk))
         {
@@ -274,7 +276,6 @@ public sealed partial class HotkeyRouter : IDisposable
     {
         if (e.Injected) return false;
         if (e.Message == MouseMessage.Down) ClickObserver?.Invoke(e);
-        if (e.Message is MouseMessage.Wheel or MouseMessage.HWheel) WheelObserver?.Invoke(e);
         if (e.Message == MouseMessage.Wheel && _recorder is null && CtrlWheel is { } ctrlWheel && CurrentModifiers() == Modifiers.Ctrl && ctrlWheel(e.WheelDelta))
             return true;
         if (KBoardMouse(e)) return true;

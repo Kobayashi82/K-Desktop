@@ -693,7 +693,7 @@ public partial class AppSettings : ObservableObject
 
     // Voice
     /// <summary>
-    /// Off: nothing listens (hotkeys, wake words, the assistants' voice, the phone's orders); the microphone stays
+    /// Off: nothing listens (hotkeys, wake words, the phone's orders); the microphone stays
     /// closed and nothing is loaded.
     /// </summary>
     [ObservableProperty] private bool _voiceEnabled = true;
@@ -769,11 +769,6 @@ public partial class AppSettings : ObservableObject
     /// </summary>
     [ObservableProperty] private List<string>? _kDesktopWakeWords;
 
-    /// <summary>Where the user is («Málaga»), for «Amanecer o atardecer» when no place is said; empty: Windows' location, if allowed.</summary>
-    [ObservableProperty]
-    [property: JsonPropertyName("assistantHomePlace")]
-    private string _homePlace = string.Empty;
-
     /// <summary>Where «Exportar…» / «Importar…» of a command, macro, profile, event or menu looked last (null: Documents).</summary>
     [ObservableProperty] private string? _transferFolder;
 
@@ -781,7 +776,7 @@ public partial class AppSettings : ObservableObject
     [ObservableProperty] private string? _annotateColor = "red";
     [ObservableProperty] private double _annotateWidth = 5;
 
-    /// <summary>The groups of Options left open (and «assistants» when its assistants are shown); null: never folded yet.</summary>
+    /// <summary>The groups of Options left open; null: never folded yet.</summary>
     [ObservableProperty] private List<string>? _settingsNavOpen;
 
     /// <summary>The section of Options shown last ("appearance", "brain"…); null: the first.</summary>

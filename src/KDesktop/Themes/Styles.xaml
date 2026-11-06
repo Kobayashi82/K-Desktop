@@ -115,7 +115,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- Pills: tabs and choices shown as buttons (assistant settings, Panel → Assistant). Radio buttons (a group of
+    <!-- Pills: tabs and choices shown as buttons. Radio buttons (a group of
          options for screen readers); the model keeps only one checked. -->
     <Style x:Key="Pill" TargetType="RadioButton">
         <Setter Property="Margin" Value="0,0,6,6" />

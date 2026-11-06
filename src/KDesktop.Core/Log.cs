@@ -24,7 +24,7 @@ public static class Log
         Writer.Start();
     }
 
-    /// <summary>File name without extension: «kdesktop», or «assistant» in the assistant process.</summary>
+    /// <summary>File name without extension: «kdesktop».</summary>
     private static string _name = "kdesktop";
 
     private static string FilePath => Path.Combine(AppPaths.LogDir, _name + ".log");

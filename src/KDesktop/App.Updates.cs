@@ -53,8 +53,7 @@ public partial class App
     }
 
     /// <summary>
-    /// Checks the manifest; in "Auto" mode also downloads the new version and installs it when idle. The assistants'
-    /// new versions are checked at the same time, and only offered.
+    /// Checks the manifest; in "Auto" mode also downloads the new version and installs it when idle.
     /// </summary>
     public async Task CheckForUpdatesAsync(bool manual)
     {

@@ -6,6 +6,7 @@ using KDesktop.Core.Storage;
 
 namespace KDesktop.Core.Engine;
 
+/// <summary>What ran a command. <c>Assistant</c>, <c>Mcp</c> and <c>Telegram</c> are only in the history of before 5.1.0.</summary>
 public enum TriggerSource { Hotkey, QuickMenu, Remote, Startup, Exit, Manual, Command, Launcher, Web, Voice, Event, Assistant, Mcp, CommandLine, Telegram }
 
 /// <summary>Information about one execution of a command.</summary>

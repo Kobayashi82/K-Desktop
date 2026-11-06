@@ -195,7 +195,7 @@ public partial class SettingsPage
         return grid;
     }
 
-    /// <summary>A page inside a section, with a symbol (not an assistant's picture); with <paramref name="folds"/>, its chevron.</summary>
+    /// <summary>A page inside a section, with a symbol; with <paramref name="folds"/>, its chevron.</summary>
     private static FrameworkElement SubHeader(string icon, string text, NavItem? folds = null)
     {
         var grid = new Grid { Margin = new Thickness(46, 0, 0, 0) };

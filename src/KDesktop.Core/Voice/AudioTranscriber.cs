@@ -9,8 +9,7 @@ using NAudio.Wave.SampleProviders;
 namespace KDesktop.Core.Voice;
 
 /// <summary>
-/// An audio file to text with Parakeet (D5, 5.0.373), without the AI: «Grabar audio» › «Al terminar, transcribir» and the
-/// assistants' <c>transcribe_audio</c>. The file is read as it goes (WAV, MP3, M4A… with Media Foundation; Opus with
+/// An audio file to text with Parakeet (D5, 5.0.373): «Grabar audio» › «Al terminar, transcribir». The file is read as it goes (WAV, MP3, M4A… with Media Foundation; Opus with
 /// Concentus), at 16 kHz mono; Silero finds the speech and each piece is transcribed. A long pause starts a paragraph.
 /// </summary>
 public static class AudioTranscriber

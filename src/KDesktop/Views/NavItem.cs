@@ -3,11 +3,11 @@ using System.Windows.Controls;
 
 namespace KDesktop.Views;
 
-/// <summary>What a row of the Options tree is: a group that folds, a section, or something inside a section (an assistant).</summary>
+/// <summary>What a row of the Options tree is: a group that folds, a section, or something inside a section.</summary>
 public enum NavKind { Group, Section, Sub }
 
 /// <summary>
-/// A row of the Options tree (5.0.100): its key («brain», «assistants/lander»), whether it is the section shown now
+/// A row of the Options tree (5.0.100): its key («voice», «speaking»), whether it is the section shown now
 /// (<see cref="IsCurrent"/>: the highlight, apart from the tree's selection, which is only where the keyboard is) and
 /// what the search looks in.
 /// </summary>

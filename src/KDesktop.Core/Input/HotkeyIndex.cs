@@ -37,16 +37,12 @@ public sealed class HotkeyIndex
     public string VoiceHotkey { get; }
 
     /// <summary>
-    /// Hold to talk (5.0.113): hotkey → <see cref="Dictation"/> or <see cref="Assistant"/> (only while it is active); empty
-    /// when paused or with the voice off.
+    /// Hold to talk (5.0.113): hotkey → <see cref="Dictation"/>; empty when paused or with the voice off.
     /// </summary>
     private readonly Dictionary<string, string> _talkKeys;
 
     /// <summary>Who <see cref="IsTalkKey"/> gives for the dictation key (stage 10.5): what is said is written, not an order.</summary>
     public const string Dictation = "@dictation";
-
-    /// <summary>Who <see cref="IsTalkKey"/> gives for the assistant's key to talk.</summary>
-    public const string Assistant = "@assistant";
 
     /// <summary>Opens the launcher (Settings › Lanzador); empty when unset or paused.</summary>
     public string LauncherHotkey { get; }
@@ -171,7 +167,7 @@ public sealed class HotkeyIndex
 
     /// <summary>
     /// Whether a hotkey listens (like <see cref="IsVoiceHotkey"/>): K-Desktop's voice key (<paramref name="assistant"/>
-    /// null: its commands), the dictation key or the key to talk to the assistant.
+    /// null: its commands) or the dictation key (<see cref="Dictation"/>).
     /// </summary>
     public bool IsTalkKey(string hotkey, Func<string> process, out string? assistant)
     {
@@ -187,9 +183,9 @@ public sealed class HotkeyIndex
 
     /// <summary>
     /// Whether a key that <see cref="IsTalkKey"/> took is swallowed: the voice and dictation keys by their own «Bloquear
-    /// tecla», an assistant's always.
+    /// tecla».
     /// </summary>
-    public bool BlocksTalk(string? assistant) => assistant switch { null => VoiceBlock, Dictation => DictationBlock, _ => true };
+    public bool BlocksTalk(string? assistant) => assistant == Dictation ? DictationBlock : VoiceBlock;
 
     private bool DisabledHere(Func<string> process) => _disabledIn.Count > 0 && _disabledIn.Contains(process());
 

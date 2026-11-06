@@ -92,8 +92,8 @@ public sealed class WakeWordStore : IDisposable
     private volatile IReadOnlySet<string> _asleep = new HashSet<string>();
 
     /// <summary>
-    /// Words switched on but not listened to now: an assistant's own word while it is not on the desktop. Set it (any
-    /// thread) when that changes; listening starts again with the new ones.
+    /// Words switched on but not listened to now: those of nobody (Options › Palabras de activación). Set it (any thread)
+    /// when that changes; listening starts again with the new ones.
     /// </summary>
     public IReadOnlySet<string> Asleep
     {

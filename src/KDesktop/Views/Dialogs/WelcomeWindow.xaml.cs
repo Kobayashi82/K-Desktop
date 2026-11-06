@@ -16,7 +16,7 @@ namespace KDesktop.Views.Dialogs;
 
 /// <summary>
 /// The welcome of a fresh install: language and theme → what K-Desktop does → start with Windows and the hotkeys →
-/// voice (optional, the models downloaded here) → assistants (optional) → ready. Each step changes the real setting at
+/// voice (optional, the models downloaded here) → ready. Each step changes the real setting at
 /// once; «Saltar» closes it. Opened again from «Acerca de» or with <c>--welcome</c>.
 /// </summary>
 public partial class WelcomeWindow : FluentWindow

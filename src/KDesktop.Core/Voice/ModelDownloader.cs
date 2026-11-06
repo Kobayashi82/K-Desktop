@@ -9,7 +9,7 @@ public sealed record ModelFile(string Url, string Path, long Size, string Sha256
 /// <summary>
 /// Downloads the voice models into <see cref="AppPaths.ModelsDir"/>: resumable (a <c>.part</c> file continues where
 /// it stopped), checked by size and SHA-256, in the background (closing the window does not stop it). By default the
-/// models of K-Desktop's voice; given other files, those (the assistants' voice, stage 5.4).
+/// models of K-Desktop's voice; given other files, those (Paradee, 5.1.0).
 /// </summary>
 /// <param name="files">What to download (asked on each start); null: <see cref="Files"/>.</param>
 /// <param name="what">For the log («los modelos de voz»).</param>

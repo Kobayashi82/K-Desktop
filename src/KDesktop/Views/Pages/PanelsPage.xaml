@@ -241,7 +241,7 @@
                                 <TextBlock VerticalAlignment="Center" Margin="0,0,20,0" Text="{l:Tr panels.background}" />
                                 <v:ColorField Grid.Column="1" Color="{Binding Background}" AutomaticResource="Kd.MenuTintOpaque" Label="{l:Tr panels.background}" />
                             </Grid>
-                            <!-- As «Volumen» of the assistants: a slider and its % -->
+                            <!-- A slider and its % -->
                             <Grid Style="{StaticResource SettingRow}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">

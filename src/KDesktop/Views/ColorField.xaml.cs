@@ -8,7 +8,7 @@ namespace KDesktop.Views;
 
 /// <summary>
 /// A colour as «#RRGGBB», or none (null: «Automático», the theme's <see cref="AutomaticResource"/>): the swatch opens the
-/// palette of the assistants' colours, and the box takes one typed by hand (saved as soon as it is a valid one).
+/// palette of colours, and the box takes one typed by hand (saved as soon as it is a valid one).
 /// </summary>
 public sealed partial class ColorField : UserControl
 {

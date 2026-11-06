@@ -5,7 +5,7 @@ namespace KDesktop;
 /// <summary>
 /// Confirmations and messages over K-Desktop, not in the middle of the screen (5.0.431): the window that asks gets K-Desktop's
 /// window as its owner —the active one, or the main one when it is shown— and opens centred on it. With no window of
-/// K-Desktop in sight (from the tray, an assistant), it stays in the middle of the screen.
+/// K-Desktop in sight (from the tray), it stays in the middle of the screen.
 /// </summary>
 internal static class CenteredDialogs
 {

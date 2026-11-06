@@ -84,25 +84,10 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## PdfPig (texto de los PDF)
-
-El proceso de los asistentes lee el texto de los PDF que se les dan con [PdfPig](https://github.com/UglyToad/PdfPig)
-(paquete NuGet `PdfPig`, licencia Apache 2.0).
-
 ## jsQR (leer el QR en la app de Android)
 
 La app de Android lee el código QR de «Emparejar dispositivo» con [jsQR](https://github.com/cozmo/jsQR) 1.4.0
 (`android/assets/jsqr.js`, licencia Apache 2.0, © Cosmo Wolfe) cuando el móvil no trae su propio lector (`BarcodeDetector`).
-
-## MailKit y MimeKit (el correo)
-
-El correo (IMAP con IDLE, SMTP y XOAUTH2 para Google y Microsoft) usa [MailKit](https://github.com/jstedfast/MailKit) y
-[MimeKit](https://github.com/jstedfast/MimeKit) (paquetes NuGet `MailKit` y `MimeKit`, licencia MIT, © .NET Foundation and Contributors).
-
-## WTelegramClient (la cuenta de Telegram con número)
-
-La cuenta de Telegram con número de teléfono (MTProto) usa [WTelegramClient](https://github.com/wiz0u/WTelegramClient)
-(paquete NuGet `WTelegramClient`, licencia MIT, © Olivier Marcoux «Wizou»). El bot usa la Bot API por HTTPS, sin librerías.
 
 ## Modelos que se descargan aparte
 
@@ -114,21 +99,12 @@ No van dentro del ejecutable: se descargan desde Opciones › Voz a la carpeta `
   [Gemma Terms of Use](https://ai.google.dev/gemma/terms) y su
   [política de uso prohibido](https://ai.google.dev/gemma/prohibited_use_policy).
 - Parakeet TDT 0.6B v3 (NVIDIA, CC BY 4.0), Silero VAD (MIT) y los modelos de openWakeWord (Apache 2.0).
-- **Kokoro 82M** ([hexgrad](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0), en la exportación ONNX de
-  [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): la voz natural de
-  los asistentes, que se descarga desde Opciones › Módulo Asistente › Voz a `Models\kokoro`. Los fonemas del español
-  los escribe K-Desktop con reglas propias (`KDesktop.Assistant.Voice/Kokoro/SpanishPhonemes`), comprobadas contra lo
-  que escribe espeak-ng; el vocabulario de fonemas y el tratamiento de cada idioma siguen a misaki (hexgrad, Apache 2.0).
 - **Paradee 8M** ([sahilmahendrakar/Paradee-8M-v1.2](https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.2), en un
-  commit fijo, Apache 2.0): Kokoro destilado a 8M de parámetros, la voz ligera de los asistentes (solo inglés), que se
-  descarga desde Opciones › Módulo Asistente › Voz › Voces a `Models\paradee`. Usa los fonemas en inglés de Kokoro.
-- **Piper** ([rhasspy/piper](https://github.com/rhasspy/piper), MIT) y sus voces
-  ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), en un commit fijo): la segunda voz natural de los
-  asistentes. K-Desktop no lleva código de Piper: lee sus `.onnx` con ONNX Runtime y escribe los números de los fonemas
-  como piper-phonemize. Cada voz se descarga al elegirla a `Models\piper` y **tiene la licencia de sus grabaciones**
-  (su `MODEL_CARD` en el repositorio de voces).
-- **espeak-ng** ([espeak-ng](https://github.com/espeak-ng/espeak-ng), **GPL 3.0**): **no va dentro de K-Desktop**. Para
-  inglés, francés, italiano y portugués, Kokoro necesita sus fonemas, y Piper los necesita siempre: el usuario lo descarga
-  aparte, como un modelo más (el paquete para Windows de [espeakng-loader](https://pypi.org/project/espeakng-loader/), MIT,
-  con la DLL y los datos de espeak-ng), a `Models\espeak-ng`, y el proceso del asistente lo carga desde ahí solo si está
-  y solo cuando hace falta. Kokoro en español no lo usa.
+  commit fijo, Apache 2.0): Kokoro 82M ([hexgrad](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0) destilado a 8M
+  de parámetros, la voz de «Decir en voz alta» (solo inglés), que se descarga desde Opciones › Voz › Voz para hablar a
+  `Models\paradee`. Usa los fonemas en inglés de Kokoro; su vocabulario de fonemas y el tratamiento del inglés siguen a
+  misaki (hexgrad, Apache 2.0).
+- **espeak-ng** ([espeak-ng](https://github.com/espeak-ng/espeak-ng), **GPL 3.0**): **no va dentro de K-Desktop**.
+  Paradee necesita sus fonemas: se descarga con ella, como un modelo más (el paquete para Windows de
+  [espeakng-loader](https://pypi.org/project/espeakng-loader/), MIT, con la DLL y los datos de espeak-ng), a
+  `Models\espeak-ng`, y K-Desktop lo carga desde ahí solo cuando habla.

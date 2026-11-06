@@ -98,9 +98,7 @@ public partial class ActionPicker : FluentWindow
         "sound" => SymbolRegular.Speaker224,
         "screen" => SymbolRegular.Desktop24,
         "network" => SymbolRegular.Globe24,
-        "calendar" => SymbolRegular.CalendarLtr24,
         "system" => SymbolRegular.Settings24,
-        "assistant" => SymbolRegular.Bot24,
         _ => SymbolRegular.Flash24,
     };
 

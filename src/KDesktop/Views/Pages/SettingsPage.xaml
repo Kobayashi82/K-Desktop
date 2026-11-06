@@ -264,7 +264,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ── Sections: groups that fold, their sections and the assistants inside «Asistentes» (SettingsPage.Nav.cs) ── -->
+        <!-- ── Sections: groups that fold and their sections (SettingsPage.Nav.cs) ── -->
         <DockPanel Grid.Column="0" Margin="0,0,16,16">
             <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}" Text="{l:Tr nav.settings}" Margin="0,0,0,12" />
             <ui:TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,4,10" Icon="{ui:SymbolIcon Search24}" ClearButtonEnabled="True"

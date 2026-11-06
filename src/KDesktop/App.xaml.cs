@@ -484,7 +484,7 @@ public partial class App : Application
         }
     }
 
-    /// <summary>The welcome (language, theme, the basics, voice, assistants) over the main window.</summary>
+    /// <summary>The welcome (language, theme, the basics, voice) over the main window.</summary>
     /// <param name="closed">Runs when it closes (the first start's achievements).</param>
     public void ShowWelcome(Action? closed = null) => ShowMainWindow(w => Views.Dialogs.WelcomeWindow.Open(w, closed));
 

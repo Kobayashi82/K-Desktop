@@ -7,7 +7,7 @@ namespace KDesktop.Core.Platform;
 /// Turns down what the other programs are playing while a voice order is being said (each program's own volume, as
 /// the volume mixer does), and puts it back afterwards; like a smart speaker does when it hears its name. A program
 /// whose volume the user changed meanwhile is left as the user set it. Every output device (music may be on the
-/// headphones and a film on the TV); never K-Desktop itself nor the assistants' process, whose voice answers meanwhile.
+/// headphones and a film on the TV); never K-Desktop itself, whose voice may answer meanwhile.
 /// </summary>
 public sealed class AudioDucker : IDisposable
 {
@@ -115,7 +115,7 @@ public sealed class AudioDucker : IDisposable
 
     private static readonly string OwnName = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "KDesktop");
 
-    /// <summary>K-Desktop, the assistants' process (the same exe) or a test instance.</summary>
+    /// <summary>K-Desktop or a test instance.</summary>
     private static bool IsOurs(string name) =>
         name.Equals(OwnName, StringComparison.OrdinalIgnoreCase) || name.Equals("KDesktop", StringComparison.OrdinalIgnoreCase);
 

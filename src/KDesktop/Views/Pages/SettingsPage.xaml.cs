@@ -113,8 +113,8 @@ public partial class SettingsPage : UserControl
     private static readonly IEasingFunction EaseOut = new CubicEase { EasingMode = EasingMode.EaseOut };
 
     /// <summary>
-    /// Opens a section by its key ("web", "remote"…), e.g. from the status icons. The keys of before the simplification
-    /// («assistants/…», «catalog», «speech/voices»…) open the section that has that now.
+    /// Opens a section by its key ("web", "remote"…), e.g. from the status icons. A key of before 5.1.0 («speech»)
+    /// opens the section that has that now; one that is gone, nothing.
     /// </summary>
     public void ShowSection(string key)
     {
@@ -244,7 +244,7 @@ public partial class SettingsPage : UserControl
 
     // ── wake words ───────────────────────────────────────────────────────
 
-    /// <summary>Who a word can be for (5.0.109): K-Desktop's commands, the assistant or nobody.</summary>
+    /// <summary>Who a word can be for (5.0.109): K-Desktop's commands or nobody.</summary>
     public sealed record WakeOwnerOption(WakeOwner Owner, string Name)
     {
         public override string ToString() => Name;
@@ -1083,7 +1083,7 @@ public partial class SettingsPage : UserControl
 
     // ── captures, recordings and the lupa's border ───────────────────────
 
-    /// <summary>The colours of the border's drop-down: K-Desktop's gold first, then the palette of the assistants' colours.</summary>
+    /// <summary>The colours of the border's drop-down: K-Desktop's gold first, then the palette of colours.</summary>
     public static IReadOnlyList<string> BorderColors { get; } = [Magnifier.DefaultBorderColor, .. ColorPresets.All.Where(c => c != Magnifier.DefaultBorderColor)];
 
     public static readonly DependencyProperty ZoomBorderBrushProperty =
