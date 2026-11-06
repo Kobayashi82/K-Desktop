@@ -805,7 +805,7 @@ public partial class App : Application
         finally { _backingUp = false; }
     }
 
-    private void RememberMonitors() => WindowArrangements.Remember(Config.Settings.KnownMonitors, WindowArrangements.Monitors());
+    private void RememberMonitors() => WindowArrangements.Follow(Config, WindowArrangements.Monitors());
 
     private void OnSessionEnding(object? sender, SessionEndingEventArgs e)
     {

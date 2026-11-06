@@ -834,6 +834,9 @@ public partial class AppSettings : ObservableObject
     /// <summary>The monitors K-Desktop has seen (E1b), so a disposición can be cut for one that is not connected.</summary>
     public ObservableCollection<KnownMonitor> KnownMonitors { get; set { field = value ?? []; field.CollectionChanged += (_, _) => Touch(); } } = [];
 
+    /// <summary>The monitors of before 5.1.10 were tidied up once (see WindowArrangements.Follow).</summary>
+    [ObservableProperty] private bool _monitorsFollowed;
+
     /// <summary>Shift while dragging a window shows the zones of its monitor and drops it into one (E1b).</summary>
     [ObservableProperty] private bool _snapWithShift = true;
 

@@ -86,7 +86,7 @@ public sealed partial class CommandEngine
         _ui.RunOnUi(() =>
         {
             WindowArrangements.SetActive(Config.Settings.ActiveArrangements, arrangement);
-            WindowArrangements.Remember(Config.Settings.KnownMonitors, monitors);
+            WindowArrangements.Follow(Config, monitors);
         });
         if (!a.ShowOsd) return;
         if (result.Missing.Count > 0)

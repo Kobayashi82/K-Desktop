@@ -77,6 +77,93 @@ public static class WindowArrangements
     }
 
     /// <summary>
+    /// The same monitors under other GDI names (5.1.10): Windows numbers them again after a graphics driver update, and
+    /// «\\.\DISPLAY1» becomes «\\.\DISPLAY6». Everything that names them follows them (the monitors seen, the zones, the
+    /// disposiciones put, «Pantalla» and the panels), and they are not remembered twice. Use it instead of
+    /// <see cref="Remember"/>. Returns true when something changed.
+    /// </summary>
+    public static bool Follow(AppConfig config, IReadOnlyList<ScreenMonitor> monitors)
+    {
+        if (monitors.Count == 0) return false;
+        var settings = config.Settings;
+        var moves = Moves(settings.KnownMonitors, monitors, !settings.MonitorsFollowed);
+        settings.MonitorsFollowed = true;
+        if (moves.Count > 0)
+        {
+            foreach (var old in settings.KnownMonitors.Where(k => moves.Any(m => m.Is(k.Name, k.Device))).ToList()) settings.KnownMonitors.Remove(old);
+            Rewrite(config, moves);
+            Log.Info("Pantallas renumeradas: " + string.Join(", ", moves.Select(m => $"{m.Name} {m.From} → {m.To}")));
+        }
+        return Remember(settings.KnownMonitors, monitors) || moves.Count > 0;
+    }
+
+    /// <summary>A monitor seen as <see cref="From"/> that is now <see cref="To"/>.</summary>
+    private sealed record MonitorMove(string Name, string From, string To)
+    {
+        public bool Is(string name, string device) =>
+            Name.Equals(name, StringComparison.OrdinalIgnoreCase) && From.Equals(device, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// A monitor never seen with this GDI name, when one with its name was seen with a GDI name that isn't on now, is that
+    /// one. A monitor already seen with this GDI name has not moved: the other one with its name is its twin, unplugged.
+    /// <paramref name="firstTime"/> also tidies the configurations of before this existed, where both are remembered.
+    /// </summary>
+    private static List<MonitorMove> Moves(IEnumerable<KnownMonitor> known, IReadOnlyList<ScreenMonitor> monitors, bool firstTime)
+    {
+        static bool Same(KnownMonitor k, string name, string device) =>
+            k.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && k.Device.Equals(device, StringComparison.OrdinalIgnoreCase);
+
+        var seen = known.ToList();
+        var gone = seen.Where(k => !monitors.Any(m => Same(k, m.Name, m.Device))).ToList();
+        var moves = new List<MonitorMove>();
+        foreach (var m in monitors.OrderBy(m => m.Device, StringComparer.OrdinalIgnoreCase))
+        {
+            if (!firstTime && seen.Any(k => Same(k, m.Name, m.Device))) continue;
+            var mine = gone.Where(k => k.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(k => k.Width == m.Area.Width && k.Height == m.Area.Height).ToList();
+            var alone = monitors.Count(o => o.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase)) == 1;
+            foreach (var old in firstTime && alone ? mine : mine.Take(1))
+            {
+                gone.Remove(old);
+                moves.Add(new MonitorMove(old.Name, old.Device, m.Device));
+            }
+        }
+        return moves;
+    }
+
+    /// <summary>Everything that names a monitor, on its new GDI name (all at once: two monitors may have swapped them).</summary>
+    private static void Rewrite(AppConfig config, List<MonitorMove> moves)
+    {
+        string New(string device) => moves.LastOrDefault(m => m.From.Equals(device, StringComparison.OrdinalIgnoreCase))?.To ?? device;
+
+        foreach (var zone in config.Arrangements.SelectMany(a => a.Zones))
+            if (moves.FirstOrDefault(m => m.Is(zone.MonitorName, zone.MonitorDevice)) is { } move) zone.MonitorDevice = move.To;
+
+        var active = config.Settings.ActiveArrangements;
+        foreach (var entry in active.ToList())
+        {
+            if (moves.FirstOrDefault(m => m.Is(entry.MonitorName, entry.MonitorDevice)) is not { } move) continue;
+            // One put after the change is newer than this one.
+            if (active.Any(a => a.MonitorName.Equals(entry.MonitorName, StringComparison.OrdinalIgnoreCase) && a.MonitorDevice.Equals(move.To, StringComparison.OrdinalIgnoreCase)))
+                active.Remove(entry);
+            else entry.MonitorDevice = move.To;
+        }
+
+        foreach (var display in config.Commands.SelectMany(c => c.Actions).OfType<DisplayAction>())
+        {
+            if (display.Monitor.Length > 0) display.Monitor = New(display.Monitor);
+            var off = display.OffMonitors.Select(New).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (off.SequenceEqual(display.OffMonitors)) continue;
+            display.OffMonitors.Clear();
+            foreach (var device in off) display.OffMonitors.Add(device);
+        }
+
+        foreach (var panel in config.Panels)
+            if (panel.Monitor is { Length: > 0 } device) panel.Monitor = New(device);
+    }
+
+    /// <summary>
     /// Where a zone goes: the monitor with its name and GDI name; else the only one with its name; else the one with its
     /// GDI name; else the main one (the user's choice, 29/10/2026).
     /// </summary>

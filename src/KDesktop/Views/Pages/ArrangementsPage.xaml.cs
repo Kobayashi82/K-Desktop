@@ -222,7 +222,7 @@ public sealed partial class ArrangementsPage : UserControl, IDisposable
     private void BuildMonitors(MonitorChoice? keep)
     {
         var connected = WindowArrangements.Monitors();
-        WindowArrangements.Remember(Settings.KnownMonitors, connected);
+        WindowArrangements.Follow(_app.Config, connected);
         var list = connected.Select(m => new MonitorChoice(m.Name, m.Device, true, m.Area.Width, m.Area.Height, m.WorkArea.Width, m.WorkArea.Height)).ToList();
         foreach (var k in Settings.KnownMonitors)
             if (!list.Any(c => Same(c, k.Name, k.Device)))
