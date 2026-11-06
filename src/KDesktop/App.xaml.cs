@@ -144,6 +144,7 @@ public partial class App : Application
         Voice.WakeWords.Changed += () => Dispatcher.BeginInvoke(UpdateSleepingWakeWords);
         // What «Decir en voz alta» says, heard back after a wake word, is K-Desktop's own voice, not an order.
         Core.Speech.Speaker.Shared.Speaking += text => Voice.OwnVoices.Said("say", text, DateTime.Now);
+        Core.Speech.Speaker.Shared.StateChanged += () => Dispatcher.BeginInvoke(() => _main?.UpdateStatus());
         Engine.Recording.Changed += () => Dispatcher.BeginInvoke(ApplyTrayIcon);
         Engine.VideoChanged += () => Dispatcher.BeginInvoke(ApplyTrayIcon);
         Engine.Awake.Changed += () => Dispatcher.BeginInvoke(UpdateAwakeTray);

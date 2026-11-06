@@ -76,7 +76,7 @@
                 <!-- Status (bottom): one icon per service; tooltip with the details, click to its options -->
                 <Border DockPanel.Dock="Bottom" CornerRadius="8" Padding="4" Background="{DynamicResource Kd.Subtle}"
                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                    <UniformGrid x:Name="StatusGrid" Columns="4">
+                    <UniformGrid x:Name="StatusGrid" Columns="5">
                         <Button x:Name="PauseStatus" Style="{StaticResource StatusButton}" Click="OnPauseStatus">
                             <ui:SymbolIcon x:Name="PauseIcon" Symbol="Power24" FontSize="18" />
                         </Button>
@@ -88,6 +88,9 @@
                         </Button>
                         <Button x:Name="VoiceStatus" Style="{StaticResource StatusButton}" Click="OnVoiceStatus">
                             <ui:SymbolIcon x:Name="VoiceIcon" Symbol="MicOff24" FontSize="18" />
+                        </Button>
+                        <Button x:Name="SpeechStatus" Style="{StaticResource StatusButton}" Click="OnSpeechStatus">
+                            <ui:SymbolIcon x:Name="SpeechIcon" Symbol="MegaphoneOff24" FontSize="18" />
                         </Button>
                     </UniformGrid>
                 </Border>

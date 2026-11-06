@@ -30,6 +30,9 @@ public sealed class Speaker : IDisposable
     /// <summary>Something is being said now.</summary>
     public bool IsSpeaking => _turn.CurrentCount == 0;
 
+    /// <summary>It started or stopped speaking (any thread): see <see cref="IsSpeaking"/>.</summary>
+    public event Action? StateChanged;
+
     /// <summary>
     /// A sentence is about to sound (any thread): the voice orders take it for K-Desktop's own voice, not an order, if a
     /// wake word hears it back (<see cref="SelfEcho"/>).
@@ -60,6 +63,7 @@ public sealed class Speaker : IDisposable
         {
             return false;
         }
+        StateChanged?.Invoke();
         try
         {
             using var duck = options.DuckLevel is { } level && level < 100 ? AudioDucker.Duck(level / 100.0) : null;
@@ -86,6 +90,7 @@ public sealed class Speaker : IDisposable
         finally
         {
             _turn.Release();
+            StateChanged?.Invoke();
         }
     }
 

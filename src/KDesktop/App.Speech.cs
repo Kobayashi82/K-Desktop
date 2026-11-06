@@ -31,6 +31,7 @@ public partial class App
                     {
                         if (download.Error is { } error) Ui.ShowOsd(Loc.T("speech.downloadError", error), Core.Engine.OsdKind.Warning, TimeSpan.FromSeconds(6));
                         else if (ParadeeModels.Missing() == 0) Ui.ShowOsd(Loc.T("speech.downloaded"), Core.Engine.OsdKind.Success);
+                        _main?.UpdateStatus();
                     }
                     SpeechChanged?.Invoke();
                 });
@@ -60,6 +61,7 @@ public partial class App
             EspeakFiles.DeleteIfUnused();
         });
         SpeechChanged?.Invoke();
+        _main?.UpdateStatus();
     }
 
     /// <summary>Says the test text with the settings of now (one test at a time: a new one cuts the last).</summary>

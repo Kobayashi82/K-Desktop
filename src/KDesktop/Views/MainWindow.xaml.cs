@@ -167,6 +167,14 @@ public partial class MainWindow : FluentWindow
                   ? Environment.NewLine + Loc.T("status.voiceWake", string.Join(", ", app.Voice.WakeWords.Active.Where(w => w.Detector is not null).Select(w => $"«{w.Name}»")))
                   : ""),
             Loc.T("status.clickOptions"));
+
+        // Voice to speak: speaking (accent), ready (green), off or without Paradee (grey).
+        var speechReady = s.SpeechEnabled && Core.Speech.ParadeeVoice.Available;
+        var speaking = speechReady && Core.Speech.Speaker.Shared.IsSpeaking;
+        SetStatus(SpeechStatus, SpeechIcon, speechReady ? SymbolRegular.Megaphone24 : SymbolRegular.MegaphoneOff24,
+            speaking ? "Kd.Accent" : speechReady ? "Kd.Success" : "TextFillColorTertiaryBrush",
+            Loc.T(speaking ? "status.speechSpeaking" : speechReady ? "status.speechReady" : !s.SpeechEnabled ? "status.speechOff" : "status.speechNoModel"),
+            Loc.T("status.clickOptions"));
     }
 
     /// <summary>Icon, colour and tooltip of one status button.</summary>
@@ -185,6 +193,8 @@ public partial class MainWindow : FluentWindow
     private void OnWebStatus(object sender, RoutedEventArgs e) => OpenSettings("web");
 
     private void OnVoiceStatus(object sender, RoutedEventArgs e) => OpenSettings("voice");
+
+    private void OnSpeechStatus(object sender, RoutedEventArgs e) => OpenSettings("speaking");
 
 
     /// <summary>

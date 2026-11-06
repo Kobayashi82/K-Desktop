@@ -34,8 +34,8 @@ ejecutable portable: ponlo donde quieras y ábrelo. No hace falta instalar .NET.
 ## La ventana
 
 La columna de la izquierda tiene todas las páginas: **Comandos**, **Eventos**, **QuickMenu**, **K-Board**, **Macros**,
-**Textos**, **Paneles**, **Disposiciones**, **Registro**, **Opciones**, **Logros** y **Acerca de**. Abajo, los iconos de
-estado (pausa, control remoto, móvil, voz) se pueden pulsar.
+**Textos**, **Paneles**, **Disposiciones**, **Registro**, **Logros**, **Opciones** y **Acerca de**. Abajo, los iconos de
+estado (pausa, control remoto, móvil, voz, voz para hablar) se pueden pulsar.
 
 Cerrar la ventana no cierra K-Desktop: se queda en el área de notificación (bandeja). Con el botón derecho en su icono
 abres el lanzador, lo pausas, cambias de perfil de K-Board, enseñas la ventana o sales. En **pausa** no se ejecuta ningún

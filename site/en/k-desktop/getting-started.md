@@ -33,8 +33,8 @@ executable: put it wherever you like and open it. .NET does not need to be insta
 ## The window
 
 The column on the left has every page: **Commands**, **Events**, **QuickMenu**, **K-Board**, **Macros**, **Texts**,
-**Panels**, **Layouts**, **History**, **Settings**, **Achievements** and **About**. At the bottom, the status icons
-(paused, remote control, phone, voice) can be clicked.
+**Panels**, **Layouts**, **History**, **Achievements**, **Settings** and **About**. At the bottom, the status icons
+(paused, remote control, phone, voice, voice to speak) can be clicked.
 
 Closing the window does not close K-Desktop: it stays in the notification area (tray). Right-click its icon to open the
 launcher, pause it, switch K-Board profiles, show the window or exit. While **paused**, no command runs (hotkeys,
