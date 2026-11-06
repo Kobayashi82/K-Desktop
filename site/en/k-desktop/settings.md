@@ -21,7 +21,7 @@ there. Every panel of every section folds with a click on its title, and stays a
 |---|---|
 | **Voice** | Turning voice on or off (off, nothing listens), speech models, microphone, hotkeys to talk and to dictate, and what happens while listening. See [Voice](voice.md) |
 | **Wake words** | Always-on listening and the words recorded with your voice, whose each one is and its sensitivity |
-| **Voice to speak** | The voice of *Say out loud*: download Paradee, its voice, try it, speed, volume and turning the rest down while it speaks. See [Voice](voice.md#voice-to-speak) |
+| **Voice to speak** | The voice of *Say out loud*: turn it on, download Paradee, its voice, try it, speed, volume and turning the rest down while it speaks. See [Voice](voice.md#voice-to-speak) |
 
 ## Multimedia
 

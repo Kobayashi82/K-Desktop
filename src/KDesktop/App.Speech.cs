@@ -40,6 +40,15 @@ public partial class App
         }
     }
 
+    private bool _speechOn = true;
+
+    /// <summary>The voice to speak switched off: what it was saying stops and Paradee and espeak-ng leave memory now.</summary>
+    private void ApplySpeech(bool on)
+    {
+        if (_speechOn && !on) Speaker.Shared.Release();
+        _speechOn = on;
+    }
+
     /// <summary>Removes Paradee and espeak-ng (let go from memory first).</summary>
     public async Task DeleteSpeechAsync()
     {

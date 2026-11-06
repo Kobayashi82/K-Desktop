@@ -68,6 +68,7 @@ tus comandos y eventos. La voz es **Paradee**, una voz ligera que funciona en tu
 
 En *Opciones → Voz para hablar*:
 
+- **Activar la voz para hablar**: apagada, K-Desktop no dice nada y Paradee no ocupa memoria.
 - **Descargar** Paradee la primera vez (unos 17 MB, con espeak-ng, lo que pasa el texto a sonidos), o **Borrar**.
 - **Voz**: una de sus cuatro voces, Heart e Isabella (mujeres) o Puck y Fable (hombres), americanas o británicas. Cada
   *Decir en voz alta* puede usar otra.

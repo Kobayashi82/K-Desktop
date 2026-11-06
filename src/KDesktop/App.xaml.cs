@@ -600,6 +600,7 @@ public partial class App : Application
         ApplyTrayIcon();
         WakeListener?.Refresh(); // the option, the microphone or the pause changed
         Voice?.ApplySettings(s); // voice off: its models leave memory now
+        ApplySpeech(s.SpeechEnabled); // the same for the voice to speak
         _main?.UpdateStatus(); // e.g. the voice hotkey shown in its tooltip
 
         if (s.UdpEnabled && !UdpDisabled)

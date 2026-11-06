@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices;
+using KDesktop.Core.Engine;
+using KDesktop.Core.Localization;
 using KDesktop.Core.Model;
 using KDesktop.Core.Speech;
 using KDesktop.Core.Storage;
@@ -15,6 +17,28 @@ namespace KDesktop.Core.Tests;
 public partial class SpeechTests
 {
     private static readonly string RealModels = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "K-Desktop 5", "Models");
+
+    [Fact]
+    public async Task SwitchedOffItSaysSoInsteadOfSpeaking()
+    {
+        var store = new ConfigStore();
+        store.Config.Settings.SpeechEnabled = false;
+        var ui = new FakeUi();
+        var engine = new CommandEngine(store, ui);
+        var command = new Command { Name = "aviso" };
+        command.Actions.Add(new SayAction { Text = "Hello." });
+        store.Config.Commands.Add(command);
+
+        await engine.RunAsync(command, TriggerSource.Manual);
+
+        var (text, kind) = Assert.Single(ui.Osd);
+        Assert.Equal(Loc.T("osd.sayOff"), text);
+        Assert.Equal(OsdKind.Warning, kind);
+    }
+
+    [Fact]
+    public void AConfigFromBeforeTheSwitchKeepsTheVoiceOn() =>
+        Assert.True(Json.Deserialize<AppConfig>("""{ "settings": { "speechVolume": 80 } }""")!.Settings.SpeechEnabled);
 
     [Fact]
     public void TheTextGoesInSentencesThatCanBeSaid()

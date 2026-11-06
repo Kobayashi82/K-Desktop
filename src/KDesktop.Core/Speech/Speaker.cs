@@ -49,11 +49,19 @@ public sealed class Speaker : IDisposable
         }
         var sentences = Sentences(text);
         if (sentences.Count == 0) return false;
-        await _turn.WaitAsync(cancellationToken).ConfigureAwait(false);
+        // Linked before waiting for its turn: Stop also stops what was waiting.
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
+        var token = linked.Token;
         try
         {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
-            var token = linked.Token;
+            await _turn.WaitAsync(token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        try
+        {
             using var duck = options.DuckLevel is { } level && level < 100 ? AudioDucker.Duck(level / 100.0) : null;
             Task<float[]> Make(string sentence) => _voice.SayAsync(sentence, options.Voice ?? string.Empty, options.Speed, token);
             var next = Make(sentences[0]);
@@ -89,7 +97,7 @@ public sealed class Speaker : IDisposable
         old.Dispose();
     }
 
-    /// <summary>Lets Paradee and espeak-ng go now (their files are about to be deleted).</summary>
+    /// <summary>Stops speaking and lets Paradee and espeak-ng go now (switched off, or their files are about to be deleted).</summary>
     public void Release()
     {
         Stop();

@@ -68,6 +68,7 @@ commands and events. The voice is **Paradee**, a light voice that runs on your P
 
 In *Settings → Voice to speak*:
 
+- **Turn on voice to speak**: off, K-Desktop says nothing and Paradee takes no memory.
 - **Download** Paradee the first time (about 17 MB, with espeak-ng, what turns the text into sounds), or **Delete** it.
 - **Voice**: one of its four voices, Heart and Isabella (women) or Puck and Fable (men), American or British. Each *Say
   out loud* can use another one.

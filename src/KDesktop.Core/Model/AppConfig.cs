@@ -730,6 +730,9 @@ public partial class AppSettings : ObservableObject
 
     // Voz para hablar (5.1.0): how «Decir en voz alta» speaks, with Paradee (English only)
 
+    /// <summary>K-Desktop can speak (5.1.4). Off, «Decir en voz alta» says nothing and Paradee leaves memory at once.</summary>
+    [ObservableProperty] private bool _speechEnabled = true;
+
     /// <summary>The Paradee voice (<c>af_heart</c>, <c>bf_isabella</c>, <c>am_puck</c>, <c>bm_fable</c>).</summary>
     [ObservableProperty] private string _speechVoice = "af_heart";
 

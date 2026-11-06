@@ -8,7 +8,7 @@ public sealed partial class CommandEngine
 {
     /// <summary>
     /// «Decir en voz alta» (5.1.0): the text, variables expanded, said with Paradee and the voice settings of Options. With
-    /// the selection and nothing selected, or without Paradee downloaded, the OSD says so instead of saying nothing. With
+    /// the selection and nothing selected, with the voice switched off or without Paradee downloaded, the OSD says so instead of saying nothing. With
     /// «Esperar» the command goes on when it has been said (Esc stops it).
     /// </summary>
     private async Task SayAsync(SayAction a, ExecutionContext ctx)
@@ -18,6 +18,11 @@ public sealed partial class CommandEngine
         if (text.Trim().Length == 0)
         {
             if (TextVariables.UsesSelection(a.Text)) _ui.ShowOsd(Loc.T("osd.clipboardNoSelection"), OsdKind.Warning, look: look);
+            return;
+        }
+        if (!Config.Settings.SpeechEnabled)
+        {
+            _ui.ShowOsd(Loc.T("osd.sayOff"), OsdKind.Warning, look: look);
             return;
         }
         if (!ParadeeVoice.Available)

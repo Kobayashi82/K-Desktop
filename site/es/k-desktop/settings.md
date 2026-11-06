@@ -21,7 +21,7 @@ allí. Cada panel de cada sección se pliega con un clic en su título, y se que
 |---|---|
 | **Voz** | Encender o apagar la voz (apagada, nada escucha), los modelos, el micrófono, los atajos para hablar y para dictar, y qué pasa al escuchar. Ver [Voz](voice.md) |
 | **Palabras de activación** | La escucha continua y las palabras grabadas con tu voz, de quién es cada una y su sensibilidad |
-| **Voz para hablar** | La voz de *Decir en voz alta*: descargar Paradee, su voz, probarla, velocidad, volumen y bajar el resto mientras habla. Ver [Voz](voice.md#voz-para-hablar) |
+| **Voz para hablar** | La voz de *Decir en voz alta*: activarla, descargar Paradee, su voz, probarla, velocidad, volumen y bajar el resto mientras habla. Ver [Voz](voice.md#voz-para-hablar) |
 
 ## Multimedia
 
