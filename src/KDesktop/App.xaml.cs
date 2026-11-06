@@ -499,7 +499,6 @@ public partial class App : Application
             if (Store.ReadFromDisk) IconCleanup.Sweep(Config, AppPaths.IconsDir);
             return;
         }
-        // K-Desktop 4's data is imported by a program of its own (importer\), not here.
         _firstRun = true;
         Store.SaveNow();
     }

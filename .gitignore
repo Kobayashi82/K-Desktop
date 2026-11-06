@@ -4,7 +4,7 @@ obj/
 publish/
 artifacts/
 
-## Signing keys (the Android one and a copy of the assistants' one, keys/info.txt): never in the repository
+## The key that signs the APK (keys/info.txt): never in the repository
 keys/
 
 ## IDE
@@ -27,6 +27,12 @@ ARREGLAR.md
 videos.md
 CLAUDE.md
 plan.md
+
+## Made by tools/icon/make-icon.ps1
+tools/icon/out/
+
+## The voice test with the user's own commands (KDesktop.exe --voice-test)
+tools/voice/
 
 ## Copies of the user's logs to review (private, local only)
 registros/
