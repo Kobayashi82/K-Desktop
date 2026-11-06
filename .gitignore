@@ -21,8 +21,6 @@ Thumbs.db
 desktop.ini
 
 ## Internal notes (kept locally, not published)
-docs/COMPILAR.md
-docs/HISTORIA.md
 ARREGLAR.md
 videos.md
 CLAUDE.md
@@ -30,9 +28,6 @@ plan.md
 
 ## Made by tools/icon/make-icon.ps1
 tools/icon/out/
-
-## The voice test with the user's own commands (KDesktop.exe --voice-test)
-tools/voice/
 
 ## Copies of the user's logs to review (private, local only)
 registros/

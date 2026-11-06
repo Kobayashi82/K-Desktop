@@ -6,7 +6,7 @@
   K-Desktop runs this script by itself (when the JDK and the SDK are there) and carries the app inside.
   The signing key (kdesktop-release.jks, its password in kdesktop-release.jks.password.txt) is taken from keys\ in the
   project (git ignores it) or else from %USERPROFILE%\.android; the first time it is created in keys\. Keep both:
-  updates of the app must be signed with the same key. See docs\COMPILAR.md.
+  updates of the app must be signed with the same key. See keys\info.txt.
   Run: powershell -ExecutionPolicy Bypass -File tools\android\build-apk.ps1
 #>
 $ErrorActionPreference = "Stop"

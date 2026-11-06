@@ -415,7 +415,7 @@
   "settings.androidVersion": "Version {0}",
   "settings.androidInfo": "Included in K-Desktop {0} · {1} KB",
   "settings.androidNone": "This build does not carry the Android app",
-  "settings.androidNoneHint": "It is included when building in Release with the JDK and the Android SDK (docs\\COMPILAR.md).",
+  "settings.androidNoneHint": "It is included when building in Release with the JDK and the Android SDK.",
   "settings.androidSave": "Save the APK…",
   "settings.androidFilter": "Android app",
   "settings.androidSaved": "Saved: {0}",

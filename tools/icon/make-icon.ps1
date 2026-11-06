@@ -3,6 +3,9 @@
     src\KDesktop\Assets\Icons\KDesktop.ico      exe, windows and tray (16…256 px)
     src\KDesktop.Core\Web\icons\*.png          web app / PWA
     tools\icon\out\*.png                       other sizes (Android launcher icons, previews)
+  The Android ones are copied by hand to android\res\mipmap-*: icon-48/72/96/144/192.png to ic_launcher.png of
+  mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi, adaptive-108/162/216/324/432.png to ic_launcher_foreground.png, and icon-192.png to
+  android\assets\icon.png.
   Design: a gold squircle (the app's accent) with a dark geometric "K".
   Run: powershell -ExecutionPolicy Bypass -File tools\icon\make-icon.ps1
 #>
