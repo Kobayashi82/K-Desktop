@@ -18,7 +18,6 @@ public sealed class PanelSampler : IDisposable
     private readonly Dictionary<PanelItemKind, double?> _values = [];
     private readonly Dictionary<PanelItemKind, Queue<double>> _history = [];
     private readonly SystemLoad _load = new();
-    private readonly GpuTemperature _gpuTemperature = new();
     private HashSet<PanelItemKind> _wanted = [];
     private Timer? _timer;
     private int _busy;
@@ -109,7 +108,7 @@ public sealed class PanelSampler : IDisposable
             if (wanted.Contains(PanelItemKind.Ram)) read[PanelItemKind.Ram] = _load.Read(LoadResource.Memory);
             if (wanted.Contains(PanelItemKind.Gpu)) read[PanelItemKind.Gpu] = _load.Read(LoadResource.Gpu);
             if (wanted.Contains(PanelItemKind.Vram)) read[PanelItemKind.Vram] = _load.Read(LoadResource.Vram);
-            if (wanted.Contains(PanelItemKind.GpuTemp)) read[PanelItemKind.GpuTemp] = _gpuTemperature.Read();
+            if (wanted.Contains(PanelItemKind.GpuTemp)) read[PanelItemKind.GpuTemp] = GpuTemperature.Read();
             lock (_gate)
             {
                 foreach (var (kind, value) in read)
@@ -174,6 +173,5 @@ public sealed class PanelSampler : IDisposable
             _wanted = [];
         }
         _load.Dispose();
-        _gpuTemperature.Dispose();
     }
 }

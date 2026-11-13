@@ -3,60 +3,101 @@ using System.Runtime.InteropServices;
 namespace KDesktop.Core.Platform;
 
 /// <summary>
-/// The temperature of the graphics card, read often (the panels): NVIDIA's library (nvml.dll, with the driver) is opened
-/// once and kept open until <see cref="Dispose"/>. Without an NVIDIA card it gives null. One instance per reader.
+/// The temperature of the graphics card (the panels), asked to Windows' graphics kernel the way Task Manager does
+/// (<c>D3DKMTQueryAdapterInfo</c> with the adapter's performance data), so it works with any brand of card. Nothing stays
+/// open between reads: the adapters are opened, asked and closed each time. NVIDIA's nvml.dll was used before, kept open,
+/// and a driver update left its handles pointing at nothing: the next read crashed the whole process.
 /// </summary>
-public sealed class GpuTemperature : IDisposable
+public static partial class GpuTemperature
 {
-    private bool _open, _failed;
-    private IntPtr[] _devices = [];
+    private const int AdapterPerfData = 62; // KMTQAITYPE_ADAPTERPERFDATA
 
-    /// <summary>Degrees of the hottest card; null when it can't be known.</summary>
-    public int? Read()
+    /// <summary>Degrees of the hottest card; null when it can't be known (no card that reports it, or a driver changing).</summary>
+    public static unsafe int? Read()
     {
-        if (!Open()) return null;
-        int? hottest = null;
-        foreach (var device in _devices)
-            if (nvmlDeviceGetTemperature(device, 0, out var degrees) == 0) hottest = Math.Max(hottest ?? 0, (int)degrees);
-        return hottest;
-    }
-
-    private bool Open()
-    {
-        if (_open) return true;
-        if (_failed) return false;
         try
         {
-            if (nvmlInit_v2() != 0 || nvmlDeviceGetCount_v2(out var count) != 0)
+            var enumerate = new EnumAdapters2();
+            if (D3DKMTEnumAdapters2(&enumerate) != 0 || enumerate.NumAdapters == 0) return null;
+            var adapters = new AdapterInfo[enumerate.NumAdapters];
+            fixed (AdapterInfo* list = adapters)
             {
-                _failed = true;
-                return false;
+                enumerate.Adapters = list;
+                if (D3DKMTEnumAdapters2(&enumerate) != 0) return null;
             }
-            var devices = new List<IntPtr>();
-            for (uint i = 0; i < count; i++)
-                if (nvmlDeviceGetHandleByIndex_v2(i, out var device) == 0) devices.Add(device);
-            _devices = [.. devices];
-            _open = true;
-            return true;
+            int? hottest = null;
+            for (var i = 0; i < enumerate.NumAdapters; i++)
+            {
+                var data = new AdapterPerfDataInfo();
+                var query = new QueryAdapterInfo
+                {
+                    Adapter = adapters[i].Adapter,
+                    Type = AdapterPerfData,
+                    PrivateDriverData = &data,
+                    PrivateDriverDataSize = (uint)sizeof(AdapterPerfDataInfo),
+                };
+                // Tenths of a degree; 0 is what the cards that don't report it (and the software one) give.
+                if (D3DKMTQueryAdapterInfo(&query) == 0 && data.Temperature > 0)
+                    hottest = Math.Max(hottest ?? 0, (int)Math.Round(data.Temperature / 10.0));
+                var close = new CloseAdapter { Adapter = adapters[i].Adapter };
+                _ = D3DKMTCloseAdapter(&close);
+            }
+            return hottest;
         }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {
-            _failed = true;
-            return false;
+            return null;
         }
     }
 
-    public void Dispose()
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct EnumAdapters2
     {
-        if (!_open) return;
-        _open = false;
-        _devices = [];
-        nvmlShutdown();
+        public uint NumAdapters;
+        public AdapterInfo* Adapters;
     }
 
-    [DllImport("nvml.dll")] private static extern int nvmlInit_v2();
-    [DllImport("nvml.dll")] private static extern int nvmlShutdown();
-    [DllImport("nvml.dll")] private static extern int nvmlDeviceGetCount_v2(out uint count);
-    [DllImport("nvml.dll")] private static extern int nvmlDeviceGetHandleByIndex_v2(uint index, out IntPtr device);
-    [DllImport("nvml.dll")] private static extern int nvmlDeviceGetTemperature(IntPtr device, int sensor, out uint degrees);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AdapterInfo
+    {
+        public uint Adapter;
+        public uint LuidLow;
+        public int LuidHigh;
+        public uint NumOfSources;
+        public int PrecisePresentRegionsPreferred;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct QueryAdapterInfo
+    {
+        public uint Adapter;
+        public int Type;
+        public void* PrivateDriverData;
+        public uint PrivateDriverDataSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AdapterPerfDataInfo
+    {
+        public uint PhysicalAdapterIndex;
+        public ulong MemoryFrequency;
+        public ulong MaxMemoryFrequency;
+        public ulong MaxMemoryFrequencyOC;
+        public ulong MemoryBandwidth;
+        public ulong PcieBandwidth;
+        public uint FanRpm;
+        public uint Power;
+        public uint Temperature;
+        public byte PowerStateOverride;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CloseAdapter
+    {
+        public uint Adapter;
+    }
+
+    [LibraryImport("gdi32.dll")] private static unsafe partial int D3DKMTEnumAdapters2(EnumAdapters2* adapters);
+    [LibraryImport("gdi32.dll")] private static unsafe partial int D3DKMTQueryAdapterInfo(QueryAdapterInfo* query);
+    [LibraryImport("gdi32.dll")] private static unsafe partial int D3DKMTCloseAdapter(CloseAdapter* close);
 }
