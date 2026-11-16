@@ -198,6 +198,6 @@ public partial class AchievementToast : Window
         var dpi = UiNative.GetDpiForWindow(hwnd) / 96.0;
         var gap = (int)(4 * dpi);
         var top = Corner is Core.Model.NotifyCorner.TopLeft or Core.Model.NotifyCorner.TopRight;
-        UiNative.MoveWindow(hwnd, OnLeft ? work.Left + gap : work.Right - r.Width - gap, top ? work.Top + gap : work.Bottom - r.Height - gap);
+        UiNative.MoveWindowOnTop(hwnd, OnLeft ? work.Left + gap : work.Right - r.Width - gap, top ? work.Top + gap : work.Bottom - r.Height - gap);
     }
 }

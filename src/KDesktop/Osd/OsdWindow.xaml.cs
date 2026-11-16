@@ -289,6 +289,6 @@ public partial class OsdWindow : Window
         var gap = (int)(40 * dpi);
         var x = left ? work.Left + gap / 2 : right ? work.Right - w - gap / 2 : work.Left + (work.Width - w) / 2;
         var y = top ? work.Top + gap : Position == OsdPosition.Center ? work.Top + (work.Height - h) / 2 : work.Bottom - h - gap;
-        UiNative.MoveWindow(hwnd, x, y);
+        UiNative.MoveWindowOnTop(hwnd, x, y);
     }
 }

@@ -290,5 +290,12 @@ internal static class UiNative
     public static void MoveWindow(IntPtr hwnd, int x, int y) =>
         SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 
+    /// <summary>
+    /// Moves an overlay and puts it back over every window, also the topmost ones that came after it was created (a film
+    /// or game at full screen goes topmost): a window that is only shown once and reused would otherwise stay under them.
+    /// </summary>
+    public static void MoveWindowOnTop(IntPtr hwnd, int x, int y) =>
+        SetWindowPos(hwnd, new IntPtr(-1) /* HWND_TOPMOST */, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+
     public static IntPtr Handle(Window window) => new WindowInteropHelper(window).EnsureHandle();
 }

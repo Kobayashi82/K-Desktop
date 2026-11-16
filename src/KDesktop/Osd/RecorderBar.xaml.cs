@@ -147,6 +147,6 @@ public partial class RecorderBar : Window
         var hwnd = UiNative.Handle(this);
         var work = UiNative.WorkAreaAt(UiNative.CursorPosition());
         if (!UiNative.GetWindowRect(hwnd, out var r)) return;
-        UiNative.MoveWindow(hwnd, work.Left + (work.Width - r.Width) / 2, work.Top);
+        UiNative.MoveWindowOnTop(hwnd, work.Left + (work.Width - r.Width) / 2, work.Top);
     }
 }

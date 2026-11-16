@@ -165,6 +165,6 @@ public partial class RingWindow : Window
         var centre = Disc.TranslatePoint(new Point(Disc.ActualWidth / 2, Disc.ActualHeight / 2), this);
         var x = work.Left + work.Width / 2 - (int)Math.Round(centre.X * dpi);
         var y = work.Top + (int)(work.Height * 0.58) - (int)Math.Round(centre.Y * dpi);
-        UiNative.MoveWindow(hwnd, x, Math.Max(work.Top, Math.Min(y, work.Bottom - r.Height)));
+        UiNative.MoveWindowOnTop(hwnd, x, Math.Max(work.Top, Math.Min(y, work.Bottom - r.Height)));
     }
 }
