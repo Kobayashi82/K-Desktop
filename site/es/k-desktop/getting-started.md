@@ -7,7 +7,7 @@
 
 ## Instalarlo
 
-Descarga **KDesktop.exe** de las [versiones publicadas](https://github.com/Kobayashi82/K-Desktop/releases). Es un solo
+Descarga **KDesktop.exe** de [aquí](https://kobayashi82.net/kdesktop/KDesktop.exe). Es un solo
 ejecutable portable: ponlo donde quieras y ábrelo. No hace falta instalar .NET.
 
 - La primera vez, una **bienvenida** te guía por lo básico: idioma y tema, arrancar con Windows, la tecla del lanzador,

@@ -100,8 +100,10 @@ public sealed class AppConfig
             changed = true;
         }
         // Until 5.0.34 the update address was the whole manifest; now it is the server and «kdesktop.json» is added.
-        // Until 5.0.197 the updates were on kobayashi82.net; now they are the latest release on GitHub.
-        if (Settings.UpdateUrl is "https://kobayashi82.net/kdesktop/latest.json" or "https://kobayashi82.net" or "https://kobayashi82.net/")
+        // Until 5.0.197 the updates were on kobayashi82.net, then until 5.1.13 the latest release on GitHub; now they are
+        // back on kobayashi82.net, in /kdesktop.
+        if (Settings.UpdateUrl is "https://kobayashi82.net/kdesktop/latest.json" or "https://kobayashi82.net" or "https://kobayashi82.net/"
+            or AppSettings.GitHubUpdateUrl or AppSettings.GitHubUpdateUrl + "/")
         {
             Settings.UpdateUrl = AppSettings.DefaultUpdateUrl;
             changed = true;
@@ -530,8 +532,14 @@ public partial class AppSettings : ObservableObject
     /// <summary>Where the updates are: the manifest is «kdesktop.json» there (see <see cref="ManifestUrl"/>).</summary>
     [ObservableProperty] private string _updateUrl = DefaultUpdateUrl;
 
-    /// <summary>The latest release of K-Desktop's repository: its files are kdesktop.json, KDesktop.exe and KDesktop.apk.</summary>
-    public const string DefaultUpdateUrl = "https://github.com/Kobayashi82/K-Desktop/releases/latest/download";
+    /// <summary>
+    /// The updates' folder on the author's server (tools\release\publish-release.ps1 puts them there): kdesktop.json,
+    /// KDesktop.exe and KDesktop.apk.
+    /// </summary>
+    public const string DefaultUpdateUrl = "https://kobayashi82.net/kdesktop";
+
+    /// <summary>Where the updates were from 5.0.197 to 5.1.13: the latest release on GitHub (the account is gone).</summary>
+    public const string GitHubUpdateUrl = "https://github.com/Kobayashi82/K-Desktop/releases/latest/download";
 
     /// <summary>The name of the update manifest, added to <see cref="UpdateUrl"/>.</summary>
     public const string ManifestName = "kdesktop.json";

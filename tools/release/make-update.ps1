@@ -3,8 +3,8 @@
     artifacts\update\KDesktop.exe
     artifacts\update\KDesktop.apk    the Android app (it also travels inside the exe: phones update from the PC)
     artifacts\update\kdesktop.json   { version, date, url, sha256, size, notes, android }
-  They are the files of the GitHub release (tools\release\publish-release.ps1): the default "Update address" is
-  https://github.com/Kobayashi82/K-Desktop/releases/latest/download, so the manifest is kdesktop.json there.
+  tools\release\publish-release.ps1 puts them on the server: the default "Update address" is
+  https://kobayashi82.net/kdesktop, so the manifest is kdesktop.json there.
   Publishing the portable runs it by itself (target MakeUpdate in KDesktop.csproj).
 
   Usage:

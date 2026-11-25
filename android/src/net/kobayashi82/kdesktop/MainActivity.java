@@ -607,7 +607,7 @@ public class MainActivity extends Activity {
     private void wake(Pcs.Pc pc, boolean send) {
         int mine = ++wakeRun;
         new Thread(() -> {
-            JSONObject result = send ? Wake.send(pc, pcs.all()) : new JSONObject();
+            JSONObject result = send ? Wake.send(getApplicationContext(), pc, pcs.all()) : new JSONObject();
             wakeState(pc.id, "sent", result);
             long start = System.currentTimeMillis();
             while (mine == wakeRun && System.currentTimeMillis() - start < WAKE_WAIT_MS) {

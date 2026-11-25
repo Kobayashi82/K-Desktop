@@ -161,11 +161,11 @@ emparejarse, incluso desde el propio PC.
 
 ## Instalación
 
-Descarga la última versión desde [Releases](https://github.com/Kobayashi82/K-Desktop/releases/latest):
+Descarga la última versión:
 
-- **[KDesktop.exe](https://github.com/Kobayashi82/K-Desktop/releases/latest/download/KDesktop.exe)**: el programa,
+- **[KDesktop.exe](https://kobayashi82.net/kdesktop/KDesktop.exe)**: el programa,
   un único ejecutable portátil. No hace falta instalar .NET.
-- **[KDesktop.apk](https://github.com/Kobayashi82/K-Desktop/releases/latest/download/KDesktop.apk)**: la app de
+- **[KDesktop.apk](https://kobayashi82.net/kdesktop/KDesktop.apk)**: la app de
   Android. También se descarga desde el propio K-Desktop, que la mantiene actualizada.
 
 La primera vez que se abre, K-Desktop se registra para arrancar con Windows (se puede desactivar en Opciones). Los

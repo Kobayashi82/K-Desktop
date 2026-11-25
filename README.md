@@ -158,11 +158,11 @@ models. The phone remote talks to the PC over your local network and needs pairi
 
 ## Installation
 
-Download the latest version from [Releases](https://github.com/Kobayashi82/K-Desktop/releases/latest):
+Download the latest version:
 
-- **[KDesktop.exe](https://github.com/Kobayashi82/K-Desktop/releases/latest/download/KDesktop.exe)**: the program, a
+- **[KDesktop.exe](https://kobayashi82.net/kdesktop/KDesktop.exe)**: the program, a
   single portable executable. .NET does not need to be installed.
-- **[KDesktop.apk](https://github.com/Kobayashi82/K-Desktop/releases/latest/download/KDesktop.apk)**: the Android app.
+- **[KDesktop.apk](https://kobayashi82.net/kdesktop/KDesktop.apk)**: the Android app.
   It can also be downloaded from K-Desktop itself, which keeps it up to date.
 
 The first time it opens, K-Desktop registers itself to start with Windows (this can be turned off in Settings). Data

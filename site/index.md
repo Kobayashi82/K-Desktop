@@ -17,4 +17,4 @@ _layout: landing
 ![K-Desktop](images/k-desktop-en.png)
 
 [Source code](https://github.com/Kobayashi82/K-Desktop) ·
-[Releases](https://github.com/Kobayashi82/K-Desktop/releases)
+[Download](https://kobayashi82.net/kdesktop/KDesktop.exe)
