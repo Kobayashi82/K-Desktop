@@ -1,0 +1,742 @@
+{
+  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
+  "sitemap": {
+    "baseUrl": "https://kobayashi82.github.io/K-Desktop/"
+  },
+  "source_base_path": "D:/Programas/Utilidades/Backup/Mis Programas/K-Desktop 5.0/site",
+  "xrefmap": "xrefmap.yml",
+  "files": [
+    {
+      "type": "Resource",
+      "output": {
+        "resource": {
+          "relative_path": "index.json"
+        }
+      }
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": ".nojekyll",
+      "output": {
+        "resource": {
+          "relative_path": ".nojekyll"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/actions.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/actions.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/arrangements.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/arrangements.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/clipboard.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/clipboard.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/commands.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/commands.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/events.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/events.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/getting-started.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/getting-started.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/macros-kboard.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/macros-kboard.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/panels.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/panels.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/quickmenu-launcher.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/quickmenu-launcher.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/remote.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/remote.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/settings.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/settings.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/texts.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/texts.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "en/k-desktop/voice.md",
+      "output": {
+        ".html": {
+          "relative_path": "en/k-desktop/voice.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "en/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "en/toc.html"
+        },
+        ".json": {
+          "relative_path": "en/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/actions.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/actions.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/arrangements.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/arrangements.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/clipboard.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/clipboard.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/commands.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/commands.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/events.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/events.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/getting-started.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/getting-started.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/macros-kboard.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/macros-kboard.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/panels.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/panels.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/quickmenu-launcher.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/quickmenu-launcher.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/remote.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/remote.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/settings.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/settings.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/texts.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/texts.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "es/k-desktop/voice.md",
+      "output": {
+        ".html": {
+          "relative_path": "es/k-desktop/voice.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "es/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "es/toc.html"
+        },
+        ".json": {
+          "relative_path": "es/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/achievements.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/achievements.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/action-picker.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/action-picker.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/action-window.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/action-window.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/commands.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/commands.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/events.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/events.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/history.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/history.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/kboard.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/kboard.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/launcher-calc.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/launcher-calc.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/launcher.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/launcher.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/macros.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/macros.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/pair-qr.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/pair-qr.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/quickmenu-closeup.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/quickmenu-closeup.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/quickmenu-editor.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/quickmenu-editor.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/settings-appearance.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/settings-appearance.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/settings-voice.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/settings-voice.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/voice-heard-closeup.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/voice-heard-closeup.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/en/wake-wizard-recording.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/en/wake-wizard-recording.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/achievements.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/achievements.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/action-picker.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/action-picker.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/action-window.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/action-window.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/commands.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/commands.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/events.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/events.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/history.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/history.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/kboard.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/kboard.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/launcher-calc.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/launcher-calc.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/launcher.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/launcher.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/macros.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/macros.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/pair-qr.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/pair-qr.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/quickmenu-closeup.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/quickmenu-closeup.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/quickmenu-editor.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/quickmenu-editor.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/settings-appearance.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/settings-appearance.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/settings-voice.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/settings-voice.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/voice-heard-closeup.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/voice-heard-closeup.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/es/wake-wizard-recording.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/es/wake-wizard-recording.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/favicon.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/favicon.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/k-desktop-en.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/k-desktop-en.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/k-desktop-es.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/k-desktop-es.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/logo.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/logo.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "index.md",
+      "output": {
+        ".html": {
+          "relative_path": "index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    }
+  ],
+  "groups": [
+    {
+      "xrefmap": "xrefmap.yml"
+    }
+  ]
+}

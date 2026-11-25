@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>The assistant | K-Desktop </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="The assistant | K-Desktop ">
+      
+      
+      <link rel="icon" href="../../images/favicon.png">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Kobayashi82/K-Desktop/blob/main/site/en/assistant/index.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="K-Desktop">
+            K-Desktop
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="the-assistant">The assistant</h1>
+
+<p>The assistant is K-Desktop itself: you talk or write to it in plain language and it does it, using your commands and its
+tools. «Empty the recycle bin, stop the music and open YouTube», «what do I have tomorrow?», «tell me when the download
+finishes».</p>
+<p>It has no character on the desktop: what it is doing (listening, thinking, running a tool…) shows on the OSD and in
+<em>Panel → Assistant</em>. It runs in a process of its own, without administrator rights.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>The assistant module is optional. While it is off, K-Desktop loads nothing of it and behaves exactly as without it.</p>
+</div>
+<h2 id="turning-it-on">Turning it on</h2>
+<ol>
+<li><em>Settings → Assistant →</em> <strong>Turn on the assistant module</strong>.</li>
+<li>The first time, K-Desktop asks whether to download its voice (by default Paradee, a few megabytes). If you say no,
+nothing is downloaded: it answers in writing until you download a voice in <a href="voice.html">Voice</a>.</li>
+<li>In <a href="brain.html">Brain</a>, choose the model it thinks with (or download one).</li>
+<li>In <em>Settings → Assistant → How you talk to it</em>, give it one or more <strong>wake words</strong> and a <strong>key to talk</strong>.</li>
+</ol>
+<h2 id="settings--assistant">Settings → Assistant</h2>
+<p><img src="../../images/en/assistant-settings.png" alt="Settings → Assistant"></p>
+<ul>
+<li><strong>Turn on the assistant module</strong>, and how it is doing.</li>
+<li><strong>Where you are</strong>: for the weather when no place is said.</li>
+<li><strong>Ask before doing something</strong>: never, only risky things (power, scripts…), or also the first time.</li>
+<li><strong>How you talk to it</strong>: its wake words and its key to talk. It can have several words: <strong>Add</strong> one of the recorded
+ones (one of your commands' says <em>(K-Desktop commands)</em> and moves to the assistant) or record a new one; the ✕ of each
+one leaves it for nobody. A recorded word belongs to one owner: your commands, the assistant or nobody. If one of its
+words is switched off in <em>Wake words</em>, or always-on listening is off, it says so. With K-Desktop's voice turned off,
+the assistant does not listen either.</li>
+<li><strong>Personality → Edit</strong>: the instructions its AI gets, in a window of their own. <em>Reset</em> brings back
+K-Desktop's; <em>Save</em> keeps yours.</li>
+</ul>
+<p>Brain, voice, <em>What it knows</em> (memory, notes and documents) and tools have their own pages in the same group.</p>
+<h2 id="panel--assistant">Panel → Assistant</h2>
+<p><img src="../../images/en/assistant-panel.png" alt="Panel → Assistant"></p>
+<ul>
+<li>How it is doing, what it is doing now and its model, in one line.</li>
+<li><strong>Settings</strong>, <strong>Free the brain</strong> (only when something is in the graphics card) and <strong>Disable</strong>: it neither listens
+nor answers until you <strong>Enable</strong> it again, and its models (the brain's and the voice's) leave the memory and the
+graphics card; the module stays on, and they load again when you enable it and talk to it. To turn all of it
+off, use <em>Settings → Assistant → Turn on the assistant module</em>.</li>
+<li>Its <strong>chat</strong>, written or spoken, with a <em>Stop</em> button.</li>
+<li>Its <strong>Activity</strong>: what it did, with undo.</li>
+<li>The technical details: its process, memory and processor, <strong>Restart</strong> and <strong>View the log</strong>.</li>
+</ul>
+<h2 id="talking-to-it">Talking to it</h2>
+<table>
+<thead>
+<tr>
+<th>How</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Its wake words</strong></td>
+<td>Say one and then the order</td>
+</tr>
+<tr>
+<td><strong>Its key to talk</strong></td>
+<td>Hold it and speak</td>
+</tr>
+<tr>
+<td><strong>Writing</strong></td>
+<td>The chat in <em>Panel → Assistant</em>, the chat window, or the box that <em>Assistant: ask</em> without text opens</td>
+</tr>
+<tr>
+<td><strong>Phone</strong></td>
+<td>The <em>Assistant</em> tab of the web app, written or spoken</td>
+</tr>
+<tr>
+<td><strong>Telegram</strong></td>
+<td>Written or with voice notes, answered in its own voice (see <a href="../k-desktop/telegram.html">Telegram</a>)</td>
+</tr>
+<tr>
+<td><strong>Commands</strong></td>
+<td><em>Assistant: ask</em> sends it a text; the answer can be said, pasted over the selection, copied, shown on a sheet or kept in <code>{result}</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-happens-when-you-ask">What happens when you ask</h2>
+<ol>
+<li><strong>Fixed phrases</strong> go first, without AI: «what time is it?», «set a timer for 10 minutes», «remember that…», «open
+youtube.com», «what's playing?», «weather tomorrow», «free the brain»… They answer in a moment.</li>
+<li><strong>Your commands</strong>: if what you said names one of your commands clearly, it runs.</li>
+<li>Otherwise <strong>the AI</strong> answers, choosing among its <a href="tools.html">tools</a> the ones that fit. Several things in one order are
+done one after another.</li>
+</ol>
+<p>Risky things (closing programs, deleting files, shutting down) ask first with a small window, by voice too («yes» / «no» /
+«yes, and don't ask again»), as set in <em>Ask before doing something</em>.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          K-Desktop · <a href="https://github.com/Kobayashi82/K-Desktop">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

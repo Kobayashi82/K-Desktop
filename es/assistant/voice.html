@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+      <title>Voz y conversaci&#243;n | K-Desktop </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Voz y conversaci&#243;n | K-Desktop ">
+      
+      
+      <link rel="icon" href="../../images/favicon.png">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Kobayashi82/K-Desktop/blob/main/site/es/assistant/voice.md/#L1">
+      <meta name="loc:inThisArticle" content="En esta página">
+      <meta name="loc:searchResultsCount" content="{count} resultados para &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="Nada para &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filtrar por título">
+      <meta name="loc:nextArticle" content="Siguiente">
+      <meta name="loc:prevArticle" content="Anterior">
+      <meta name="loc:themeLight" content="Claro">
+      <meta name="loc:themeDark" content="Oscuro">
+      <meta name="loc:themeAuto" content="Automático">
+      <meta name="loc:changeTheme" content="Cambiar el tema">
+      <meta name="loc:copy" content="Copiar">
+      <meta name="loc:downloadPdf" content="Descargar PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="K-Desktop">
+            K-Desktop
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Abrir o cerrar la navegación">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Buscar" autocomplete="off" aria-label="Buscar">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Cerrar"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Enseñar el índice">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="voz-y-conversación">Voz y conversación</h1>
+
+<p>El asistente contesta <strong>en voz alta</strong> además de por escrito. Sus voces se descargan una vez y van sin internet.
+<em>Opciones → Asistente → Voz</em>.</p>
+<p>Para <em>hablarle</em> se usa el reconocimiento de voz de K-Desktop (palabras de activación, una tecla para hablar…): ver
+<a href="../k-desktop/voice.html">Voz</a> y <a href="index.html#c%C3%B3mo-hablarle">Cómo hablarle</a>. Con la voz de K-Desktop apagada, el asistente
+tampoco escucha.</p>
+<h2 id="su-voz">Su voz</h2>
+<p><img src="../../images/es/assistant-voice.png" alt="Opciones → Asistente → Voz"></p>
+<p>Todo está en una sola página:</p>
+<table>
+<thead>
+<tr>
+<th>Ajuste</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Idioma</strong></td>
+<td>En el que contesta y habla, aunque le hables en otro. Las voces que se ofrecen son de este idioma</td>
+</tr>
+<tr>
+<td><strong>Voz</strong></td>
+<td>Quién lo dice en voz alta: solo salen las que hablan el idioma</td>
+</tr>
+<tr>
+<td><strong>Modelo</strong></td>
+<td>Si la voz elegida está descargada, cuánto ocupa, <strong>Descargar</strong> o <strong>Borrar</strong></td>
+</tr>
+<tr>
+<td><strong>Voz del modelo</strong></td>
+<td>Una de las voces de ese modelo (en Piper, también quién habla, si la voz tiene varias)</td>
+</tr>
+<tr>
+<td><strong>Probar</strong></td>
+<td>Dice la frase de la caja con la voz tal como está</td>
+</tr>
+<tr>
+<td><strong>Velocidad</strong> y <strong>Volumen</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Voz</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ninguna (solo el texto)</strong></td>
+<td>No habla en voz alta</td>
+</tr>
+<tr>
+<td><strong>Paradee</strong> (la de por defecto)</td>
+<td>Un Kokoro pequeño: unos 8,5 MB, muy rápida, cuatro voces (<code>af_heart</code> la primera). <strong>Solo inglés</strong></td>
+</tr>
+<tr>
+<td><strong>Kokoro</strong></td>
+<td>La más natural. Inglés y español. Unos 325 MB, más medio mega por voz</td>
+</tr>
+<tr>
+<td><strong>Piper</strong></td>
+<td>Voces en inglés y en español, de 20 a 115 MB cada una; las de calidad alta suenan mejor (las de calidad baja no se ofrecen)</td>
+</tr>
+</tbody>
+</table>
+<p>En inglés Kokoro, y Paradee y Piper siempre, necesitan <strong>espeak-ng</strong> (licencia GPL, 9 MB), que se descarga
+con la voz.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Si la voz elegida no puede hablar (todavía no está descargada o no habla el idioma elegido), el asistente <strong>no habla</strong>:
+solo el texto. La página lo dice. No se usa otra en su lugar.</p>
+</div>
+<p>La primera vez que el módulo está activo y le falta la voz, K-Desktop pregunta si la descarga. Si dices que no, no se
+descarga nada y no vuelve a preguntar por su cuenta.</p>
+<p>Mientras el asistente contesta, el volumen de los demás programas se queda bajo (con <em>Bajar el volumen mientras hablas</em>),
+y no toma su propia voz por una orden.</p>
+<h2 id="la-conversación">La conversación</h2>
+<ul>
+<li><strong>Frases fijas</strong>, sin IA: «para» / «cancela» corta lo que está haciendo; «repite»; «deshaz eso»; «repite el último
+comando».</li>
+<li><strong>Preguntas de vuelta</strong>: si te pregunta algo («¿Chrome o Edge?») tras una orden hablada, escucha unos segundos tu
+respuesta, sin la palabra de activación.</li>
+<li><strong>Permiso de palabra</strong>: cuando algo pregunta antes, contesta «sí», «no» o «sí, y no vuelvas a preguntar».</li>
+<li><strong>«Piénsalo bien»</strong> hace que lo piense más; <strong>«está mal»</strong> hace que lo vuelva a comprobar (ver
+<a href="brain.html#pensar-m%C3%A1s">Cerebro</a>).</li>
+<li><strong>Mientras piensa</strong> puede decir «Un momento» si la respuesta tarda un poco.</li>
+<li><strong>«Escribe lo que te diga»</strong> empieza un dictado: lo que digas después se escribe donde está el cursor.</li>
+<li><strong>Todo queda en el chat</strong> de <em>Panel → Asistente</em>, lo hayas dicho como lo hayas dicho, con un botón <em>Parar</em>.</li>
+</ul>
+<h2 id="respuestas-largas">Respuestas largas</h2>
+<p>Cuando le pides algo largo («explícamelo bien», «hazme una lista», «escríbeme un correo», «resúmeme…») <strong>dice solo un
+resumen corto</strong> y escribe el texto entero en una <strong>hoja de lectura</strong>. Ahí puedes <strong>Copiar</strong>, <strong>Guardar como nota</strong> o que
+te lo lea (<em>Léemela</em> / <em>Parar</em>). <strong>Seguir en el chat</strong> abre la ventana de chat. En el chat, <em>Leer entero</em> la vuelve a
+abrir.</p>
+<h2 id="la-acción-asistente-decir">La acción «Asistente: decir»</h2>
+<p>En un comando o un evento, <strong>Asistente: decir</strong> hace que el asistente diga algo en voz alta y en su chat, sin la IA
+(«Ha terminado la copia»).</p>
+<p>Para que te <strong>lea lo seleccionado</strong>, escribe <code>{seleccion}</code> como texto y ponle un atajo al comando: selecciona un texto en
+cualquier programa, pulsa el atajo y el asistente lo lee con su voz. Un texto largo lo lee <strong>entero</strong>, y queda en su hoja
+de lectura. Lo cortas como cualquier otra respuesta: «para», «calla» u otra orden. Si no hay nada seleccionado, un aviso
+lo dice.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          K-Desktop · <a href="https://github.com/Kobayashi82/K-Desktop">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
