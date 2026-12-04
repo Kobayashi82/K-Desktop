@@ -1,225 +1,218 @@
-<p align="center">
-  <img src="src/KDesktop.Core/Web/icons/icon-192.png" width="96" alt="K-Desktop">
-</p>
+<div align="center">
 
-<h1 align="center">K-Desktop 5</h1>
+# ⌨️ K-Desktop
 
-<p align="center">
-  <b>Keyboard and mouse shortcuts, QuickMenus, macros, events, voice control and a phone remote for Windows.</b>
-</p>
+**Automatización de Windows: atajos, macros, menús y voz.**
 
-<p align="center">
-  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white">
-  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
-  <img alt="WPF" src="https://img.shields.io/badge/UI-WPF-5C2D91">
-  <img alt="Languages" src="https://img.shields.io/badge/languages-en%20%7C%20es-F5C542">
-  <img alt="Offline" src="https://img.shields.io/badge/voice-100%25%20local-2EA043">
-</p>
+Atajos de teclado y ratón, QuickMenus, macros, eventos, control por voz<br>
+y tus comandos también desde el móvil.
 
-<p align="center">
-  <b>English</b> · <a href="README.es.md">Español</a> · <a href="https://kobayashi82.github.io/K-Desktop/en/">Documentation</a>
-</p>
+**Español** · [English](README.en.md)
 
-<p align="center">
-  <img src="assets/images/k-desktop-en.png" alt="K-Desktop main window with the command list and a command being edited" width="900">
-</p>
+![Ventana principal de K-Desktop con la lista de comandos y el editor de un comando](assets/images/k-desktop-es.png)
 
-K-Desktop turns any key, mouse button or combination into a sequence of actions: open programs, arrange windows,
-change the volume, take screenshots, call Home Assistant, type text, read text off the screen… The same commands can
-be launched from a menu at the mouse, a search box, your voice, your phone, the network, or automatically when
-something happens on the PC. And K-Desktop can say things out loud with a voice of its own.
+</div>
 
-K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF / .NET 10**. The commands, QuickMenus and
-icons of K-Desktop 4 are brought over once with a small program of their own, in `importer/`.
+K-Desktop convierte cualquier tecla, botón del ratón o combinación en una secuencia de acciones: abrir programas,
+colocar ventanas, cambiar el volumen, hacer capturas, llamar a Home Assistant, escribir texto, leer el texto de la
+pantalla… Los mismos comandos se lanzan desde un menú en el ratón, una caja de búsqueda, la voz, el móvil, la red o
+solos cuando pasa algo en el equipo. Y K-Desktop puede decir cosas en voz alta con una voz propia.
 
-## Video tutorials
+K-Desktop 5 es la reescritura completa de K-Desktop 4 (VB.NET / WinForms) en **C# / WPF / .NET 10**.
 
-10 short videos on YouTube, one per feature, with English and Spanish subtitles.
+## Vídeos tutoriales
+
+10 vídeos cortos en YouTube, uno por función, en inglés con subtítulos en español.
 
 <p align="center">
   <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw">
-    <img src="https://img.youtube.com/vi/f06sQZm0lKY/maxresdefault.jpg" alt="K-Desktop video tutorials on YouTube" width="720">
+    <img src="https://img.youtube.com/vi/f06sQZm0lKY/maxresdefault.jpg" alt="Vídeos tutoriales de K-Desktop en YouTube" width="720">
   </a>
   <br>
-  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw"><b>Watch the whole playlist</b></a>
+  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw"><b>Ver la lista completa</b></a>
 </p>
 
-| # | Video | What it covers |
+| # | Vídeo | De qué trata |
 |---|---|---|
-| 00 | [Introduction](https://www.youtube.com/watch?v=f06sQZm0lKY&list=PLQFpXsqJpvkw) | What K-Desktop is and the idea of the command |
-| 01 | [Getting Started](https://www.youtube.com/watch?v=rcFQg4GorUI&list=PLQFpXsqJpvkw) | Download, first setup, a tour of the panel and your first command |
-| 02 | [Commands](https://www.youtube.com/watch?v=pZaXtzw6Exg&list=PLQFpXsqJpvkw) | Hotkeys, mouse gestures, the action catalog and the If action |
-| 03 | [QuickMenu & Launcher](https://www.youtube.com/watch?v=6-lqfZisFPY&list=PLQFpXsqJpvkw) | Menus at the mouse and a search box for commands, programs and files |
-| 04 | [Macros & Texts](https://www.youtube.com/watch?v=5UdL3pLg1ds&list=PLQFpXsqJpvkw) | Record and replay what you do, and expand abbreviations into text |
-| 05 | [K-Board](https://www.youtube.com/watch?v=Q28Oup9xspI&list=PLQFpXsqJpvkw) | Remap keys and mouse buttons, per app |
-| 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Run commands when something happens on your PC |
-| 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Window layouts, clipboard history and copying text from the screen |
-| 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Spoken orders, dictation and wake words, all on your PC |
-| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Commands, touchpad and media from your phone |
+| 00 | [Introduction](https://www.youtube.com/watch?v=f06sQZm0lKY&list=PLQFpXsqJpvkw) | Qué es K-Desktop y la idea del comando |
+| 01 | [Getting Started](https://www.youtube.com/watch?v=rcFQg4GorUI&list=PLQFpXsqJpvkw) | Descarga, primera configuración, un repaso del panel y tu primer comando |
+| 02 | [Commands](https://www.youtube.com/watch?v=pZaXtzw6Exg&list=PLQFpXsqJpvkw) | Atajos, gestos del ratón, el catálogo de acciones y la acción Si |
+| 03 | [QuickMenu & Launcher](https://www.youtube.com/watch?v=6-lqfZisFPY&list=PLQFpXsqJpvkw) | Menús junto al ratón y un buscador de comandos, programas y archivos |
+| 04 | [Macros & Texts](https://www.youtube.com/watch?v=5UdL3pLg1ds&list=PLQFpXsqJpvkw) | Grabar y repetir lo que haces, y abreviaturas que se convierten en texto |
+| 05 | [K-Board](https://www.youtube.com/watch?v=Q28Oup9xspI&list=PLQFpXsqJpvkw) | Cambiar lo que hacen las teclas y los botones del ratón, por programa |
+| 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Ejecutar comandos cuando pasa algo en el PC |
+| 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Distribuciones de ventanas, historial del portapapeles y copiar texto de la pantalla |
+| 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Órdenes habladas, dictado y palabras de activación, todo en tu PC |
+| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Comandos, touchpad y multimedia desde el móvil |
 
-## Contents
+## Contenido
 
-- [Video tutorials](#video-tutorials)
-- [Features](#features)
-- [Actions](#actions)
-- [Privacy](#privacy)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Getting started](#getting-started)
-- [Command line](#command-line)
-- [Building from source](#building-from-source)
-- [Project structure](#project-structure)
-- [Third-party licences](#third-party-licences)
-- [License](#license)
+- [Vídeos tutoriales](#vídeos-tutoriales)
+- [Funciones](#funciones)
+- [Acciones](#acciones)
+- [Privacidad](#privacidad)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Primeros pasos](#primeros-pasos)
+- [Línea de comandos](#línea-de-comandos)
+- [Compilar](#compilar)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Licencias de terceros](#licencias-de-terceros)
+- [Licencia](#licencia)
 
-## Features
+## Funciones
 
-### Automation
+### Automatización
 
-- **Commands**: sequences of actions bound to keyboard or mouse shortcuts (`CTRL + ALT + O`, `Mouse 5`,
-  `Mouse 4 + Mouse 1`, `CTRL + Wheel Up`…). A command can be limited to certain applications; when a shortcut exists
-  both globally and for one application, the specific one wins there. **If…** actions add conditions.
-- **QuickMenu**: a cascading menu at the mouse position, with an acrylic background, icons and keyboard navigation.
-  Left click runs and closes, right click runs and keeps it open, middle click edits the item.
-- **Launcher**: a search box with its own shortcut. It finds commands and Start menu programs from a few letters,
-  searches the web and does maths. The most used come first.
-- **Events**: "when X happens, run these commands". At a time or every N minutes, when a program opens or closes or
-  comes to the foreground, after the PC has been idle, on lock or sleep, on battery, with a new file in a folder, when
-  a controller, USB drive or audio device is connected, when the network changes, depending on CPU/GPU/memory usage,
-  or when another computer (or Home Assistant) calls it by name. With conditions, a minimum time between runs and loop
-  protection.
-- **Macros**: record keyboard and mouse with their timings, edit the steps and play them back with repetitions, in a
-  loop or at another speed. A game mode sends raw relative movement.
-- **K-Board**: profiles that remap keys, mouse buttons and the wheel to other keys, combinations, text or commands,
-  globally or per application, with modifier layers, edited on a drawn keyboard and mouse.
-- **With or without administrator rights**: K-Desktop runs elevated so its shortcuts also work over elevated windows,
-  and each action decides whether its program starts as administrator or as a normal user.
+- **Comandos**: secuencias de acciones con atajos de teclado o ratón (`CTRL + ALT + O`, `Mouse 5`,
+  `Mouse 4 + Mouse 1`, `CTRL + Wheel Up`…). Un comando puede limitarse a ciertas aplicaciones; si un atajo existe a la
+  vez para todas y para una concreta, en esa aplicación gana el específico. Las acciones **Si…** añaden condiciones.
+- **QuickMenu**: menú en cascada en la posición del ratón, con fondo acrílico, iconos y navegación con teclado. Clic
+  izquierdo ejecuta y cierra, clic derecho ejecuta y lo deja abierto, clic central edita el elemento.
+- **Lanzador**: caja de búsqueda con su propio atajo. Encuentra comandos y programas del menú Inicio con unas pocas
+  letras, busca en la web y hace cuentas. Los más usados salen primero.
+- **Eventos**: «cuando pase X, ejecuta estos comandos». A una hora o cada N minutos, al abrir, cerrar o traer delante
+  un programa, tras un rato sin usar el PC, al bloquear o suspender, con batería, con un archivo nuevo en una carpeta,
+  al conectar un mando, una unidad USB o un dispositivo de audio, al cambiar de red, según el uso de CPU/GPU/memoria o
+  cuando otro equipo (o Home Assistant) lo llama por su nombre. Con condiciones, tiempo mínimo entre ejecuciones y
+  protección contra bucles.
+- **Macros**: graba teclado y ratón con sus tiempos, edita los pasos y reprodúcelas con repeticiones, en bucle o a otra
+  velocidad. El modo para juegos envía movimiento relativo en bruto.
+- **K-Board**: perfiles que reasignan teclas, botones del ratón y la rueda a otras teclas, combinaciones, textos o
+  comandos, en todas las aplicaciones o solo en algunas, con capas por modificadores, editados sobre un teclado y un
+  ratón dibujados.
+- **Con o sin administrador**: K-Desktop corre elevado para que sus atajos funcionen también sobre ventanas elevadas,
+  y cada acción decide si su programa arranca como administrador o como usuario normal.
 
-### Voice
+### Voz
 
-- **Wake words and push-to-talk**: record your own wake word in a few seconds from Settings, or hold a key.
-- **Local recognition**: Parakeet (sherpa-onnx) transcribes, and the command is picked by its name or by its meaning
-  (EmbeddingGemma). No internet needed.
-- **Music orders** ("play music", "turn the volume up"…) and echo cancellation of whatever is playing.
-- **Dictation**: hold a key and speak; the text is typed where the cursor is, with spoken line breaks and "delete
-  that".
-- **Say out loud**: K-Desktop says a text in your commands and events ("The backup has finished") with **Paradee**, a
-  very light voice that runs on your PC (English only, four voices).
+- **Palabras de activación y tecla para hablar**: graba tu propia palabra en unos segundos desde Opciones, o mantén
+  una tecla.
+- **Reconocimiento local**: Parakeet (sherpa-onnx) transcribe y el comando se elige por su nombre o por su significado
+  (EmbeddingGemma). Sin internet.
+- **Órdenes de música** («pon música», «sube el volumen»…) y cancelación del eco de lo que está sonando.
+- **Dictado**: mantén una tecla y habla; el texto se escribe donde está el cursor, con saltos de línea dichos y «borra
+  eso».
+- **Decir en voz alta**: K-Desktop dice un texto en tus comandos y eventos («The backup has finished») con **Paradee**,
+  una voz muy ligera que funciona en tu PC (solo en inglés, cuatro voces).
 
-### Remote control
+### Control remoto
 
-- **Phone**: an installable web app (PWA) and an Android app with your commands (favorites, events) and menus, a
-  touchpad with gestures and keyboard, what plays on the PC and the volume of each app, zoom, and voice orders. Lock, sleep, restart or shut down the PC from the phone, and turn it
-  on with Wake-on-LAN (also from away, through a URL). The Android app keeps several PCs, shares texts, links and files
-  to the PC, and has a widget, Quick Settings tiles and a media notification. Devices pair with a QR code and can be
-  revoked one by one.
-- **UDP control**, compatible with the K-Desktop 4 protocol (port 2501).
+- **Móvil**: app web instalable (PWA) y app de Android con tus comandos (favoritos, eventos) y menús, touchpad con
+  gestos y teclado, lo que suena en el PC y el volumen de cada aplicación, zoom y órdenes por voz. Bloquear, suspender, reiniciar o apagar el PC desde el móvil, y encenderlo con
+  Wake-on-LAN (también desde fuera, mediante una URL). La app de Android guarda varios PCs, comparte textos, enlaces y
+  archivos con el PC, y tiene widget, botones de ajustes rápidos y notificación multimedia. Cada dispositivo se empareja
+  con un código QR y se puede revocar por separado.
+- **Control por UDP**, compatible con el protocolo de K-Desktop 4 (puerto 2501).
 
-### Everyday
+### Día a día
 
-- **History** of everything that ran, when, and from where (shortcut, menu, voice, web, event…).
-- **Achievements and statistics**: over 100 achievements with animated notifications.
-- **Icons**: a built-in vector set (any Windows 11 symbol in 15 colours), Windows icon libraries, any image or a
-  website's favicon.
-- **Modern interface** with light, dark or system theme and animations.
-- **Two languages** (English and Spanish) built into the executable. Drop a JSON file in `%APPDATA%\K-Desktop 5\Languages` to add one or change texts.
-- **Backups**: daily copies of the settings, full `.zip` backups every N days, export and import.
-- **Automatic updates** of the program and the Android app.
+- **Registro** de todo lo que se ha ejecutado, cuándo y desde dónde (atajo, menú, voz, web, evento…).
+- **Logros y estadísticas**: más de 100 logros con notificación animada.
+- **Iconos**: colección vectorial propia (cualquier símbolo de Windows 11 en 15 colores), las bibliotecas de iconos de
+  Windows, cualquier imagen o el favicon de una web.
+- **Interfaz moderna** con tema claro, oscuro o del sistema, y animaciones.
+- **Dos idiomas** (español e inglés) dentro del ejecutable. Para añadir otro o cambiar textos basta con dejar un JSON en `%APPDATA%\K-Desktop 5\Languages`.
+- **Copias de seguridad**: diarias de la configuración, completas en `.zip` cada N días, exportar e importar.
+- **Actualizaciones automáticas** del programa y de la app de Android.
 
-## Actions
+## Acciones
 
-| Open and run | Windows | Keyboard and mouse | Sound |
+| Abrir y ejecutar | Ventanas | Teclado y ratón | Sonido |
 |---|---|---|---|
-| Run application | Control application (activate, close…) | Send keystroke / text | Volume (system, microphone or an app) |
-| Open folder or special location | Window (snap, move, minimise…) | Clipboard | Audio output |
-| Open web page | Always on top | Play macro | Play sound |
-| | | | Say out loud |
-| Run script (CMD / PowerShell) | | K-Board profile | Record audio |
-| | | Dictate | |
+| Ejecutar aplicación | Controlar aplicación (activar, cerrar…) | Enviar pulsación / texto | Volumen (sistema, micrófono o una app) |
+| Abrir carpeta o ubicación especial | Ventana (colocar, mover, minimizar…) | Portapapeles | Salida de audio |
+| Abrir página web | Siempre visible | Reproducir macro | Reproducir sonido |
+| | | | Decir en voz alta |
+| Ejecutar script (CMD / PowerShell) | | Perfil de K-Board | Grabar audio |
+| | | Dictar | |
 
-| Screen | Network and internet | System | K-Desktop and flow |
+| Pantalla | Red e internet | Sistema | K-Desktop y flujo |
 |---|---|---|---|
-| Screenshot | Web request (GET, POST…) | Hidden files | If… (conditions) |
-| Copy text from the screen (OCR) | Wake computer (Wake-on-LAN) | Power plan | Wait |
-| Magnifier | Wi-Fi and Bluetooth | Power (shut down, restart, lock…) | Run commands and events |
-| Display (brightness, projection, off) | | | Open QuickMenu |
-| Windows theme | | | Show message |
+| Captura de pantalla | Petición web (GET, POST…) | Archivos ocultos | Si… (condiciones) |
+| Copiar texto de la pantalla (OCR) | Despertar equipo (Wake-on-LAN) | Plan de energía | Esperar |
+| Lupa | Wi-Fi y Bluetooth | Energía (apagar, reiniciar, bloquear…) | Ejecutar comandos y eventos |
+| Pantalla (brillo, proyección, apagar) | | | Abrir QuickMenu |
+| Tema de Windows | | | Mostrar mensaje |
 
-## Privacy
+## Privacidad
 
-Speech recognition, wake words and the voice all run **on your PC**. Nothing you say is sent anywhere. K-Desktop
-only goes online for what you ask of it: web requests in your commands, updates, and downloading the voice or the
-models. The phone remote talks to the PC over your local network and needs pairing, even from the same PC.
+El reconocimiento de voz, las palabras de activación y la voz funcionan **en tu PC**. Lo que dices no se manda a
+ningún sitio. K-Desktop solo sale a internet para lo que le pides: las peticiones web de tus comandos, las
+actualizaciones y las descargas de la voz o de los modelos. El móvil habla con el PC por tu red local y necesita
+emparejarse, incluso desde el propio PC.
 
-## Requirements
+## Requisitos
 
-- Windows 10 (1809 or later) or Windows 11, 64-bit.
-- For the phone remote: the PC and the phone on the same network. The Android app needs Android 5.0 or later.
+- Windows 10 (1809 o posterior) u 11, de 64 bits.
+- Para el móvil: el PC y el móvil en la misma red. La app de Android necesita Android 5.0 o superior.
 
-## Installation
+## Instalación
 
-Download the latest version:
+Descarga la última versión (también en las [releases del Gitea](https://gitea.kobayashi82.net/Kobayashi82/K-Desktop/releases)):
 
-- **[KDesktop.exe](https://kobayashi82.net/kdesktop/KDesktop.exe)**: the program, a
-  single portable executable. .NET does not need to be installed.
-- **[KDesktop.apk](https://kobayashi82.net/kdesktop/KDesktop.apk)**: the Android app.
-  It can also be downloaded from K-Desktop itself, which keeps it up to date.
+- **[KDesktop.exe](https://kobayashi82.net/kdesktop/KDesktop.exe)**: el programa,
+  un único ejecutable portátil. No hace falta instalar .NET.
+- **[KDesktop.apk](https://kobayashi82.net/kdesktop/KDesktop.apk)**: la app de
+  Android. También se descarga desde el propio K-Desktop, que la mantiene actualizada.
 
-The first time it opens, K-Desktop registers itself to start with Windows (this can be turned off in Settings). Data
-is stored in `%APPDATA%\K-Desktop 5`.
+La primera vez que se abre, K-Desktop se registra para arrancar con Windows (se puede desactivar en Opciones). Los
+datos se guardan en `%APPDATA%\K-Desktop 5`.
 
-## Getting started
+## Primeros pasos
 
-1. **Create a command**: *Commands → New command*, add a hotkey and one or more actions, and press **Run** to try it.
-2. **Put it in a menu**: *QuickMenu* lets you build the menu that opens at the mouse, with its own shortcut.
-3. **Talk to it**: *Settings → Voice* downloads the speech models and records your wake word. Then say
-   "K-Desktop, *command name*".
-4. **Use your phone**: *Settings → Web app*, scan the QR code with the phone, and the commands are there.
-5. **Automate it**: *Events* runs commands at a time, when a program opens, when you leave the PC…
+1. **Crea un comando**: *Comandos → Nuevo comando*, añade un atajo y una o más acciones, y pulsa **Ejecutar** para
+   probarlo.
+2. **Ponlo en un menú**: en *QuickMenu* montas el menú que se abre en el ratón, con su propio atajo.
+3. **Háblale**: *Opciones → Voz* descarga los modelos de voz y graba tu palabra de activación. Después di «K-Desktop,
+   *nombre del comando*».
+4. **Usa el móvil**: *Opciones → Aplicación web*, escanea el código QR con el móvil y ahí tienes tus comandos.
+5. **Automatízalo**: *Eventos* ejecuta comandos a una hora, al abrir un programa, cuando dejas el PC…
 
-## Command line
+## Línea de comandos
 
 ```
-KDesktop.exe --menu "Main"          opens a QuickMenu (in the running instance)
-KDesktop.exe --run "Name"           runs a command
-KDesktop.exe --event "Name"         runs an event's commands
-KDesktop.exe --launcher             opens the launcher
-KDesktop.exe --show | --exit        shows the window / closes K-Desktop
-KDesktop.exe --page macros          opens the window on a page (commands, quickmenus, events, macros, kboard,
+KDesktop.exe --menu "Principal"     abre un QuickMenu (en la instancia en ejecución)
+KDesktop.exe --run "Nombre"         ejecuta un comando
+KDesktop.exe --event "Nombre"       ejecuta los comandos de un evento
+KDesktop.exe --launcher             abre el lanzador
+KDesktop.exe --show | --exit        muestra la ventana / cierra K-Desktop
+KDesktop.exe --page macros          abre la ventana en una página (commands, quickmenus, events, macros, kboard,
                                     achievements, stats, settings, about)
-KDesktop.exe --data "C:\Folder"     uses another data folder (independent instance)
-KDesktop.exe --no-hooks --no-udp --no-web --no-elevate   diagnostics
+KDesktop.exe --data "C:\Carpeta"    usa otra carpeta de datos (instancia independiente)
+KDesktop.exe --no-hooks --no-udp --no-web --no-elevate   diagnóstico
 ```
 
-## Building from source
+## Compilar
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requiere el [SDK de .NET 10](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet build KDesktop.slnx                       # Debug
-dotnet build KDesktop.slnx -c Release            # Release + portable in artifacts\portable\KDesktop.exe
-dotnet test tests\KDesktop.Core.Tests            # tests
+dotnet build KDesktop.slnx -c Release            # Release + portable en artifacts\portable\KDesktop.exe
+dotnet test tests\KDesktop.Core.Tests            # pruebas
 ```
 
-A Release build also produces the portable executable: a single ReadyToRun `.exe` with languages, sounds and icons
-inside (skip it with `-p:BuildPortable=false`). If JDK 17 and the Android SDK are installed, it also builds the Android
-app (`tools\android\build-apk.ps1`). The build has no warnings, with the .NET analysers at `latest-recommended`.
+La compilación en Release genera además el ejecutable portátil: un solo `.exe` ReadyToRun con idiomas, sonidos e
+iconos dentro (para saltárselo: `-p:BuildPortable=false`). Si están el JDK 17 y el SDK de Android, también compila la
+app de Android (`tools\android\build-apk.ps1`). La compilación no da ningún aviso, con los analizadores de .NET en
+`latest-recommended`.
 
-## Project structure
+## Estructura del proyecto
 
 ```
-src/KDesktop.Core             core without UI: model, storage, hooks, action engine, events, voice (and Paradee), web and UDP server
-src/KDesktop                  WPF application: main window, QuickMenu, launcher, OSD, tray, themes
-android/                      Android app (WebView of the PC's web app; native microphone, voice, widget, tiles…)
-tests/                        core tests
-site/                         documentation website (DocFX), published to the gh-pages branch with site/publish.ps1
-tools/                        release scripts, icon, APK
+src/KDesktop.Core             núcleo sin interfaz: modelo, almacenamiento, hooks, motor de acciones, eventos, voz (y Paradee), servidor web y UDP
+src/KDesktop                  aplicación WPF: ventana principal, QuickMenu, lanzador, OSD, bandeja, temas
+android/                      app de Android (WebView de la app web del PC; micrófono, voz, widget, botones… nativos)
+tests/                        pruebas del núcleo
+site/                         la web de la documentación (DocFX; estaba en GitHub Pages y ahora no está publicada)
+tools/                        scripts de publicación, icono, APK
 ```
 
-## Third-party licences
+## Licencias de terceros
 
-See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-## License
+## Licencia
 
-K-Desktop is released under the [MIT License](LICENSE).
+K-Desktop se publica con la [licencia MIT](LICENSE).
