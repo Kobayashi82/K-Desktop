@@ -219,11 +219,15 @@ public static partial class IconProvider
     }
 
     /// <summary>Icon number <paramref name="index"/> of a library, at 48 px.</summary>
-    public static ImageSource? Library(string file, int index) => Cache.GetOrAdd($"lib:{file},{index}", _ =>
+    public static ImageSource? Library(string file, int index) =>
+        Cache.GetOrAdd($"lib:{file},{index}", _ => ExtractIcon(ResolveLibrary(file), index));
+
+    /// <summary>Reads an icon from the file itself, without going through the icon cache of Windows.</summary>
+    private static BitmapSource? ExtractIcon(string file, int index)
     {
         try
         {
-            if (SHDefExtractIcon(ResolveLibrary(file), index, 0, out var large, out var small, (uint)(Size | (16 << 16))) != 0 || large == IntPtr.Zero)
+            if (SHDefExtractIcon(file, index, 0, out var large, out var small, (uint)(Size | (16 << 16))) != 0 || large == IntPtr.Zero)
                 return null;
             try
             {
@@ -238,10 +242,24 @@ public static partial class IconProvider
             }
         }
         catch { return null; }
-    });
+    }
 
-    /// <summary>Icon that Windows shows for a file or folder (shortcuts resolved, no arrow overlay).</summary>
-    public static ImageSource? Shell(string path) => Cache.GetOrAdd("shell:" + path, _ => ExtractShellIcon(path));
+    /// <summary>
+    /// Icon that Windows shows for a file or folder (shortcuts resolved, no arrow overlay). The one of a program is read
+    /// from the exe and again when the exe changes: the icon cache of Windows can keep the old one after it is rebuilt or
+    /// updated. Programs without an icon of their own (and the aliases of Store apps) get the one Windows gives them.
+    /// </summary>
+    public static ImageSource? Shell(string path) => ProgramStamp(path) is { } stamp
+        ? Cache.GetOrAdd($"exe:{path}|{stamp}", _ => ExtractIcon(path, 0) ?? ExtractShellIcon(path))
+        : Cache.GetOrAdd("shell:" + path, _ => ExtractShellIcon(path));
+
+    /// <summary>Last write of an exe, or null when the path is not an exe on disk.</summary>
+    private static long? ProgramStamp(string path)
+    {
+        if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !Path.IsPathFullyQualified(path)) return null;
+        try { return File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
 
     private static ImageSource? BestFrame(BitmapDecoder decoder)
     {

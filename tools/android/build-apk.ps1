@@ -1,7 +1,8 @@
 ﻿<#
   Builds the Android app (android\) into artifacts\android\KDesktop.apk without Gradle: aapt2 → javac → d8 →
   zipalign → apksigner. Needs JDK 17 and the Android SDK (platform 34, build-tools 34.0.0):
-    %LOCALAPPDATA%\Programs\jdk-17   and   %LOCALAPPDATA%\Android\Sdk   (or JAVA_HOME / ANDROID_HOME).
+    %LOCALAPPDATA%\Programs\jdk-17 (or else JAVA_HOME)   and   ANDROID_HOME (or else %LOCALAPPDATA%\Android\Sdk).
+  JDK 17 goes first: d8 34.0.0 crashes with the classes javac 21 makes.
   The app has a version of its own (AndroidVersion in Directory.Build.props); KDesktop.apk.json beside the app says it. A Release build of
   K-Desktop runs this script by itself (when the JDK and the SDK are there) and carries the app inside.
   The signing key (kdesktop-release.jks, its password in kdesktop-release.jks.password.txt) is taken from keys\ in the
@@ -15,7 +16,8 @@ $src = Join-Path $root "android"
 $out = Join-Path $root "artifacts\android"
 $build = Join-Path $out "build"
 
-$jdk = if ($env:JAVA_HOME) { $env:JAVA_HOME } else { Join-Path $env:LOCALAPPDATA "Programs\jdk-17" }
+$jdk = Join-Path $env:LOCALAPPDATA "Programs\jdk-17"
+if (-not (Test-Path "$jdk\bin\javac.exe") -and $env:JAVA_HOME) { $jdk = $env:JAVA_HOME }
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA "Android\Sdk" }
 $bt = Join-Path $sdk "build-tools\34.0.0"
 $platform = Join-Path $sdk "platforms\android-34\android.jar"

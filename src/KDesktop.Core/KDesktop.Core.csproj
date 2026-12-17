@@ -57,8 +57,8 @@
     <_AndroidDir>$(MSBuildThisFileDirectory)..\..\android\</_AndroidDir>
     <_AndroidApk>$(MSBuildThisFileDirectory)..\..\artifacts\android\KDesktop.apk</_AndroidApk>
     <_AndroidScript>$(MSBuildThisFileDirectory)..\..\tools\android\build-apk.ps1</_AndroidScript>
-    <_AndroidJdk Condition="'$(JAVA_HOME)' != ''">$(JAVA_HOME)</_AndroidJdk>
-    <_AndroidJdk Condition="'$(JAVA_HOME)' == ''">$(LOCALAPPDATA)\Programs\jdk-17</_AndroidJdk>
+    <_AndroidJdk>$(LOCALAPPDATA)\Programs\jdk-17</_AndroidJdk>
+    <_AndroidJdk Condition="!Exists('$(_AndroidJdk)\bin\javac.exe') and '$(JAVA_HOME)' != ''">$(JAVA_HOME)</_AndroidJdk>
     <_AndroidSdk Condition="'$(ANDROID_HOME)' != ''">$(ANDROID_HOME)</_AndroidSdk>
     <_AndroidSdk Condition="'$(ANDROID_HOME)' == ''">$(LOCALAPPDATA)\Android\Sdk</_AndroidSdk>
   </PropertyGroup>
