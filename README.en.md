@@ -20,34 +20,29 @@ something happens on the PC. And K-Desktop can say things out loud with a voice 
 
 K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF / .NET 10**.
 
-## Video tutorials
+## Guide
 
-10 short videos on YouTube, one per feature, with English and Spanish subtitles.
+One page per topic:
 
-<p align="center">
-  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw">
-    <img src="https://img.youtube.com/vi/f06sQZm0lKY/maxresdefault.jpg" alt="K-Desktop video tutorials on YouTube" width="720">
-  </a>
-  <br>
-  <a href="https://www.youtube.com/playlist?list=PLQFpXsqJpvkw"><b>Watch the whole playlist</b></a>
-</p>
-
-| # | Video | What it covers |
-|---|---|---|
-| 00 | [Introduction](https://www.youtube.com/watch?v=f06sQZm0lKY&list=PLQFpXsqJpvkw) | What K-Desktop is and the idea of the command |
-| 01 | [Getting Started](https://www.youtube.com/watch?v=rcFQg4GorUI&list=PLQFpXsqJpvkw) | Download, first setup, a tour of the panel and your first command |
-| 02 | [Commands](https://www.youtube.com/watch?v=pZaXtzw6Exg&list=PLQFpXsqJpvkw) | Hotkeys, mouse gestures, the action catalog and the If action |
-| 03 | [QuickMenu & Launcher](https://www.youtube.com/watch?v=6-lqfZisFPY&list=PLQFpXsqJpvkw) | Menus at the mouse and a search box for commands, programs and files |
-| 04 | [Macros & Texts](https://www.youtube.com/watch?v=5UdL3pLg1ds&list=PLQFpXsqJpvkw) | Record and replay what you do, and expand abbreviations into text |
-| 05 | [K-Board](https://www.youtube.com/watch?v=Q28Oup9xspI&list=PLQFpXsqJpvkw) | Remap keys and mouse buttons, per app |
-| 06 | [Events](https://www.youtube.com/watch?v=bkxjh44CqRQ&list=PLQFpXsqJpvkw) | Run commands when something happens on your PC |
-| 07 | [Clipboard & Screen](https://www.youtube.com/watch?v=w0FJb7xV1_U&list=PLQFpXsqJpvkw) | Window layouts, clipboard history and copying text from the screen |
-| 08 | [Voice](https://www.youtube.com/watch?v=JPq0OEYrd6g&list=PLQFpXsqJpvkw) | Spoken orders, dictation and wake words, all on your PC |
-| 09 | [Phone Remote](https://www.youtube.com/watch?v=TsIQvWANW-c&list=PLQFpXsqJpvkw) | Commands, touchpad and media from your phone |
+| Page | What it covers |
+|---|---|
+| [Getting started](site/en/k-desktop/getting-started.md) | Installing it and creating your first command |
+| [Commands](site/en/k-desktop/commands.md) | Hotkeys, gestures, options and the If action |
+| [Actions](site/en/k-desktop/actions.md) | What each one does |
+| [QuickMenu and launcher](site/en/k-desktop/quickmenu-launcher.md) | The menu at the mouse and the search box |
+| [Events](site/en/k-desktop/events.md) | Running commands when something happens |
+| [Macros and K-Board](site/en/k-desktop/macros-kboard.md) | Recording what you do and remapping keys and buttons |
+| [Texts](site/en/k-desktop/texts.md) | Abbreviations that turn into text |
+| [Clipboard](site/en/k-desktop/clipboard.md) | The history of what you copy |
+| [Layouts](site/en/k-desktop/arrangements.md) | Each program in its zone of the screen |
+| [Panels](site/en/k-desktop/panels.md) | PC data on the desktop |
+| [Voice](site/en/k-desktop/voice.md) | Orders, dictation and its own voice |
+| [Phone and remote control](site/en/k-desktop/remote.md) | The web app, the Android app and calls from other machines |
+| [Options](site/en/k-desktop/settings.md) | Every option, backups and privacy |
 
 ## Contents
 
-- [Video tutorials](#video-tutorials)
+- [Guide](#guide)
 - [Features](#features)
 - [Actions](#actions)
 - [Privacy](#privacy)
@@ -69,8 +64,8 @@ K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF /
   both globally and for one application, the specific one wins there. **If…** actions add conditions.
 - **QuickMenu**: a cascading menu at the mouse position, with an acrylic background, icons and keyboard navigation.
   Left click runs and closes, right click runs and keeps it open, middle click edits the item.
-- **Launcher**: a search box with its own shortcut. It finds commands and Start menu programs from a few letters,
-  searches the web and does maths. The most used come first.
+- **Launcher**: a search box with its own shortcut. It finds commands, programs, files and what you have copied from a few
+  letters, searches the web and does maths. The most used come first.
 - **Events**: "when X happens, run these commands". At a time or every N minutes, when a program opens or closes or
   comes to the foreground, after the PC has been idle, on lock or sleep, on battery, with a new file in a folder, when
   a controller, USB drive or audio device is connected, when the network changes, depending on CPU/GPU/memory usage,
@@ -80,6 +75,12 @@ K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF /
   loop or at another speed. A game mode sends raw relative movement.
 - **K-Board**: profiles that remap keys, mouse buttons and the wheel to other keys, combinations, text or commands,
   globally or per application, with modifier layers, edited on a drawn keyboard and mouse.
+- **Texts**: abbreviations that turn into a longer text as you type them in any program (`;sign`), everywhere or only in
+  some applications.
+- **Clipboard history**: copied texts, images and files, with search, pinned items and paste as plain text. It can take the
+  place of the Windows one (`Win + V`).
+- **Layouts**: split your monitors into zones and put each program in its own, with a hotkey, a menu or an event.
+- **Panels**: small windows on the desktop showing the network, processor, memory and graphics card, always in view.
 - **With or without administrator rights**: K-Desktop runs elevated so its shortcuts also work over elevated windows,
   and each action decides whether its program starts as administrator or as a normal user.
 
@@ -118,20 +119,25 @@ K-Desktop 5 is a full rewrite of K-Desktop 4 (VB.NET / WinForms) in **C# / WPF /
 
 | Open and run | Windows | Keyboard and mouse | Sound |
 |---|---|---|---|
-| Run application | Control application (activate, close…) | Send keystroke / text | Volume (system, microphone or an app) |
-| Open folder or special location | Window (snap, move, minimise…) | Clipboard | Audio output |
-| Open web page | Always on top | Play macro | Play sound |
-| | | | Say out loud |
-| Run script (CMD / PowerShell) | | K-Board profile | Record audio |
-| | | Dictate | |
+| Run application | Control application | Send keys / text | Volume |
+| Open folder | Window | Clipboard | Audio output |
+| Open web page | Window layout | Play macro | Audio input |
+| Run script | Always on top (on/off) | K-Board | Play sound |
+|  |  | Dictate | Say out loud |
+|  |  |  | Media |
+|  |  |  | Record audio |
 
-| Screen | Network and internet | System | K-Desktop and flow |
+| Screen | Network and internet | System | Flow |
 |---|---|---|---|
-| Screenshot | Web request (GET, POST…) | Hidden files | If… (conditions) |
-| Copy text from the screen (OCR) | Wake computer (Wake-on-LAN) | Power plan | Wait |
-| Magnifier | Wi-Fi and Bluetooth | Power (shut down, restart, lock…) | Run commands and events |
-| Display (brightness, projection, off) | | | Open QuickMenu |
-| Windows theme | | | Show message |
+| Screenshot | Web request | Files and folders | Show message |
+| Record video | Wake a computer | Hidden files (on/off) | Show notification |
+| Copy text from the screen | Wi-Fi and Bluetooth | Power plan | If… |
+| Colour picker | Send to phone | Keep awake | Wait |
+| Ruler |  | Power | Commands |
+| Magnifier |  |  | Open QuickMenu |
+| Screen |  |  |  |
+| Panel |  |  |  |
+| Windows theme |  |  |  |
 
 ## Privacy
 
@@ -172,9 +178,10 @@ KDesktop.exe --menu "Main"          opens a QuickMenu (in the running instance)
 KDesktop.exe --run "Name"           runs a command
 KDesktop.exe --event "Name"         runs an event's commands
 KDesktop.exe --launcher             opens the launcher
+KDesktop.exe --clipboard            opens the clipboard history
 KDesktop.exe --show | --exit        shows the window / closes K-Desktop
-KDesktop.exe --page macros          opens the window on a page (commands, quickmenus, events, macros, kboard,
-                                    achievements, stats, settings, about)
+KDesktop.exe --page macros          opens the window on a page (commands, events, quickmenus, kboard, macros, snippets,
+                                    panels, arrangements, history, achievements, stats, settings, about)
 KDesktop.exe --data "C:\Folder"     uses another data folder (independent instance)
 KDesktop.exe --no-hooks --no-udp --no-web --no-elevate   diagnostics
 ```
@@ -200,7 +207,7 @@ src/KDesktop.Core             core without UI: model, storage, hooks, action eng
 src/KDesktop                  WPF application: main window, QuickMenu, launcher, OSD, tray, themes
 android/                      Android app (WebView of the PC's web app; native microphone, voice, widget, tiles…)
 tests/                        core tests
-site/                         documentation website (DocFX; it was on GitHub Pages and is not published right now)
+site/                         the guide, in English and Spanish (DocFX)
 tools/                        release scripts, icon, APK
 ```
 
